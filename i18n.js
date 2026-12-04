@@ -77,7 +77,7 @@ const DICT_EN = {
   // ficha
   "Cerrar":"Close","Deslizá para leer más":"Scroll to read more","Ver más":"See more","Ver menos":"See less","Para saber más":"Find out more","Línea de tiempo":"Timeline",
   "¿Sabías que…?":"Did you know…?","¿Querés conocer el colegio en persona?":"Would you like to visit the school in person?",
-  "Admisiones":"Admissions","Leyendas":"Legends","Historia anterior":"Previous story","Historia siguiente":"Next story",
+  "Admisiones":"Admissions","Leyendas":"Legends","Historias y leyendas":"Stories and legends","Historia anterior":"Previous story","Historia siguiente":"Next story",
   "¡Sellaste esta parada en tu pasaporte!":"You’ve stamped this stop in your passport!",
   "El sello se estampa cuando llegás a esta parada.":"The stamp is added when you reach this stop.",
   "Parada sellada en tu pasaporte.":"Stop stamped in your passport.",
@@ -186,7 +186,10 @@ function applyContentLang(STOPS, LENSES){
     const t = C.stops[s.id]; if (!t) continue;
     const v = LG === "en" ? t.en : t.es; if (!v) continue;
     for (const f of ["name","kicker","intro","more","bullets","timeline","quote","fact","stories"]) if (v[f] !== undefined) s[f] = v[f];
-    if (v.photoCaptions && s.photos) s.photos = s.photos.map((p, i) => [p[0], v.photoCaptions[i] || p[1]]);
+    const ph = LG === "en" && C.photos ? C.photos : {};
+    const base = (s.photos || []).filter(p => !ph[p[0]]);   // photoCaptions sigue el orden de las fotos originales
+    if (v.photoCaptions && s.photos) base.forEach((p, k) => { if (v.photoCaptions[k]) p[1] = v.photoCaptions[k]; });
+    if (s.photos) s.photos = s.photos.map(p => [p[0], ph[p[0]] || p[1]]);
   }
   if (LG === "en") for (const l of LENSES){ const t = C.lenses[l.k]; if (t){ l.name = t.name; l.d = t.d; } }
 }
