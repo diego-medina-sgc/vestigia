@@ -1447,8 +1447,9 @@ function stopNav(){
 }
 function navCam(dur){
   if (!myLL) return; map.stop();
-  const o = {center:myLL, zoom:19.1, pitch:62, bearing:navTravel ?? map.getBearing(), padding:padDrive()};
+  const o = {center:myLL, zoom:19.1, pitch:62, bearing:camBearing(), padding:padDrive()};
   dur ? map.easeTo(Object.assign(o, {duration:dur})) : map.jumpTo(o);
+  camFollow((dur || 0) + 50);
 }
 function setAt(id){ atStop = id; drawPins(); }
 // Llegada física (solo en el campus): queda visitado (verde), el pin se sacude y el teléfono vibra
@@ -1510,10 +1511,29 @@ function overview(anim){
   map.fitBounds(routeBounds(), {padding:padOverview(), bearing:-32, pitch:0, duration:anim ? 900 : 0, maxZoom:18});
 }
 function setFollow(on){ follow = on; $("#btnRecenter").classList.toggle("on", !on && !!myLL); }
-function camBearing(){ if (navOn && navTravel !== null) return navTravel; return (S.mode === "campus" && heading !== null) ? heading : (navTravel ?? map.getBearing()); }
+function camBearing(){ if (S.mode === "campus" && heading !== null) return heading; return navTravel ?? map.getBearing(); }
+/* Cámara que acompaña en el campus: un solo bucle por cuadro que sigue tu punto y gira hacia donde apunta el cono.
+   Evita que brújula y GPS lancen animaciones que se cortan entre sí. */
+let camRAF = null, camHold = 0, camT = 0;
+function camActive(){ return !!(mapReady && follow && S.mode === "campus" && myLL && !walking && !arOn() && !$("#map").classList.contains("histon")); }
+function camTick(){
+  camRAF = null; if (!camActive()){ camT = 0; return; }
+  const now = performance.now();
+  if (now < camHold || map.isMoving()){ camT = now; camRAF = requestAnimationFrame(camTick); return; }
+  const dt = Math.min(1, (now - (camT || now - 16)) / 1000); camT = now;
+  const kb = 1 - Math.exp(-dt / 0.22), kc = 1 - Math.exp(-dt / 0.18);   // suavizado por tiempo, igual a 30 o 120 fps
+  const c = map.getCenter(), tb = camBearing(), b = map.getBearing();
+  let db = ((tb - b + 540) % 360) - 180; if (Math.abs(db) < 1.5) db = 0;   // zona muerta: no tiembla con el ruido de la brújula
+  const nl = c.lng + (myLL[0] - c.lng) * kc, na = c.lat + (myLL[1] - c.lat) * kc;
+  const moved = Math.abs(myLL[0] - c.lng) + Math.abs(myLL[1] - c.lat) > 2e-7;
+  if (db || moved) map.jumpTo({center:[nl, na], bearing:b + db * kb});
+  camRAF = requestAnimationFrame(camTick);
+}
+function camFollow(holdMs = 0){ camHold = Math.max(camHold, performance.now() + holdMs); if (!camRAF) camRAF = requestAnimationFrame(camTick); }
 function followCam(dur=700){
   if (!myLL) return; map.stop();
   map.easeTo({center:myLL, zoom:18.6, pitch:40, bearing:camBearing(), padding:padCenter(), duration:dur});
+  camFollow(dur + 50);
 }
 
 /* ---------- posición propia ---------- */
@@ -1935,7 +1955,7 @@ function listenCompass(){
     if (hd === null) return; heading = hd;
     if (meEl){ meEl.classList.add("heading"); meMarker.setRotation(hd); }
     const now = performance.now();
-    if (follow && !navOn && S.mode === "campus" && !walking && map && !arOn() && now - lastCamTurn > 350){ lastCamTurn = now; map.easeTo({bearing:hd, duration:320}); }
+    if (map && camActive()) camFollow();
     if ($("#ar").classList.contains("on")) paintAR();
   };
   addEventListener("deviceorientationabsolute", h); addEventListener("deviceorientation", h);
@@ -1969,7 +1989,7 @@ function startGPS(){
     }
     if (firstFix){ setFollow(true); followCam(900); }
     updateNav();
-    if (follow && !walking && !arOn()){ if (navOn) map.easeTo({center:myLL, bearing:navTravel ?? map.getBearing(), pitch:62, padding:padDrive(), duration:800}); else map.easeTo({center:myLL, duration:600, padding:padCenter()}); }
+    if (follow && !walking && !arOn()) camFollow();
     if ($("#ar").classList.contains("on")) paintAR();
   }, err => {
     // 1 = permiso negado: ahí sí pasamos al recorrido guiado. Señal perdida o demora (2, 3): seguimos esperando.
