@@ -1972,15 +1972,30 @@ function startGPS(){
   if (gpsId !== null) return;
   clearTimeout(gpsWaitT);
   gpsWaitT = setTimeout(() => { if (!myPx && S.mode === "campus") toast("Seguimos buscando tu ubicación. Si estás bajo techo, salí a un lugar abierto.", "Recorrer sin GPS", () => goRemote("Listo, seguimos con el recorrido guiado.", true), 9000); }, 20000);
-  gpsId = navigator.geolocation.watchPosition(p => {
+  gpsId = navigator.geolocation.watchPosition(onFix, onGpsErr, {enableHighAccuracy:true, maximumAge:1000});
+}
+let lastGoodFix = 0, gpsResuming = false;
+function onGpsErr(err){
+    // 1 = permiso negado: ahí sí pasamos al recorrido guiado. Señal perdida o demora (2, 3): seguimos esperando.
+    if (err && err.code === 1) goRemote("Sin permiso de ubicación no podemos guiarte en el campus. Para activarlo: Ajustes › Safari › Ubicación. Mientras, seguimos con el recorrido guiado.", true);
+}
+function onFix(p){
     if (S.mode !== "campus") return;
-    myGeo = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy};
-    const {x, y} = geoToPx(myGeo.lat, myGeo.lon);
+    // posiciones viejas (cacheadas al volver a la app) o muy imprecisas no mueven el punto
+    const age = Date.now() - (p.timestamp || Date.now()), acc = p.coords.accuracy || 99;
+    if (age > 8000 && myPx) return;
+    if (acc > 40 && myPx && performance.now() - lastGoodFix < 30000) return;
+    if (acc <= 25) lastGoodFix = performance.now();
+    gpsResuming = false;
+    myGeo = {lat:p.coords.latitude, lon:p.coords.longitude, acc};
+    let {x, y} = geoToPx(myGeo.lat, myGeo.lon);
     if (x < -250 || x > W + 250 || y < -250 || y > H + 250){
       const km = haversine(myGeo, pxToGeo(W/2, H/2)) / 1000;
       return goRemote(`Estás a ${km.toLocaleString(LOCALE,{maximumFractionDigits:1})} km del colegio. Te mostramos el recorrido guiado.`, true);
     }
-    const firstFix = !myPx; setMe(x, y); paintAcc();
+    const firstFix = !myPx;
+    const sn = snapToPath([x, y], acc); if (sn){ x = sn[0]; y = sn[1]; }   // pegado al camino si estás a pocos metros
+    setMe(x, y); paintAcc();
     if (!reordered && !S.visited.length){
       reordered = true;
       const g = BY_ID.entrada;
@@ -1991,11 +2006,23 @@ function startGPS(){
     updateNav();
     if (follow && !walking && !arOn()) camFollow();
     if ($("#ar").classList.contains("on")) paintAR();
-  }, err => {
-    // 1 = permiso negado: ahí sí pasamos al recorrido guiado. Señal perdida o demora (2, 3): seguimos esperando.
-    if (err && err.code === 1) goRemote("Sin permiso de ubicación no podemos guiarte en el campus. Para activarlo: Ajustes › Safari › Ubicación. Mientras, seguimos con el recorrido guiado.", true);
-  }, {enableHighAccuracy:true, maximumAge:3000});
 }
+/* Como Google Maps: si estás a pocos metros de un sendero, el punto se dibuja sobre el sendero */
+function snapToPath(p, acc){
+  let best = null;
+  for (const [a,b] of EDGES){ const q = projOnSeg(p, NODES[a], NODES[b]); const d = dist(p, q); if (!best || d < best.d) best = {q, d}; }
+  const lim = Math.min(12, Math.max(6, acc || 10)) / M_PER_PX;
+  return best && best.d <= lim ? best.q : null;
+}
+/* Al volver a la app: el celular pausó la ubicación. Se reinicia y se pide una lectura fresca. */
+document.addEventListener("visibilitychange", () => {
+  if (S.mode !== "campus" || !navigator.geolocation) return;
+  if (document.hidden){ if (gpsId !== null){ navigator.geolocation.clearWatch(gpsId); gpsId = null; } return; }
+  gpsResuming = true; lastGoodFix = 0;
+  if (myPx) setBanner("pin", 0, "Actualizando tu ubicación…", "Un segundo", false);
+  navigator.geolocation.getCurrentPosition(p => { lastGoodFix = 0; onFix(p); }, () => {}, {enableHighAccuracy:true, maximumAge:0, timeout:10000});
+  startGPS();
+});
 function haversine(a, b){ const R = 6371000, r = Math.PI/180, dLa = (b.lat-a.lat)*r, dLo = (b.lon-a.lon)*r;
   const h = Math.sin(dLa/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 function bearing(a, b){ const r = Math.PI/180, y = Math.sin((b.lon-a.lon)*r)*Math.cos(b.lat*r), x = Math.cos(a.lat*r)*Math.sin(b.lat*r) - Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lon-a.lon)*r);
