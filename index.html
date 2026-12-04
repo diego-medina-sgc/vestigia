@@ -207,7 +207,7 @@ input,select{font:inherit;font-size:16px}
 .layers.sat #planoRow,.layers.sat #b3dRow{display:none}
 /* etiqueta de parada (callout) */
 .maplibregl-popup.callout{z-index:8}
-#map .pin.called .tag{opacity:0}
+#map .pin.called .tag{opacity:0!important}
 .maplibregl-popup.callout .maplibregl-popup-content{padding:7px 7px 7px 8px;border-radius:14px;box-shadow:0 6px 22px rgba(25,22,74,.28);display:flex;align-items:center;gap:10px;font-family:Asap,sans-serif}
 .callout .cn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
 .callout .cn.r{background:var(--red)} .callout .cn.v{background:var(--teal)}
@@ -840,6 +840,108 @@ const STOPS = [
  fact:"El último sábado de cada mes era Visiting Day: llegaban los autos con hermanos, perro y picnic. A las 6 sonaba una campana, y después, cine."}
 ];
 const BY_ID = Object.fromEntries(STOPS.map(s => [s.id, s]));
+/* Contenido ampliado por parada (fuente: Pringle 2023, inventario del libro). Se suma a lo de arriba. */
+const EXTRA = {
+  entrada:{
+    bullets:[["Por qué “St George”","Stevenson lo explicó así: el colegio quería conservar “the British moral tone and character”, y por eso eligió al santo patrono de Inglaterra. El dragón representa las tentaciones."],
+      ["Los primeros alumnos","Ocho el primer mes. John Hopwood fue el primer School Captain, en 1903. De los primeros 150 alumnos, más de 50 eran de la provincia de Buenos Aires, unos 30 de Rosario, Córdoba y Entre Ríos, y había chicos de Uruguay, Mendoza, Misiones y la Patagonia."],
+      ["Quilmes en 1898","Una zona de quintas, frutales y vino, donde veraneaban familias porteñas. Quilmes casi fue la capital de la provincia: perdió con La Plata en 1882. La cervecería Bemberg llegó en 1891."]],
+    timeline:[[1943,"Compra del “New Field”"]],
+    quote:["There are few educational institutions which can boast the glorious garden stretches and woodland surroundings of St George’s College at Quilmes.","Buenos Aires Herald, 1913"]},
+  capilla:{
+    bullets:[["Antes de la capilla","Hasta 1914, el colegio entero marchaba a la iglesia de All Saints, en la calle San Martín, para los servicios de la mañana y de la tarde. La colecta para tener capilla propia arrancó en 1903."],
+      ["El coro","El himno de St George es el número 80 del himnario. Hasta los años 80, a los profesores que volvían a Europa se los despedía cantando “Eternal Father, Strong to Save”. Las chicas entraron al coro en 1975."],
+      ["Capellanes","Después de Stevenson llegaron Jackson (1932), Vivian Ryder, que había sido piloto de la RAF en la Segunda Guerra, y Father Teddy Blades, capellán católico de 1979 a 2008."],
+      ["“The hush and feeling of old things”","Así la describía The Georgian en 1915, un año después de inaugurada."]],
+    timeline:[[1938,"Busto del Canon Stevenson, pared sur"],[1967,"Misa católica semanal"]]},
+  boarding:{
+    bullets:[["Fin de trimestre","Un tren especial llevaba a los pupilos hasta Constitución. De ahí, cada uno seguía viaje a su provincia o a su país."],
+      ["Duchas frías y paseos","“Duchas frías, invierno y verano”, recordaba un alumno de 1913-17. Los domingos se salía a pasear de traje y rancho de paja."],
+      ["La lección más valiosa","Para Richard Frazer (OG 1977), lo más valioso que deja el boarding es la self-reliance: arreglárselas solo."]],
+    timeline:[[1934,"Biblioteca chica"],[1939,"Pileta del Prep"],[2000,"Cierra la pileta del Prep"],[2018,"Sección de varones del boarding mixto"]]},
+  prep:{
+    bullets:[["Antes de tener casa propia","Entre 1936 y 1944, el Junior School funcionó en un edificio alquilado del Sanford, la quinta vecina."],
+      ["De residencia a escuela","En 1992 fue boarding de varones mayores. En 2003 llegó el Infant School (G1 y G2) y en 2017 fue el último año con pupilos varones en el edificio."]],
+    timeline:[[1992,"Boarding de varones mayores"],[2017,"Último año de pupilos varones"]]},
+  kinder:{
+    bullets:[["Una cancha antes que un aula","Antes del Kinder, acá había un huerto. Después fue el pavilion de rugby de los Old Georgians, que todavía jugaban en esta zona en los años 60."]]},
+  hmhouse:{
+    bullets:[["Un fundador en el Speech Day","En 1922, el invitado del Speech Day fue Chevalier Boutell, uno de los 19 fundadores."],
+      ["Una casa de fundador","Walter Bassett Smith, el arquitecto de la casa, fue uno de los fundadores del colegio."]]},
+  sanatorio:{
+    bullets:[["La polio de 1936","Durante el brote de polio, el Headmaster Heriz-Smith convenció a los padres de no retirar a los chicos. Se prohibieron las salidas y el San estuvo 14 meses vacío."],
+      ["La gripe española","En 1918, el colegio pasó su cuarta temporada seguida sin infecciones. Para los traslados se usaban “special trams and a reserved coach on the train”."],
+      ["El enemigo: la tuck","Stevenson les pedía a los padres que no mandaran canastas de golosinas. El colegio tenía su propio Tuck Shop, con galletitas Bagley y mermeladas inglesas."]],
+    timeline:[[1936,"Brote de polio"],[1938,"San exclusivo para el Prep"],[2021,"Un incendio destruye una parte"]]},
+  pavilion:{
+    bullets:[["Box","El box fue muy fuerte entre 1936 y 1949 con Joe Harbord, campeón de Cambridge. Tschiffely también lo enseñaba. Se dejó en 1950."],
+      ["Quién lo pagó","Los hermanos Agar, grandes benefactores del colegio, pagaron el Pavilion, el gimnasio y la torre del reloj de la capilla."]],
+    timeline:[[1950,"Depósito y vestuario"],[1995,"Laboratorios nuevos"]]},
+  biblioteca:{
+    bullets:[["Una inauguración con ministro","El Peace Memorial Gymnasium se inauguró en el Founders’ Day de 1920, con el ministro británico."],
+      ["El origen del museo","Rick Baylis armó el archivo del colegio a fines de los 70. De ahí salió el museo, que reemplazó en 2015 al de 1998."]],
+    timeline:[[1950,"Misa católica de los domingos"]]},
+  maths:{
+    bullets:[["El dormitorio Gibson","Arriba estaba el dormitorio Gibson, por Sir Herbert Gibson. Durante la Segunda Guerra y después del incendio de 1959 se volvió a usar como dormitorio."]],
+    timeline:[[1929,"Hasta agosto, aloja al Prep"],[1959,"Dormitorio tras el incendio"]]},
+  houses:{
+    bullets:[["R.W. Roberts","Una de las Houses del Prep lleva su nombre: estuvo 40 años seguidos en el Board, de 1907 a 1946."],
+      ["Fusión y regreso","Entre 1963 y 2000, Agar y Farran se unieron en School House. En 2000 volvieron las cuatro Houses."],
+      ["Antes de las Houses","Desde 1907 hubo cuatro “secciones” informales, por orden alfabético y con un santo nacional cada una."]],
+    timeline:[[1963,"Agar y Farran se unen en School House"],[1972,"Laboratorio de idiomas"],[2000,"Vuelven las cuatro Houses"]]},
+  teatro:{
+    bullets:[["Quién lo diseñó","El arquitecto Jeffrey Berk. Se financió en parte con donaciones de la comunidad."],
+      ["Lo que hubo antes","El Tuck Shop, que antes había sido la sala de los Scouts; talleres; el lavadero; oficinas del Colegio Nacional y la sala de prefectos, que hasta 1916 fue caballeriza."]],
+    timeline:[[2020,"Founders’ Day virtual que une las dos sedes"]]},
+  pileta:{
+    bullets:[["Cruzar el Canal","Damián Wachowicz, Head Boy de North en 2002, cruzó el Canal de la Mancha a nado en 2013."],
+      ["La primera pileta","La original, de 1901, sigue debajo del edificio de Matemática, convertida en sótano."]],
+    timeline:[[1939,"Pileta del Prep"],[2000,"Cierra la pileta del Prep"]]},
+  comedor:{
+    bullets:[["Stevenson Dining Hall","El comedor lleva el nombre del fundador. Se estrenó un año después del Gran Incendio de 1959, que destruyó la casa original del colegio."],
+      ["Récords en madera","Las tablas de récords de atletismo están divididas antes y después de 1996. Las de natación, en yardas y en metros."]]},
+  college:{
+    bullets:[["Más aulas","En 1941 se sumaron dos aulas; en 1942, un laboratorio y una sala de conferencias; en 1944, la sala de arte."],
+      ["Primero el carácter","Stevenson decía: “Better to have second-class brains than second class character”."],
+      ["Lo que se aprende acá","“Academic gaps could be filled after leaving school, but what St George’s taught you about life could never have been learned somewhere else.” (Jacqueline Lowndes, OG 1986)"]],
+    timeline:[[1941,"Dos aulas más"],[1944,"Sala de arte"]]},
+  admisiones:{
+    bullets:[["Una casa con historia","El Rev. Jackson vivió acá hasta 1940. Peter Stoyle, desde 1980 hasta 1994."],
+      ["Becas","El colegio tiene becas desde hace décadas. Durante la crisis de 2001 becó a tres hermanos para que pudieran seguir."]],
+    quote:["What a boy IS is vastly more important than what he KNOWS.","Canon Stevenson, 1914"]},
+  sanjose:{
+    bullets:[["El Sanford","La quinta vecina tomó el nombre de Charles Sanford, director de la Anglo-Argentine Tramway Co., que la compró en 1917 como colonia de vacaciones. En 1996 el colegio compró el Sanford Club: gimnasio, pileta y clubhouse, y mudó ahí la administración."],
+      ["Saturday Sports Club","Desde 2010, los sábados el campus se llena con el club deportivo ligado al OG Club."]],
+    timeline:[[2010,"Saturday Sports Club"]]},
+  rugby:{
+    bullets:[["Pumas","Hubo Pumas salidos del colegio desde 1949 hasta los años 70, y más cerca, Guido Petti, de North."],
+      ["Torneos","El colegio juega en la ADE desde 1962 y organiza el Torneo Invitación de 15s desde 1984. En 2012 se armó el primer equipo conjunto con North."],
+      ["Una gira y un partido de exhibición","En 1932 se jugó un partido de exhibición ante los sudafricanos que estaban de gira por el país."]],
+    timeline:[[1927,"Deporte oficial de invierno"],[1932,"18 de 19 partidos ganados"],[1962,"Entra a la ADE"],[2012,"Primer equipo conjunto con North"]]},
+  hockey:{
+    bullets:[["Selección","Verónica Artica, de la promoción 1987, jugó en la selección argentina."],
+      ["“Arruinaban la tradición”","Cuando llegaron las chicas, algunos varones sentían que arruinaban la tradición. Dos años después ya jugaban una final."],
+      ["Hockey de varones","Los varones jugaron hockey entre 1947 y 1995. Según un profesor, “black eyes and damaged limbs exceeded rugger”."]],
+    timeline:[[1977,"Primera final"],[1990,"Primera gira intercontinental"]]},
+  cricket:{
+    bullets:[["La Steeplechase hoy","Desde 1971, todo el recorrido de la carrera es dentro del campus."],
+      ["Fútbol desde el principio","El fútbol se juega desde la fundación. Desde 1947, la Copa Ricagno enfrenta a alumnos contra el staff."]],
+    timeline:[[1971,"La Steeplechase, toda dentro del campus"]]},
+  guesthouse:{
+    bullets:[["Tiro","El colegio compitió en tiro desde los años 40: la Haileybury Cup se disputa desde 1941."]],
+    timeline:[[1942,"Polígono de tiro debajo"],[2018,"Último año de pupilas"]]},
+  sixth:{
+    bullets:[["La bandera de cada día","Entre los años 50 y 90, frente al mástil de al lado, el Flagpole Cottage, se hacía la ceremonia diaria de la bandera del College."],
+      ["Cine con historia","Quizá en este cine se proyectó The Letter (1940), con Bette Davis, basada en un caso real que involucró a la esposa de un profesor del colegio, William Proudlock."]],
+    timeline:[[1924,"Flagpole Cottage, al lado"]]}
+};
+for (const [id, x] of Object.entries(EXTRA)){
+  const st = BY_ID[id]; if (!st) continue;
+  if (x.bullets) st.bullets = (st.bullets || []).concat(x.bullets);
+  if (x.timeline) st.timeline = (st.timeline || []).concat(x.timeline).sort((a, b) => a[0] - b[0]);
+  if (x.quote && !st.quote) st.quote = x.quote;
+  if (x.fact && !st.fact) st.fact = x.fact;
+}
 
 /* ------------------------- RED DE CAMINOS ---------------------------- */
 const NODES = {
@@ -1462,6 +1564,22 @@ const GLOSS = {
   farran:{k:"Fundador", n:"Richard Farran", re:/Richard Farran|Farran/, t:"Hombre de negocios y estanciero, tesorero y secretario del primer Board (1898-1904), en los años más difíciles. Una de las cuatro Houses del College lleva su nombre."},
   lockwood:{k:"Fundador", n:"Charles Lockwood", re:/Lockwood/, t:"Uno de los 19 fundadores y el más longevo: murió en 1952, a los 96 años. Una de las cuatro Houses del College lleva su nombre."},
   cutts:{k:"Fundador", n:"Charles Cutts", re:/Cutts/, t:"Uno de los 19 fundadores, gerente del British Bank. Una de las cuatro Houses del College lleva su nombre."},
+  og:{k:"Ex alumnos", n:"Old Georgians (OGs)", re:/Old Georgians|\bOGs?\b/, t:"Así se llama a los ex alumnos del colegio. El OG Club lo fundó Stevenson en 1908, y desde entonces los ex alumnos donaron portones, aulas y premios, y juegan todos los años contra los alumnos en el Field Day."},
+  speech:{k:"Tradición", n:"Speech Day", re:/Speech Day/, t:"La ceremonia de fin de año, en diciembre, desde 1903: premios, música y discursos. Durante más de 80 años se hizo al aire libre, en los jardines de la casa del Headmaster. Desde 1998 se hace en el Centenary Theatre."},
+  field:{k:"Tradición", n:"Field Day", re:/Field Day/, t:"Desde 1958, por los 50 años del OG Club, alumnos contra ex alumnos el día de San Jorge, el 23 de abril. Se juega por la Chaco Cup, un cuerno de vaca salvaje del Chaco montado sobre ónix."},
+  georgian:{k:"Revista", n:"The Georgian", re:/The Georgian/, t:"La revista del colegio. La fundó Stevenson en enero de 1901, cuando el colegio tenía apenas tres años, y es una de las fuentes principales de su historia."},
+  shackleton:{k:"Invitado", n:"Sir Ernest Shackleton", re:/Shackleton/, t:"El explorador antártico fue el invitado de honor del Speech Day de 1917."},
+  oates:{k:"Explorador", n:"Capitán Lawrence Oates", re:/Lawrence Oates|Oates College/, t:"Miembro de la expedición de Scott al Polo Sur. Salió de la carpa en medio de la tormenta para no demorar a sus compañeros: “I am just going outside and may be some time”. Las aulas de madera de Oates College llegaron a Quilmes en 1938 con su placa, que hoy está en el museo."},
+  cichero:{k:"Antes del colegio", n:"Fortunato Cichero", re:/Fortunato Cichero|Cichero/, t:"Inmigrante italiano, dueño hacia 1870 de 27 hectáreas entre Guido, Primera Junta, Pringles y Mozart, con viñedos. Hacía un champagne llamado “Regina” en honor a su esposa, y su casona, La Regina, estaba en la loma mirando al río."},
+  agar:{k:"Benefactores", n:"William y James Agar", re:/hermanos Agar|James Agar|William y James Agar/, t:"No fueron fundadores, pero sí grandes benefactores (de la empresa Agar Cross). Pagaron la torre del reloj de la capilla, el Pavilion y el gimnasio. William fue Chairman del colegio de 1920 a 1923, y una House lleva su nombre."},
+  roberts:{k:"Board", n:"R.W. Roberts", re:/R\.W\. Roberts|Roberts/, t:"Estuvo 40 años seguidos en el Board del colegio, de 1907 a 1946. Una de las Houses del Prep lleva su nombre desde 1928."},
+  davenport:{k:"Fundadores", n:"Familia Davenport", re:/Davenport/, t:"George Davenport fue uno de los 19 fundadores. Su familia donó en 1907 el gran barco a escala que está en la entrada del boarding."},
+  proudlock:{k:"Profesor", n:"William Proudlock", re:/William Proudlock|Proudlock/, t:"Profesor de inglés de 1930 a 1954. En 1911, en Malasia, su esposa mató a un hombre: el caso inspiró a Somerset Maugham para The Letter. Los alumnos le decían “Candado” y “Viejo Mato”. Está enterrado en el cementerio de Quilmes, cerca de Stevenson."},
+  pennington:{k:"Médico del colegio", n:"Dr Pennington", re:/Pennington/, t:"El primer médico oficial del colegio, de 1909 a 1935. Subía al colegio a caballo una vez por semana, aunque no hubiera enfermos."},
+  stoyle:{k:"Bachillerato Internacional", n:"Peter Stoyle", re:/Peter Stoyle/, t:"El primer director regional del IB para América Latina. Entre 1982 y 1994, la oficina regional del IB funcionó en la casa donde hoy está Admisiones."},
+  incendio:{k:"Historia", n:"El Gran Incendio de 1959", re:/Gran Incendio|incendio de 1959/, t:"En julio de 1959 se quemó la Original School House, la casa donde había arrancado el colegio. El gimnasio sirvió de comedor de emergencia, Harry Dykes salvó la biblioteca en un carrito y se perdió la Chaco Cup original. La bandera del Almirante Brown se salvó porque estaba prestada al Museo de Luján."},
+  pioneers:{k:"Historia", n:"Los Pioneers", re:/Pioneers/, t:"Alumnos voluntarios de los años 30 y 40 que talaron un huerto para hacerle lugar a Field House, el edificio del Prep de hoy."},
+  sanford:{k:"Lugar", n:"El Sanford", re:/Sanford/, t:"La quinta vecina tomó el nombre de Charles Sanford, director de la Anglo-Argentine Tramway Co., que la compró en 1917 como colonia de vacaciones. Entre 1936 y 1944 funcionó ahí el Junior School del colegio. En 1996 el colegio compró el Sanford Club: gimnasio, pileta y clubhouse."},
   lema:{k:"Lema", n:"Vestigia Nulla Retrorsum", re:/Vestigia [Nn]ulla [Rr]etrorsum/, t:"El lema del colegio, en latín: “ningún paso atrás”. Siempre para adelante."}
 };
 function linkGloss(root){
