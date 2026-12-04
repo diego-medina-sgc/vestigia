@@ -194,6 +194,75 @@ input,select{font:inherit;font-size:16px}
 .sc.next{box-shadow:inset 0 0 0 1.5px var(--red)}
 .attr{font-size:9px;color:#A3A3B5;margin-top:6px;text-align:right}
 
+/* botonera agrupada */
+.fabs{align-items:flex-end}
+.fabgroup{display:flex;flex-direction:column;gap:10px;transform-origin:top right;transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
+.fabs.closed .fabgroup{opacity:0;transform:translateY(-14px) scale(.6);pointer-events:none}
+.fabtog .i-open{display:none}
+.fabs:not(.closed) .fabtog .i-open{display:block}
+.fabs:not(.closed) .fabtog .i-dots{display:none}
+.fabtog .cnt:empty{display:none}
+.fabs:not(.closed) .fabtog .cnt{display:none}
+#b3dRow{display:flex}
+.layers.sat #planoRow,.layers.sat #b3dRow{display:none}
+/* etiqueta de parada (callout) */
+.maplibregl-popup.callout{z-index:8}
+#map .pin.called .tag{opacity:0}
+.maplibregl-popup.callout .maplibregl-popup-content{padding:7px 7px 7px 8px;border-radius:14px;box-shadow:0 6px 22px rgba(25,22,74,.28);display:flex;align-items:center;gap:10px;font-family:Asap,sans-serif}
+.callout .cn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.callout .cn.r{background:var(--red)} .callout .cn.v{background:var(--teal)}
+.callout .ct{min-width:0}
+.callout .ct small{display:block;color:var(--red);font-size:11px;font-weight:700;letter-spacing:.04em}
+.callout .ct b{display:block;color:var(--navy);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.callout .plus{width:36px;height:36px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
+.callout .plus svg{width:18px;height:18px}
+/* viaje en el tiempo */
+.hist{position:absolute;left:10px;right:10px;bottom:calc(10px + var(--safe-b));z-index:12;background:#fff;border-radius:22px;padding:12px 12px 14px;box-shadow:0 -6px 30px rgba(25,22,74,.2);display:none}
+#map.histon .hist{display:block;animation:rise .22s var(--ease-out)}
+#map.histon .tray{display:none}
+@media (min-width:900px){.hist{left:50%;right:auto;width:540px;transform:translateX(-50%)}}
+.hhead{display:flex;align-items:center;gap:10px;padding:0 4px 6px}
+.hhead .cond{font-size:11px;color:var(--teal)}
+.hstep{font-size:12px;color:var(--grey);font-variant-numeric:tabular-nums}
+.hclose{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--paper);color:var(--navy);display:grid;place-items:center}
+.hclose svg{width:16px;height:16px}
+.hrow{display:flex;align-items:center;gap:8px}
+.hbtn{width:46px;height:46px;flex:none;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;transition:transform .12s,opacity .2s}
+.hbtn:active{transform:scale(.94)}
+.hbtn[disabled]{opacity:.25;pointer-events:none}
+.hbtn svg{width:22px;height:22px}
+.htx{flex:1;min-width:0;text-align:center}
+.hy{font-size:34px;font-weight:700;color:var(--red);line-height:1;font-variant-numeric:tabular-nums}
+.hn{font-size:16px;font-weight:600;color:var(--navy);margin-top:4px;text-decoration:underline;text-decoration-color:rgba(192,39,45,.45);text-underline-offset:3px}
+.htx p{margin:4px 0 0;font-size:13px;line-height:1.4;color:#4A4870;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hbar{height:3px;border-radius:2px;background:#ECECF2;margin:12px 6px 0;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s var(--ease-out)}
+/* menú del recorrido al final de la ficha */
+.routebox{margin-top:28px;padding-top:18px;border-top:1px solid #ECECF2}
+.routebox .h3{margin:0 0 10px}
+.routebox .stops{flex-wrap:wrap;overflow:visible;padding:0}
+.sc.here{box-shadow:inset 0 0 0 2px var(--navy)}
+/* nombres con mini bio */
+.gl{color:var(--navy);font-weight:600;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--red);text-underline-offset:3px;text-decoration-thickness:2px;display:inline;font-size:inherit;line-height:inherit;padding:0}
+.gpop{position:fixed;inset:0;z-index:60;background:rgba(14,12,44,.35);display:none;align-items:flex-end;justify-content:center;padding:16px 12px calc(16px + var(--safe-b))}
+.gpop.on{display:flex}
+.gcard{position:relative;background:#fff;border-radius:18px;padding:18px 18px 16px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(14,12,44,.35);animation:rise .2s var(--ease-out)}
+.gcard .cond{font-size:11px;color:var(--teal)}
+.gcard h4{margin:4px 40px 8px 0;font-size:20px;color:var(--navy);font-weight:600}
+.gcard p{margin:0;font-size:15px;line-height:1.55;color:#3A3862}
+.gx{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:var(--paper);color:var(--navy);display:grid;place-items:center}
+.gx svg{width:16px;height:16px}
+@media (min-width:900px){.gpop{align-items:center}}
+/* botones de íconos (cerrar) */
+.ibtn{width:42px;height:42px;flex:none;border-radius:50%;background:rgba(0,0,0,.35);display:grid;place-items:center}
+.ibtn svg{width:22px;height:22px}
+#ar .bar{z-index:3}
+.arback{position:absolute;left:50%;bottom:calc(78px + var(--safe-b));transform:translateX(-50%);z-index:3;background:#fff;color:var(--navy);border-radius:999px;padding:12px 20px;font-weight:600;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.arl .ex{display:none;align-items:center;gap:10px}
+.arl.open .ex{display:flex}
+.arl .ex em{font-style:normal;font-size:12px;color:var(--sky)}
+.arl .ex span{width:30px;height:30px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:20px;line-height:1}
+
 /* modo Leyendas (noche) */
 body.night .pin .dot{background:#1D1A52;color:#fff;border-color:var(--sky)}
 body.night .pin.inroute .dot{background:var(--red);border-color:#fff}
@@ -413,23 +482,31 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
     <div class="arrow" id="navArrow"><img class="crest" src="assets/logo-white.png" alt=""></div>
     <div class="tx"><div class="main" id="navMain">Vestigia</div><div class="sub" id="navSub"></div></div>
   </div>
-  <div class="fabs">
+  <div class="fabs" id="fabs">
+    <button class="fab fabtog" id="btnTools" title="Herramientas" aria-label="Herramientas" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path class="i-open" d="M6 9l6 6 6-6"/><circle class="i-dots" cx="12" cy="5" r="1.6" fill="currentColor"/><circle class="i-dots" cx="12" cy="12" r="1.6" fill="currentColor"/><circle class="i-dots" cx="12" cy="19" r="1.6" fill="currentColor"/></svg><span class="cnt" id="passCnt2"></span></button>
+    <div class="fabgroup" id="fabgroup">
     <button class="fab" id="btnLayers" title="Capas" aria-label="Capas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
     <button class="fab" id="btnPass" title="Pasaporte" aria-label="Pasaporte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg><span class="cnt" id="passCnt">0</span></button>
     <button class="fab" id="btnAR" title="Mirar con la cámara" aria-label="Cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     <button class="fab" id="btnTime" title="Viajar en el tiempo" aria-label="Viajar en el tiempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></button>
+    </div>
   </div>
   <div class="layers" id="layersPop">
     <div class="opts">
       <button class="opt" data-base="mapa"><i style="background:linear-gradient(135deg,#F2EFE9 40%,#CFE3C8 40% 60%,#AFD2F0 60%)"></i>Mapa</button>
       <button class="opt" data-base="satelite"><i style="background:linear-gradient(135deg,#3D5A3A,#6E8B5B 45%,#8C8A7A)"></i>Satélite</button>
-      <button class="opt" data-base="hibrido"><i style="background:linear-gradient(135deg,#3D5A3A,#6E8B5B 45%,#8C8A7A);box-shadow:inset 0 0 0 2px rgba(0,0,0,0)"><b style="display:block;margin:14px 8px 0;height:3px;background:#F6E27A;border-radius:2px"></b></i>Híbrido</button>
     </div>
-    <label><input type="checkbox" id="planoChk" checked> Plano del colegio</label>
+    <label id="planoRow"><input type="checkbox" id="planoChk" checked> Plano del colegio</label>
+    <label id="b3dRow"><input type="checkbox" id="b3dChk" checked> Edificios en 3D</label>
   </div>
-  <div class="timebar" id="timebar">
-    <div class="yr" id="yrLbl">2026</div>
-    <div style="flex:1"><input type="range" id="yr" min="1898" max="2026" value="2026" step="1"><small id="yrTxt">El campus hoy</small></div>
+  <div class="hist" id="hist" aria-live="polite">
+    <div class="hhead"><span class="cond">Viaje en el tiempo</span><span class="hstep" id="histStep"></span><button class="hclose" id="histClose" aria-label="Salir del viaje en el tiempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="hrow">
+      <button class="hbtn" id="histPrev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div class="htx"><div class="hy" id="histYr"></div><button class="hn" id="histName"></button><p id="histTxt"></p></div>
+      <button class="hbtn" id="histNext" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="hbar"><i id="histBar"></i></div>
   </div>
   <div class="tray">
     <div class="trayrow">
@@ -472,10 +549,12 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 <div id="ar">
   <video id="arVideo" playsinline muted autoplay></video>
   <div class="lbls" id="arLbls"></div>
+  <button class="arback" id="arBack">Volver al mapa</button>
   <div class="bar"><span class="cond" style="font-size:12px">Mirá alrededor</span><button class="ibtn" id="arClose" aria-label="Cerrar cámara"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="hint" id="arHint">Apuntá el teléfono hacia los edificios: las paradas aparecen en su dirección real.</div>
 </div>
 
+<div class="gpop" id="gpop" role="dialog"><div class="gcard"><button class="gx" id="gx" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="cond" id="gkind"></span><h4 id="gname"></h4><p id="gtxt"></p></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
 <script>
@@ -769,15 +848,17 @@ const NODES = {
   e1:[900,515], e2:[1168,515], e3:[1300,522], e4:[1450,512], e5:[1700,505], e6:[1830,480], e7:[1790,230],
   s1:[1168,700], s2:[1168,850], s3:[1235,600],
   c1:[1150,420], c2:[1195,285], c3:[1300,255], c4:[1440,290], c5:[1450,380], c6:[1350,420],
-  d1:[1620,640], d2:[1650,700]
+  d1:[1620,640], d2:[1650,700],
+  b14:[668,362]
 };
-const EDGES = "gm-v1 v1-v2 v2-w1 w1-w2 w2-w3 w1-p1 p1-p2 p2-p3 p3-v2 v2-e1 e1-e2 e2-e3 e3-e4 e4-e5 e5-e6 e6-e7 e2-s1 s1-s2 e2-s3 s3-s1 e2-c1 c1-c2 c2-c3 c3-c4 c4-c5 c5-c6 c6-c1 c6-e3 c5-e4 e4-d1 d1-d2 e5-d1"
+const EDGES = "gm-v1 v1-v2 v2-w1 w1-w2 w2-w3 w1-p1 p1-p2 p2-p3 p3-v2 v2-e1 e1-e2 e2-e3 e3-e4 e4-e5 e5-e6 e6-e7 e2-s1 s1-s2 e2-s3 s3-s1 e2-c1 c1-c2 c2-c3 c3-c4 c4-c5 c5-c6 c6-c1 c6-e3 c5-e4 e4-d1 d1-d2 e5-d1 v1-b14"
   .split(" ").map(s => s.split("-"));
 const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
 const ADJ = {}; for (const k in NODES) ADJ[k] = [];
 for (const [a,b] of EDGES){ const d = dist(NODES[a],NODES[b]); ADJ[a].push([b,d]); ADJ[b].push([a,d]); }
 function nearestNode(p){ let best=null, bd=1e9; for (const k in NODES){ const d = dist(p,NODES[k]); if (d<bd){bd=d;best=k;} } return best; }
 STOPS.forEach(s => s.node = nearestNode([s.x,s.y]));
+STOPS.find(s => s.id === "boarding").node = "b14"; // se entra desde la avenida interna, no por el portón
 function shortest(from, to){
   const D = {}, P = {}, Q = new Set(Object.keys(NODES));
   for (const k of Q) D[k] = Infinity; D[from] = 0;
@@ -948,10 +1029,14 @@ function routeBounds(){
   if (myLL) b.extend(myLL);
   return b;
 }
+let toolsT = null;
+function setTools(open){ $("#fabs").classList.toggle("closed", !open); $("#btnTools").setAttribute("aria-expanded", String(open)); }
+function introTools(){ setTools(true); clearTimeout(toolsT); toolsT = setTimeout(() => setTools(false), 2600); }
 function initMap(){
   if (!S.route.length) S.route = buildRoute().map(s => s.id);
   document.body.classList.toggle("night", nightMode());
   const want = nightMode() ? "noche" : "mapa";
+  introTools();
   if (map){ setStyleKey(want); map.resize(); refresh(); start(); overview(false); return; }
   styleKey = want;
   map = new maplibregl.Map({
@@ -1004,24 +1089,47 @@ function paintAcc(){
 function setStyleKey(k){ if (!map || k === styleKey) return; styleKey = k; map.setStyle(STYLES[k], {diff:false}); paintAttr(); }
 // Mapa: calles + plano. Satélite: foto sola. Híbrido: foto + nombres de calles. El plano arranca prendido solo en Mapa.
 function setBase(k){ baseKey = k; satOn = k !== "mapa"; $("#planoChk").checked = k === "mapa"; applyBase(); paintAttr(); paintLayersPop(); }
+let showAll = false; // la ruta completa solo se dibuja al tocar "ver todo"
 function applyBase(){
   if (!map || !map.getLayer("sat")) return;
   map.setLayoutProperty("sat", "visibility", satOn ? "visible" : "none");
   baseSymbols.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", baseKey === "satelite" ? "none" : "visible"));
-  map.setLayoutProperty("plano", "visibility", $("#planoChk").checked ? "visible" : "none");
-  map.setPaintProperty("plano", "raster-opacity", satOn ? 0.75 : 0.92);
+  map.setLayoutProperty("plano", "visibility", !satOn && $("#planoChk").checked ? "visible" : "none");
+  if (map.getLayer("b3d")) map.setLayoutProperty("b3d", "visibility", !satOn && $("#b3dChk").checked ? "visible" : "none");
 }
 function paintAttr(){ $("#attr").textContent = satOn ? ATTR.satelite : ATTR[styleKey]; }
-function paintLayersPop(){ $$(".layers .opt").forEach(o => o.classList.toggle("on", o.dataset.base === baseKey)); }
+function paintLayersPop(){ $$(".layers .opt").forEach(o => o.classList.toggle("on", o.dataset.base === baseKey)); $("#layersPop").classList.toggle("sat", satOn); }
 function buildMarkers(){
   STOPS.forEach(s => {
     const el = document.createElement("button"); el.className = "pin"; el.dataset.id = s.id;
     el.innerHTML = `<span class="dot"></span><span class="tag">${esc(s.name)}</span>`;
-    el.addEventListener("click", e => { e.stopPropagation(); openStop(s.id); });
+    el.addEventListener("click", e => { e.stopPropagation(); showCallout(s.id); });
     markers[s.id] = new maplibregl.Marker({element:el, anchor:"center"}).setLngLat([s.lon, s.lat]).addTo(map);
   });
   meEl = document.createElement("div"); meEl.className = "me"; meEl.innerHTML = '<div class="cone"></div><div class="core"></div>';
   meMarker = new maplibregl.Marker({element:meEl, anchor:"center", rotationAlignment:"map", pitchAlignment:"map"});
+}
+let callout = null;
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+function pinLabel(s){ const i = S.route.indexOf(s.id); return i >= 0 ? String(i + 1) : s.n; }
+function showCallout(id){
+  const s = BY_ID[id]; if (!s || !map) return; hideCallout();
+  const i = S.route.indexOf(id), cls = S.visited.includes(id) ? "v" : i >= 0 ? "r" : "";
+  const el = document.createElement("div"); el.className = "cwrap";
+  el.innerHTML = `<span class="cn ${cls}">${esc(pinLabel(s))}</span><span class="ct"><small>${esc(String(s.year))}</small><b>${esc(s.name)}</b></span><button class="plus" aria-label="Abrir la ficha de ${esc(s.name)}">${PLUS}</button>`;
+  el.style.cssText = "display:contents";
+  el.querySelector(".plus").addEventListener("click", e => { e.stopPropagation(); hideCallout(); openStop(id); });
+  el.querySelector(".ct").addEventListener("click", e => { e.stopPropagation(); hideCallout(); openStop(id); });
+  callout = new maplibregl.Popup({closeButton:false, closeOnClick:true, offset:26, anchor:"bottom", className:"callout", maxWidth:"300px"})
+    .setLngLat([s.lon, s.lat]).setDOMContent(el).addTo(map);
+  const pe = markers[id] && markers[id].getElement(); if (pe) pe.classList.add("called");
+  callout.on("close", () => { if (pe) pe.classList.remove("called"); });
+}
+function hideCallout(){ if (callout){ callout.remove(); callout = null; } }
+function focusStop(id, zoom){
+  const s = BY_ID[id]; if (!s) return; setFollow(false);
+  map.easeTo({center:[s.lon, s.lat], zoom:zoom || Math.max(map.getZoom(), 17.8), pitch:Math.min(map.getPitch(), 35), padding:padNav(), duration:650});
+  showCallout(id);
 }
 function refresh(){ if (!mapReady) return; drawPins(); drawRoute(); drawTray(); updateNav(); }
 function nextStop(){ return S.route.map(id => BY_ID[id]).find(s => !S.visited.includes(s.id)); }
@@ -1043,7 +1151,7 @@ function drawRoute(){
     const l = leg(route[i-1], route[i]);
     (S.visited.includes(route[i].id) && S.visited.includes(route[i-1].id) ? done : all).push(line(l.pts));
   }
-  map.getSource("rAll").setData(FC(all)); map.getSource("rDone").setData(FC(done));
+  map.getSource("rAll").setData(FC(showAll ? all : [])); map.getSource("rDone").setData(FC(done));
 }
 function drawTray(){
   const route = S.route.map(id => BY_ID[id]); const nx = nextStop();
@@ -1053,9 +1161,9 @@ function drawTray(){
     $("#nextName").textContent = nx.name; $("#btnInfo").style.display = "";
   } else {
     $("#nextLbl").textContent = "Recorrido completo"; $("#nextName").textContent = "Abrí tu pasaporte"; $("#nextEta").textContent = "";
-    $("#btnInfo").style.display = "none"; $("#btnNext").textContent = "Pasaporte";
+    $("#btnInfo").style.display = "none"; setNext("Pasaporte");
   }
-  $("#passCnt").textContent = S.visited.length;
+  $("#passCnt").textContent = S.visited.length; $("#passCnt2").textContent = S.visited.length || "";
   const sc = $("#stopList .sc.next"); if (sc) sc.scrollIntoView({inline:"start", block:"nearest", behavior:"smooth"});
 }
 
@@ -1067,7 +1175,7 @@ function overview(anim){
 function setFollow(on){ follow = on; $("#btnRecenter").classList.toggle("on", !on && !!myLL); }
 function camBearing(){ return (S.mode === "campus" && heading !== null) ? heading : (navTravel ?? map.getBearing()); }
 function followCam(dur=700){
-  if (!myLL) return;
+  if (!myLL) return; map.stop();
   map.easeTo({center:myLL, zoom:18.6, pitch:40, bearing:camBearing(), padding:padNav(), duration:dur});
 }
 
@@ -1130,14 +1238,15 @@ function setBanner(icon, rot, main, sub, arrived){
   const svg = a.querySelector("svg"); if (svg) svg.style.transform = `rotate(${rot||0}deg)`;
   $("#navMain").textContent = main; $("#navSub").textContent = sub || "";
 }
+function setNext(t){ const b = $("#btnNext"); b.style.display = t ? "" : "none"; if (t) b.textContent = t; }
 function updateNav(){
-  if (!mapReady) return;
+  if (!mapReady || $("#map").classList.contains("histon")) return;
   const nx = nextStop();
   if (!nx){ map.getSource("rNext").setData(FC()); setBanner("crest", 0, "¡Recorrido completo!", "Vestigia nulla retrorsum"); return; }
   if (!myPx){
     map.getSource("rNext").setData(FC());
     setBanner("crest", 0, S.mode === "campus" ? "Buscando tu ubicación…" : "Vestigia", `${S.route.length} paradas · unos ${Math.round(tourStats(S.route.map(id=>BY_ID[id])).mins)} minutos`);
-    $("#nextEta").textContent = ""; $("#btnNext").textContent = S.mode === "campus" ? "Ir" : "Empezar"; return;
+    $("#nextEta").textContent = ""; setNext(S.mode === "campus" ? null : "Empezar"); return;
   }
   const pts = pathFrom(myPx, nx); map.getSource("rNext").setData(FC([line(pts)]));
   const m = plen(pts) * M_PER_PX;
@@ -1145,12 +1254,14 @@ function updateNav(){
   const a = pxToGeo(...pts[0]), b = pxToGeo(...(pts[1] || pts[0])); if (pts.length > 1) navTravel = bearing(a, b);
   if (m < 18){
     setBanner("pin", 0, `Llegaste a ${nx.name}`, "Tocá acá para abrir la ficha", true);
-    $("#btnNext").textContent = "Abrir";
+    setNext("Abrir");
     if (arrivedId !== nx.id){ arrivedId = nx.id; navigator.vibrate && navigator.vibrate([30,60,30]); }
     return;
   }
-  $("#btnNext").textContent = S.mode === "remote" ? "Caminar" : (follow ? "Abrir" : "Ir");
-  if (S.mode === "campus" && follow) $("#btnNext").textContent = "Ficha";
+  // En el campus: "Ir" fija el destino y te guía; mientras te guía no hay botón (esperamos a que llegues).
+  // Desde la web: "Caminar" simula el trayecto.
+  if (S.mode === "remote") setNext("Caminar");
+  else setNext(follow ? null : "Ir");
   const mv = maneuver(pts);
   if (mv && mv.m < m - 12){
     const t = turnText(mv.ang); const rot = Math.max(-150, Math.min(150, mv.ang));
@@ -1160,6 +1271,17 @@ function updateNav(){
 $("#navb").addEventListener("click", () => { if ($("#navb").classList.contains("arrived")){ const nx = nextStop(); if (nx) openStop(nx.id); } });
 
 /* ---------- arranque según el modo ---------- */
+function checkOnCampus(){
+  // Si el permiso ya está dado, miramos en silencio si la persona está en el colegio y, si está, activamos el GPS.
+  if (!navigator.permissions || !navigator.geolocation) return;
+  navigator.permissions.query({name:"geolocation"}).then(r => {
+    if (r.state !== "granted") return;
+    navigator.geolocation.getCurrentPosition(p => {
+      const {x, y} = geoToPx(p.coords.latitude, p.coords.longitude);
+      if (S.mode === "remote" && x > -150 && x < W + 150 && y > -150 && y < H + 150){ toast("Estás en el colegio: te guiamos con tu ubicación."); retryGPS(); }
+    }, () => {}, {enableHighAccuracy:true, maximumAge:10000, timeout:12000});
+  }).catch(() => {});
+}
 function start(){
   if (S.mode === "remote"){
     const lastId = [...S.route].reverse().find(id => S.visited.includes(id));
@@ -1198,34 +1320,50 @@ $("#btnNext").addEventListener("click", () => {
   if (myPx && plen(pathFrom(myPx, nx)) * M_PER_PX < 18) return openStop(nx.id);
   if (S.mode === "remote") return walkTo(nx, () => openStop(nx.id));
   if (!myPx) return toast("Todavía no tenemos tu ubicación. Revisá que el GPS esté activado.");
-  if (follow) return openStop(nx.id);
-  setFollow(true); followCam(900); updateNav();
+  hideCallout(); showAll = false; drawRoute(); setFollow(true); followCam(450); updateNav();
+  toast(`Vamos a ${nx.name}. Seguí la línea roja: te avisamos cuando llegues.`);
 });
 $("#btnInfo").addEventListener("click", () => { const nx = nextStop(); if (nx) openStop(nx.id); });
 $("#stopList").addEventListener("click", e => {
   const b = e.target.closest(".sc"); if (!b) return; const s = BY_ID[b.dataset.id];
-  setFollow(false); map.easeTo({center:[s.lon, s.lat], zoom:18, pitch:30, duration:700});
-  setTimeout(() => openStop(s.id), 650);
+  focusStop(s.id);
 });
-$("#btnFit").addEventListener("click", () => overview(true));
-$("#btnRecenter").addEventListener("click", () => { setFollow(true); followCam(800); });
+$("#btnFit").addEventListener("click", () => { showAll = true; drawRoute(); overview(true); });
+$("#btnRecenter").addEventListener("click", () => {
+  if (!myLL) return toast(S.mode === "campus" ? "Todavía estamos buscando tu ubicación." : "Tocá Caminar para empezar.");
+  hideCallout(); showAll = false; drawRoute(); setFollow(true); followCam(250);
+});
+$("#btnTools").addEventListener("click", e => { e.stopPropagation(); clearTimeout(toolsT); setTools($("#fabs").classList.contains("closed")); });
 $("#btnLayers").addEventListener("click", e => { e.stopPropagation(); const on = $("#layersPop").classList.toggle("on"); $("#btnLayers").classList.toggle("on", on); paintLayersPop(); });
 $$(".layers .opt").forEach(o => o.addEventListener("click", () => setBase(o.dataset.base)));
 $("#planoChk").addEventListener("change", applyBase);
+$("#b3dChk").addEventListener("change", applyBase);
 document.addEventListener("click", e => { if (!e.target.closest("#layersPop,#btnLayers")){ $("#layersPop").classList.remove("on"); $("#btnLayers").classList.remove("on"); } });
 
-/* línea de tiempo del campus */
-$("#btnTime").addEventListener("click", () => {
-  const on = !$("#timebar").classList.contains("on"); $("#timebar").classList.toggle("on", on); $("#btnTime").classList.toggle("on", on);
-  if (!on){ $("#yr").value = 2026; applyYear(); }
-});
-const ERAS = [[1898,"Abre el colegio en la Quinta Rooke"],[1914,"Llega la Capilla"],[1929,"Nace el Prep (hoy Boarding)"],[1945,"Junior School y laboratorios"],[1960,"Comedor nuevo tras el Gran Incendio"],[1975,"Llegan las chicas"],[1998,"Centenario y teatro"],[2016,"Todo el Prep junto y boarding renovado"],[2026,"El campus hoy"]];
+/* viaje en el tiempo: paso a paso, del edificio más viejo al más nuevo; el mapa te lleva a cada uno */
+const HIST = STOPS.filter(x => x.id !== "entrada" || true).slice().sort((p, q) => p.year - q.year || p.mins - q.mins);
+let histI = -1;
+function firstSentence(t){ const m = String(t).match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
 function applyYear(){
-  const y = +$("#yr").value; $("#yrLbl").textContent = y;
-  $("#yrTxt").textContent = [...ERAS].reverse().find(e => y >= e[0])[1];
+  const y = histI >= 0 ? HIST[histI].year : 9999;
   STOPS.forEach(s => { const el = markers[s.id] && markers[s.id].getElement(); if (el) el.classList.toggle("future", s.year > y); });
 }
-$("#yr").addEventListener("input", applyYear);
+function histGo(i){
+  histI = Math.max(0, Math.min(HIST.length - 1, i)); const s = HIST[histI];
+  $("#histYr").textContent = s.year; $("#histName").textContent = s.name; $("#histTxt").textContent = firstSentence(s.intro);
+  $("#histStep").textContent = `${histI + 1} de ${HIST.length}`; $("#histBar").style.width = `${(histI + 1) / HIST.length * 100}%`;
+  $("#histPrev").disabled = histI === 0; $("#histNext").disabled = histI === HIST.length - 1;
+  applyYear(); setFollow(false);
+  map.easeTo({center:[s.lon, s.lat], zoom:17.6, pitch:0, bearing:-32, padding:{top:120, bottom:isMobile() ? 230 : 200, left:0, right:0}, duration:900});
+  showCallout(s.id);
+}
+function openHist(){ setTools(false); $("#map").classList.add("histon"); setBanner("crest", 0, "Viaje en el tiempo", "Del edificio más antiguo al más nuevo"); $("#btnTime").classList.add("on"); map.getSource("rNext").setData(FC()); histGo(histI < 0 ? 0 : histI); }
+function closeHist(){ $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histI = -1; applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
+$("#btnTime").addEventListener("click", () => $("#map").classList.contains("histon") ? closeHist() : openHist());
+$("#histPrev").addEventListener("click", () => histGo(histI - 1));
+$("#histNext").addEventListener("click", () => histGo(histI + 1));
+$("#histClose").addEventListener("click", closeHist);
+$("#histName").addEventListener("click", () => openStop(HIST[histI].id));
 
 /* ------------------------------- FICHA ------------------------------- */
 const lensBy = Object.fromEntries(LENSES.map(l => [l.k,l]));
@@ -1241,7 +1379,7 @@ function stampSVG(s, idx){
 }
 function openStop(id){
   const s = BY_ID[id]; if (!s) return;
-  const near = S.mode !== "campus" || (myPx && dist(myPx, [s.x, s.y]) * M_PER_PX < 40);
+  const near = !!(myPx && dist(myPx, [s.x, s.y]) * M_PER_PX < 40);
   const first = !S.visited.includes(id) && S.route.includes(id) && near;
   const pending = !S.visited.includes(id) && S.route.includes(id) && !near;
   const slides = [`<figure class="slide mapcrop" style="background-image:url(assets/mapa-quilmes.jpg);background-size:${W*1.3}px ${H*1.3}px;background-position:calc(50% - ${(s.x*1.3).toFixed(0)}px + 0px) 0" data-x="${s.x}" data-y="${s.y}"><figcaption>Ubicación en el campus${/^\d/.test(s.n) ? ` · #${s.n}` : ""}</figcaption></figure>`]
@@ -1267,6 +1405,7 @@ function openStop(id){
       ${s.legend && !S.lenses.includes("ley") ? legendHTML(s) : ""}
       ${s.cta ? `<div class="cta-card"><p>¿Querés conocer el colegio en persona?</p><a href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener">Admisiones</a></div>` : ""}
       ${S.route.includes(id) ? `<div class="stampbox"><div class="stamp ${first?'thud':''}" style="transform:rotate(-8deg);${pending?'opacity:.25':''}">${stampSVG(s)}</div><p>${first ? "¡Sellaste esta parada en tu pasaporte!" : pending ? "El sello se estampa cuando llegás a esta parada." : "Parada sellada en tu pasaporte."}<br><span style="color:var(--navy);font-weight:600">${S.visited.length + (first?1:0)} de ${S.route.length}</span></p></div>` : ""}
+      ${routeBoxHTML(id)}
       <div class="credit-s">Fuente: D. Pringle, The History of St George’s College, Argentina (2023).</div>
     </div>`;
   // ubicar el recorte del mapa centrado en la parada
@@ -1278,11 +1417,18 @@ function openStop(id){
   tr.addEventListener("scroll", () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); dots.forEach((d,j) => d.classList.toggle("on", i===j)); }, {passive:true});
   const mb = $("#moreBtn"); if (mb) mb.addEventListener("click", () => { const on = $("#more").classList.toggle("on"); mb.classList.toggle("on", on); mb.firstChild.textContent = on ? "Ver menos " : "Ver más "; });
   $$("#sheetScroll .acc button").forEach(b => b.addEventListener("click", () => b.parentElement.classList.toggle("on")));
+  linkGloss($("#sheetScroll .sbody"));
+  $$("#sheetScroll .routebox .sc").forEach(b => b.addEventListener("click", () => { closeSheet(); setTimeout(() => focusStop(b.dataset.id), 260); }));
   $("#sheetScroll").scrollTop = 0;
   $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
   requestAnimationFrame(() => $$(".slide.mapcrop").forEach(f => { const k=1.3; f.style.backgroundPosition = `${(f.clientWidth/2 - s.x*k).toFixed(0)}px ${(f.clientHeight/2 - s.y*k).toFixed(0)}px`; }));
   if (first){ S.visited.push(id); save(); sendLead(); }
-  if (S.mode === "remote") setMe(s.x, s.y);
+}
+function routeBoxHTML(id){
+  if (!S.route.length) return "";
+  const nx = nextStop();
+  return `<div class="routebox"><div class="h3 cond">Tu recorrido · ${S.visited.length} de ${S.route.length}</div><div class="stops">${S.route.map((rid, i) => { const r = BY_ID[rid];
+    return `<button class="sc ${S.visited.includes(rid) ? "visited" : ""} ${nx && nx.id === rid ? "next" : ""} ${rid === id ? "here" : ""}" data-id="${rid}"><i>${i + 1}</i>${esc(r.name)}</button>`; }).join("")}</div></div>`;
 }
 function legendHTML(s){ return `<div class="legend"><span class="cond">Leyendas</span><h4>${esc(s.legend[0])}</h4><p>${esc(s.legend[1])}</p></div>`; }
 function closeSheet(){
@@ -1300,6 +1446,45 @@ addEventListener("keydown", e => { if (e.key === "Escape"){ if ($("#sheet").clas
   sh.addEventListener("touchmove", e => { if (y0 === null) return; const dy = e.touches[0].clientY - y0; if (dy > 0){ sh.style.transition = "none"; sh.style.transform = `translateY(${dy}px)`; } }, {passive:true});
   sh.addEventListener("touchend", e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; sh.style.transition = ""; sh.style.transform = ""; y0 = null; if (dy > 110) closeSheet(); });
 })();
+
+/* --------------- NOMBRES CON MINI BIO (fuente: Pringle 2023) --------------- */
+const GLOSS = {
+  stevenson:{k:"Fundador", n:"Canon Stevenson", re:/Canon Stevenson|Stevenson/, t:"Llegó a Quilmes en 1895 como capellán de All Saints y fundó el colegio en 1898. Fue rector hasta 1935: lo recibió con 6 alumnos y lo dejó con 220. Hacía de todo: rector, profesor, tesorero y capellán. En Buenos Aires lo llamaban “el príncipe de los mendigos” por cómo conseguía donaciones. Nunca aprendió bien castellano: una vez pidió un taxi “para las doce” y llegaron doce taxis."},
+  haxell:{k:"Benefactor", n:"William Haxell", re:/William Haxell|Haxell/, t:"Tesorero del colegio. Financió compras de tierra y los edificios de 1928 (hoy College Maths) y 1929 (hoy Boarding House). Una House del Prep lleva su nombre desde 1928, y los vitrales de la Epifanía, en la pared norte de la capilla, están dedicados a su memoria."},
+  tschiffely:{k:"Profesor y aventurero", n:"Aimé Tschiffely", re:/Aimé Tschiffely|Tschiffely/, t:"Profesor de gimnasia y box desde 1917. En 1925 cabalgó de Buenos Aires a Nueva York con los caballos criollos Gato y Mancha: 21.500 km en tres años. Lo recibieron con un desfile en Nueva York, y por él el 20 de septiembre es el Día Nacional del Caballo."},
+  heriz:{k:"Headmaster", n:"Heriz-Smith", re:/Heriz-Smith/, t:"Headmaster en los años 30. En 1936 creó el Founders’ Day tal como se celebra hoy, con deporte y servicio en la capilla. Ese mismo año, durante un brote de polio, convenció a los padres de no retirar a los chicos y sostuvo el colegio."},
+  chambers:{k:"Arquitectos", n:"Chambers & Thomas", re:/Chambers (&|y) Thomas/, t:"El estudio que diseñó el Pavilion (1911), la Capilla (1914) y las primeras aulas del College (1919)."},
+  follett:{k:"Arquitectos", n:"Los Follett", re:/Follett/, t:"Tres generaciones de arquitectos del colegio: Sidney Follett proyectó el Prep de 1929 (hoy Boarding); Richard Follett, la biblioteca de 1979 y la casa de chicas de 1988; y Nick Follett trabaja hoy con el colegio."},
+  rooke:{k:"Lugar", n:"La Quinta Rooke", re:/Quinta Rooke/, t:"La más grande de las seis compras de tierra del colegio. En 1898 las clases arrancaron en su casa de una planta, en el medio del predio, que tenía cocina, dos comedores y sala de billar. Por eso la entrada original era por la parte baja de Guido."},
+  gwozdz:{k:"Médico del colegio", n:"Dr Luciano Gwozdz", re:/Luciano Gwozdz|Gwozdz/, t:"Médico del colegio de 1962 a 2010, con diez Headmasters. Nació en Polonia; de chico se escondió dos años con su madre en un altillo para evitar la deportación a Siberia. Fue alumno, padre y abuelo de alumnos. Suya es la frase: “The school is like a factory that produces good people”."},
+  founders:{k:"Tradición", n:"Founders’ Day", re:/Founders[’']? Day/, t:"El día de los fundadores, cada 3 de octubre desde 1936: deporte y servicio en la capilla. Desde 1938 se lleva una ofrenda floral a la tumba del Canon Stevenson en el cementerio de Quilmes; hoy la llevan los líderes estudiantiles."},
+  fundadores:{k:"Historia", n:"Los 19 fundadores", re:/19 fundadores|fundadores/, t:"Diecinueve vecinos pusieron 15 libras cada uno para abrir el colegio. Faltando poco para septiembre de 1898 había solo 6 inscriptos de los 20 necesarios, y decidieron abrir igual. Sus nombres están en una placa de la pared sur de la capilla."},
+  farran:{k:"Fundador", n:"Richard Farran", re:/Richard Farran|Farran/, t:"Hombre de negocios y estanciero, tesorero y secretario del primer Board (1898-1904), en los años más difíciles. Una de las cuatro Houses del College lleva su nombre."},
+  lockwood:{k:"Fundador", n:"Charles Lockwood", re:/Lockwood/, t:"Uno de los 19 fundadores y el más longevo: murió en 1952, a los 96 años. Una de las cuatro Houses del College lleva su nombre."},
+  cutts:{k:"Fundador", n:"Charles Cutts", re:/Cutts/, t:"Uno de los 19 fundadores, gerente del British Bank. Una de las cuatro Houses del College lleva su nombre."},
+  lema:{k:"Lema", n:"Vestigia Nulla Retrorsum", re:/Vestigia [Nn]ulla [Rr]etrorsum/, t:"El lema del colegio, en latín: “ningún paso atrás”. Siempre para adelante."}
+};
+function linkGloss(root){
+  if (!root) return; const used = new Set();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest("button,a,.gl,h2,.kick,.credit-s,.routebox,.stampbox,cite") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes){
+    for (const [key, g] of Object.entries(GLOSS)){
+      if (used.has(key)) continue;
+      const m = node.nodeValue.match(g.re); if (!m) continue;
+      used.add(key);
+      const after = node.splitText(m.index); after.nodeValue = after.nodeValue.slice(m[0].length);
+      const b = document.createElement("button"); b.className = "gl"; b.dataset.g = key; b.textContent = m[0];
+      node.parentNode.insertBefore(b, after);
+      break; // un término por nodo; el resto del texto queda en "after" y no se vuelve a recorrer
+    }
+  }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".gl"); if (!b) return; const g = GLOSS[b.dataset.g];
+  $("#gkind").textContent = g.k; $("#gname").textContent = g.n; $("#gtxt").textContent = g.t; $("#gpop").classList.add("on");
+});
+$("#gpop").addEventListener("click", e => { if (e.target.id === "gpop" || e.target.closest("#gx")) $("#gpop").classList.remove("on"); });
 
 /* ----------------------------- PASAPORTE ----------------------------- */
 function openPassport(){
@@ -1390,13 +1575,17 @@ $("#btnAR").addEventListener("click", async () => {
 async function openAR(){
   try{
     const st = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}, audio:false});
-    $("#arVideo").srcObject = st; $("#ar").classList.add("on");
+    $("#arVideo").srcObject = st; $("#ar").classList.add("on"); arOpen = null; history.pushState({ar:1}, "");
     if (!myGeo) startGPS();
     paintAR();
   }catch(e){ toast("No pudimos abrir la cámara."); }
 }
-function closeAR(){ const v = $("#arVideo"); (v.srcObject ? v.srcObject.getTracks() : []).forEach(t => t.stop()); v.srcObject = null; $("#ar").classList.remove("on"); }
-$("#arClose").addEventListener("click", closeAR);
+function closeAR(fromHistory){
+  const v = $("#arVideo"); (v.srcObject ? v.srcObject.getTracks() : []).forEach(t => t.stop()); v.srcObject = null;
+  const was = $("#ar").classList.contains("on"); $("#ar").classList.remove("on");
+  if (was && fromHistory !== true && history.state && history.state.ar) history.back();
+}
+$("#arClose").addEventListener("click", () => closeAR());
 function paintAR(){
   const box = $("#arLbls"); const w = box.clientWidth, h = box.clientHeight;
   if (!myGeo || heading === null){ $("#arHint").textContent = !myGeo ? "Buscando tu ubicación…" : "Mové el teléfono en forma de 8 para calibrar la brújula."; box.innerHTML = ""; return; }
@@ -1408,14 +1597,22 @@ function paintAR(){
   box.innerHTML = items.map((o,i) => {
     const x = w/2 + (o.rel / (FOV/2)) * (w/2); const y = h*0.42 - Math.min(140, 9000/(o.d+40)) + (i%3)*26;
     const n = S.route.indexOf(o.s.id);
-    return `<button class="arl" data-id="${o.s.id}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;opacity:${Math.max(.55, 1 - o.d/600)}"><i>${n||"G"}</i><span><b>${esc(o.s.name)}</b><small>${Math.round(o.d)} m</small></span></button>`;
+    return `<button class="arl ${arOpen === o.s.id ? "open" : ""}" data-id="${o.s.id}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;opacity:${arOpen === o.s.id ? 1 : Math.max(.55, 1 - o.d/600)}"><i>${n >= 0 ? n + 1 : esc(o.s.n)}</i><span><b>${esc(o.s.name)}</b><small>${Math.round(o.d)} m</small></span><span class="ex"><em>${esc(String(o.s.year))}</em><span class="arplus">+</span></span></button>`;
   }).join("");
 }
-$("#arLbls").addEventListener("click", e => { const b = e.target.closest(".arl"); if (b){ closeAR(); openStop(b.dataset.id); } });
+let arOpen = null;
+$("#arLbls").addEventListener("click", e => {
+  const b = e.target.closest(".arl"); if (!b) return;
+  if (e.target.closest(".arplus") && arOpen === b.dataset.id){ closeAR(); openStop(b.dataset.id); return; }
+  arOpen = arOpen === b.dataset.id ? null : b.dataset.id; paintAR();
+});
+$("#arBack").addEventListener("click", closeAR);
+addEventListener("popstate", () => { if ($("#ar").classList.contains("on")) closeAR(true); });
 
 /* ------------------------------ ARRANQUE ----------------------------- */
 if (S.prefMode === "campus" && S.mode === "remote"){ S.mode = "campus"; save(); }
 if (S.lead && S.route.length && S.mode) go("map");
+if (S.mode === "remote") checkOnCampus();
 </script>
 </body>
 </html>
