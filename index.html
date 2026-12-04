@@ -157,9 +157,9 @@ input,select{font:inherit;font-size:16px}
 .fab svg{width:22px;height:22px}
 .fab.on{background:var(--navy);color:#fff}
 .fab .cnt{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
-.layers{position:absolute;right:64px;top:calc(98px + var(--safe-t));z-index:11;background:#fff;border-radius:16px;padding:12px;box-shadow:0 8px 28px rgba(25,22,74,.25);display:none;width:220px}
+.layers{position:absolute;right:64px;top:calc(98px + var(--safe-t));z-index:11;background:#fff;border-radius:16px;padding:12px;box-shadow:0 8px 28px rgba(25,22,74,.25);display:none;width:270px}
 .layers.on{display:block;animation:rise .2s var(--ease-out)}
-.layers .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.layers .opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
 .layers .opt{border-radius:12px;padding:8px;text-align:center;font-size:12px;font-weight:600;color:var(--navy);box-shadow:inset 0 0 0 1.5px #E2E3EC}
 .layers .opt i{display:block;height:46px;border-radius:8px;margin-bottom:6px;background-size:cover;background-position:center}
 .layers .opt.on{box-shadow:inset 0 0 0 2px var(--red)}
@@ -423,6 +423,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
     <div class="opts">
       <button class="opt" data-base="mapa"><i style="background:linear-gradient(135deg,#F2EFE9 40%,#CFE3C8 40% 60%,#AFD2F0 60%)"></i>Mapa</button>
       <button class="opt" data-base="satelite"><i style="background:linear-gradient(135deg,#3D5A3A,#6E8B5B 45%,#8C8A7A)"></i>Satélite</button>
+      <button class="opt" data-base="hibrido"><i style="background:linear-gradient(135deg,#3D5A3A,#6E8B5B 45%,#8C8A7A);box-shadow:inset 0 0 0 2px rgba(0,0,0,0)"><b style="display:block;margin:14px 8px 0;height:3px;background:#F6E27A;border-radius:2px"></b></i>Híbrido</button>
     </div>
     <label><input type="checkbox" id="planoChk" checked> Plano del colegio</label>
   </div>
@@ -931,7 +932,7 @@ const ll = p => { const g = pxToGeo(p[0], p[1]); return [g.lon, g.lat]; };
 const STYLES = { mapa:"https://tiles.openfreemap.org/styles/liberty", noche:"https://tiles.openfreemap.org/styles/dark" };
 const SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const ATTR = { mapa:"© OpenFreeMap · © OpenMapTiles · © OpenStreetMap", noche:"© OpenFreeMap · © OpenMapTiles · © OpenStreetMap", satelite:"Imágenes © Esri, Maxar · © OpenStreetMap" };
-let styleKey = "mapa", satOn = false;
+let styleKey = "mapa", satOn = false, baseKey = "mapa", baseSymbols = [];
 let map = null, mapReady = false, walking = false, follow = false, base = "mapa", reordered = false;
 let myPx = null, myLL = null, navTravel = null, arrivedId = null, markers = {}, meMarker = null, meEl = null;
 const nightMode = () => S.lenses.length === 1 && S.lenses[0] === "ley";
@@ -969,13 +970,15 @@ function initMap(){
 }
 function addCustom(){
   const C = [ll([0,0]), ll([W,0]), ll([W,H]), ll([0,H])];
-  const firstSymbol = (map.getStyle().layers.find(l => l.type === "symbol") || {}).id;
+  baseSymbols = map.getStyle().layers.filter(l => l.type === "symbol").map(l => l.id);
+  const firstSymbol = baseSymbols[0];
   const lineLayer = (id, src, color, w0, w1, extra={}) => ({id, type:"line", source:src, layout:{"line-cap":"round","line-join":"round"},
     paint:Object.assign({"line-color":color, "line-width":["interpolate",["exponential",1.6],["zoom"],15,w0,20,w1]}, extra)});
   map.addSource("sat", {type:"raster", tiles:[SAT], tileSize:256, maxzoom:19});
   map.addLayer({id:"sat", type:"raster", source:"sat", layout:{visibility:satOn ? "visible" : "none"}}, firstSymbol);
   map.addSource("plano", {type:"image", url:"assets/plano-quilmes.png", coordinates:C});
-  map.addLayer({id:"plano", type:"raster", source:"plano", layout:{visibility:$("#planoChk").checked ? "visible" : "none"}, paint:{"raster-opacity":0.9, "raster-fade-duration":0}});
+  map.addLayer({id:"plano", type:"raster", source:"plano", layout:{visibility:$("#planoChk").checked ? "visible" : "none"}, paint:{"raster-opacity":0.92, "raster-fade-duration":0, "raster-resampling":"linear"}});
+  applyBase();
   ["rAll","rDone","rNext"].forEach(k => map.addSource(k, {type:"geojson", data:FC()}));
   map.addLayer(lineLayer("rAllCase","rAll","#ffffff",4,14,{"line-opacity":.8}));
   map.addLayer(lineLayer("rAll","rAll","#19164A",2,6,{"line-dasharray":[0.5,2]}));
@@ -984,9 +987,17 @@ function addCustom(){
   map.addLayer(lineLayer("rNext","rNext","#C0272D",4,13));
 }
 function setStyleKey(k){ if (!map || k === styleKey) return; styleKey = k; map.setStyle(STYLES[k], {diff:false}); paintAttr(); }
-function setSat(on){ satOn = on; if (map && map.getLayer("sat")) map.setLayoutProperty("sat", "visibility", on ? "visible" : "none"); paintAttr(); paintLayersPop(); }
+// Mapa: calles + plano. Satélite: foto sola. Híbrido: foto + nombres de calles. El plano arranca prendido solo en Mapa.
+function setBase(k){ baseKey = k; satOn = k !== "mapa"; $("#planoChk").checked = k === "mapa"; applyBase(); paintAttr(); paintLayersPop(); }
+function applyBase(){
+  if (!map || !map.getLayer("sat")) return;
+  map.setLayoutProperty("sat", "visibility", satOn ? "visible" : "none");
+  baseSymbols.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", baseKey === "satelite" ? "none" : "visible"));
+  map.setLayoutProperty("plano", "visibility", $("#planoChk").checked ? "visible" : "none");
+  map.setPaintProperty("plano", "raster-opacity", satOn ? 0.75 : 0.92);
+}
 function paintAttr(){ $("#attr").textContent = satOn ? ATTR.satelite : ATTR[styleKey]; }
-function paintLayersPop(){ $$(".layers .opt").forEach(o => o.classList.toggle("on", (o.dataset.base === "satelite") === satOn)); }
+function paintLayersPop(){ $$(".layers .opt").forEach(o => o.classList.toggle("on", o.dataset.base === baseKey)); }
 function buildMarkers(){
   STOPS.forEach(s => {
     const el = document.createElement("button"); el.className = "pin"; el.dataset.id = s.id;
@@ -1004,7 +1015,9 @@ function drawPins(){
   STOPS.forEach(s => {
     const el = markers[s.id] && markers[s.id].getElement(); if (!el) return;
     const idx = S.route.indexOf(s.id);
-    el.className = ["pin", idx >= 0 ? "inroute" : "off", S.visited.includes(s.id) ? "visited" : "", nx && nx.id === s.id ? "next" : ""].join(" ");
+    // classList (no className): MapLibre usa sus propias clases para posicionar el marcador
+    el.classList.toggle("inroute", idx >= 0); el.classList.toggle("off", idx < 0);
+    el.classList.toggle("visited", S.visited.includes(s.id)); el.classList.toggle("next", !!(nx && nx.id === s.id));
     el.querySelector(".dot").textContent = idx >= 0 ? (idx + 1) : s.n;
   });
   applyYear();
@@ -1040,7 +1053,7 @@ function setFollow(on){ follow = on; $("#btnRecenter").classList.toggle("on", !o
 function camBearing(){ return (S.mode === "campus" && heading !== null) ? heading : (navTravel ?? map.getBearing()); }
 function followCam(dur=700){
   if (!myLL) return;
-  map.easeTo({center:myLL, zoom:18.5, pitch:55, bearing:camBearing(), padding:padNav(), duration:dur});
+  map.easeTo({center:myLL, zoom:18.6, pitch:40, bearing:camBearing(), padding:padNav(), duration:dur});
 }
 
 /* ---------- posición propia ---------- */
@@ -1149,7 +1162,7 @@ function walkTo(stop, done){
   const dur = reduce ? 1 : Math.max(2500, Math.min(9000, total * M_PER_PX * 38));
   walking = true; setFollow(true); updateNav();
   let brg = navTravel ?? map.getBearing();
-  map.easeTo({center:myLL, zoom:18.6, pitch:55, bearing:brg, padding:padNav(), duration:reduce ? 0 : 900});
+  map.easeTo({center:myLL, zoom:18.6, pitch:40, bearing:brg, padding:padNav(), duration:reduce ? 0 : 900});
   const t0 = performance.now() + (reduce ? 0 : 950); let lastNav = 0;
   (function step(now){
     const k = Math.max(0, Math.min(1, (now - t0) / dur)); const d = k * total;
@@ -1181,8 +1194,8 @@ $("#stopList").addEventListener("click", e => {
 $("#btnFit").addEventListener("click", () => overview(true));
 $("#btnRecenter").addEventListener("click", () => { setFollow(true); followCam(800); });
 $("#btnLayers").addEventListener("click", e => { e.stopPropagation(); const on = $("#layersPop").classList.toggle("on"); $("#btnLayers").classList.toggle("on", on); paintLayersPop(); });
-$$(".layers .opt").forEach(o => o.addEventListener("click", () => setSat(o.dataset.base === "satelite")));
-$("#planoChk").addEventListener("change", e => map && map.setLayoutProperty("plano", "visibility", e.target.checked ? "visible" : "none"));
+$$(".layers .opt").forEach(o => o.addEventListener("click", () => setBase(o.dataset.base)));
+$("#planoChk").addEventListener("change", applyBase);
 document.addEventListener("click", e => { if (!e.target.closest("#layersPop,#btnLayers")){ $("#layersPop").classList.remove("on"); $("#btnLayers").classList.remove("on"); } });
 
 /* línea de tiempo del campus */
@@ -1325,7 +1338,12 @@ function startGPS(){
       return goRemote(`Estás a ${km.toLocaleString("es-AR",{maximumFractionDigits:1})} km del colegio. Te mostramos el recorrido guiado.`);
     }
     const firstFix = !myPx; setMe(x, y);
-    if (!reordered && !S.visited.length){ reordered = true; reorderFrom(myPx); refresh(); }
+    if (!reordered && !S.visited.length){
+      reordered = true;
+      const g = BY_ID.entrada;
+      if (dist(myPx, [g.x, g.y]) * M_PER_PX > 60 && S.route.length > 1) S.route = S.route.filter(id => id !== "entrada");
+      reorderFrom(myPx); save(); refresh();
+    }
     if (firstFix){ setFollow(true); followCam(900); }
     updateNav();
     if (follow && !walking) map.easeTo({center:myLL, duration:600, padding:padNav()});
