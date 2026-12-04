@@ -354,6 +354,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
         <label class="field"><span>Apellido</span><input name="last" required autocomplete="family-name"></label>
       </div>
       <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" inputmode="email"></label>
+      <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <label class="field"><span>Teléfono (opcional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
       <label class="field"><span>Soy</span>
         <select name="who" required>
@@ -801,6 +802,20 @@ const KEY = "vestigia:v1";
 let S = Object.assign({lead:null, lenses:["adm"], secs:[], minutes:45, mode:null, visited:[], route:[]}, JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
+/* ------------------------- LEADS -> GOOGLE SHEET ---------------------- */
+// Web app de Apps Script que solo agrega/actualiza filas. No lee ni devuelve datos.
+const LEADS_URL = "https://script.google.com/macros/s/AKfycbyWvFgEcK8pnAWxoMJNCI7TDB0upb8UkX_PKI7f3dc4EL9KxOarxlXc6vF-sLT0rug3Jw/exec";
+function sendLead(){
+  if (!LEADS_URL || !S.lead || !S.lead.consent) return;
+  if (!S.lead.id){ S.lead.id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); save(); }
+  const L = S.lead, body = JSON.stringify({
+    id:L.id, first:L.first, last:L.last, email:L.email, phone:L.phone || "", who:L.who, consent:true,
+    lenses:S.lenses.join(","), secs:S.secs.join(","), minutes:S.minutes, mode:S.mode || "",
+    visited:S.visited.join(","), route:S.route.length, hp:L.hp || ""
+  });
+  try { fetch(LEADS_URL, {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"text/plain;charset=utf-8"}, body}); } catch(e){}
+}
+
 /* --------------------------- ARMAR RECORRIDO ------------------------- */
 function scoreOf(s){
   let sc = 0; for (const k of S.lenses) sc += s.lens[k] || 0;
@@ -861,8 +876,8 @@ F.addEventListener("change", () => $("#formNext").disabled = !formOk());
 if (S.lead){ for (const k in S.lead){ if (F[k]) { if (F[k].type === "checkbox") F[k].checked = !!S.lead[k]; else F[k].value = S.lead[k]; } } $("#formNext").disabled = !formOk(); }
 $("#formNext").addEventListener("click", () => {
   const d = Object.fromEntries(new FormData(F)); d.consent = F.consent.checked; d.at = new Date().toISOString();
-  S.lead = d; save();
-  // TODO Salesforce: enviar el lead (Web-to-Lead o Apps Script con sesión firmada) con S.lenses, S.secs y S.minutes como intereses.
+  if (S.lead && S.lead.id && S.lead.email === d.email) d.id = S.lead.id;
+  S.lead = d; save(); sendLead();
   go("lenses");
 });
 
@@ -906,7 +921,7 @@ $$(".mode").forEach(b => b.addEventListener("click", () => {
 }));
 $("#startTour").addEventListener("click", () => {
   S.route = buildRoute().map(s => s.id); S.visited = S.visited.filter(id => S.route.includes(id)); save();
-  reordered = false; arrivedId = null; go("map");
+  reordered = false; arrivedId = null; sendLead(); go("map");
 });
 
 /* ---------------------- MAPA (MapLibre, tipo Google Maps) ------------------- */
@@ -1237,7 +1252,7 @@ function openStop(id){
   $("#sheetScroll").scrollTop = 0;
   $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
   requestAnimationFrame(() => $$(".slide.mapcrop").forEach(f => { const k=1.3; f.style.backgroundPosition = `${(f.clientWidth/2 - s.x*k).toFixed(0)}px ${(f.clientHeight/2 - s.y*k).toFixed(0)}px`; }));
-  if (first){ S.visited.push(id); save(); }
+  if (first){ S.visited.push(id); save(); sendLead(); }
   if (S.mode === "remote") setMe(s.x, s.y);
 }
 function legendHTML(s){ return `<div class="legend"><span class="cond">Leyendas</span><h4>${esc(s.legend[0])}</h4><p>${esc(s.legend[1])}</p></div>`; }
