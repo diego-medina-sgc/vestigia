@@ -279,7 +279,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .sheet .close svg{width:18px;height:18px}
 .sheet .scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:inherit;overscroll-behavior:contain}
 .slides{position:relative;height:min(42vh,300px);background:var(--navy)}
-.slides .track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides .track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .slides .track::-webkit-scrollbar{display:none}
 .slide{flex:none;width:100%;height:100%;scroll-snap-align:center;position:relative;overflow:hidden}
 .slide img{width:100%;height:100%;object-fit:cover;display:block}
@@ -333,6 +333,20 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .legend .cond{color:var(--sky);font-size:11px;position:relative}
 .legend h4{margin:6px 0 8px;font-size:20px;font-weight:600;position:relative}
 .legend p{margin:0;font-size:15px;line-height:1.55;color:rgba(255,255,255,.85);position:relative}
+.legend .gl{color:#fff;text-decoration-color:#F08A8E}
+.lhead{display:flex;justify-content:space-between;align-items:center;position:relative}
+.lcount{font-size:11px;color:var(--sky);font-weight:600;letter-spacing:.04em}
+.ltrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;margin:0 -20px;overscroll-behavior-x:contain}
+.ltrack::-webkit-scrollbar{display:none}
+.lstory{flex:none;width:100%;box-sizing:border-box;padding:0 20px;scroll-snap-align:center;scroll-snap-stop:always}
+.lnav{display:flex;align-items:center;justify-content:space-between;margin-top:16px;position:relative}
+.lbtn{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;transition:opacity .2s,background .2s}
+.lbtn:active{background:rgba(255,255,255,.3)}
+.lbtn:disabled{opacity:.28}
+.lbtn svg{width:20px;height:20px}
+.ldots{display:flex;gap:6px}
+.ldots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.4);transition:all .2s}
+.ldots i.on{width:18px;background:#fff}
 .cta-card{margin-top:24px;border-radius:16px;background:var(--red);color:#fff;padding:18px;display:flex;align-items:center;gap:12px}
 .cta-card p{margin:0;flex:1;font-size:15px;line-height:1.4}
 .cta-card a{color:var(--red);background:#fff;border-radius:5px;padding:10px 14px;font-weight:700;font-size:12px;text-transform:uppercase;text-decoration:none;white-space:nowrap}
@@ -403,7 +417,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
     <div class="badges">
       <div class="badge"><b>1898</b>fundado</div>
       <div class="badge red"><b>22</b>hectáreas</div>
-      <div class="badge sky"><b>22</b>paradas</div>
+      <div class="badge sky"><b>24</b>paradas</div>
     </div>
     <div class="cta"><button class="btn" data-go="form">Empezar el recorrido</button></div>
   </div>
@@ -682,12 +696,11 @@ const STOPS = [
  lens:{adm:1,edi:2,leg:3,ley:1,dep:0}, photos:[[PH.aerea,"Campus Quilmes"]],
  kicker:"1902 · Headmaster’s House",
  intro:"La casa del Headmaster es de 1902. Durante más de 80 años, el Speech Day de diciembre se hizo al aire libre en sus jardines.",
- more:"La diseñó Walter Bassett Smith, uno de los 19 fundadores, y se amplió en 1906. El primer Speech Day, en 1903, tuvo coro, piano y una comedia en un acto. En 1926 se representó Macbeth completo y, en plena escena de las brujas, apareció un murciélago de verdad.",
+ more:"La diseñó Walter Bassett Smith, uno de los 19 fundadores, y se amplió en 1906. El primer Speech Day, en 1903, tuvo coro, piano y una comedia en un acto.",
  bullets:[["Invitados ilustres","El explorador Sir Ernest Shackleton fue el invitado del Speech Day de 1917."],
   ["Premios desde Inglaterra","Los premios eran libros encuadernados en cuero con letras doradas, traídos de Inglaterra hasta los años 50."],
   ["Hoy","Desde 1998, el Speech Day se hace en el Centenary Theatre."]],
- timeline:[[1902,"Se construye la casa"],[1903,"Primer Speech Day"],[1906,"Ampliación"],[1926,"Macbeth (y un murciélago)"],[1998,"El Speech Day se muda al teatro"]],
- fact:"Stevenson nunca aprendió bien castellano. Un día pidió por teléfono un taxi “para las doce” y a la una llegaron doce taxis. La foto colgaba en el comedor del staff."},
+ timeline:[[1902,"Se construye la casa"],[1903,"Primer Speech Day"],[1906,"Ampliación"],[1926,"Macbeth (y un murciélago)"],[1998,"El Speech Day se muda al teatro"]]},
 
 {id:"sanatorio", n:"22", name:"Sanatorium", x:1249, y:237, year:1910, mins:4, sec:ALL,
  lens:{adm:1,edi:2,leg:2,ley:1,dep:0}, photos:[],
@@ -702,23 +715,28 @@ const STOPS = [
  quote:["I know of no other school in the Republic where position is so ideal.","Canon Stevenson, Speech Day 1930"],
  fact:"The Georgian de 1911 contaba que el Dr Pennington visitaba el colegio una vez por semana, aunque no hubiera enfermos, “and has a cigarette with the Headmaster”."},
 
-{id:"pavilion", n:"21", name:"Pavilion y laboratorios", x:1104, y:219, year:1911, mins:4, sec:["college"],
+{id:"pavilion", n:"21", name:"Pavilion", x:1128, y:236, year:1911, mins:3, sec:["college"],
  lens:{adm:2,edi:3,leg:2,ley:2,dep:1}, photos:[[PH.estudio,"Alumnos del College"]],
- kicker:"1911 · Pavilion · Science block",
- intro:"El Pavilion se hizo en 1911 con donaciones, para celebrar la coronación de Jorge V. Al lado, donde estaban las primeras canchas de tenis, en 1946 se levantaron los laboratorios de ciencias.",
- more:"El bloque de ciencias lo financió en gran parte el Great Southern Railway y se renovó en 1993, 1995 y 2007. El Pavilion fue depósito y vestuario, y en 1991 se refaccionó como centro social.",
+ kicker:"1911 · Pavilion",
+ intro:"El Pavilion se hizo en 1911 con donaciones, para celebrar la coronación de Jorge V. Con los años fue depósito, vestuario y, desde 1991, centro social.",
+ more:"En los años 50 era depósito y vestuario; en 1991 se refaccionó como centro social. Stevenson ya había planificado, años antes, el gimnasio que quedó pegado al pavilion.",
+ timeline:[[1911,"Pavilion, por la coronación de Jorge V"],[1991,"Centro social"]],
+ legend:["El Mate Club","En los años 10, un grupo de alumnos tenía un escondite secreto debajo del Pavilion: se entraba en cuatro patas por un túnel, y adentro había yerba, azúcar, cerveza y un primus. Lo descubrió el profesor de gimnasia, Aimé Tschiffely."]},
+
+{id:"labs", n:"21B", name:"Laboratorios de ciencias", x:1108, y:262, year:1946, mins:3, sec:["college"],
+ lens:{adm:2,edi:3,leg:1,ley:0,dep:0}, photos:[],
+ kicker:"1946 · Science block",
+ intro:"En 1946 se levantaron los laboratorios de ciencias, donde estaban las primeras canchas de tenis del colegio, de 1901.",
+ more:"El bloque de ciencias lo financió en gran parte el Great Southern Railway y se renovó en 1993, 1995 y 2007.",
  bullets:[["Ciencias desde temprano","Desde 1915 se enseñaba agricultural science, con laboratorio desde 1919 y cultivos experimentales."],
   ["Tenis desde 1901","Las primeras canchas del colegio estaban donde hoy están los laboratorios."]],
- timeline:[[1901,"Canchas de tenis"],[1911,"Pavilion"],[1946,"Laboratorios de ciencias"],[1991,"Centro social"],[2007,"Laboratorios nuevos"]],
- legend:["El Mate Club","En los años 10, un grupo de alumnos tenía un escondite secreto debajo del Pavilion: se entraba en cuatro patas por un túnel, y adentro había yerba, azúcar, cerveza y un primus. Lo descubrió el profesor de gimnasia, Aimé Tschiffely."]},
+ timeline:[[1901,"Canchas de tenis"],[1946,"Laboratorios de ciencias"],[1993,"Laboratorios renovados"],[2007,"Laboratorios nuevos"]]},
 
 {id:"biblioteca", n:"20", name:"Library y Museo", x:1186, y:313, year:1920, mins:6, sec:ALL,
  lens:{adm:2,edi:3,leg:3,ley:2,dep:1}, photos:[[PH.lectura,"Leer y aprender"]],
  kicker:"1920 · Library · Museum",
  intro:"Nació en 1920 como Peace Memorial Gymnasium, en homenaje al esfuerzo británico en la Primera Guerra. Hoy es la Jackson Library y, en el primer piso, el museo del colegio.",
  more:"Fue gimnasio, ring de boxeo, cancha de básquet, capilla católica de los domingos y comedor después del Gran Incendio de 1959. La biblioteca llegó en 1979 y el museo en 2015, a partir del archivo que armó Rick Baylis a fines de los 70.",
- bullets:[["Aimé Tschiffely","Enseñaba gimnasia y box en este edificio. En 1925 cabalgó de Buenos Aires a Nueva York con los criollos Gato y Mancha: 21.500 km en tres años. Por él, el 20 de septiembre es el Día Nacional del Caballo."],
-  ["Harry Dykes y el incendio","Tras el incendio de 1959, el profesor y árbitro de la AFA salvó la biblioteca: tiraron los libros por la ventana y él los mudó en un carrito de madera."]],
  timeline:[[1920,"Peace Memorial Gymnasium"],[1959,"Comedor de emergencia tras el incendio"],[1979,"Jackson Library"],[2015,"Museo del colegio"]],
  legend:["La carta de Darwin","En 1987, la bibliotecaria Nora Luaces encontró una carta de Charles Darwin de 1882 dentro de un libro donado por la familia Leng. Cambridge confirmó que es auténtica. Hoy está en el museo."]},
 
@@ -765,19 +783,25 @@ const STOPS = [
  kicker:"1960 · Dining Room",
  intro:"El comedor se inauguró en diciembre de 1960: en pleno Speech Day, el Headmaster Jackson invitó al público a cruzar las canchas para estrenarlo.",
  more:"Hasta 1987 tuvo una High Table, una tarima para el Headmaster, el staff senior y el School Captain. En las paredes cuelgan las tablas de récords de atletismo, divididas antes y después de 1996.",
- bullets:[["William Proudlock","Profesor de inglés de 1930 a 1954. Su esposa protagonizó en Malasia, en 1911, el caso que inspiró a Somerset Maugham para The Letter, que en el cine hizo Bette Davis."]],
  timeline:[[1960,"Se inaugura en Speech Day"],[1987,"Se saca la High Table"],[1998,"Ampliación"]],
  legend:["La bandera del Almirante Brown","Una bandera de seda de la guerra con Brasil (1826-28), donada en 1900 por descendientes, colgó casi 30 años en el comedor del colegio. En 1929 se prestó al Museo de Luján, y así se salvó del incendio de 1959."]},
 
-{id:"college", n:"07", name:"College", x:1316, y:507, year:1919, mins:5, sec:["college"],
- lens:{adm:3,edi:2,leg:2,ley:0,dep:0}, photos:[[PH.estudio,"Alumnos del College"],[PH.banderas,"Abanderada"]],
- kicker:"1919 · College · Humanities Block",
- intro:"Las aulas del College: las primeras ocho son de 1919, y el Humanities Block es de 1994. Cada aula del bloque lleva el nombre de un ex alumno destacado.",
+{id:"college", n:"06", name:"College", x:1362, y:505, year:1919, mins:4, sec:["college"],
+ lens:{adm:3,edi:2,leg:2,ley:0,dep:0}, photos:[[PH.estudio,"Alumnos del College"]],
+ kicker:"1919 · College · Primeras aulas",
+ intro:"Las primeras ocho aulas del College son de 1919, con un laboratorio y un aula de demostraciones. Desde entonces es el corazón académico del colegio.",
  more:"Entre 2008 y 2015, los alumnos de último año con diploma IB pasaron del 38% al 85%. Los primeros exámenes internacionales del país se tomaron en este colegio: Oxford Local, en 1902.",
- bullets:[["Aulas con nombre","Harold Duggan, Francisco Soldati, Roberto Kirk, Lucio García del Solar, Arturo Goodliffe y Raúl Gómez Alzaga."],
-  ["Dux Board","Desde 2009 honra al alumno con el mejor rendimiento académico de cada promoción."]],
- timeline:[[1902,"Primeros exámenes de Oxford"],[1919,"Ocho aulas y laboratorio"],[1994,"Humanities Block"],[2015,"85% con diploma IB"]],
+ bullets:[["Dux Board","Desde 2009 honra al alumno con el mejor rendimiento académico de cada promoción."]],
+ timeline:[[1902,"Primeros exámenes de Oxford"],[1919,"Ocho aulas y laboratorio"],[2015,"85% con diploma IB"]],
  quote:["What a boy IS is vastly more important than what he KNOWS.","Canon Stevenson, 1914"]},
+
+{id:"humanities", n:"07", name:"Humanities Block", x:1317, y:503, year:1994, mins:3, sec:["college"],
+ lens:{adm:2,edi:2,leg:1,ley:0,dep:0}, photos:[[PH.banderas,"Abanderada"]],
+ kicker:"1994 · College · Humanities Block",
+ intro:"El Humanities Block se construyó en 1994, con seis aulas financiadas con donaciones. Cada aula lleva el nombre de un ex alumno destacado.",
+ more:"Es la parte más nueva de las aulas del College, al lado de las primeras ocho, de 1919.",
+ bullets:[["Aulas con nombre","Harold Duggan, Francisco Soldati, Roberto Kirk, Lucio García del Solar, Arturo Goodliffe y Raúl Gómez Alzaga."]],
+ timeline:[[1994,"Humanities Block, seis aulas"]]},
 
 {id:"admisiones", n:"03", name:"Admisiones", x:636, y:530, year:1937, mins:3, sec:ALL,
  lens:{adm:3,edi:1,leg:2,ley:0,dep:0}, photos:[[PH.lectura,"St George’s"],[PH.banderas,"Comunidad"]],
@@ -840,6 +864,22 @@ const STOPS = [
  fact:"El último sábado de cada mes era Visiting Day: llegaban los autos con hermanos, perro y picnic. A las 6 sonaba una campana, y después, cine."}
 ];
 const BY_ID = Object.fromEntries(STOPS.map(s => [s.id, s]));
+/* Historias de la tarjeta "Leyendas": la primera es s.legend; el resto se suma acá y se recorre con las flechas. Fuente: Pringle 2023. */
+const STORIES = {
+  entrada:[["Un error de cifra en un cablegrama","Stevenson llegó a Quilmes en abril de 1895 como capellán de All Saints. Según el obispo Every, por un error de cifra en un cablegrama creía que iba a una parroquia de 2.000 personas y había 200. Buscó en qué usar la energía que le sobraba, y terminó fundando un colegio."],
+    ["La inundación de 1940","En 1940 el agua llegó casi a los dos metros en los chiqueros. Un docente anotó: “I had to put four boys in bathing costume to save the pigs”. Cuatro alumnos en traje de baño, rescatando chanchos."]],
+  capilla:[["Ladrones en la capilla","En 1916, dos años después de inaugurada, entraron ladrones por la puerta oeste y se llevaron sotanas y cálices."],
+    ["Un himno con música propia","El himno de St George es el número 80 del himnario. Mr Hodgson (1932-48) escribió su propia música. Hasta principios de los 80, a los profesores que volvían a Europa se los despedía cantando “Eternal Father, Strong to Save”."]],
+  boarding:[["Duchas frías, todo el año","Entre 1913 y 1917, según Goodliffe, las duchas eran frías en invierno y en verano. Los domingos, los pupilos salían de paseo de traje y rancho de paja, y los chicos del barrio les tiraban piedras."]],
+  hmhouse:[["Un murciélago en Macbeth","En 1926 se representó Macbeth completo y, en plena escena de las brujas, apareció un murciélago de verdad."],
+    ["Doce taxis","Stevenson nunca aprendió bien castellano. Un día pidió por teléfono un taxi “para las doce” y a la una llegaron doce taxis. La foto colgaba en el comedor del staff."]],
+  sanatorio:[["Cuarentena con policía en el portón","En 1909 hubo un brote de difteria con tres casos, y La Plata puso al colegio en cuarentena, con un policía en el portón. Los colchones se “cocinaban” a la mañana y se tendían al sol a la tarde."]],
+  houses:[["Operation Night Light","Neville Tate, de la House Cutts (1965-73), dejaba grupos de alumnos de noche en el campo, a 20 km, con una brújula y una linterna. A los 70 años voló en un Cessna del Reino Unido a Australia."]],
+  biblioteca:[["Harry Dykes y el incendio","Tras el incendio de 1959, el profesor y árbitro de la AFA Harry Dykes salvó la biblioteca: tiraron los libros por la ventana y él los mudó en un carrito de madera."],
+    ["Aimé Tschiffely, el Long Rider","Enseñaba gimnasia y box en este edificio. En 1925 cabalgó de Buenos Aires a Nueva York con los criollos Gato y Mancha: 21.500 km en tres años. Por él, el 20 de septiembre es el Día Nacional del Caballo."]],
+  comedor:[["William Proudlock y “The Letter”","Profesor de inglés de 1930 a 1954. En 1911, en Malasia, su esposa mató a un hombre: el caso inspiró a Somerset Maugham para The Letter, que en el cine hizo Bette Davis. Los alumnos le decían “Candado” y “Viejo Mato”."]]
+};
+STOPS.forEach(s => { s.stories = (s.legend ? [s.legend] : []).concat(STORIES[s.id] || []); });
 /* Contenido ampliado por parada (fuente: Pringle 2023, inventario del libro). Se suma a lo de arriba. */
 const EXTRA = {
   entrada:{
@@ -876,7 +916,9 @@ const EXTRA = {
   pavilion:{
     bullets:[["Box","El box fue muy fuerte entre 1936 y 1949 con Joe Harbord, campeón de Cambridge. Tschiffely también lo enseñaba. Se dejó en 1950."],
       ["Quién lo pagó","Los hermanos Agar, grandes benefactores del colegio, pagaron el Pavilion, el gimnasio y la torre del reloj de la capilla."]],
-    timeline:[[1950,"Depósito y vestuario"],[1995,"Laboratorios nuevos"]]},
+    timeline:[[1950,"Depósito y vestuario"]]},
+  labs:{
+    timeline:[[1995,"Laboratorios nuevos"]]},
   biblioteca:{
     bullets:[["Una inauguración con ministro","El Peace Memorial Gymnasium se inauguró en el Founders’ Day de 1920, con el ministro británico."],
       ["El origen del museo","Rick Baylis armó el archivo del colegio a fines de los 70. De ahí salió el museo, que reemplazó en 2015 al de 1998."]],
@@ -1489,7 +1531,7 @@ function openStop(id){
   if (s.photos && s.photos.length) slides.push(slides.shift()); // la foto primero, el mapa después
   const lt = LENSES.filter(l => s.lens[l.k] >= 2).map(l => `<span class="ltag" style="--c:${l.c==='#0E0C2C'?'#4B3FA0':l.c}">${l.name}</span>`).join("");
   const acc = (s.bullets||[]).map(([t,d]) => `<div class="acc"><button><i></i><span>${esc(t)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pane"><div><p>${esc(d)}</p></div></div></div>`).join("");
-  const showLegend = s.legend && (S.lenses.includes("ley") || S.lenses.includes("leg") || true);
+  const showLegend = s.stories.length && (S.lenses.includes("ley") || S.lenses.includes("leg") || true);
   const routeIdx = S.route.indexOf(id);
   $("#sheetScroll").innerHTML = `
     <div class="slides"><div class="track">${slides.join("")}</div><div class="dotsnav">${slides.length>1 ? slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join("") : ""}</div></div>
@@ -1499,12 +1541,12 @@ function openStop(id){
       <div class="ltags">${lt}</div>
       <p class="intro">${esc(s.intro)}</p>
       ${s.more ? `<div class="more" id="more"><div><p>${esc(s.more)}</p></div></div><button class="link" id="moreBtn">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ""}
-      ${showLegend && S.lenses.includes("ley") && s.legend ? legendHTML(s) : ""}
+      ${showLegend && S.lenses.includes("ley") && s.stories.length ? legendHTML(s) : ""}
       ${acc ? `<div class="h3 cond">Para saber más</div><div>${acc}</div>` : ""}
       ${s.timeline ? `<div class="h3 cond">Línea de tiempo</div><ul class="tl">${s.timeline.map(([y,t]) => `<li><b>${y}</b><span>${esc(t)}</span></li>`).join("")}</ul>` : ""}
       ${s.quote ? `<blockquote class="quote"><p>“${esc(s.quote[0])}”</p><cite>${esc(s.quote[1])}</cite></blockquote>` : ""}
       ${s.fact ? `<div class="fact"><span class="spark"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#C0272D"/></svg></span><span class="cond">¿Sabías que…?</span><p>${esc(s.fact)}</p></div>` : ""}
-      ${s.legend && !S.lenses.includes("ley") ? legendHTML(s) : ""}
+      ${s.stories.length && !S.lenses.includes("ley") ? legendHTML(s) : ""}
       ${s.cta ? `<div class="cta-card"><p>¿Querés conocer el colegio en persona?</p><a href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener">Admisiones</a></div>` : ""}
       ${S.route.includes(id) ? `<div class="stampbox"><div class="stamp ${first?'thud':''}" style="transform:rotate(-8deg);${pending?'opacity:.25':''}">${stampSVG(s)}</div><p>${first ? "¡Sellaste esta parada en tu pasaporte!" : pending ? "El sello se estampa cuando llegás a esta parada." : "Parada sellada en tu pasaporte."}<br><span style="color:var(--navy);font-weight:600">${S.visited.length + (first?1:0)} de ${S.route.length}</span></p></div>` : ""}
       ${routeBoxHTML(id)}
@@ -1520,6 +1562,7 @@ function openStop(id){
   const mb = $("#moreBtn"); if (mb) mb.addEventListener("click", () => { const on = $("#more").classList.toggle("on"); mb.classList.toggle("on", on); mb.firstChild.textContent = on ? "Ver menos " : "Ver más "; });
   $$("#sheetScroll .acc button").forEach(b => b.addEventListener("click", () => b.parentElement.classList.toggle("on")));
   linkGloss($("#sheetScroll .sbody"));
+  wireLegend($("#sheetScroll"));
   $$("#sheetScroll .routebox .sc").forEach(b => b.addEventListener("click", () => { closeSheet(); setTimeout(() => focusStop(b.dataset.id), 260); }));
   $("#sheetScroll").scrollTop = 0;
   $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
@@ -1532,7 +1575,22 @@ function routeBoxHTML(id){
   return `<div class="routebox"><div class="h3 cond">Tu recorrido · ${S.visited.length} de ${S.route.length}</div><div class="stops">${S.route.map((rid, i) => { const r = BY_ID[rid];
     return `<button class="sc ${S.visited.includes(rid) ? "visited" : ""} ${nx && nx.id === rid ? "next" : ""} ${rid === id ? "here" : ""}" data-id="${rid}"><i>${i + 1}</i>${esc(r.name)}</button>`; }).join("")}</div></div>`;
 }
-function legendHTML(s){ return `<div class="legend"><span class="cond">Leyendas</span><h4>${esc(s.legend[0])}</h4><p>${esc(s.legend[1])}</p></div>`; }
+function legendHTML(s){
+  const L = s.stories, n = L.length; if (!n) return "";
+  const ar = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  return `<div class="legend"><div class="lhead"><span class="cond">Leyendas</span>${n > 1 ? `<span class="lcount">1 de ${n}</span>` : ""}</div>
+    <div class="ltrack">${L.map(([t, p]) => `<div class="lstory"><h4>${esc(t)}</h4><p>${esc(p)}</p></div>`).join("")}</div>
+    ${n > 1 ? `<div class="lnav"><button class="lbtn lprev" aria-label="Historia anterior" disabled>${ar("m15 6-6 6 6 6")}</button><div class="ldots">${L.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><button class="lbtn lnext" aria-label="Historia siguiente">${ar("m9 6 6 6-6 6")}</button></div>` : ""}</div>`;
+}
+function wireLegend(root){
+  const lg = root.querySelector(".legend"); if (!lg || !lg.querySelector(".lnav")) return;
+  const lt = lg.querySelector(".ltrack"), ld = lg.querySelectorAll(".ldots i"), lc = lg.querySelector(".lcount"), pv = lg.querySelector(".lprev"), nx = lg.querySelector(".lnext"), n = ld.length;
+  const cur = () => Math.max(0, Math.min(n - 1, Math.round(lt.scrollLeft / lt.clientWidth)));
+  const upd = () => { const i = cur(); ld.forEach((d, j) => d.classList.toggle("on", i === j)); lc.textContent = `${i + 1} de ${n}`; pv.disabled = i === 0; nx.disabled = i === n - 1; };
+  lt.addEventListener("scroll", upd, {passive:true});
+  pv.addEventListener("click", () => lt.scrollTo({left:(cur() - 1) * lt.clientWidth, behavior:"smooth"}));
+  nx.addEventListener("click", () => lt.scrollTo({left:(cur() + 1) * lt.clientWidth, behavior:"smooth"}));
+}
 function closeSheet(){
   $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on");
   if (S.mode === "campus" && myPx) reorderFrom(myPx);
@@ -1543,10 +1601,16 @@ $("#sheetClose").addEventListener("click", closeSheet);
 $("#scrim").addEventListener("click", closeSheet);
 addEventListener("keydown", e => { if (e.key === "Escape"){ if ($("#sheet").classList.contains("on")) closeSheet(); $$(".modal.on").forEach(m => m.classList.remove("on")); } });
 // arrastrar la ficha hacia abajo para cerrarla (celular)
-(() => { let y0 = null; const sh = $("#sheet");
-  sh.addEventListener("touchstart", e => { if ($("#sheetScroll").scrollTop <= 0 && innerWidth < 900) y0 = e.touches[0].clientY; }, {passive:true});
-  sh.addEventListener("touchmove", e => { if (y0 === null) return; const dy = e.touches[0].clientY - y0; if (dy > 0){ sh.style.transition = "none"; sh.style.transform = `translateY(${dy}px)`; } }, {passive:true});
-  sh.addEventListener("touchend", e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; sh.style.transition = ""; sh.style.transform = ""; y0 = null; if (dy > 110) closeSheet(); });
+(() => { let y0 = null, x0 = 0, axis = null; const sh = $("#sheet");
+  const reset = () => { sh.style.transition = ""; sh.style.transform = ""; y0 = null; axis = null; };
+  sh.addEventListener("touchstart", e => { axis = null; y0 = ($("#sheetScroll").scrollTop <= 0 && innerWidth < 900 && e.touches.length === 1) ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; }, {passive:true});
+  sh.addEventListener("touchmove", e => { if (y0 === null) return;
+    const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+    if (!axis){ if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; axis = Math.abs(dy) > Math.abs(dx) * 1.6 ? "y" : "x"; }
+    if (axis === "x"){ y0 = null; return; }   // gesto horizontal: es del slider, la ficha no se mueve
+    if (dy > 0){ sh.style.transition = "none"; sh.style.transform = `translateY(${dy}px)`; } }, {passive:true});
+  sh.addEventListener("touchend", e => { if (y0 === null){ reset(); return; } const dy = e.changedTouches[0].clientY - y0; const ok = axis === "y" && dy > 110; reset(); if (ok) closeSheet(); });
+  sh.addEventListener("touchcancel", reset);
 })();
 
 /* --------------- NOMBRES CON MINI BIO (fuente: Pringle 2023) --------------- */
