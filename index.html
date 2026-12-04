@@ -733,10 +733,10 @@ body.aron #map{visibility:hidden}
 <div class="gpop" id="gpop" role="dialog"><div class="gcard"><button class="gx" id="gx" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="cond" id="gkind"></span><h4 id="gname"></h4><div class="gbody" id="gbody"><p id="gtxt"></p></div><div class="ghint" id="ghint">Deslizá para leer más</div></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
-<script src="i18n.js?v=8"></script>
+<script src="i18n.js?v=9"></script>
 <script src="i18n-content.js?v=17"></script>
 <script src="perfiles.js?v=3"></script>
-<script src="ampliado.js?v=1"></script>
+<script src="ampliado.js?v=3"></script>
 <script>
 startTranslator();
 /* =====================================================================
@@ -1454,7 +1454,8 @@ const ll = p => { const g = pxToGeo(p[0], p[1]); return [g.lon, g.lat]; };
 /* Base: OpenFreeMap (vectorial, sin clave). Satélite: Esri World Imagery. Para producción se puede pasar a Google o MapTiler con clave. */
 const STYLES = { mapa:"https://tiles.openfreemap.org/styles/liberty", noche:"https://tiles.openfreemap.org/styles/dark" };
 const SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
-const ATTR = { mapa:"© OpenFreeMap · © OpenMapTiles · © OpenStreetMap", noche:"© OpenFreeMap · © OpenMapTiles · © OpenStreetMap", satelite:"Imágenes © Esri, Maxar · © OpenStreetMap" };
+const ATTR = { mapa:"© OpenFreeMap · © OpenMapTiles · © OpenStreetMap", noche:"© OpenFreeMap · © OpenMapTiles · © OpenStreetMap", satelite:"Imágenes © Esri, Maxar · © OpenStreetMap", local:"Plano: St George’s College" };
+const localStyle = () => ({version:8, sources:{}, layers:[{id:"bg", type:"background", paint:{"background-color":nightMode() ? "#1B1A3A" : "#DCE8D6"}}]});
 let styleKey = "mapa", satOn = false, baseKey = "mapa", baseSymbols = [], campusLayers = [];
 let map = null, mapReady = false, walking = false, follow = false, base = "mapa", reordered = false;
 let myPx = null, myLL = null, navTravel = null, arrivedId = null, markers = {}, meMarker = null, meEl = null;
@@ -1499,6 +1500,9 @@ function initMap(){
     center:[BY_ID.entrada.lon, BY_ID.entrada.lat], zoom:16, bearing:-32
   });
   drawTray();
+  // Con conexión floja, el mapa base (OpenFreeMap) puede tardar o no llegar. La navegación no lo necesita:
+  // a los 7 s seguimos con un fondo liso y el plano propio del campus, que se sirve desde acá.
+  setTimeout(() => { if (!mapReady){ styleKey = "local"; map.setStyle(localStyle(), {diff:false}); paintAttr(); } }, 7000);
   map.on("style.load", () => {
     addCustom();
     if (!mapReady){ mapReady = true; buildMarkers(); refresh(); overview(false); start(); restoreSnap(); } else { refresh(); paintAcc(); }
@@ -1627,8 +1631,9 @@ function goTo(id){
   const s = BY_ID[id]; if (!s) return; hideCallout();
   addToRoute(id);
   if (S.mode === "remote"){ if (walking) return; navTarget = id; refresh(); return walkTo(s, () => { navTarget = null; openStop(id); }); }
-  if (!myPx) return toast("Todavía no tenemos tu ubicación. Revisá que el GPS esté activado.");
   const nx = nextStop(); navTarget = nx && nx.id === id ? null : id;
+  // sin ubicación todavía: queda anotado y la guía arranca sola con la primera lectura del GPS
+  if (!myPx){ pendingNav = true; startGPS(); return toast(`Buscando tu ubicación. Apenas te encontremos, te guiamos a ${s.name}.`); }
   startNav();
 }
 function startNav(){
@@ -2273,7 +2278,7 @@ function startGPS(){
   gpsWaitT = setTimeout(() => { if (!myPx && S.mode === "campus") toast("Seguimos buscando tu ubicación. Si estás bajo techo, salí a un lugar abierto.", "Recorrer sin GPS", () => goRemote("Listo, seguimos con el recorrido guiado.", true), 9000); }, 20000);
   gpsId = navigator.geolocation.watchPosition(onFix, onGpsErr, {enableHighAccuracy:true, maximumAge:1000});
 }
-let lastGoodFix = 0, gpsResuming = false;
+let lastGoodFix = 0, gpsResuming = false, pendingNav = false;
 function onGpsErr(err){
     // 1 = permiso negado: ahí sí pasamos al recorrido guiado. Señal perdida o demora (2, 3): seguimos esperando.
     if (err && err.code === 1) goRemote("Sin permiso de ubicación no podemos guiarte en el campus. Para activarlo: Ajustes › Safari › Ubicación. Mientras, seguimos con el recorrido guiado.", true);
@@ -2302,6 +2307,7 @@ function onFix(p){
       reorderFrom(myPx); save(); refresh();
     }
     if (firstFix){ setFollow(true); followCam(900); }
+    if (pendingNav && mapReady){ pendingNav = false; return startNav(); }
     updateNav();
     if (follow && !walking && !arOn()) camFollow();
     if ($("#ar").classList.contains("on")) paintAR();

@@ -126,6 +126,7 @@ const PATTERNS_EN = [
   [/^(Girá|Doblá|Pegá) (.+)$/i, (m) => cap(turnEN(m))],
   [/^Vamos a (.+)\. Seguí la línea roja: te avisamos cuando llegues\.$/, (m, a) => `Let’s go to ${a}. Follow the red line: we’ll let you know when you arrive.`],
   [/^Abrir la ficha de (.+)$/, (m, a) => `Open the details for ${a}`],
+  [/^Buscando tu ubicación\. Apenas te encontremos, te guiamos a (.+)\.$/, (m, a) => `Finding your location. As soon as we have it, we’ll guide you to ${a}.`],
   [/^Ubicación en el campus · (.+)$/, (m, a) => `Location on campus · ${a}`],
   [/^(.+) · Foto: stgeorges\.edu\.ar$/, (m, a) => `${a} · Photo: stgeorges.edu.ar`],
   [/^(\d+) de (\d+) paradas selladas\. Te faltan (\d+)\.$/, (m, a, b, c) => `${a} of ${b} stops stamped. ${c} to go.`],
