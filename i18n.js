@@ -9,7 +9,7 @@ const LANG = (() => { try { const l = localStorage.getItem(LANG_KEY); return l =
 const LG = LANG || "es";
 const LOCALE = LG === "en" ? "en-GB" : "es-AR";
 document.documentElement.lang = LG;
-function setLang(l){ try { localStorage.setItem(LANG_KEY, l); } catch(e){} location.reload(); }
+function setLang(l){ try { localStorage.setItem(LANG_KEY, l); } catch(e){} if (window.saveLangSnap) window.saveLangSnap(); location.reload(); }
 
 /* Textos fijos de la interfaz: español -> inglés */
 const DICT_EN = {
@@ -46,7 +46,7 @@ const DICT_EN = {
   "Mapa":"Map","Satélite":"Satellite","Plano del colegio":"School plan","Edificios en 3D":"3D buildings",
   "Salir del viaje en el tiempo":"Leave time travel","Anterior":"Previous","Siguiente":"Next",
   "Centrar":"Centre","Ver todo el recorrido":"See the whole tour",
-  "Próxima parada":"Next stop","Ficha":"Details","Ir":"Go","Abrir":"Open","Caminar":"Walk","Empezar":"Start",
+  "Próxima parada":"Next stop","Vas a · fuera del orden sugerido":"Heading to · off the suggested order","Tocá el edificio para abrir la ficha":"Tap the building to open its details","Salir":"Exit","Ir hasta acá":"Go here","Caminar hasta acá":"Walk here","Ficha":"Details","Ir":"Go","Abrir":"Open","Caminar":"Walk","Empezar":"Start",
   "Recorrido completo":"Tour complete","Abrí tu pasaporte":"Open your passport",
   "¡Recorrido completo!":"Tour complete!","Buscando tu ubicación…":"Finding your location…",
   "Tocá acá para abrir la ficha":"Tap here to open the details",
@@ -54,7 +54,7 @@ const DICT_EN = {
   "Imágenes © Esri, Maxar · © OpenStreetMap":"Imagery © Esri, Maxar · © OpenStreetMap",
   "pegá la vuelta":"turn around",
   // ficha
-  "Cerrar":"Close","Ver más":"See more","Ver menos":"See less","Para saber más":"Find out more","Línea de tiempo":"Timeline",
+  "Cerrar":"Close","Deslizá para leer más":"Scroll to read more","Ver más":"See more","Ver menos":"See less","Para saber más":"Find out more","Línea de tiempo":"Timeline",
   "¿Sabías que…?":"Did you know…?","¿Querés conocer el colegio en persona?":"Would you like to visit the school in person?",
   "Admisiones":"Admissions","Leyendas":"Legends","Historia anterior":"Previous story","Historia siguiente":"Next story",
   "¡Sellaste esta parada en tu pasaporte!":"You’ve stamped this stop in your passport!",
