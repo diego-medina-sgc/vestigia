@@ -201,7 +201,7 @@ input,select{font:inherit;font-size:16px}
 .fabtog .i-open{display:none}
 .fabs:not(.closed) .fabtog .i-open{display:block}
 .fabs:not(.closed) .fabtog .i-dots{display:none}
-.fabtog .cnt:empty{display:none}
+.fab .cnt:empty{display:none}
 .fabs:not(.closed) .fabtog .cnt{display:none}
 #b3dRow{display:flex}
 .layers.sat #planoRow,.layers.sat #b3dRow{display:none}
@@ -257,7 +257,7 @@ input,select{font:inherit;font-size:16px}
 .ibtn{width:42px;height:42px;flex:none;border-radius:50%;background:rgba(0,0,0,.35);display:grid;place-items:center}
 .ibtn svg{width:22px;height:22px}
 #ar .bar{z-index:3}
-.arback{position:absolute;left:50%;bottom:calc(78px + var(--safe-b));transform:translateX(-50%);z-index:3;background:#fff;color:var(--navy);border-radius:999px;padding:12px 20px;font-weight:600;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.arback{z-index:5;position:absolute;left:50%;bottom:calc(78px + var(--safe-b));transform:translateX(-50%);z-index:3;background:#fff;color:var(--navy);border-radius:999px;padding:12px 20px;font-weight:600;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .arl .ex{display:none;align-items:center;gap:10px}
 .arl.open .ex{display:flex}
 .arl .ex em{font-style:normal;font-size:12px;color:var(--sky)}
@@ -279,7 +279,10 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .sheet .close svg{width:18px;height:18px}
 .sheet .scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:inherit;overscroll-behavior:contain}
 .slides{position:relative;height:min(42vh,300px);background:var(--navy)}
-.slides .track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.slides .track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.slides{overflow:hidden}
+.slide{margin:0}
+.slide img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .slides .track::-webkit-scrollbar{display:none}
 .slide{flex:none;width:100%;height:100%;scroll-snap-align:center;position:relative;overflow:hidden}
 .slide img{width:100%;height:100%;object-fit:cover;display:block}
@@ -336,7 +339,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .legend .gl{color:#fff;text-decoration-color:#F08A8E}
 .lhead{display:flex;justify-content:space-between;align-items:center;position:relative}
 .lcount{font-size:11px;color:var(--sky);font-weight:600;letter-spacing:.04em}
-.ltrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;margin:0 -20px;overscroll-behavior-x:contain}
+.ltrack{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;margin:0 -20px;overscroll-behavior-x:contain}
 .ltrack::-webkit-scrollbar{display:none}
 .lstory{flex:none;width:100%;box-sizing:border-box;padding:0 20px;scroll-snap-align:center;scroll-snap-stop:always}
 .lnav{display:flex;align-items:center;justify-content:space-between;margin-top:16px;position:relative}
@@ -379,11 +382,13 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 #ar.on{display:block}
 #ar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #ar .lbls{position:absolute;inset:0;overflow:hidden}
-.arl{position:absolute;top:0;left:0;transform:translate(-50%,-50%);background:rgba(25,22,74,.86);color:#fff;border-radius:14px;padding:8px 12px 8px 8px;display:flex;align-items:center;gap:8px;white-space:nowrap;backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.35);transition:opacity .2s}
+.arl{position:absolute;top:0;left:0;transform:translate(-50%,-50%);background:rgba(25,22,74,.86);color:#fff;border-radius:14px;padding:8px 12px 8px 8px;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .arl i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:700;font-size:12px}
 .arl b{display:block;font-size:14px}
 .arl small{display:block;font-size:11px;color:var(--sky)}
-#ar .bar{position:absolute;left:0;right:0;top:0;padding:calc(14px + var(--safe-t)) 16px 14px;display:flex;align-items:center;gap:12px;color:#fff;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+body.aron #map{visibility:hidden}
+#ar button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#ar .bar{z-index:5;position:absolute;left:0;right:0;top:0;padding:calc(14px + var(--safe-t)) 16px 14px;display:flex;align-items:center;gap:12px;color:#fff;background:linear-gradient(rgba(0,0,0,.55),transparent)}
 #ar .bar .ibtn{margin-left:auto}
 #ar .hint{position:absolute;left:16px;right:16px;bottom:calc(20px + var(--safe-b));color:#fff;text-align:center;font-size:13px;background:rgba(0,0,0,.45);border-radius:12px;padding:10px}
 
@@ -394,9 +399,31 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+/* idioma */
+#langPick{position:fixed;inset:0;z-index:100;background:var(--navy);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+#langPick.on{display:flex}
+#langPick .crest{width:84px;height:auto;margin-bottom:6px}
+#langPick h2{margin:0;font-size:40px;font-weight:300}
+#langPick p{margin:6px 0 22px;font-size:17px;line-height:1.5}
+#langPick p span{color:var(--sky)}
+#langPick .lp{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}
+#langPick .lp button{background:#fff;color:var(--navy);border-radius:999px;padding:15px 20px;font-weight:700;font-size:16px}
+#langPick .lp button:last-child{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.langsw{position:absolute;top:calc(14px + var(--safe-t));right:14px;z-index:3;display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.langsw button{color:#fff;font-weight:700;font-size:12px;padding:6px 11px;border-radius:999px;letter-spacing:.04em}
+.langsw button.on{background:#fff;color:var(--navy)}
+.langfab span{font-weight:700;font-size:13px;letter-spacing:.04em}
 </style>
 </head>
 <body>
+
+<!-- ============ IDIOMA (primera visita) ============ -->
+<div id="langPick" data-notr>
+  <img class="crest" src="assets/logo-white.png" alt="St George’s College">
+  <h2>Vestigia</h2>
+  <p>Elegí tu idioma<br><span>Choose your language</span></p>
+  <div class="lp"><button data-lang="es">Español</button><button data-lang="en">English</button></div>
+</div>
 
 <!-- ============ INTRO ============ -->
 <section id="intro" class="screen on">
@@ -409,6 +436,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
   <span class="spark" style="left:12%;top:18%"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="none" stroke="#C0272D" stroke-width="1.6"/></svg></span>
   <span class="spark" style="right:14%;top:62%;width:14px;height:14px;animation-delay:1.3s"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#8FC3E8"/></svg></span>
   <span class="spark" style="right:22%;top:14%;width:12px;height:12px;animation-delay:2.1s"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#fff"/></svg></span>
+  <div class="langsw" data-notr><button data-lang="es">ES</button><button data-lang="en">EN</button></div>
   <div class="wrap">
     <img class="crest" src="assets/logo-white.png" alt="St George’s College">
     <h1>Vestigia</h1>
@@ -442,10 +470,10 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
       <label class="field"><span>Soy</span>
         <select name="who" required>
           <option value="">Elegí una opción</option>
-          <option>Familia interesada en el colegio</option>
-          <option>Familia del colegio</option>
-          <option>Alumno o ex alumno (OG)</option>
-          <option>Visitante</option>
+          <option value="Familia interesada en el colegio">Familia interesada en el colegio</option>
+          <option value="Familia del colegio">Familia del colegio</option>
+          <option value="Alumno o ex alumno (OG)">Alumno o ex alumno (OG)</option>
+          <option value="Visitante">Visitante</option>
         </select>
       </label>
       <label class="check"><input type="checkbox" name="consent" required><span>Acepto que St George’s College guarde estos datos y me contacte por el recorrido y por admisiones.</span></label>
@@ -500,9 +528,10 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
     <button class="fab fabtog" id="btnTools" title="Herramientas" aria-label="Herramientas" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path class="i-open" d="M6 9l6 6 6-6"/><circle class="i-dots" cx="12" cy="5" r="1.6" fill="currentColor"/><circle class="i-dots" cx="12" cy="12" r="1.6" fill="currentColor"/><circle class="i-dots" cx="12" cy="19" r="1.6" fill="currentColor"/></svg><span class="cnt" id="passCnt2"></span></button>
     <div class="fabgroup" id="fabgroup">
     <button class="fab" id="btnLayers" title="Capas" aria-label="Capas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
-    <button class="fab" id="btnPass" title="Pasaporte" aria-label="Pasaporte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg><span class="cnt" id="passCnt">0</span></button>
+    <button class="fab" id="btnPass" title="Pasaporte" aria-label="Pasaporte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg><span class="cnt" id="passCnt"></span></button>
     <button class="fab" id="btnAR" title="Mirar con la cámara" aria-label="Cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     <button class="fab" id="btnTime" title="Viajar en el tiempo" aria-label="Viajar en el tiempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></button>
+    <button class="fab langfab" id="btnLang" title="Idioma" aria-label="Idioma" data-notr><span id="btnLangTx"></span></button>
     </div>
   </div>
   <div class="layers" id="layersPop">
@@ -524,7 +553,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
   </div>
   <div class="tray">
     <div class="trayrow">
-      <button class="pillbtn" id="btnRecenter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7Z"/></svg>Recentrar</button>
+      <button class="pillbtn" id="btnRecenter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7Z"/></svg>Centrar</button>
       <button class="fab" id="btnFit" title="Ver todo el recorrido" aria-label="Ver todo el recorrido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
     <div class="card">
@@ -571,7 +600,10 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 <div class="gpop" id="gpop" role="dialog"><div class="gcard"><button class="gx" id="gx" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="cond" id="gkind"></span><h4 id="gname"></h4><p id="gtxt"></p></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
+<script src="i18n.js"></script>
+<script src="i18n-content.js"></script>
 <script>
+startTranslator();
 /* =====================================================================
    VESTIGIA · prototipo v0.1
    Contenido: Pringle, The History of St George's College (2023), caps. 3-4, 12, 13, 18-20, 22, 23, 25, 26.
@@ -647,7 +679,7 @@ const STOPS = [
  timeline:[[1898,"Abre el colegio: 8 alumnos el primer mes"],[1900,"Primera compra: la Quinta Rooke"],[1966,"Portones donados por el OG Club"],[1995,"Se suman el Sanford y San José"]],
  fact:"Faltando poco para abrir había 6 inscriptos de los 20 necesarios. Los 19 fundadores decidieron abrir igual, y el Canon Stevenson trabajó sin sueldo."},
 
-{id:"capilla", n:"25", name:"La Capilla", x:1395, y:235, year:1914, mins:8, sec:ALL,
+{id:"capilla", n:"25", name:"La Capilla", x:1326, y:225, year:1914, mins:8, sec:ALL,
  lens:{adm:3,edi:3,leg:3,ley:2,dep:0}, photos:[[PH.capilla,"La Capilla"]],
  kicker:"1914 · El corazón del colegio",
  intro:"Se pagó entera con donaciones y se inauguró el día de San Jorge de 1914, bajo la lluvia. El Canon Stevenson la llamaba “the heart of St George’s”.",
@@ -662,7 +694,7 @@ const STOPS = [
  legend:["El hombre que no murió","En la placa de la Primera Guerra figura Harry D’Abbadie D’Arrast (columna derecha mirando al altar, segundo de la lista). Pero el que murió fue su hermano Antoine. Harry vivió hasta 1968, fue asistente de Chaplin y dirigió películas en Hollywood."],
  fact:"Tenía lugar para 156 personas y en 1936 ya eran 220. La ampliación a 400 se frenó por la guerra y nunca se hizo."},
 
-{id:"boarding", n:"14", name:"Boarding House", x:626, y:261, year:1929, mins:6, sec:["boarding","prep","college"],
+{id:"boarding", n:"14", name:"Boarding House", x:631, y:338, year:1929, mins:6, sec:["boarding","prep","college"],
  lens:{adm:3,edi:3,leg:2,ley:3,dep:0}, photos:[[PH.tudor,"Campus Quilmes"]],
  kicker:"1929 · Boarding House",
  intro:"Se construyó en 1929 como Prep School, sobre lo que era un viñedo. Hoy es el boarding: St George’s es el único colegio de Argentina con alumnos residentes, chicos y chicas, además de jornada completa.",
@@ -674,7 +706,7 @@ const STOPS = [
  quote:["It’s part of the St George’s DNA, something that cannot be taken away.","Stanley Nash, OG 2008"],
  legend:["El fantasma de Haxell","Es el más visto del colegio, en el segundo piso, cerca de la escalera. Sillas que se mueven, libros que se caen. Roberto Prata vio una figura de galera y capa y se mudó al día siguiente. El nombre viene del busto de Haxell en el descanso de la escalera, que los pupilos de los 80 daban vuelta contra la pared para culpar al fantasma. Haxell, en realidad, murió en su casa de Belgrano en 1932."]},
 
-{id:"prep", n:"02", name:"Prep School", x:620, y:644, year:1945, mins:5, sec:["prep"],
+{id:"prep", n:"02", name:"Prep School", x:559, y:648, year:1945, mins:5, sec:["prep"],
  lens:{adm:3,edi:2,leg:1,ley:0,dep:0}, photos:[[PH.prep,"Alumnos del Prep"],[PH.nena,"Vida en el aula"]],
  kicker:"1945 · Prep School",
  intro:"Desde 2016, todo el Prep vive acá. El edificio nació en 1945 como Junior School, una residencia para chicos de 11 a 13 años.",
@@ -683,7 +715,7 @@ const STOPS = [
   ["Lejos, a propósito","El Prep se ubicó lejos del College para que una epidemia en una parte del colegio no pasara a la otra."]],
  timeline:[[1945,"Junior School"],[1960,"Field House"],[2003,"Infant School (G1 y G2)"],[2012,"Extensión Peggy Robertson"],[2016,"Todo el Prep en un solo lugar"]]},
 
-{id:"kinder", n:"01", name:"Kindergarten", x:70, y:583, year:1988, mins:4, sec:["kinder"],
+{id:"kinder", n:"01", name:"Kindergarten", x:40, y:580, year:1988, mins:4, sec:["kinder"],
  lens:{adm:3,edi:1,leg:1,ley:0,dep:1}, photos:[[PH.kinder,"Kinder"],[PH.ukelele,"Música desde chicos"]],
  kicker:"1988 · Kindergarten",
  intro:"El Kinder está en la punta del campus, con entrada propia por Pringles desde 1990.",
@@ -692,7 +724,7 @@ const STOPS = [
   ["Rugby desde chicos","Al lado está la cancha C.5, la de rugby del Kinder."]],
  timeline:[[1950,"Pavilion de rugby de los OGs"],[1988,"Aulas de Kinder"],[1990,"Entrada por Pringles"],[2004,"SUM"],[2011,"Sala de música y learning centre"]]},
 
-{id:"hmhouse", n:"04", name:"Headmaster’s House", x:1530, y:404, year:1902, mins:4, sec:ALL,
+{id:"hmhouse", n:"04", name:"Headmaster’s House", x:1475, y:397, year:1902, mins:4, sec:ALL,
  lens:{adm:1,edi:2,leg:3,ley:1,dep:0}, photos:[[PH.aerea,"Campus Quilmes"]],
  kicker:"1902 · Headmaster’s House",
  intro:"La casa del Headmaster es de 1902. Durante más de 80 años, el Speech Day de diciembre se hizo al aire libre en sus jardines.",
@@ -702,7 +734,7 @@ const STOPS = [
   ["Hoy","Desde 1998, el Speech Day se hace en el Centenary Theatre."]],
  timeline:[[1902,"Se construye la casa"],[1903,"Primer Speech Day"],[1906,"Ampliación"],[1926,"Macbeth (y un murciélago)"],[1998,"El Speech Day se muda al teatro"]]},
 
-{id:"sanatorio", n:"22", name:"Sanatorium", x:1249, y:237, year:1910, mins:4, sec:ALL,
+{id:"sanatorio", n:"22", name:"Sanatorium", x:1222, y:274, year:1910, mins:4, sec:ALL,
  lens:{adm:1,edi:2,leg:2,ley:1,dep:0}, photos:[],
  kicker:"1910 · Sanatorium",
  intro:"Uno de los primeros edificios del campus, y todavía en uso. Abrió en marzo de 1910, después de un brote de difteria, con dos salas para atender dos enfermedades a la vez.",
@@ -715,7 +747,7 @@ const STOPS = [
  quote:["I know of no other school in the Republic where position is so ideal.","Canon Stevenson, Speech Day 1930"],
  fact:"The Georgian de 1911 contaba que el Dr Pennington visitaba el colegio una vez por semana, aunque no hubiera enfermos, “and has a cigarette with the Headmaster”."},
 
-{id:"pavilion", n:"21", name:"Pavilion", x:1128, y:236, year:1911, mins:3, sec:["college"],
+{id:"pavilion", n:"21", name:"Pavilion", x:1093, y:239, year:1911, mins:3, sec:["college"],
  lens:{adm:2,edi:3,leg:2,ley:2,dep:1}, photos:[[PH.estudio,"Alumnos del College"]],
  kicker:"1911 · Pavilion",
  intro:"El Pavilion se hizo en 1911 con donaciones, para celebrar la coronación de Jorge V. Con los años fue depósito, vestuario y, desde 1991, centro social.",
@@ -723,7 +755,7 @@ const STOPS = [
  timeline:[[1911,"Pavilion, por la coronación de Jorge V"],[1991,"Centro social"]],
  legend:["El Mate Club","En los años 10, un grupo de alumnos tenía un escondite secreto debajo del Pavilion: se entraba en cuatro patas por un túnel, y adentro había yerba, azúcar, cerveza y un primus. Lo descubrió el profesor de gimnasia, Aimé Tschiffely."]},
 
-{id:"labs", n:"21B", name:"Laboratorios de ciencias", x:1108, y:262, year:1946, mins:3, sec:["college"],
+{id:"labs", n:"21B", name:"Laboratorios de ciencias", x:1135, y:247, year:1946, mins:3, sec:["college"],
  lens:{adm:2,edi:3,leg:1,ley:0,dep:0}, photos:[],
  kicker:"1946 · Science block",
  intro:"En 1946 se levantaron los laboratorios de ciencias, donde estaban las primeras canchas de tenis del colegio, de 1901.",
@@ -732,7 +764,7 @@ const STOPS = [
   ["Tenis desde 1901","Las primeras canchas del colegio estaban donde hoy están los laboratorios."]],
  timeline:[[1901,"Canchas de tenis"],[1946,"Laboratorios de ciencias"],[1993,"Laboratorios renovados"],[2007,"Laboratorios nuevos"]]},
 
-{id:"biblioteca", n:"20", name:"Library y Museo", x:1186, y:313, year:1920, mins:6, sec:ALL,
+{id:"biblioteca", n:"20", name:"Library y Museo", x:1182, y:344, year:1920, mins:6, sec:ALL,
  lens:{adm:2,edi:3,leg:3,ley:2,dep:1}, photos:[[PH.lectura,"Leer y aprender"]],
  kicker:"1920 · Library · Museum",
  intro:"Nació en 1920 como Peace Memorial Gymnasium, en homenaje al esfuerzo británico en la Primera Guerra. Hoy es la Jackson Library y, en el primer piso, el museo del colegio.",
@@ -740,7 +772,7 @@ const STOPS = [
  timeline:[[1920,"Peace Memorial Gymnasium"],[1959,"Comedor de emergencia tras el incendio"],[1979,"Jackson Library"],[2015,"Museo del colegio"]],
  legend:["La carta de Darwin","En 1987, la bibliotecaria Nora Luaces encontró una carta de Charles Darwin de 1882 dentro de un libro donado por la familia Leng. Cambridge confirmó que es auténtica. Hoy está en el museo."]},
 
-{id:"maths", n:"08", name:"College Maths", x:1408, y:370, year:1928, mins:3, sec:["college"],
+{id:"maths", n:"08", name:"College Maths", x:1317, y:384, year:1928, mins:3, sec:["college"],
  lens:{adm:1,edi:2,leg:1,ley:3,dep:0}, photos:[[PH.estudio,"Clases en el College"]],
  kicker:"1928 · College Maths Department",
  intro:"Hoy son las aulas de Matemática. El edificio se levantó en 1927-28 sobre la pileta original del colegio, que sigue ahí abajo, convertida en depósito.",
@@ -748,7 +780,7 @@ const STOPS = [
  timeline:[[1928,"Se construye sobre la pileta vieja"],[1975,"Dormitorio de chicas"],[1989,"Aulas de Matemática"]],
  legend:["El fantasma de la pileta","La leyenda dice que un alumno murió en la pileta vieja y que por eso la cerraron. No hay ningún registro: el cambio de pileta estaba planeado desde 1924. Aun así, en los 90 unos mozos de un evento dijeron haberlo visto y se fueron del colegio."]},
 
-{id:"houses", n:"24", name:"Las Houses", x:1408, y:321, year:1917, mins:5, sec:["college","prep","boarding"],
+{id:"houses", n:"24", name:"Las Houses", x:1356, y:337, year:1917, mins:5, sec:["college","prep","boarding"],
  lens:{adm:3,edi:2,leg:3,ley:0,dep:1}, photos:[[PH.houses,"Los escudos de las Houses"]],
  kicker:"1917 · House offices",
  intro:"Acá están las oficinas de las Houses. En 1917 era el dormitorio Agar, y de los dormitorios con nombres de fundadores salieron las cuatro Houses del College.",
@@ -760,7 +792,7 @@ const STOPS = [
  timeline:[[1917,"Dormitorio Agar"],[1923,"Nacen las cuatro Houses"],[1924,"Primer Sports Day por Houses"],[1989,"Sala de computación"]],
  fact:"En el primer Sports Day por Houses, en 1924, ganó Farran con 51 puntos. Agar sacó 33, Cutts 30 y Lockwood 18."},
 
-{id:"teatro", n:"23", name:"Centenary Theatre", x:1258, y:447, year:1998, mins:4, sec:ALL,
+{id:"teatro", n:"23", name:"Centenary Theatre", x:1244, y:436, year:1998, mins:4, sec:ALL,
  lens:{adm:3,edi:2,leg:2,ley:2,dep:0}, photos:[[PH.teatro,"Teatro en el colegio"],[PH.violin,"Música"]],
  kicker:"1998 · Centenary Hall",
  intro:"El teatro se inauguró en 1998, por los 100 años del colegio. Desde entonces acá se hace el Speech Day.",
@@ -768,7 +800,7 @@ const STOPS = [
  timeline:[[1916,"Fin de las caballerizas"],[1938,"Llega la “Antarctic hut”"],[1995,"Se demuele"],[1998,"Centenary Theatre"]],
  legend:["St George’s y la Antártida","Las aulas de madera que había acá venían de Oates College, que cerró en 1938. Llevaban una placa por el capitán Lawrence Oates, el de la expedición de Scott: “I am just going outside and may be some time”. La placa hoy está en el museo. Lo de que las trajo Shackleton es un mito, aunque él sí estuvo en el Speech Day de 1917."]},
 
-{id:"pileta", n:"18", name:"Heated Swimming Pool", x:1172, y:519, year:1928, mins:3, sec:ALL,
+{id:"pileta", n:"18", name:"Heated Swimming Pool", x:1161, y:478, year:1928, mins:3, sec:ALL,
  lens:{adm:2,edi:2,leg:1,ley:2,dep:3}, photos:[],
  kicker:"1928 · Heated Swimming Pool",
  intro:"El colegio tuvo cuatro piletas. Esta es de 1928, y desde 2019 está techada para nadar todo el año.",
@@ -778,7 +810,7 @@ const STOPS = [
  timeline:[[1901,"Primera pileta"],[1928,"Pileta nueva"],[1996,"Pileta del Sanford"],[2019,"Techada y climatizada"]],
  legend:["Juan Salvador, el pingüino","Michael Thompson, profesor desde 1976, rescató un pingüino empetrolado en Punta del Este. Vivió en la terraza de School House, nadaba en la pileta y miraba los partidos de rugby. Su historia es el libro The Penguin Lessons (2015)."]},
 
-{id:"comedor", n:"13", name:"Dining Room", x:538, y:470, year:1960, mins:3, sec:ALL,
+{id:"comedor", n:"13", name:"Dining Room", x:571, y:473, year:1960, mins:3, sec:ALL,
  lens:{adm:1,edi:2,leg:2,ley:2,dep:1}, photos:[],
  kicker:"1960 · Dining Room",
  intro:"El comedor se inauguró en diciembre de 1960: en pleno Speech Day, el Headmaster Jackson invitó al público a cruzar las canchas para estrenarlo.",
@@ -786,7 +818,7 @@ const STOPS = [
  timeline:[[1960,"Se inaugura en Speech Day"],[1987,"Se saca la High Table"],[1998,"Ampliación"]],
  legend:["La bandera del Almirante Brown","Una bandera de seda de la guerra con Brasil (1826-28), donada en 1900 por descendientes, colgó casi 30 años en el comedor del colegio. En 1929 se prestó al Museo de Luján, y así se salvó del incendio de 1959."]},
 
-{id:"college", n:"06", name:"College", x:1362, y:505, year:1919, mins:4, sec:["college"],
+{id:"college", n:"06", name:"College", x:1368, y:440, year:1919, mins:4, sec:["college"],
  lens:{adm:3,edi:2,leg:2,ley:0,dep:0}, photos:[[PH.estudio,"Alumnos del College"]],
  kicker:"1919 · College · Primeras aulas",
  intro:"Las primeras ocho aulas del College son de 1919, con un laboratorio y un aula de demostraciones. Desde entonces es el corazón académico del colegio.",
@@ -795,7 +827,7 @@ const STOPS = [
  timeline:[[1902,"Primeros exámenes de Oxford"],[1919,"Ocho aulas y laboratorio"],[2015,"85% con diploma IB"]],
  quote:["What a boy IS is vastly more important than what he KNOWS.","Canon Stevenson, 1914"]},
 
-{id:"humanities", n:"07", name:"Humanities Block", x:1317, y:503, year:1994, mins:3, sec:["college"],
+{id:"humanities", n:"07", name:"Humanities Block", x:1311, y:447, year:1994, mins:3, sec:["college"],
  lens:{adm:2,edi:2,leg:1,ley:0,dep:0}, photos:[[PH.banderas,"Abanderada"]],
  kicker:"1994 · College · Humanities Block",
  intro:"El Humanities Block se construyó en 1994, con seis aulas financiadas con donaciones. Cada aula lleva el nombre de un ex alumno destacado.",
@@ -803,7 +835,7 @@ const STOPS = [
  bullets:[["Aulas con nombre","Harold Duggan, Francisco Soldati, Roberto Kirk, Lucio García del Solar, Arturo Goodliffe y Raúl Gómez Alzaga."]],
  timeline:[[1994,"Humanities Block, seis aulas"]]},
 
-{id:"admisiones", n:"03", name:"Admisiones", x:636, y:530, year:1937, mins:3, sec:ALL,
+{id:"admisiones", n:"03", name:"Admisiones", x:619, y:555, year:1937, mins:3, sec:ALL,
  lens:{adm:3,edi:1,leg:2,ley:0,dep:0}, photos:[[PH.lectura,"St George’s"],[PH.banderas,"Comunidad"]],
  kicker:"1937 · Headmaster · Admission office",
  intro:"Acá funcionan hoy las oficinas de Admisiones y del Headmaster. La casa se hizo en 1937 para el capellán y, entre 1982 y 1994, fue la oficina del Bachillerato Internacional para toda América Latina.",
@@ -812,7 +844,7 @@ const STOPS = [
  fact:"El artículo 1 de la constitución de 1898 dice que el colegio se fundó para chicos “in the Argentine and neighbouring Republics”: desde el primer día, pensado para todo el país y la región.",
  cta:true},
 
-{id:"sanjose", n:"30", name:"Gimnasio San José", x:1652, y:729, year:1995, mins:3, sec:ALL,
+{id:"sanjose", n:"30", name:"Gimnasio San José", x:1655, y:725, year:1995, mins:3, sec:ALL,
  lens:{adm:2,edi:2,leg:1,ley:0,dep:2}, photos:[[PH.atletismo,"Deporte en el colegio"]],
  kicker:"1995 · San José",
  intro:"El gimnasio San José llegó con la compra de 1995, la última del campus. En 2020 se convirtió en hospital temporario para la comunidad de Quilmes, y funcionó como vacunatorio hasta mayo de 2022.",
@@ -838,7 +870,7 @@ const STOPS = [
  timeline:[[1975,"Llegan las chicas"],[1978,"Primera gira"],[1998,"8 de 8 en el Reino Unido"],[2014,"Cancha sintética"],[2019,"Luces"]],
  fact:"En 1998, el 80% de las chicas del colegio jugaba al hockey."},
 
-{id:"cricket", n:"10", name:"Cricket Pavilion", x:236, y:748, year:1898, mins:3, sec:["college","og"],
+{id:"cricket", n:"10", name:"Cricket Pavilion", x:244, y:805, year:1898, mins:3, sec:["college","og"],
  lens:{adm:1,edi:1,leg:2,ley:1,dep:3}, photos:[[PH.cricket,"Cricket"]],
  kicker:"Desde 1898 · Cricket",
  intro:"El cricket se juega desde el primer año del colegio. El propio Canon Stevenson, fundador del Quilmes Cricket Club en 1897, seguía bateando pasados los 50.",
@@ -847,7 +879,7 @@ const STOPS = [
  timeline:[[1897,"Stevenson funda el Quilmes Cricket Club"],[1903,"Cricket en Founders’ Day"],[1937,"Primera Steeplechase"]],
  fact:"En 1921, en pleno Sports Day, aterrizó en la cancha un biplano piloteado por el pariente de dos alumnos. Al despegar chocó contra el alambrado. Nadie salió herido."},
 
-{id:"guesthouse", n:"26", name:"Guest House", x:1498, y:230, year:1988, mins:2, sec:["boarding"],
+{id:"guesthouse", n:"26", name:"Guest House", x:1487, y:246, year:1988, mins:2, sec:["boarding"],
  lens:{adm:1,edi:2,leg:1,ley:2,dep:1}, photos:[[PH.violin,"Música en el colegio"]],
  kicker:"1988 · Guest House",
  intro:"Fue la casa de las chicas pupilas desde 1988 hasta 2018. Desde 2019 es la Guest House.",
@@ -855,7 +887,7 @@ const STOPS = [
  timeline:[[1988,"Casa de chicas pupilas"],[2012,"Sala de música"],[2019,"Guest House"]],
  legend:["El polígono escondido","Debajo hay un polígono de tiro en miniatura de 1942. Hasta 1935, los alumnos podían traer sus propias armas al colegio. El tiro terminó en 2004 y el polígono pasó a ser sala de música."]},
 
-{id:"sixth", n:"05", name:"Sixth Form", x:1472, y:474, year:1918, mins:3, sec:["college"],
+{id:"sixth", n:"05", name:"Sixth Form", x:1425, y:458, year:1918, mins:3, sec:["college"],
  lens:{adm:2,edi:2,leg:2,ley:1,dep:0}, photos:[[PH.musica,"Música en el colegio"]],
  kicker:"1918 · Sixth Form Centre",
  intro:"Hoy es el Sixth Form Centre y la sala de profesores del College. En 1918 era el salón de actos: conciertos, teatro y, de los años 30 a los 80, el cine de los sábados a la noche.",
@@ -984,6 +1016,8 @@ for (const [id, x] of Object.entries(EXTRA)){
   if (x.quote && !st.quote) st.quote = x.quote;
   if (x.fact && !st.fact) st.fact = x.fact;
 }
+
+applyContentLang(STOPS, LENSES);
 
 /* ------------------------- RED DE CAMINOS ---------------------------- */
 const NODES = {
@@ -1136,7 +1170,7 @@ function paintTime(){
   $$("#seg button").forEach((b,j) => b.classList.toggle("on", j===i));
   $("#seg .pill").style.transform = `translateX(${i*100}%)`;
   const r = buildRoute(), st = tourStats(r);
-  $("#preview").innerHTML = `<span class="spark" style="position:static;width:16px;height:16px"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#C0272D"/></svg></span><span><b>${r.length} paradas</b> · ${(st.m/1000).toLocaleString("es-AR",{maximumFractionDigits:1})} km · unos ${Math.round(st.mins)} minutos</span>`;
+  $("#preview").innerHTML = `<span class="spark" style="position:static;width:16px;height:16px"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#C0272D"/></svg></span><span><b>${r.length} paradas</b> · ${(st.m/1000).toLocaleString(LOCALE,{maximumFractionDigits:1})} km · unos ${Math.round(st.mins)} minutos</span>`;
   $$(".mode").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
   $("#startTour").disabled = !S.mode;
 }
@@ -1165,6 +1199,7 @@ const FC = (features=[]) => ({type:"FeatureCollection", features});
 const line = pts => ({type:"Feature", properties:{}, geometry:{type:"LineString", coordinates:pts.map(ll)}});
 const isMobile = () => innerWidth < 900;
 const padOverview = () => isMobile() ? {top:110, bottom:250, left:30, right:70} : {top:120, bottom:230, left:80, right:120};
+const padCenter = () => ({top:0, bottom:0, left:0, right:0});
 const padNav = () => ({top:isMobile() ? 150 : 180, bottom:isMobile() ? 300 : 260, left:0, right:0});
 
 function routeBounds(){
@@ -1174,7 +1209,8 @@ function routeBounds(){
   return b;
 }
 let toolsT = null;
-function setTools(open){ $("#fabs").classList.toggle("closed", !open); $("#btnTools").setAttribute("aria-expanded", String(open)); }
+function setTools(open){ $("#fabs").classList.toggle("closed", !open); $("#btnTools").setAttribute("aria-expanded", String(open));
+  if (!open){ $("#layersPop").classList.remove("on"); $("#btnLayers").classList.remove("on"); } }  // al colapsar el menú se cierra también Capas
 function introTools(){ setTools(true); clearTimeout(toolsT); toolsT = setTimeout(() => setTools(false), 2600); }
 function initMap(){
   if (!S.route.length) S.route = buildRoute().map(s => s.id);
@@ -1307,7 +1343,7 @@ function drawTray(){
     $("#nextLbl").textContent = "Recorrido completo"; $("#nextName").textContent = "Abrí tu pasaporte"; $("#nextEta").textContent = "";
     $("#btnInfo").style.display = "none"; setNext("Pasaporte");
   }
-  $("#passCnt").textContent = S.visited.length; $("#passCnt2").textContent = S.visited.length || "";
+  $("#passCnt").textContent = S.visited.length || ""; $("#passCnt2").textContent = S.visited.length || "";
   const sc = $("#stopList .sc.next"); if (sc) sc.scrollIntoView({inline:"start", block:"nearest", behavior:"smooth"});
 }
 
@@ -1320,7 +1356,7 @@ function setFollow(on){ follow = on; $("#btnRecenter").classList.toggle("on", !o
 function camBearing(){ return (S.mode === "campus" && heading !== null) ? heading : (navTravel ?? map.getBearing()); }
 function followCam(dur=700){
   if (!myLL) return; map.stop();
-  map.easeTo({center:myLL, zoom:18.6, pitch:40, bearing:camBearing(), padding:padNav(), duration:dur});
+  map.easeTo({center:myLL, zoom:18.6, pitch:40, bearing:camBearing(), padding:padCenter(), duration:dur});
 }
 
 /* ---------- posición propia ---------- */
@@ -1369,7 +1405,7 @@ function reorderFrom(p){
 }
 
 /* ---------- indicaciones paso a paso ---------- */
-const fmtM = m => m >= 1000 ? `${(m/1000).toLocaleString("es-AR",{maximumFractionDigits:1})} km` : `${Math.max(5, Math.round(m/5)*5)} m`;
+const fmtM = m => m >= 1000 ? `${(m/1000).toLocaleString(LOCALE,{maximumFractionDigits:1})} km` : `${Math.max(5, Math.round(m/5)*5)} m`;
 function turnText(ang){
   const a = Math.abs(ang), side = ang > 0 ? "derecha" : "izquierda";
   if (a >= 140) return "pegá la vuelta"; if (a < 55) return `girá levemente a la ${side}`; return `doblá a la ${side}`;
@@ -1475,7 +1511,18 @@ $("#stopList").addEventListener("click", e => {
 $("#btnFit").addEventListener("click", () => { showAll = true; drawRoute(); overview(true); });
 $("#btnRecenter").addEventListener("click", () => {
   if (!myLL) return toast(S.mode === "campus" ? "Todavía estamos buscando tu ubicación." : "Tocá Caminar para empezar.");
-  hideCallout(); showAll = false; drawRoute(); setFollow(true); followCam(250);
+  hideCallout(); showAll = false; drawRoute(); setFollow(true);
+  // al instante: salto directo a la última posición del GPS, sin animación ni padding
+  map.stop();
+  const c = myGeo ? [myGeo.lon, myGeo.lat] : myLL;
+  map.jumpTo({center:c, zoom:Math.max(map.getZoom(), 18.4), pitch:40, bearing:camBearing(), padding:padCenter()});
+  // y se afina con una lectura fresca del GPS, si el teléfono la entrega
+  if (S.mode === "campus" && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => {
+    if (!follow || S.mode !== "campus") return;
+    myGeo = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy};
+    const q = geoToPx(myGeo.lat, myGeo.lon); setMe(q.x, q.y); paintAcc(); updateNav();
+    map.jumpTo({center:[myGeo.lon, myGeo.lat], padding:padCenter()});
+  }, () => {}, {enableHighAccuracy:true, maximumAge:0, timeout:5000});
 });
 $("#btnTools").addEventListener("click", e => { e.stopPropagation(); clearTimeout(toolsT); setTools($("#fabs").classList.contains("closed")); });
 $("#btnLayers").addEventListener("click", e => { e.stopPropagation(); const on = $("#layersPop").classList.toggle("on"); $("#btnLayers").classList.toggle("on", on); paintLayersPop(); });
@@ -1646,6 +1693,7 @@ const GLOSS = {
   sanford:{k:"Lugar", n:"El Sanford", re:/Sanford/, t:"La quinta vecina tomó el nombre de Charles Sanford, director de la Anglo-Argentine Tramway Co., que la compró en 1917 como colonia de vacaciones. Entre 1936 y 1944 funcionó ahí el Junior School del colegio. En 1996 el colegio compró el Sanford Club: gimnasio, pileta y clubhouse."},
   lema:{k:"Lema", n:"Vestigia Nulla Retrorsum", re:/Vestigia [Nn]ulla [Rr]etrorsum/, t:"El lema del colegio, en latín: “ningún paso atrás”. Siempre para adelante."}
 };
+applyGlossLang(GLOSS);
 function linkGloss(root){
   if (!root) return; const used = new Set();
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest("button,a,.gl,h2,.kick,.credit-s,.routebox,.stampbox,cite") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
@@ -1679,7 +1727,7 @@ function openPassport(){
     (navigator.share ? `<button class="btn ghost" id="shareBtn">Compartir</button>` : "") +
     `<button class="btn ghost" id="restartBtn" style="opacity:.75">Armar otro recorrido</button>`;
   $("#passport").classList.add("on");
-  const sb = $("#shareBtn"); if (sb) sb.onclick = () => navigator.share({title:"Vestigia · St George’s Quilmes", text:`Hice el recorrido por St George’s Quilmes: ${v.length} paradas.`, url:location.href}).catch(()=>{});
+  const sb = $("#shareBtn"); if (sb) sb.onclick = () => navigator.share({title:"Vestigia · St George’s Quilmes", text:LG === "en" ? `I did the St George’s Quilmes tour: ${v.length} stops.` : `Hice el recorrido por St George’s Quilmes: ${v.length} paradas.`, url:location.href}).catch(()=>{});
   $("#restartBtn").onclick = () => { S.visited = []; S.route = []; save(); $("#passport").classList.remove("on"); reordered = false; go("lenses"); };
 }
 $("#btnPass").addEventListener("click", openPassport);
@@ -1701,7 +1749,7 @@ function listenCompass(){
     if (hd === null) return; heading = hd;
     if (meEl){ meEl.classList.add("heading"); meMarker.setRotation(hd); }
     const now = performance.now();
-    if (follow && S.mode === "campus" && !walking && map && now - lastCamTurn > 350){ lastCamTurn = now; map.easeTo({bearing:hd, duration:320}); }
+    if (follow && S.mode === "campus" && !walking && map && !arOn() && now - lastCamTurn > 350){ lastCamTurn = now; map.easeTo({bearing:hd, duration:320}); }
     if ($("#ar").classList.contains("on")) paintAR();
   };
   addEventListener("deviceorientationabsolute", h); addEventListener("deviceorientation", h);
@@ -1724,7 +1772,7 @@ function startGPS(){
     const {x, y} = geoToPx(myGeo.lat, myGeo.lon);
     if (x < -250 || x > W + 250 || y < -250 || y > H + 250){
       const km = haversine(myGeo, pxToGeo(W/2, H/2)) / 1000;
-      return goRemote(`Estás a ${km.toLocaleString("es-AR",{maximumFractionDigits:1})} km del colegio. Te mostramos el recorrido guiado.`, true);
+      return goRemote(`Estás a ${km.toLocaleString(LOCALE,{maximumFractionDigits:1})} km del colegio. Te mostramos el recorrido guiado.`, true);
     }
     const firstFix = !myPx; setMe(x, y); paintAcc();
     if (!reordered && !S.visited.length){
@@ -1735,7 +1783,7 @@ function startGPS(){
     }
     if (firstFix){ setFollow(true); followCam(900); }
     updateNav();
-    if (follow && !walking) map.easeTo({center:myLL, duration:600, padding:padNav()});
+    if (follow && !walking && !arOn()) map.easeTo({center:myLL, duration:600, padding:padCenter()});
     if ($("#ar").classList.contains("on")) paintAR();
   }, err => {
     // 1 = permiso negado: ahí sí pasamos al recorrido guiado. Señal perdida o demora (2, 3): seguimos esperando.
@@ -1757,39 +1805,68 @@ $("#btnAR").addEventListener("click", async () => {
 async function openAR(){
   try{
     const st = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}, audio:false});
-    $("#arVideo").srcObject = st; $("#ar").classList.add("on"); arOpen = null; history.pushState({ar:1}, "");
+    $("#arVideo").srcObject = st; $("#ar").classList.add("on"); document.body.classList.add("aron"); arOpen = null; history.pushState({ar:1}, "");
     if (!myGeo) startGPS();
     paintAR();
   }catch(e){ toast("No pudimos abrir la cámara."); }
 }
 function closeAR(fromHistory){
   const v = $("#arVideo"); (v.srcObject ? v.srcObject.getTracks() : []).forEach(t => t.stop()); v.srcObject = null;
-  const was = $("#ar").classList.contains("on"); $("#ar").classList.remove("on");
+  const was = $("#ar").classList.contains("on"); $("#ar").classList.remove("on"); document.body.classList.remove("aron");
   if (was && fromHistory !== true && history.state && history.state.ar) history.back();
 }
 $("#arClose").addEventListener("click", () => closeAR());
-function paintAR(){
+const arOn = () => $("#ar").classList.contains("on");
+let arTimer = 0, arLast = 0;
+function paintAR(){   // la brújula dispara ~60 veces por segundo: se limita para no trabar los toques
+  const now = performance.now();
+  if (now - arLast >= 90){ arLast = now; clearTimeout(arTimer); arTimer = 0; paintARNow(); }
+  else if (!arTimer) arTimer = setTimeout(() => { arTimer = 0; arLast = performance.now(); paintARNow(); }, 90 - (now - arLast));
+}
+function paintARNow(){
   const box = $("#arLbls"); const w = box.clientWidth, h = box.clientHeight;
-  if (!myGeo || heading === null){ $("#arHint").textContent = !myGeo ? "Buscando tu ubicación…" : "Mové el teléfono en forma de 8 para calibrar la brújula."; box.innerHTML = ""; return; }
+  if (!myGeo || heading === null){ $("#arHint").textContent = !myGeo ? "Buscando tu ubicación…" : "Mové el teléfono en forma de 8 para calibrar la brújula."; box.textContent = ""; return; }
   $("#arHint").textContent = "Apuntá el teléfono hacia los edificios: las paradas aparecen en su dirección real.";
   const items = S.route.map(id => BY_ID[id]).map(s => {
     const g = pxToGeo(s.x, s.y); const d = haversine(myGeo, g); let rel = bearing(myGeo, g) - heading; rel = ((rel + 540) % 360) - 180;
     return {s, d, rel};
   }).filter(o => Math.abs(o.rel) < FOV/2 + 5 && o.d < 450).sort((a,b) => b.d - a.d);
-  box.innerHTML = items.map((o,i) => {
-    const x = w/2 + (o.rel / (FOV/2)) * (w/2); const y = h*0.42 - Math.min(140, 9000/(o.d+40)) + (i%3)*26;
-    const n = S.route.indexOf(o.s.id);
-    return `<button class="arl ${arOpen === o.s.id ? "open" : ""}" data-id="${o.s.id}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;opacity:${arOpen === o.s.id ? 1 : Math.max(.55, 1 - o.d/600)}"><i>${n >= 0 ? n + 1 : esc(o.s.n)}</i><span><b>${esc(o.s.name)}</b><small>${Math.round(o.d)} m</small></span><span class="ex"><em>${esc(String(o.s.year))}</em><span class="arplus">+</span></span></button>`;
-  }).join("");
+  // las etiquetas se reutilizan (no se recrean) para que un toque en curso no se pierda
+  const keep = new Set();
+  items.forEach((o, i) => {
+    keep.add(o.s.id);
+    let el = box.querySelector(`.arl[data-id="${o.s.id}"]`);
+    if (!el){
+      el = document.createElement("button"); el.type = "button"; el.className = "arl"; el.dataset.id = o.s.id;
+      const n = S.route.indexOf(o.s.id);
+      el.innerHTML = `<i>${n >= 0 ? n + 1 : esc(o.s.n)}</i><span><b>${esc(o.s.name)}</b><small></small></span><span class="ex"><em>${esc(String(o.s.year))}</em><span class="arplus">+</span></span>`;
+      box.appendChild(el);
+    }
+    el.classList.toggle("open", arOpen === o.s.id);
+    el.style.left = (w/2 + (o.rel / (FOV/2)) * (w/2)).toFixed(0) + "px";
+    el.style.top = (h*0.42 - Math.min(140, 9000/(o.d+40)) + (i%3)*26).toFixed(0) + "px";
+    el.style.opacity = arOpen === o.s.id ? 1 : Math.max(.55, 1 - o.d/600);
+    el.style.zIndex = arOpen === o.s.id ? 99 : i;
+    el.querySelector("small").textContent = Math.round(o.d) + " m";
+  });
+  box.querySelectorAll(".arl").forEach(el => { if (!keep.has(el.dataset.id)) el.remove(); });
 }
 let arOpen = null;
 $("#arLbls").addEventListener("click", e => {
   const b = e.target.closest(".arl"); if (!b) return;
   if (e.target.closest(".arplus") && arOpen === b.dataset.id){ closeAR(); openStop(b.dataset.id); return; }
-  arOpen = arOpen === b.dataset.id ? null : b.dataset.id; paintAR();
+  arOpen = arOpen === b.dataset.id ? null : b.dataset.id; paintARNow();
 });
 $("#arBack").addEventListener("click", closeAR);
 addEventListener("popstate", () => { if ($("#ar").classList.contains("on")) closeAR(true); });
+
+/* ------------------------------ IDIOMA ------------------------------- */
+$$("[data-lang]").forEach(b => { b.classList.toggle("on", b.dataset.lang === LG); b.addEventListener("click", () => { if (b.dataset.lang !== LANG) setLang(b.dataset.lang); else $("#langPick").classList.remove("on"); }); });
+$("#btnLangTx").textContent = LG === "en" ? "ES" : "EN";
+$("#btnLang").setAttribute("aria-label", LG === "en" ? "Cambiar a español" : "Switch to English");
+$("#btnLang").title = $("#btnLang").getAttribute("aria-label");
+$("#btnLang").addEventListener("click", e => { e.stopPropagation(); setLang(LG === "en" ? "es" : "en"); });
+if (!LANG) $("#langPick").classList.add("on");
 
 /* ------------------------------ ARRANQUE ----------------------------- */
 if (S.prefMode === "campus" && S.mode === "remote"){ S.mode = "campus"; save(); }
