@@ -486,14 +486,15 @@ body.aron #map{visibility:hidden}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 /* idioma */
-#langPick{position:fixed;inset:0;z-index:100;background:var(--navy);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+#langPick{position:fixed;inset:0;z-index:100;background:var(--red);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
 #langPick.on{display:flex}
-#langPick .crest{width:84px;height:auto;margin-bottom:6px}
-#langPick h2{margin:0;font-size:40px;font-weight:300}
+#langPick .brand{display:flex;flex-direction:column;align-items:center;width:max-content}
+#langPick .crest{width:0;min-width:100%;height:auto;margin-bottom:14px} /* mismo ancho que "Vestigia", sin deformar */
+#langPick h2{margin:0;font-size:52px;font-weight:300;line-height:1}
 #langPick p{margin:6px 0 22px;font-size:17px;line-height:1.5}
-#langPick p span{color:var(--sky)}
+#langPick p span{color:rgba(255,255,255,.78)}
 #langPick .lp{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}
-#langPick .lp button{background:#fff;color:var(--navy);border-radius:999px;padding:15px 20px;font-weight:700;font-size:16px}
+#langPick .lp button{background:#fff;color:var(--red);border-radius:999px;padding:15px 20px;font-weight:700;font-size:16px}
 #langPick .lp button:last-child{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
 .langsw{position:absolute;top:calc(14px + var(--safe-t));right:14px;z-index:3;display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
 .langsw button{color:#fff;font-weight:700;font-size:12px;padding:6px 11px;border-radius:999px;letter-spacing:.04em}
@@ -505,8 +506,7 @@ body.aron #map{visibility:hidden}
 
 <!-- ============ IDIOMA (primera visita) ============ -->
 <div id="langPick" data-notr>
-  <img class="crest" src="assets/logo-white.png" alt="St George’s College">
-  <h2>Vestigia</h2>
+  <div class="brand"><img class="crest" src="assets/logo-white.png" alt="St George’s College"><h2>Vestigia</h2></div>
   <p>Elegí tu idioma<br><span>Choose your language</span></p>
   <div class="lp"><button data-lang="es">Español</button><button data-lang="en">English</button></div>
 </div>
