@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#19164A">
+<title>Vestigia · St George’s College Quilmes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asap:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Asap+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{
+  /* Manual de marca 2025 */
+  --navy:#19164A; --red:#C0272D;
+  /* Complementos tomados del site stgeorges.edu.ar */
+  --teal:#109AA9; --sky:#8FC3E8; --grey:#767676; --paper:#F3F3F3; --ink:#19164A;
+  --night:#0E0C2C;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-sheet:cubic-bezier(.32,.72,0,1);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:Asap,Arial,Helvetica,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select{font:inherit;font-size:16px}
+.cond{font-family:"Asap Condensed",Asap,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+.screen{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .22s var(--ease-out),transform .22s var(--ease-out),visibility 0s .22s}
+.screen.on{opacity:1;visibility:visible;transform:none;transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;background:var(--red);color:#fff;border-radius:5px;padding:14px 26px;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.04em;transition:transform .12s var(--ease-out),opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn.ghost{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.navy{background:var(--navy)}
+.btn.wide{width:100%}
+@media (hover:hover){.btn:hover{filter:brightness(1.08)}}
+
+/* ---------- Decoración del site: estrellas, líneas y puntos ---------- */
+.spark{position:absolute;width:22px;height:22px;pointer-events:none}
+.spark svg{width:100%;height:100%}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dots{position:absolute;width:150px;height:110px;pointer-events:none;background-image:radial-gradient(var(--red) 1.6px,transparent 1.8px);background-size:9px 9px;-webkit-mask-image:linear-gradient(35deg,#000 10%,transparent 70%);mask-image:linear-gradient(35deg,#000 10%,transparent 70%);opacity:.9}
+@keyframes twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.7) rotate(25deg)}}
+.spark{animation:twinkle 4s ease-in-out infinite}
+
+/* ---------- Intro ---------- */
+#intro{background:var(--navy);color:#fff;overflow:hidden}
+#intro .wrap{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(30px + var(--safe-t)) 28px calc(30px + var(--safe-b))}
+#intro .crest{width:132px;opacity:0;transform:translateY(10px);animation:rise .9s var(--ease-out) .1s forwards}
+#intro h1{font-weight:300;font-size:clamp(54px,13vw,104px);letter-spacing:.02em;margin:18px 0 0;line-height:1;opacity:0;animation:rise .9s var(--ease-out) .25s forwards}
+#intro .motto{margin-top:12px;color:var(--sky);font-size:12px;opacity:0;animation:rise .9s var(--ease-out) .35s forwards}
+#intro p.lead{font-size:clamp(17px,4.4vw,21px);font-weight:300;max-width:480px;line-height:1.45;margin:22px 0 28px;opacity:0;animation:rise .9s var(--ease-out) .45s forwards}
+#intro p.lead b{font-weight:700;background:linear-gradient(transparent 82%,var(--red) 82%,var(--red) 94%,transparent 94%)}
+#intro .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:30px;opacity:0;animation:rise .9s var(--ease-out) .55s forwards}
+.badge{width:84px;height:84px;border-radius:50%;background:#fff;color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:12px}
+.badge b{font-size:22px;font-weight:700}
+.badge.red{background:var(--red);color:#fff;transform:rotate(-6deg)}
+.badge.sky{background:var(--sky);color:var(--navy);border-radius:18px;transform:rotate(4deg)}
+#intro .cta{opacity:0;animation:rise .9s var(--ease-out) .65s forwards}
+#intro .credit{position:absolute;bottom:calc(14px + var(--safe-b));left:0;right:0;text-align:center;font-size:11px;color:rgba(255,255,255,.45);z-index:2}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ---------- Pasos ---------- */
+.step{background:#fff;overflow:hidden}
+.step .top{display:flex;align-items:center;gap:14px;padding:calc(16px + var(--safe-t)) 22px 8px;position:relative;z-index:2}
+.step .top img{width:34px;filter:brightness(0) saturate(100%) invert(9%) sepia(36%) saturate(3000%) hue-rotate(234deg)}
+.prog{display:flex;gap:6px;margin-left:auto}
+.prog i{width:26px;height:4px;border-radius:2px;background:#E3E3EA}
+.prog i.on{background:var(--red)}
+.step .body{flex:1;overflow:auto;padding:10px 22px 20px;position:relative;z-index:2;-webkit-overflow-scrolling:touch}
+.step .inner{max-width:620px;margin:0 auto}
+.step h2{font-weight:300;font-size:clamp(28px,7vw,40px);line-height:1.12;margin:14px 0 8px;color:var(--navy)}
+.step h2 b{font-weight:700;position:relative;white-space:nowrap}
+.step h2 b::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 7 Q 30 1 60 5 T 118 4' fill='none' stroke='%238FC3E8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.step p.sub{color:var(--grey);font-size:16px;line-height:1.5;margin:14px 0 22px}
+.step .foot{padding:14px 22px calc(16px + var(--safe-b));border-top:1px solid #EEE;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);display:flex;gap:10px;position:relative;z-index:2}
+.step .foot .btn{flex:1}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:12px;color:var(--grey);margin-bottom:6px}
+.field input,.field select{width:100%;border:1.5px solid #DADBE5;border-radius:8px;padding:13px 14px;background:#fff;color:var(--navy);outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus{border-color:var(--navy)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--grey);line-height:1.4;margin:6px 0 4px}
+.check input{width:20px;height:20px;accent-color:var(--red);flex:none;margin:0}
+.lenses{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.lenses{grid-template-columns:1fr}}
+.lens{position:relative;text-align:left;border-radius:14px;padding:16px 16px 16px 66px;background:var(--paper);min-height:92px;transition:transform .14s var(--ease-out),background .2s,color .2s}
+.lens:active{transform:scale(.98)}
+.lens .ic{position:absolute;left:14px;top:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--c)}
+.lens .ic svg{width:22px;height:22px}
+.lens h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.lens p{margin:0;font-size:13px;line-height:1.35;color:var(--grey);transition:color .2s}
+.lens .tick{position:absolute;right:12px;top:12px;width:22px;height:22px;border-radius:50%;border:1.5px solid #CFD0DA;display:grid;place-items:center;transition:all .18s}
+.lens.on{background:var(--c);color:#fff}
+.lens.on p{color:rgba(255,255,255,.82)}
+.lens.on .tick{background:#fff;border-color:#fff;color:var(--c)}
+.lens .tick svg{width:12px;height:12px;opacity:0;transform:scale(.5);transition:all .18s var(--ease-out)}
+.lens.on .tick svg{opacity:1;transform:none}
+.label{margin:26px 0 10px;color:var(--navy);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 16px;border-radius:999px;background:var(--paper);font-weight:500;font-size:14px;transition:background .18s,color .18s,transform .12s}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--navy);color:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border-radius:14px;padding:5px;position:relative}
+.seg button{position:relative;z-index:2;padding:16px 6px;border-radius:10px;text-align:center;transition:color .2s}
+.seg button b{display:block;font-size:26px;font-weight:700;line-height:1}
+.seg button small{font-size:12px;color:inherit;opacity:.75}
+.seg button.on{color:#fff}
+.seg .pill{position:absolute;z-index:1;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:10px;background:var(--red);transition:transform .28s var(--ease-out)}
+.preview{margin-top:14px;display:flex;gap:10px;align-items:center;color:var(--navy);font-size:15px;min-height:24px}
+.preview b{font-weight:700}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{border-radius:14px;padding:18px 16px;background:var(--paper);text-align:left;transition:background .2s,color .2s}
+.mode svg{width:28px;height:28px;color:var(--red);margin-bottom:10px;transition:color .2s}
+.mode h3{margin:0 0 4px;font-size:16px}
+.mode p{margin:0;font-size:13px;color:var(--grey);line-height:1.35}
+.mode.on{background:var(--navy);color:#fff}
+.mode.on p{color:rgba(255,255,255,.75)}
+.mode.on svg{color:var(--sky)}
+
+/* ---------- Mapa (navegación tipo Google Maps) ---------- */
+#map{background:#E9EEF2}
+#mapgl{position:absolute;inset:0}
+.maplibregl-ctrl-attrib,.maplibregl-ctrl-logo{display:none!important}
+.pin{width:36px;height:36px;cursor:pointer}
+.pin .dot{position:absolute;inset:0;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:13px;box-shadow:0 2px 10px rgba(25,22,74,.3);border:2.5px solid var(--navy);transition:transform .18s var(--ease-out),background .2s,color .2s,border-color .2s,opacity .3s}
+.pin.inroute .dot{background:var(--red);border-color:#fff;color:#fff}
+.pin.visited .dot{background:var(--teal);border-color:#fff;color:#fff}
+.pin.next .dot{transform:scale(1.15)}
+.pin.next::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--red);animation:pulse 1.8s var(--ease-out) infinite}
+.pin.off .dot{opacity:.55;transform:scale(.7)}
+.pin.future{opacity:0;pointer-events:none;transition:opacity .3s}
+.pin .tag{position:absolute;left:50%;top:41px;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.96);color:var(--navy);font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.14);opacity:0;transition:opacity .18s;pointer-events:none}
+#map.near .pin.inroute .tag,#map .pin.next .tag{opacity:1}
+@media (hover:hover){.pin:hover .tag{opacity:1}.pin:hover .dot{transform:scale(1.1)}}
+@keyframes pulse{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.me{width:24px;height:24px;pointer-events:none}
+.me .core{position:absolute;inset:0;border-radius:50%;background:#2B7BEA;border:3px solid #fff;box-shadow:0 0 0 8px rgba(43,123,234,.18),0 2px 6px rgba(0,0,0,.3)}
+.me .cone{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:conic-gradient(from -28deg,rgba(43,123,234,.38),rgba(43,123,234,0) 56deg,transparent 0);display:none}
+.me.heading .cone{display:block}
+
+.navb{position:absolute;left:10px;right:10px;top:calc(10px + var(--safe-t));z-index:10;background:var(--navy);color:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 26px rgba(25,22,74,.35);transition:background .3s}
+.navb.arrived{background:var(--teal);cursor:pointer}
+.navb .arrow{width:50px;height:50px;flex:none;display:grid;place-items:center;border-radius:13px;background:rgba(255,255,255,.12)}
+.navb .arrow svg{width:30px;height:30px;transition:transform .3s var(--ease-out)}
+.navb .tx{min-width:0;flex:1}
+.navb .main{font-size:19px;font-weight:600;line-height:1.2}
+.navb .sub{font-size:13px;color:var(--sky);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navb.arrived .sub{color:rgba(255,255,255,.85)}
+.navb .crest{width:30px;opacity:.9}
+@media (min-width:900px){.navb{left:50%;right:auto;width:520px;transform:translateX(-50%)}}
+.fabs{position:absolute;right:10px;top:calc(98px + var(--safe-t));z-index:9;display:flex;flex-direction:column;gap:10px}
+.fab{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:0 3px 14px rgba(25,22,74,.22);transition:transform .12s,background .2s,color .2s;position:relative}
+.fab:active{transform:scale(.94)}
+.fab svg{width:22px;height:22px}
+.fab.on{background:var(--navy);color:#fff}
+.fab .cnt{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.layers{position:absolute;right:64px;top:calc(98px + var(--safe-t));z-index:11;background:#fff;border-radius:16px;padding:12px;box-shadow:0 8px 28px rgba(25,22,74,.25);display:none;width:220px}
+.layers.on{display:block;animation:rise .2s var(--ease-out)}
+.layers .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.layers .opt{border-radius:12px;padding:8px;text-align:center;font-size:12px;font-weight:600;color:var(--navy);box-shadow:inset 0 0 0 1.5px #E2E3EC}
+.layers .opt i{display:block;height:46px;border-radius:8px;margin-bottom:6px;background-size:cover;background-position:center}
+.layers .opt.on{box-shadow:inset 0 0 0 2px var(--red)}
+.layers label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--navy);padding:4px 2px}
+.layers label input{width:20px;height:20px;accent-color:var(--red)}
+.timebar{position:absolute;left:10px;right:66px;top:calc(98px + var(--safe-t));z-index:9;background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 3px 14px rgba(25,22,74,.18);display:none;align-items:center;gap:14px}
+.timebar.on{display:flex;animation:rise .25s var(--ease-out)}
+.timebar .yr{font-size:30px;font-weight:700;color:var(--red);min-width:76px;font-variant-numeric:tabular-nums}
+.timebar input{flex:1;accent-color:var(--red)}
+.timebar small{display:block;color:var(--grey);font-size:12px}
+.tray{position:absolute;left:0;right:0;bottom:0;z-index:10;pointer-events:none}
+.tray > *{pointer-events:auto}
+.trayrow{display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px 10px;pointer-events:none}
+.trayrow > *{pointer-events:auto}
+.pillbtn{display:none;align-items:center;gap:8px;background:#fff;color:var(--navy);border-radius:999px;padding:11px 16px 11px 12px;font-weight:600;font-size:14px;box-shadow:0 3px 14px rgba(25,22,74,.22)}
+.pillbtn.on{display:inline-flex;animation:rise .2s var(--ease-out)}
+.pillbtn svg{width:20px;height:20px;color:#2B7BEA}
+.card{background:#fff;border-radius:22px 22px 0 0;padding:16px 16px calc(10px + var(--safe-b));box-shadow:0 -6px 30px rgba(25,22,74,.18)}
+@media (min-width:900px){.tray{left:50%;right:auto;width:540px;transform:translateX(-50%);bottom:16px}.card{border-radius:22px}}
+.nextrow{display:flex;align-items:center;gap:10px}
+.nextrow .tx{flex:1;min-width:0}
+.nextrow small{display:block;color:var(--red);font-size:11px}
+.nextrow b{display:block;font-size:19px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0}
+.nextrow .eta{font-size:14px;color:var(--teal);font-weight:600}
+.btn.sm{padding:12px 16px;font-size:13px}
+.stops{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.stops::-webkit-scrollbar{display:none}
+.sc{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:999px;padding:5px 13px 5px 5px;font-size:13px;font-weight:600;color:var(--navy);transition:transform .12s}
+.sc:active{transform:scale(.96)}
+.sc i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:12px}
+.sc.visited i{background:var(--teal)}
+.sc.next{box-shadow:inset 0 0 0 1.5px var(--red)}
+.attr{font-size:9px;color:#A3A3B5;margin-top:6px;text-align:right}
+
+/* modo Leyendas (noche) */
+body.night .pin .dot{background:#1D1A52;color:#fff;border-color:var(--sky)}
+body.night .pin.inroute .dot{background:var(--red);border-color:#fff}
+body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
+
+/* ---------- Ficha (sheet) ---------- */
+.scrim{position:fixed;inset:0;background:rgba(14,12,44,.45);z-index:20;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.scrim.on{opacity:1;visibility:visible;transition:opacity .25s}
+.sheet{position:fixed;left:0;right:0;bottom:0;height:88dvh;z-index:21;background:#fff;border-radius:22px 22px 0 0;transform:translateY(102%);transition:transform .34s var(--ease-sheet);display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(14,12,44,.25)}
+.sheet.on{transform:none}
+@media (min-width:900px){.sheet{left:auto;top:0;height:auto;width:460px;border-radius:0;transform:translateX(102%)}.sheet.on{transform:none}}
+.sheet .grab{position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(255,255,255,.75);z-index:3}
+.sheet .close{position:absolute;top:14px;right:14px;z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(14,12,44,.55);color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.sheet .close svg{width:18px;height:18px}
+.sheet .scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:inherit;overscroll-behavior:contain}
+.slides{position:relative;height:min(42vh,300px);background:var(--navy)}
+.slides .track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides .track::-webkit-scrollbar{display:none}
+.slide{flex:none;width:100%;height:100%;scroll-snap-align:center;position:relative;overflow:hidden}
+.slide img{width:100%;height:100%;object-fit:cover;display:block}
+.slide.mapcrop{background-repeat:no-repeat}
+.slide.mapcrop::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 0 0 8px rgba(192,39,45,.25)}
+.slide figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;color:#fff;font-size:12px;background:linear-gradient(transparent,rgba(14,12,44,.7))}
+.slides .dotsnav{position:absolute;bottom:12px;right:14px;display:flex;gap:5px;z-index:2}
+.slides .dotsnav i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.5);transition:all .2s}
+.slides .dotsnav i.on{width:18px;background:#fff}
+.sbody{padding:20px 22px calc(30px + var(--safe-b));position:relative}
+.kick{display:flex;align-items:center;gap:10px;color:var(--red);font-size:12px}
+.kick .num{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:Asap;letter-spacing:0;font-size:13px}
+.sbody h2{font-size:30px;font-weight:300;line-height:1.1;margin:12px 0 10px;color:var(--navy)}
+.ltags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ltag{font-size:11px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);font-weight:600}
+.intro{font-size:17px;line-height:1.55;color:#2E2C55;margin:0}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease-out)}
+.more > div{overflow:hidden}
+.more.on{grid-template-rows:1fr}
+.more p{font-size:16px;line-height:1.55;color:#4A4870;margin:12px 0 0}
+.link{color:var(--red);font-weight:600;font-size:14px;margin-top:10px;display:inline-flex;align-items:center;gap:6px}
+.link svg{width:14px;height:14px;transition:transform .25s var(--ease-out)}
+.link.on svg{transform:rotate(180deg)}
+.h3{margin:28px 0 10px;font-size:12px;color:var(--navy)}
+.acc{border-top:1px solid #ECECF2}
+.acc:last-child{border-bottom:1px solid #ECECF2}
+.acc button{width:100%;display:flex;align-items:center;gap:12px;padding:15px 0;text-align:left;font-weight:600;font-size:15px;color:var(--navy)}
+.acc button i{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
+.acc button span{flex:1}
+.acc button svg{width:16px;height:16px;color:var(--grey);transition:transform .25s var(--ease-out)}
+.acc.on button svg{transform:rotate(45deg)}
+.acc .pane{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s var(--ease-out)}
+.acc.on .pane{grid-template-rows:1fr}
+.acc .pane > div{overflow:hidden}
+.acc .pane p{margin:0 0 16px 20px;color:#4A4870;font-size:15px;line-height:1.55}
+.tl{position:relative;margin:6px 0 0;padding:0 0 0 22px}
+.tl::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--sky),var(--teal))}
+.tl li{list-style:none;position:relative;padding:0 0 14px}
+.tl li::before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid var(--teal)}
+.tl b{color:var(--red);font-size:15px;margin-right:8px;font-variant-numeric:tabular-nums}
+.tl span{font-size:15px;color:#3A3862;line-height:1.45}
+.fact{margin-top:24px;border-radius:16px;background:var(--paper);padding:18px 18px 18px 18px;position:relative;overflow:hidden}
+.fact .cond{color:var(--teal);font-size:11px;display:block;margin-bottom:6px}
+.fact p{margin:0;font-size:15px;line-height:1.5;color:#2E2C55}
+.fact .spark{right:12px;top:12px;width:16px;height:16px}
+.quote{margin:24px 0 0;padding:0 0 0 18px;border-left:3px solid var(--red)}
+.quote p{margin:0;font-size:18px;font-weight:300;font-style:italic;line-height:1.45;color:var(--navy)}
+.quote cite{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--grey)}
+.legend{margin-top:24px;border-radius:18px;background:var(--night);color:#fff;padding:20px;position:relative;overflow:hidden}
+.legend::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 10%,rgba(143,195,232,.25),transparent 45%)}
+.legend .cond{color:var(--sky);font-size:11px;position:relative}
+.legend h4{margin:6px 0 8px;font-size:20px;font-weight:600;position:relative}
+.legend p{margin:0;font-size:15px;line-height:1.55;color:rgba(255,255,255,.85);position:relative}
+.cta-card{margin-top:24px;border-radius:16px;background:var(--red);color:#fff;padding:18px;display:flex;align-items:center;gap:12px}
+.cta-card p{margin:0;flex:1;font-size:15px;line-height:1.4}
+.cta-card a{color:var(--red);background:#fff;border-radius:5px;padding:10px 14px;font-weight:700;font-size:12px;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.stampbox{display:flex;align-items:center;gap:14px;margin-top:28px;padding-top:20px;border-top:1px solid #ECECF2}
+.stampbox p{margin:0;font-size:14px;color:var(--grey);line-height:1.4;flex:1}
+.stamp{width:88px;height:88px;flex:none;color:var(--red)}
+.stamp.thud{animation:thud .5s var(--ease-out) both}
+@keyframes thud{0%{transform:scale(1.8) rotate(-18deg);opacity:0}60%{transform:scale(.94) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+.credit-s{margin-top:18px;font-size:11px;color:#A3A3B5}
+
+/* ---------- Pasaporte y final ---------- */
+.modal{position:fixed;inset:0;z-index:30;background:var(--navy);color:#fff;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:scale(.98);transition:opacity .22s var(--ease-out),transform .22s var(--ease-out),visibility 0s .22s}
+.modal.on{opacity:1;visibility:visible;transform:none;transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
+.modal .head{display:flex;align-items:center;padding:calc(14px + var(--safe-t)) 16px 6px}
+.modal .head .ibtn{margin-left:auto}
+.modal .content{flex:1;overflow:auto;padding:6px 24px calc(28px + var(--safe-b));position:relative}
+.modal h2{font-weight:300;font-size:36px;margin:6px 0 4px}
+.modal h2 b{font-weight:700}
+.modal p.s{color:var(--sky);margin:0 0 22px}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px}
+.stamps .st{text-align:center;font-size:12px;color:rgba(255,255,255,.8)}
+.stamps .st svg{width:92px;height:92px;color:#fff;transform:rotate(var(--r))}
+.stamps .st:nth-child(3n) svg{color:var(--sky)}
+.stamps .st:nth-child(4n) svg{color:#F08A8E}
+.modal .actions{display:flex;flex-direction:column;gap:10px;margin-top:28px;max-width:420px}
+.modal .btn.ghost{color:#fff}
+
+/* ---------- Cámara (AR liviana) ---------- */
+#ar{position:fixed;inset:0;z-index:40;background:#000;display:none}
+#ar.on{display:block}
+#ar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ar .lbls{position:absolute;inset:0;overflow:hidden}
+.arl{position:absolute;top:0;left:0;transform:translate(-50%,-50%);background:rgba(25,22,74,.86);color:#fff;border-radius:14px;padding:8px 12px 8px 8px;display:flex;align-items:center;gap:8px;white-space:nowrap;backdrop-filter:blur(6px);box-shadow:0 4px 18px rgba(0,0,0,.35);transition:opacity .2s}
+.arl i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:700;font-size:12px}
+.arl b{display:block;font-size:14px}
+.arl small{display:block;font-size:11px;color:var(--sky)}
+#ar .bar{position:absolute;left:0;right:0;top:0;padding:calc(14px + var(--safe-t)) 16px 14px;display:flex;align-items:center;gap:12px;color:#fff;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+#ar .bar .ibtn{margin-left:auto}
+#ar .hint{position:absolute;left:16px;right:16px;bottom:calc(20px + var(--safe-b));color:#fff;text-align:center;font-size:13px;background:rgba(0,0,0,.45);border-radius:12px;padding:10px}
+
+.toast{position:fixed;left:50%;top:calc(76px + var(--safe-t));z-index:50;transform:translate(-50%,-20px);opacity:0;background:#fff;color:var(--navy);border-radius:14px;padding:12px 16px;box-shadow:0 8px 30px rgba(25,22,74,.25);font-size:14px;max-width:min(92vw,440px);display:flex;gap:12px;align-items:center;transition:all .22s var(--ease-out);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:var(--red);font-weight:700;white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ INTRO ============ -->
+<section id="intro" class="screen on">
+  <svg class="lines" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M-40 160 C 120 40, 260 260, 160 380 S 120 640, 460 700" fill="none" stroke="#8FC3E8" stroke-opacity=".45" stroke-width="1.2"/>
+    <path d="M300 -20 C 420 120, 260 210, 330 300" fill="none" stroke="#8FC3E8" stroke-opacity=".35" stroke-width="1.2"/>
+    <circle cx="335" cy="90" r="62" fill="none" stroke="#8FC3E8" stroke-opacity=".3" stroke-width="1.2"/>
+  </svg>
+  <div class="dots" style="left:0;bottom:0"></div>
+  <span class="spark" style="left:12%;top:18%"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="none" stroke="#C0272D" stroke-width="1.6"/></svg></span>
+  <span class="spark" style="right:14%;top:62%;width:14px;height:14px;animation-delay:1.3s"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#8FC3E8"/></svg></span>
+  <span class="spark" style="right:22%;top:14%;width:12px;height:12px;animation-delay:2.1s"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#fff"/></svg></span>
+  <div class="wrap">
+    <img class="crest" src="assets/logo-white.png" alt="St George’s College">
+    <h1>Vestigia</h1>
+    <div class="motto cond">Vestigia nulla retrorsum</div>
+    <p class="lead">El recorrido por <b>St George’s Quilmes</b>, armado a tu medida: lo que querés ver, en el tiempo que tenés.</p>
+    <div class="badges">
+      <div class="badge"><b>1898</b>fundado</div>
+      <div class="badge red"><b>22</b>hectáreas</div>
+      <div class="badge sky"><b>22</b>paradas</div>
+    </div>
+    <div class="cta"><button class="btn" data-go="form">Empezar el recorrido</button></div>
+  </div>
+  <div class="credit">Contenido: Derek Pringle, <i>The History of St George’s College</i></div>
+</section>
+
+<!-- ============ PASO 1: DATOS ============ -->
+<section id="form" class="screen step">
+  <span class="spark" style="right:8%;top:12%"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="none" stroke="#C0272D" stroke-width="1.6"/></svg></span>
+  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 1 de 3</span><div class="prog"><i class="on"></i><i></i><i></i></div></div>
+  <div class="body"><div class="inner">
+    <h2>Antes de arrancar, <b>presentate</b></h2>
+    <p class="sub">Así te guardamos el recorrido y, si querés, te contamos más sobre el colegio.</p>
+    <form id="leadForm" autocomplete="on" novalidate>
+      <div class="row2">
+        <label class="field"><span>Nombre</span><input name="first" required autocomplete="given-name"></label>
+        <label class="field"><span>Apellido</span><input name="last" required autocomplete="family-name"></label>
+      </div>
+      <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" inputmode="email"></label>
+      <label class="field"><span>Teléfono (opcional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+      <label class="field"><span>Soy</span>
+        <select name="who" required>
+          <option value="">Elegí una opción</option>
+          <option>Familia interesada en el colegio</option>
+          <option>Familia del colegio</option>
+          <option>Alumno o ex alumno (OG)</option>
+          <option>Visitante</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="consent" required><span>Acepto que St George’s College guarde estos datos y me contacte por el recorrido y por admisiones.</span></label>
+    </form>
+  </div></div>
+  <div class="foot"><button class="btn ghost" data-go="intro" style="flex:0 0 auto">Volver</button><button class="btn" id="formNext" disabled>Continuar</button></div>
+</section>
+
+<!-- ============ PASO 2: LENTES ============ -->
+<section id="lenses" class="screen step">
+  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 2 de 3</span><div class="prog"><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="body"><div class="inner">
+    <h2>¿Qué te gustaría <b>descubrir</b>?</h2>
+    <p class="sub">Elegí uno o varios. Armamos el recorrido mezclando lo que marques.</p>
+    <div class="lenses" id="lensGrid"></div>
+    <div class="label cond">¿Qué sección te interesa?</div>
+    <div class="chips" id="secChips"></div>
+  </div></div>
+  <div class="foot"><button class="btn ghost" data-go="form" style="flex:0 0 auto">Volver</button><button class="btn" id="lensNext" disabled>Continuar</button></div>
+</section>
+
+<!-- ============ PASO 3: TIEMPO Y MODO ============ -->
+<section id="time" class="screen step">
+  <div class="dots" style="right:0;bottom:90px;transform:scaleX(-1)"></div>
+  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 3 de 3</span><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  <div class="body"><div class="inner">
+    <h2>¿Cuánto <b>tiempo</b> tenés?</h2>
+    <p class="sub">Con más tiempo, el recorrido se estira y suma paradas.</p>
+    <div class="seg" id="seg"><span class="pill"></span>
+      <button data-min="20"><b>20</b><small>minutos</small></button>
+      <button data-min="45"><b>45</b><small>minutos</small></button>
+      <button data-min="90"><b>90</b><small>minutos</small></button>
+    </div>
+    <div class="preview" id="preview"></div>
+    <div class="label cond">¿Dónde estás?</div>
+    <div class="modes">
+      <button class="mode" data-mode="campus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><h3>En el colegio</h3><p>Te guiamos con tu ubicación y la brújula del teléfono.</p></button>
+      <button class="mode" data-mode="remote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg><h3>Desde casa</h3><p>Recorrido guiado: avanzás parada por parada.</p></button>
+    </div>
+  </div></div>
+  <div class="foot"><button class="btn ghost" data-go="lenses" style="flex:0 0 auto">Volver</button><button class="btn" id="startTour" disabled>Armar mi recorrido</button></div>
+</section>
+
+<!-- ============ MAPA ============ -->
+<section id="map" class="screen">
+  <div id="mapgl"></div>
+  <div class="navb" id="navb">
+    <div class="arrow" id="navArrow"><img class="crest" src="assets/logo-white.png" alt=""></div>
+    <div class="tx"><div class="main" id="navMain">Vestigia</div><div class="sub" id="navSub"></div></div>
+  </div>
+  <div class="fabs">
+    <button class="fab" id="btnLayers" title="Capas" aria-label="Capas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
+    <button class="fab" id="btnPass" title="Pasaporte" aria-label="Pasaporte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg><span class="cnt" id="passCnt">0</span></button>
+    <button class="fab" id="btnAR" title="Mirar con la cámara" aria-label="Cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+    <button class="fab" id="btnTime" title="Viajar en el tiempo" aria-label="Viajar en el tiempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></button>
+  </div>
+  <div class="layers" id="layersPop">
+    <div class="opts">
+      <button class="opt" data-base="mapa"><i style="background:linear-gradient(135deg,#F2EFE9 40%,#CFE3C8 40% 60%,#AFD2F0 60%)"></i>Mapa</button>
+      <button class="opt" data-base="satelite"><i style="background:linear-gradient(135deg,#3D5A3A,#6E8B5B 45%,#8C8A7A)"></i>Satélite</button>
+    </div>
+    <label><input type="checkbox" id="planoChk" checked> Plano del colegio</label>
+  </div>
+  <div class="timebar" id="timebar">
+    <div class="yr" id="yrLbl">2026</div>
+    <div style="flex:1"><input type="range" id="yr" min="1898" max="2026" value="2026" step="1"><small id="yrTxt">El campus hoy</small></div>
+  </div>
+  <div class="tray">
+    <div class="trayrow">
+      <button class="pillbtn" id="btnRecenter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7Z"/></svg>Recentrar</button>
+      <button class="fab" id="btnFit" title="Ver todo el recorrido" aria-label="Ver todo el recorrido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="card">
+      <div class="nextrow">
+        <div class="tx"><small class="cond" id="nextLbl">Próxima parada</small><b id="nextName"></b><span class="eta" id="nextEta"></span></div>
+        <button class="btn ghost sm" id="btnInfo">Ficha</button>
+        <button class="btn sm" id="btnNext">Ir</button>
+      </div>
+      <div class="stops" id="stopList"></div>
+      <div class="attr" id="attr"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FICHA ============ -->
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" aria-modal="true" role="dialog">
+  <span class="grab"></span>
+  <button class="close" id="sheetClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="scroll" id="sheetScroll"></div>
+</aside>
+
+<!-- ============ PASAPORTE ============ -->
+<div class="modal" id="passport">
+  <div class="head"><span class="cond" style="font-size:11px;color:var(--sky)">Pasaporte Vestigia</span><button class="ibtn" data-close="passport" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="content">
+    <div class="dots" style="right:0;top:0;transform:scaleX(-1)"></div>
+    <h2 id="passTitle"></h2>
+    <p class="s" id="passSub"></p>
+    <div class="stamps" id="stampGrid"></div>
+    <div class="actions" id="passActions"></div>
+  </div>
+</div>
+
+<!-- ============ CÁMARA ============ -->
+<div id="ar">
+  <video id="arVideo" playsinline muted autoplay></video>
+  <div class="lbls" id="arLbls"></div>
+  <div class="bar"><span class="cond" style="font-size:12px">Mirá alrededor</span><button class="ibtn" id="arClose" aria-label="Cerrar cámara"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="hint" id="arHint">Apuntá el teléfono hacia los edificios: las paradas aparecen en su dirección real.</div>
+</div>
+
+<div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
+
+<script>
+/* =====================================================================
+   VESTIGIA · prototipo v0.1
+   Contenido: Pringle, The History of St George's College (2023), caps. 3-4, 12, 13, 18-20, 22, 23, 25, 26.
+   Mapa: stgeorges.edu.ar (2025_STGC_DG_WEB_MapasSedes__QUILMES), recortado. Coordenadas = px del recorte (2175x883).
+   Fotos: galerías de stgeorges.edu.ar (provisorias, a reemplazar por la Biblioteca de Fotos).
+   ===================================================================== */
+const W = 2175, H = 883;
+const M_PER_PX = 0.433;      // calibrado contra el polígono del campus en OpenStreetMap
+const WALK_M_MIN = 70;       // ritmo de recorrido, en metros por minuto
+const NORTH_DEG = 32;        // el norte está 32° a la derecha del "arriba" del mapa
+
+/* GPS -> mapa (afín, ajustada con 4 esquinas del campus; error ~4 px) */
+const GEO = { cx:[0.0885328,0.0557589,91.357927], cy:[0.1443157,-0.2187291,-42.1581005] };
+function geoToPx(lat, lon){
+  const e = (lon + 58.24) * 91470, n = (lat + 34.72) * 111000;
+  return { x:(GEO.cx[0]*e + GEO.cx[1]*n + GEO.cx[2]) / 100 * W, y:(GEO.cy[0]*e + GEO.cy[1]*n + GEO.cy[2]) / 100 * H };
+}
+function pxToGeo(x, y){
+  const px = x / W * 100 - GEO.cx[2], py = y / H * 100 - GEO.cy[2];
+  const a = GEO.cx[0], b = GEO.cx[1], c = GEO.cy[0], d = GEO.cy[1], det = a*d - b*c;
+  const e = ( d*px - b*py) / det, n = (-c*px + a*py) / det;
+  return { lat: n / 111000 - 34.72, lon: e / 91470 - 58.24 };
+}
+
+const IMG = "https://stgeorges.edu.ar/wp-content/uploads/";
+const PH = {
+  capilla: IMG+"2025/02/2025_STG_DG_WebGalerias_Nosotros_SliderSedesQN_V1-01-600x392.webp",
+  tudor:   IMG+"2025/02/2025_STG_DG_WebGalerias_Nosotros_SliderSedesQN_V1-02-600x392.webp",
+  aerea:   IMG+"2025/02/2025_STG_DG_WebGalerias_Nosotros_SliderSedesQN_V1-03-600x392.webp",
+  estudio: IMG+"2026/05/2026_STG_DG_WebGalerias_Nosotros_GaleriaPrincipal_V1-01.webp",
+  cancha:  IMG+"2026/05/2026_STG_DG_WebGalerias_Nosotros_GaleriaPrincipal_V1-02.webp",
+  rugby:   IMG+"2026/05/2026_STG_DG_WebGalerias_Nosotros_GaleriaPrincipal_V1-03.webp",
+  banderas:IMG+"2026/05/2026_STG_DG_WebGalerias_Nosotros_GaleriaPrincipal_V1-04.webp",
+  prep:    IMG+"2026/05/2026_STG_DG_WebGalerias_Nosotros_GaleriaPrincipal_V1-05.webp",
+  cricket: IMG+"2026/05/2026_STG_DG_WebGalerias_Nosotros_GaleriaPrincipal_V1-06.webp",
+  violin:  IMG+"2026/05/2026_STG_DG_WebGalerias_Nosotros_GaleriaPrincipal_V1-07.webp",
+  ukelele: IMG+"2026/05/2026_STG_DG_WebGalerias_Nosotros_GaleriaPrincipal_V1-08.webp",
+  kinder:  IMG+"2026/05/2026_STG_DG_WebGalerias_Nosotros_GaleriaPrincipal_V1-09.webp",
+  lectura: IMG+"2026/05/2026_STG_DG_WebGalerias_Home_AcercadelStGeorge_V1-01-768x570.webp",
+  nena:    IMG+"2026/05/2026_STG_DG_WebGalerias_Home_AcercadelStGeorge_V1-02-768x570.webp",
+  houses:  IMG+"2026/05/2026_STG_DG_WebGalerias_Home_AcercadelStGeorge_V1-03-768x570.webp",
+  musica:  IMG+"2026/05/2026_STG_DG_WebGalerias_Home_AcercadelStGeorge_V1-04-768x570.webp",
+  hockey:  IMG+"2026/05/2026_STG_DG_WebGalerias_Home_AcercadelStGeorge_V1-05-768x570.webp",
+  atletismo:IMG+"2026/05/2026_STG_DG_WebGalerias_Home_AcercadelStGeorge_V1-06-768x570.webp",
+  teatro:  IMG+"2026/05/2026_STG_DG_WebGalerias_Home_AcercadelStGeorge_V1-07-768x570.webp"
+};
+
+const LENSES = [
+  {k:"adm", name:"Admisiones", c:"#C0272D", d:"Lo esencial para conocer el colegio: niveles, boarding, Houses y vida escolar.",
+   ic:'<path d="M3 9.5 12 5l9 4.5-9 4.5Z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/>'},
+  {k:"edi", name:"Edificios", c:"#19164A", d:"Qué es cada edificio y cómo llegó a ser lo que es hoy.",
+   ic:'<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9 21v-5h6v5M9 11h.01M15 11h.01"/>'},
+  {k:"leg", name:"Historia y legado", c:"#109AA9", d:"Fundadores, tradiciones y más de 125 años de historia.",
+   ic:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'},
+  {k:"ley", name:"Leyendas", c:"#0E0C2C", d:"Fantasmas, misterios y anécdotas increíbles, pero ciertas.",
+   ic:'<path d="M6 20V10a6 6 0 0 1 12 0v10l-2-1.5L14 20l-2-1.5L10 20l-2-1.5Z"/><circle cx="10" cy="10" r=".6" fill="currentColor"/><circle cx="14" cy="10" r=".6" fill="currentColor"/>'},
+  {k:"dep", name:"Deporte", c:"#2F86B5", d:"Rugby, hockey, cricket, natación y las grandes tradiciones.",
+   ic:'<ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.5 10.5l1 1M12.5 12.5l1 1"/>'}
+];
+const SECTIONS = [["kinder","Kinder"],["prep","Prep"],["college","College"],["boarding","Boarding"],["og","OG Club"]];
+const ALL = ["kinder","prep","college","boarding","og"];
+
+/* ------------------------------ PARADAS ------------------------------ */
+const STOPS = [
+{id:"entrada", n:"G", name:"Entrada por Guido", x:712, y:205, year:1898, mins:3, sec:ALL,
+ lens:{adm:2,edi:1,leg:2,ley:0,dep:0}, photos:[[PH.aerea,"Vista aérea del campus"]],
+ kicker:"El punto de partida",
+ intro:"Bienvenido a St George’s Quilmes: 22 hectáreas que en 1898 eran quintas, viñedos y la casa de una planta de la Quinta Rooke.",
+ more:"Antes del colegio, estas tierras eran de Don Fortunato Cichero, que hacía un champagne llamado “Regina” en honor a su esposa. El colegio fue comprando el terreno en seis etapas, entre 1900 y 1995. Guido fue una calle de tierra hasta mediados de los 80.",
+ bullets:[["Seis compras de tierra","1900 la Quinta Rooke, 1917 y 1922 tierras de Cichero, 1935 Brougham, 1943 Massa y 1995 el Sanford y San José. Hoy son 22,35 hectáreas."],
+  ["Un colegio que se autoabastecía","Molinos para sacar agua de los pozos, chanchos en “el bajo” (famosos por su jamón), unas 30 ovejas que cortaban el pasto y unos 200 eucaliptos plantados durante la Primera Guerra."],
+  ["Los portones del OG Club","En el Founders’ Day de 1966 se inauguraron portones nuevos sobre Guido, donados por los ex alumnos."]],
+ timeline:[[1898,"Abre el colegio: 8 alumnos el primer mes"],[1900,"Primera compra: la Quinta Rooke"],[1966,"Portones donados por el OG Club"],[1995,"Se suman el Sanford y San José"]],
+ fact:"Faltando poco para abrir había 6 inscriptos de los 20 necesarios. Los 19 fundadores decidieron abrir igual, y el Canon Stevenson trabajó sin sueldo."},
+
+{id:"capilla", n:"25", name:"La Capilla", x:1395, y:235, year:1914, mins:8, sec:ALL,
+ lens:{adm:3,edi:3,leg:3,ley:2,dep:0}, photos:[[PH.capilla,"La Capilla"]],
+ kicker:"1914 · El corazón del colegio",
+ intro:"Se pagó entera con donaciones y se inauguró el día de San Jorge de 1914, bajo la lluvia. El Canon Stevenson la llamaba “the heart of St George’s”.",
+ more:"Es gótico inglés temprano, obra de Chambers & Thomas, y desde 2005 es patrimonio histórico de Quilmes. Hoy es ecuménica: todos los alumnos pasan por ella al menos una vez por semana desde Prep, y casi no hay mes sin una boda o un bautismo de la comunidad.",
+ bullets:[["Buscá la piedra fundacional","Se colocó en el Founders’ Day de 1913. Está en la esquina noreste de la pared exterior, con una cruz y las letras AMDG. Debajo hay un cilindro con los diarios de ese día, The Georgian y el prospecto del colegio."],
+  ["La cápsula del tiempo","En 2014, por los 100 años, se enterró en el jardín de enfrente un maletín con 36 objetos de la vida escolar. Se va a abrir en el Founders’ Day de 2114."],
+  ["Firmas en la torre","En los años 40 y 50, los alumnos tallaron sus nombres con la fecha en la torre del reloj y en la pared que da a Guido. Todavía se ven. La torre la pagaron los hermanos Agar."],
+  ["Los vitrales","Vitrales ingleses de 1931-32 con la vida de Cristo. En la pared oeste, St Peter, St Paul y St George. Los del Buen Pastor recuerdan a Cutts y a Farran, dos de los fundadores."],
+  ["El órgano","Hele & Co. de Plymouth, donado por Joseph Drysdale. Freddy Pratt (OG 1955) lo reconstruyó en 2006-07."]],
+ timeline:[[1913,"Piedra fundacional"],[1914,"Inauguración, el día de San Jorge"],[1922,"Retablo de mármol en memoria de Philip Stevenson"],[1926,"Primer casamiento"],[1948,"Placa de los 19 fundadores, pared sur"],[1966,"Primer Founders’ Day ecuménico"],[2005,"Patrimonio histórico de Quilmes"],[2014,"Centenario y cápsula del tiempo"]],
+ quote:["When you go home, tell them of us and say for your tomorrow, we gave our today.","Placa de los ex alumnos caídos en las guerras mundiales"],
+ legend:["El hombre que no murió","En la placa de la Primera Guerra figura Harry D’Abbadie D’Arrast (columna derecha mirando al altar, segundo de la lista). Pero el que murió fue su hermano Antoine. Harry vivió hasta 1968, fue asistente de Chaplin y dirigió películas en Hollywood."],
+ fact:"Tenía lugar para 156 personas y en 1936 ya eran 220. La ampliación a 400 se frenó por la guerra y nunca se hizo."},
+
+{id:"boarding", n:"14", name:"Boarding House", x:626, y:261, year:1929, mins:6, sec:["boarding","prep","college"],
+ lens:{adm:3,edi:3,leg:2,ley:3,dep:0}, photos:[[PH.tudor,"Campus Quilmes"]],
+ kicker:"1929 · Boarding House",
+ intro:"Se construyó en 1929 como Prep School, sobre lo que era un viñedo. Hoy es el boarding: St George’s es el único colegio de Argentina con alumnos residentes, chicos y chicas, además de jornada completa.",
+ more:"Lo financió William Haxell, tesorero del colegio. Entre 2016 y 2019 se renovó por completo conservando las fachadas: en 2018 abrió la sección de varones y en 2019 la de mujeres. Hoy hay flexi-boarding de lunes a viernes, que creció después del Covid.",
+ bullets:[["Vivir en comunidad","“The heart of the matter is living in a community; and it is the two hundred and forty days spent away from home that does the trick.” (George Cordon)"],
+  ["Cómo llegaban los pupilos","Los chicos chilenos cruzaban los Andes en mula. Los de la Patagonia llegaban en barco y, desde 1940, en un Junkers 52: 12 horas y 7 escalas."],
+  ["El barco de la entrada","El gran barco a escala de la entrada del boarding lo donó en 1907 la familia Davenport, una de las fundadoras."]],
+ timeline:[[1929,"Abre como Prep School"],[1938,"Dormitorio Stevenson"],[1976,"Llegan las chicas pupilas"],[2016,"Empieza la renovación"],[2019,"Boarding mixto completo"]],
+ quote:["It’s part of the St George’s DNA, something that cannot be taken away.","Stanley Nash, OG 2008"],
+ legend:["El fantasma de Haxell","Es el más visto del colegio, en el segundo piso, cerca de la escalera. Sillas que se mueven, libros que se caen. Roberto Prata vio una figura de galera y capa y se mudó al día siguiente. El nombre viene del busto de Haxell en el descanso de la escalera, que los pupilos de los 80 daban vuelta contra la pared para culpar al fantasma. Haxell, en realidad, murió en su casa de Belgrano en 1932."]},
+
+{id:"prep", n:"02", name:"Prep School", x:620, y:644, year:1945, mins:5, sec:["prep"],
+ lens:{adm:3,edi:2,leg:1,ley:0,dep:0}, photos:[[PH.prep,"Alumnos del Prep"],[PH.nena,"Vida en el aula"]],
+ kicker:"1945 · Prep School",
+ intro:"Desde 2016, todo el Prep vive acá. El edificio nació en 1945 como Junior School, una residencia para chicos de 11 a 13 años.",
+ more:"En 1960 pasó a llamarse Field House, con los dormitorios de Lockwood y Cutts. Para hacerle lugar, en los años 30 y 40 los “Pioneers”, alumnos voluntarios, talaron un huerto. En 2012 se sumó la extensión Peggy Robertson.",
+ bullets:[["Las Houses del Prep","Haxell y Roberts (desde 1928), Stevenson (1938) y Jackson (2001)."],
+  ["Lejos, a propósito","El Prep se ubicó lejos del College para que una epidemia en una parte del colegio no pasara a la otra."]],
+ timeline:[[1945,"Junior School"],[1960,"Field House"],[2003,"Infant School (G1 y G2)"],[2012,"Extensión Peggy Robertson"],[2016,"Todo el Prep en un solo lugar"]]},
+
+{id:"kinder", n:"01", name:"Kindergarten", x:70, y:583, year:1988, mins:4, sec:["kinder"],
+ lens:{adm:3,edi:1,leg:1,ley:0,dep:1}, photos:[[PH.kinder,"Kinder"],[PH.ukelele,"Música desde chicos"]],
+ kicker:"1988 · Kindergarten",
+ intro:"El Kinder está en la punta del campus, con entrada propia por Pringles desde 1990.",
+ more:"El edificio nació en 1950 como el pavilion de rugby de los Old Georgians, donde antes había un huerto. En 1988 se convirtió en aulas de Kinder; en 2004 sumó un SUM y en 2011 una sala de música y un learning centre.",
+ bullets:[["Lo más importante se aprende acá","En 2009, durante la gripe H1N1, la directora del Kinder lo resumió así: “the most important things in our lives are learnt in the Kindergarten”."],
+  ["Rugby desde chicos","Al lado está la cancha C.5, la de rugby del Kinder."]],
+ timeline:[[1950,"Pavilion de rugby de los OGs"],[1988,"Aulas de Kinder"],[1990,"Entrada por Pringles"],[2004,"SUM"],[2011,"Sala de música y learning centre"]]},
+
+{id:"hmhouse", n:"04", name:"Headmaster’s House", x:1530, y:404, year:1902, mins:4, sec:ALL,
+ lens:{adm:1,edi:2,leg:3,ley:1,dep:0}, photos:[[PH.aerea,"Campus Quilmes"]],
+ kicker:"1902 · Headmaster’s House",
+ intro:"La casa del Headmaster es de 1902. Durante más de 80 años, el Speech Day de diciembre se hizo al aire libre en sus jardines.",
+ more:"La diseñó Walter Bassett Smith, uno de los 19 fundadores, y se amplió en 1906. El primer Speech Day, en 1903, tuvo coro, piano y una comedia en un acto. En 1926 se representó Macbeth completo y, en plena escena de las brujas, apareció un murciélago de verdad.",
+ bullets:[["Invitados ilustres","El explorador Sir Ernest Shackleton fue el invitado del Speech Day de 1917."],
+  ["Premios desde Inglaterra","Los premios eran libros encuadernados en cuero con letras doradas, traídos de Inglaterra hasta los años 50."],
+  ["Hoy","Desde 1998, el Speech Day se hace en el Centenary Theatre."]],
+ timeline:[[1902,"Se construye la casa"],[1903,"Primer Speech Day"],[1906,"Ampliación"],[1926,"Macbeth (y un murciélago)"],[1998,"El Speech Day se muda al teatro"]],
+ fact:"Stevenson nunca aprendió bien castellano. Un día pidió por teléfono un taxi “para las doce” y a la una llegaron doce taxis. La foto colgaba en el comedor del staff."},
+
+{id:"sanatorio", n:"22", name:"Sanatorium", x:1249, y:237, year:1910, mins:4, sec:ALL,
+ lens:{adm:1,edi:2,leg:2,ley:1,dep:0}, photos:[],
+ kicker:"1910 · Sanatorium",
+ intro:"Uno de los primeros edificios del campus, y todavía en uso. Abrió en marzo de 1910, después de un brote de difteria, con dos salas para atender dos enfermedades a la vez.",
+ more:"Stevenson lo ubicó “within easy reach of the school, and yet quite far enough away”. En 1920 sumó dos salas grandes, y en 1963 parte se convirtió en la oficina del Bursar. Hoy el San se ocupa de medicina deportiva, nutrición y prevención para cerca de 900 alumnos.",
+ bullets:[["Cuatro médicos en 113 años","Entre 1909 y 2022 el colegio tuvo 17 Headmasters y solo 4 médicos. El primero, el Dr Pennington, subía al colegio a caballo."],
+  ["El Dr Gwozdz","De chico se escondió con su madre en un altillo en Polonia para evitar la deportación a Siberia. Fue alumno, médico del colegio con diez Headmasters, padre y abuelo."],
+  ["Hospital en la pandemia","En 2020 se armó un hospital temporario en el gimnasio San José, dentro del campus, que funcionó como vacunatorio hasta mayo de 2022."],
+  ["El dentista en casa","En 1939, el dentista instaló su sillón en el San para que nadie tuviera que ir al centro."]],
+ timeline:[[1909,"Primer médico oficial"],[1910,"Abre el San"],[1920,"Dos salas nuevas"],[1963,"Consultorio y oficina del Bursar"],[2022,"Refacción"]],
+ quote:["I know of no other school in the Republic where position is so ideal.","Canon Stevenson, Speech Day 1930"],
+ fact:"The Georgian de 1911 contaba que el Dr Pennington visitaba el colegio una vez por semana, aunque no hubiera enfermos, “and has a cigarette with the Headmaster”."},
+
+{id:"pavilion", n:"21", name:"Pavilion y laboratorios", x:1104, y:219, year:1911, mins:4, sec:["college"],
+ lens:{adm:2,edi:3,leg:2,ley:2,dep:1}, photos:[[PH.estudio,"Alumnos del College"]],
+ kicker:"1911 · Pavilion · Science block",
+ intro:"El Pavilion se hizo en 1911 con donaciones, para celebrar la coronación de Jorge V. Al lado, donde estaban las primeras canchas de tenis, en 1946 se levantaron los laboratorios de ciencias.",
+ more:"El bloque de ciencias lo financió en gran parte el Great Southern Railway y se renovó en 1993, 1995 y 2007. El Pavilion fue depósito y vestuario, y en 1991 se refaccionó como centro social.",
+ bullets:[["Ciencias desde temprano","Desde 1915 se enseñaba agricultural science, con laboratorio desde 1919 y cultivos experimentales."],
+  ["Tenis desde 1901","Las primeras canchas del colegio estaban donde hoy están los laboratorios."]],
+ timeline:[[1901,"Canchas de tenis"],[1911,"Pavilion"],[1946,"Laboratorios de ciencias"],[1991,"Centro social"],[2007,"Laboratorios nuevos"]],
+ legend:["El Mate Club","En los años 10, un grupo de alumnos tenía un escondite secreto debajo del Pavilion: se entraba en cuatro patas por un túnel, y adentro había yerba, azúcar, cerveza y un primus. Lo descubrió el profesor de gimnasia, Aimé Tschiffely."]},
+
+{id:"biblioteca", n:"20", name:"Library y Museo", x:1186, y:313, year:1920, mins:6, sec:ALL,
+ lens:{adm:2,edi:3,leg:3,ley:2,dep:1}, photos:[[PH.lectura,"Leer y aprender"]],
+ kicker:"1920 · Library · Museum",
+ intro:"Nació en 1920 como Peace Memorial Gymnasium, en homenaje al esfuerzo británico en la Primera Guerra. Hoy es la Jackson Library y, en el primer piso, el museo del colegio.",
+ more:"Fue gimnasio, ring de boxeo, cancha de básquet, capilla católica de los domingos y comedor después del Gran Incendio de 1959. La biblioteca llegó en 1979 y el museo en 2015, a partir del archivo que armó Rick Baylis a fines de los 70.",
+ bullets:[["Aimé Tschiffely","Enseñaba gimnasia y box en este edificio. En 1925 cabalgó de Buenos Aires a Nueva York con los criollos Gato y Mancha: 21.500 km en tres años. Por él, el 20 de septiembre es el Día Nacional del Caballo."],
+  ["Harry Dykes y el incendio","Tras el incendio de 1959, el profesor y árbitro de la AFA salvó la biblioteca: tiraron los libros por la ventana y él los mudó en un carrito de madera."]],
+ timeline:[[1920,"Peace Memorial Gymnasium"],[1959,"Comedor de emergencia tras el incendio"],[1979,"Jackson Library"],[2015,"Museo del colegio"]],
+ legend:["La carta de Darwin","En 1987, la bibliotecaria Nora Luaces encontró una carta de Charles Darwin de 1882 dentro de un libro donado por la familia Leng. Cambridge confirmó que es auténtica. Hoy está en el museo."]},
+
+{id:"maths", n:"08", name:"College Maths", x:1408, y:370, year:1928, mins:3, sec:["college"],
+ lens:{adm:1,edi:2,leg:1,ley:3,dep:0}, photos:[[PH.estudio,"Clases en el College"]],
+ kicker:"1928 · College Maths Department",
+ intro:"Hoy son las aulas de Matemática. El edificio se levantó en 1927-28 sobre la pileta original del colegio, que sigue ahí abajo, convertida en depósito.",
+ more:"Se pensó como biblioteca, museo de historia natural y sala de arte. Alojó al Prep hasta agosto de 1929 y tuvo arriba el dormitorio Gibson. Fue dormitorio de chicas desde 1975 y aulas de Matemática desde 1989.",
+ timeline:[[1928,"Se construye sobre la pileta vieja"],[1975,"Dormitorio de chicas"],[1989,"Aulas de Matemática"]],
+ legend:["El fantasma de la pileta","La leyenda dice que un alumno murió en la pileta vieja y que por eso la cerraron. No hay ningún registro: el cambio de pileta estaba planeado desde 1924. Aun así, en los 90 unos mozos de un evento dijeron haberlo visto y se fueron del colegio."]},
+
+{id:"houses", n:"24", name:"Las Houses", x:1408, y:321, year:1917, mins:5, sec:["college","prep","boarding"],
+ lens:{adm:3,edi:2,leg:3,ley:0,dep:1}, photos:[[PH.houses,"Los escudos de las Houses"]],
+ kicker:"1917 · House offices",
+ intro:"Acá están las oficinas de las Houses. En 1917 era el dormitorio Agar, y de los dormitorios con nombres de fundadores salieron las cuatro Houses del College.",
+ more:"El sistema formal arrancó en agosto de 1923: Lockwood, Farran, Agar y Cutts, cada una con dos dormitorios y su propia mesa en el comedor. St George’s North usa las mismas Houses desde 1991.",
+ bullets:[["Cutts","Charles Cutts, gerente del British Bank y primer Chairman del colegio (1898-1908)."],
+  ["Farran","Richard Farran, tesorero y secretario del primer Board en los años más difíciles."],
+  ["Lockwood","Charles Lockwood, fundador y Chairman (1909-1916). Armó la figura legal sin fines de lucro con la que el colegio funciona hoy."],
+  ["Agar","William y James Agar, grandes benefactores: pagaron la torre del reloj, el Pavilion y el gimnasio."]],
+ timeline:[[1917,"Dormitorio Agar"],[1923,"Nacen las cuatro Houses"],[1924,"Primer Sports Day por Houses"],[1989,"Sala de computación"]],
+ fact:"En el primer Sports Day por Houses, en 1924, ganó Farran con 51 puntos. Agar sacó 33, Cutts 30 y Lockwood 18."},
+
+{id:"teatro", n:"23", name:"Centenary Theatre", x:1258, y:447, year:1998, mins:4, sec:ALL,
+ lens:{adm:3,edi:2,leg:2,ley:2,dep:0}, photos:[[PH.teatro,"Teatro en el colegio"],[PH.violin,"Música"]],
+ kicker:"1998 · Centenary Hall",
+ intro:"El teatro se inauguró en 1998, por los 100 años del colegio. Desde entonces acá se hace el Speech Day.",
+ more:"Antes, en este lugar hubo caballerizas (hasta 1916), un Tuck Shop, talleres, el lavadero y la “Antarctic hut”. En el centenario, el servicio de la capilla se transmitió por circuito cerrado al teatro para los cientos que no entraban.",
+ timeline:[[1916,"Fin de las caballerizas"],[1938,"Llega la “Antarctic hut”"],[1995,"Se demuele"],[1998,"Centenary Theatre"]],
+ legend:["St George’s y la Antártida","Las aulas de madera que había acá venían de Oates College, que cerró en 1938. Llevaban una placa por el capitán Lawrence Oates, el de la expedición de Scott: “I am just going outside and may be some time”. La placa hoy está en el museo. Lo de que las trajo Shackleton es un mito, aunque él sí estuvo en el Speech Day de 1917."]},
+
+{id:"pileta", n:"18", name:"Heated Swimming Pool", x:1172, y:519, year:1928, mins:3, sec:ALL,
+ lens:{adm:2,edi:2,leg:1,ley:2,dep:3}, photos:[],
+ kicker:"1928 · Heated Swimming Pool",
+ intro:"El colegio tuvo cuatro piletas. Esta es de 1928, y desde 2019 está techada para nadar todo el año.",
+ more:"La original (1901) quedó debajo del edificio de Matemática. La del Prep funcionó de 1939 a 2000, y la del Sanford se sumó en 1996. En 1905 había competencias de “Diving for Plates” y en 1908, una carrera de dos largos… vestidos.",
+ bullets:[["Récords","Las tablas de récords de natación cuelgan en el comedor, en yardas y en metros."],
+  ["Campeonas","Las chicas ganaron el intercolegial de natación de 1980 a 1982."]],
+ timeline:[[1901,"Primera pileta"],[1928,"Pileta nueva"],[1996,"Pileta del Sanford"],[2019,"Techada y climatizada"]],
+ legend:["Juan Salvador, el pingüino","Michael Thompson, profesor desde 1976, rescató un pingüino empetrolado en Punta del Este. Vivió en la terraza de School House, nadaba en la pileta y miraba los partidos de rugby. Su historia es el libro The Penguin Lessons (2015)."]},
+
+{id:"comedor", n:"13", name:"Dining Room", x:538, y:470, year:1960, mins:3, sec:ALL,
+ lens:{adm:1,edi:2,leg:2,ley:2,dep:1}, photos:[],
+ kicker:"1960 · Dining Room",
+ intro:"El comedor se inauguró en diciembre de 1960: en pleno Speech Day, el Headmaster Jackson invitó al público a cruzar las canchas para estrenarlo.",
+ more:"Hasta 1987 tuvo una High Table, una tarima para el Headmaster, el staff senior y el School Captain. En las paredes cuelgan las tablas de récords de atletismo, divididas antes y después de 1996.",
+ bullets:[["William Proudlock","Profesor de inglés de 1930 a 1954. Su esposa protagonizó en Malasia, en 1911, el caso que inspiró a Somerset Maugham para The Letter, que en el cine hizo Bette Davis."]],
+ timeline:[[1960,"Se inaugura en Speech Day"],[1987,"Se saca la High Table"],[1998,"Ampliación"]],
+ legend:["La bandera del Almirante Brown","Una bandera de seda de la guerra con Brasil (1826-28), donada en 1900 por descendientes, colgó casi 30 años en el comedor del colegio. En 1929 se prestó al Museo de Luján, y así se salvó del incendio de 1959."]},
+
+{id:"college", n:"07", name:"College", x:1316, y:507, year:1919, mins:5, sec:["college"],
+ lens:{adm:3,edi:2,leg:2,ley:0,dep:0}, photos:[[PH.estudio,"Alumnos del College"],[PH.banderas,"Abanderada"]],
+ kicker:"1919 · College · Humanities Block",
+ intro:"Las aulas del College: las primeras ocho son de 1919, y el Humanities Block es de 1994. Cada aula del bloque lleva el nombre de un ex alumno destacado.",
+ more:"Entre 2008 y 2015, los alumnos de último año con diploma IB pasaron del 38% al 85%. Los primeros exámenes internacionales del país se tomaron en este colegio: Oxford Local, en 1902.",
+ bullets:[["Aulas con nombre","Harold Duggan, Francisco Soldati, Roberto Kirk, Lucio García del Solar, Arturo Goodliffe y Raúl Gómez Alzaga."],
+  ["Dux Board","Desde 2009 honra al alumno con el mejor rendimiento académico de cada promoción."]],
+ timeline:[[1902,"Primeros exámenes de Oxford"],[1919,"Ocho aulas y laboratorio"],[1994,"Humanities Block"],[2015,"85% con diploma IB"]],
+ quote:["What a boy IS is vastly more important than what he KNOWS.","Canon Stevenson, 1914"]},
+
+{id:"admisiones", n:"03", name:"Admisiones", x:636, y:530, year:1937, mins:3, sec:ALL,
+ lens:{adm:3,edi:1,leg:2,ley:0,dep:0}, photos:[[PH.lectura,"St George’s"],[PH.banderas,"Comunidad"]],
+ kicker:"1937 · Headmaster · Admission office",
+ intro:"Acá funcionan hoy las oficinas de Admisiones y del Headmaster. La casa se hizo en 1937 para el capellán y, entre 1982 y 1994, fue la oficina del Bachillerato Internacional para toda América Latina.",
+ more:"Peter Stoyle, primer director regional del IB para América Latina, vivió y trabajó acá, y en 1989 el IB pagó la ampliación. Desde 2016 es la oficina del Headmaster y de Development & Communications.",
+ timeline:[[1937,"Casa del capellán"],[1982,"Oficina regional del IB"],[1989,"Ampliación"],[2016,"Headmaster y Admisiones"]],
+ fact:"El artículo 1 de la constitución de 1898 dice que el colegio se fundó para chicos “in the Argentine and neighbouring Republics”: desde el primer día, pensado para todo el país y la región.",
+ cta:true},
+
+{id:"sanjose", n:"30", name:"Gimnasio San José", x:1652, y:729, year:1995, mins:3, sec:ALL,
+ lens:{adm:2,edi:2,leg:1,ley:0,dep:2}, photos:[[PH.atletismo,"Deporte en el colegio"]],
+ kicker:"1995 · San José",
+ intro:"El gimnasio San José llegó con la compra de 1995, la última del campus. En 2020 se convirtió en hospital temporario para la comunidad de Quilmes, y funcionó como vacunatorio hasta mayo de 2022.",
+ more:"Con el Sanford (1996), el colegio sumó gimnasio, pileta y clubhouse, y mudó la administración.",
+ timeline:[[1995,"Compra del San José"],[1996,"Compra del Sanford"],[2020,"Hospital temporario"],[2022,"Fin del vacunatorio"]]},
+
+{id:"rugby", n:"C", name:"Canchas de rugby", x:817, y:361, year:1922, mins:4, sec:["college","prep","og"],
+ lens:{adm:2,edi:0,leg:2,ley:0,dep:3}, photos:[[PH.rugby,"Rugby"]],
+ kicker:"1922 · Rugby",
+ intro:"El rugby llegó en 1922 y en 1927 ya era el deporte oficial de invierno. El primer partido fue contra los Old Georgians, en 1923: ganaron los OGs 34 a 3.",
+ more:"En 1932 se ganaron 18 de 19 partidos. En 1944 se ganó el Torneo Intercolegial y el Presidente de la Nación entregó la copa en River. En 1988, en el primer partido contra un equipo inglés desde Malvinas, se le ganó a Cheltenham College 11 a 6.",
+ bullets:[["Giras","Desde 1978: 8 giras al Reino Unido, 4 a Sudáfrica y 6 a Nueva Zelanda y Australia."],
+  ["Field Day y la Chaco Cup","Desde 1958, alumnos contra OGs el día de San Jorge. Se juega por la Chaco Cup: según la leyenda, un cuerno que E. Kember le arrancó a una vaca salvaje en el Chaco."],
+  ["Oro olímpico","John Miles (OG 1908) ganó la medalla de oro en polo con Argentina en París 1924."]],
+ timeline:[[1922,"Llega el rugby"],[1923,"Primer partido, contra los OGs"],[1944,"Campeones intercolegiales"],[1958,"Primer Field Day"],[1988,"Cheltenham College, 11 a 6"]],
+ quote:["Teach me to win if I may; if I may not win, then above all teach me to be a good loser.","El lema deportivo de Stevenson"]},
+
+{id:"hockey", n:"A", name:"Canchas de hockey", x:382, y:282, year:1975, mins:3, sec:["college","prep","og"],
+ lens:{adm:2,edi:0,leg:2,ley:0,dep:3}, photos:[[PH.hockey,"Hockey"],[PH.cancha,"En la cancha"]],
+ kicker:"1975 · Hockey",
+ intro:"Las chicas llegaron al colegio en 1975 y con ellas el hockey. Al principio perdían por goleada; en 1977 ya jugaban una final.",
+ more:"En 1978 hicieron la primera gira, a Chile, y en 1990 la primera intercontinental, al Reino Unido. En el centenario de 1998 ganaron 8 de 8 partidos en Inglaterra. La cancha sintética llegó en 2014 y las luces en 2019.",
+ timeline:[[1975,"Llegan las chicas"],[1978,"Primera gira"],[1998,"8 de 8 en el Reino Unido"],[2014,"Cancha sintética"],[2019,"Luces"]],
+ fact:"En 1998, el 80% de las chicas del colegio jugaba al hockey."},
+
+{id:"cricket", n:"10", name:"Cricket Pavilion", x:236, y:748, year:1898, mins:3, sec:["college","og"],
+ lens:{adm:1,edi:1,leg:2,ley:1,dep:3}, photos:[[PH.cricket,"Cricket"]],
+ kicker:"Desde 1898 · Cricket",
+ intro:"El cricket se juega desde el primer año del colegio. El propio Canon Stevenson, fundador del Quilmes Cricket Club en 1897, seguía bateando pasados los 50.",
+ more:"En 1919, Stevenson tuvo el segundo mejor promedio de bateo del equipo. Desde 1903 se juega cricket en el Founders’ Day.",
+ bullets:[["La Steeplechase","Desde 1937, la carrera más esperada: 1,5 millas, saltos y mucho barro. Un Headmaster la largaba vestido de gaucho; otro la recorría a caballo con su blazer de remo de Cambridge."]],
+ timeline:[[1897,"Stevenson funda el Quilmes Cricket Club"],[1903,"Cricket en Founders’ Day"],[1937,"Primera Steeplechase"]],
+ fact:"En 1921, en pleno Sports Day, aterrizó en la cancha un biplano piloteado por el pariente de dos alumnos. Al despegar chocó contra el alambrado. Nadie salió herido."},
+
+{id:"guesthouse", n:"26", name:"Guest House", x:1498, y:230, year:1988, mins:2, sec:["boarding"],
+ lens:{adm:1,edi:2,leg:1,ley:2,dep:1}, photos:[[PH.violin,"Música en el colegio"]],
+ kicker:"1988 · Guest House",
+ intro:"Fue la casa de las chicas pupilas desde 1988 hasta 2018. Desde 2019 es la Guest House.",
+ more:"En 2012, una parte se convirtió en sala multiuso y después en la sala de música del College.",
+ timeline:[[1988,"Casa de chicas pupilas"],[2012,"Sala de música"],[2019,"Guest House"]],
+ legend:["El polígono escondido","Debajo hay un polígono de tiro en miniatura de 1942. Hasta 1935, los alumnos podían traer sus propias armas al colegio. El tiro terminó en 2004 y el polígono pasó a ser sala de música."]},
+
+{id:"sixth", n:"05", name:"Sixth Form", x:1472, y:474, year:1918, mins:3, sec:["college"],
+ lens:{adm:2,edi:2,leg:2,ley:1,dep:0}, photos:[[PH.musica,"Música en el colegio"]],
+ kicker:"1918 · Sixth Form Centre",
+ intro:"Hoy es el Sixth Form Centre y la sala de profesores del College. En 1918 era el salón de actos: conciertos, teatro y, de los años 30 a los 80, el cine de los sábados a la noche.",
+ more:"También fue ring de boxeo, aulas y biblioteca. En 2008 se convirtió en el Sixth Form Centre.",
+ timeline:[[1918,"Salón de actos"],[1930,"Cine de los sábados"],[2008,"Sixth Form Centre"]],
+ fact:"El último sábado de cada mes era Visiting Day: llegaban los autos con hermanos, perro y picnic. A las 6 sonaba una campana, y después, cine."}
+];
+const BY_ID = Object.fromEntries(STOPS.map(s => [s.id, s]));
+
+/* ------------------------- RED DE CAMINOS ---------------------------- */
+const NODES = {
+  gm:[712,205], v1:[712,360], v2:[712,515], w1:[520,515], w2:[240,525], w3:[100,560],
+  p1:[515,640], p2:[600,785], p3:[680,690],
+  e1:[900,515], e2:[1168,515], e3:[1300,522], e4:[1450,512], e5:[1700,505], e6:[1830,480], e7:[1790,230],
+  s1:[1168,700], s2:[1168,850], s3:[1235,600],
+  c1:[1150,420], c2:[1195,285], c3:[1300,255], c4:[1440,290], c5:[1450,380], c6:[1350,420],
+  d1:[1620,640], d2:[1650,700]
+};
+const EDGES = "gm-v1 v1-v2 v2-w1 w1-w2 w2-w3 w1-p1 p1-p2 p2-p3 p3-v2 v2-e1 e1-e2 e2-e3 e3-e4 e4-e5 e5-e6 e6-e7 e2-s1 s1-s2 e2-s3 s3-s1 e2-c1 c1-c2 c2-c3 c3-c4 c4-c5 c5-c6 c6-c1 c6-e3 c5-e4 e4-d1 d1-d2 e5-d1"
+  .split(" ").map(s => s.split("-"));
+const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+const ADJ = {}; for (const k in NODES) ADJ[k] = [];
+for (const [a,b] of EDGES){ const d = dist(NODES[a],NODES[b]); ADJ[a].push([b,d]); ADJ[b].push([a,d]); }
+function nearestNode(p){ let best=null, bd=1e9; for (const k in NODES){ const d = dist(p,NODES[k]); if (d<bd){bd=d;best=k;} } return best; }
+STOPS.forEach(s => s.node = nearestNode([s.x,s.y]));
+function shortest(from, to){
+  const D = {}, P = {}, Q = new Set(Object.keys(NODES));
+  for (const k of Q) D[k] = Infinity; D[from] = 0;
+  while (Q.size){
+    let u=null; for (const k of Q) if (u===null || D[k]<D[u]) u=k;
+    Q.delete(u); if (u===to) break;
+    for (const [v,w] of ADJ[u]) if (D[u]+w < D[v]){ D[v]=D[u]+w; P[v]=u; }
+  }
+  const path=[to]; let c=to; while (c!==from){ c=P[c]; if(!c) break; path.unshift(c); }
+  return {d:D[to], path};
+}
+const legCache = {};
+function leg(a, b){ // a, b: stops -> {pts, px}
+  const key = a.id+">"+b.id; if (legCache[key]) return legCache[key];
+  const sp = shortest(a.node, b.node);
+  const pts = [[a.x,a.y], ...sp.path.map(k => NODES[k]), [b.x,b.y]];
+  let px = 0; for (let i=1;i<pts.length;i++) px += dist(pts[i-1],pts[i]);
+  return legCache[key] = {pts, px};
+}
+
+/* ------------------------------ ESTADO ------------------------------- */
+const KEY = "vestigia:v1";
+let S = Object.assign({lead:null, lenses:["adm"], secs:[], minutes:45, mode:null, visited:[], route:[]}, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+/* --------------------------- ARMAR RECORRIDO ------------------------- */
+function scoreOf(s){
+  let sc = 0; for (const k of S.lenses) sc += s.lens[k] || 0;
+  if (sc === 0) return 0;
+  if (S.secs.length && s.sec.some(x => S.secs.includes(x)) && s.sec.length < 5) sc += 2;
+  return sc;
+}
+function orderNN(list){
+  const start = BY_ID.entrada; const rest = list.filter(s => s !== start); const out = [start];
+  let cur = start;
+  while (rest.length){
+    let bi = 0, bd = 1e9;
+    rest.forEach((s,i) => { const d = leg(cur,s).px; if (d<bd){bd=d;bi=i;} });
+    cur = rest.splice(bi,1)[0]; out.push(cur);
+  }
+  return out;
+}
+function tourStats(list){
+  let px = 0; for (let i=1;i<list.length;i++) px += leg(list[i-1],list[i]).px;
+  const m = px * M_PER_PX; const mins = list.reduce((a,s)=>a+s.mins,0) + m / WALK_M_MIN;
+  return {m, mins};
+}
+function buildRoute(){
+  const cands = STOPS.filter(s => s.id !== "entrada" && scoreOf(s) > 0)
+    .sort((a,b) => scoreOf(b) - scoreOf(a) || a.mins - b.mins);
+  let chosen = [BY_ID.entrada];
+  for (const s of cands){
+    const trial = orderNN([...chosen, s]);
+    if (tourStats(trial).mins <= S.minutes) chosen = trial;
+  }
+  return orderNN(chosen);
+}
+
+/* ------------------------------ UTILIDADES --------------------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function go(id){
+  $$(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  if (id === "map") initMap();
+}
+let toastT;
+function toast(tx, btn, fn, ms=4200){
+  $("#toastTx").textContent = tx; const b = $("#toastBtn");
+  b.textContent = btn || ""; b.style.display = btn ? "" : "none"; b.onclick = () => { $("#toast").classList.remove("on"); fn && fn(); };
+  $("#toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("#toast").classList.remove("on"), ms);
+}
+$$("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+/* ------------------------------ PASO 1 ------------------------------- */
+const F = $("#leadForm");
+function formOk(){
+  const d = new FormData(F);
+  return d.get("first").trim() && d.get("last").trim() && /\S+@\S+\.\S+/.test(d.get("email")) && d.get("who") && F.consent.checked;
+}
+F.addEventListener("input", () => $("#formNext").disabled = !formOk());
+F.addEventListener("change", () => $("#formNext").disabled = !formOk());
+if (S.lead){ for (const k in S.lead){ if (F[k]) { if (F[k].type === "checkbox") F[k].checked = !!S.lead[k]; else F[k].value = S.lead[k]; } } $("#formNext").disabled = !formOk(); }
+$("#formNext").addEventListener("click", () => {
+  const d = Object.fromEntries(new FormData(F)); d.consent = F.consent.checked; d.at = new Date().toISOString();
+  S.lead = d; save();
+  // TODO Salesforce: enviar el lead (Web-to-Lead o Apps Script con sesión firmada) con S.lenses, S.secs y S.minutes como intereses.
+  go("lenses");
+});
+
+/* ------------------------------ PASO 2 ------------------------------- */
+const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>';
+$("#lensGrid").innerHTML = LENSES.map(l => `
+  <button class="lens" data-k="${l.k}" style="--c:${l.c}">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${l.ic}</svg></span>
+    <span class="tick">${tick}</span><h3>${l.name}</h3><p>${l.d}</p></button>`).join("");
+$("#secChips").innerHTML = SECTIONS.map(([k,n]) => `<button class="chip" data-s="${k}">${n}</button>`).join("");
+function paintLenses(){
+  $$(".lens").forEach(b => b.classList.toggle("on", S.lenses.includes(b.dataset.k)));
+  $$("#secChips .chip").forEach(b => b.classList.toggle("on", S.secs.includes(b.dataset.s)));
+  $("#lensNext").disabled = !S.lenses.length;
+}
+$("#lensGrid").addEventListener("click", e => {
+  const b = e.target.closest(".lens"); if (!b) return; const k = b.dataset.k;
+  S.lenses = S.lenses.includes(k) ? S.lenses.filter(x => x!==k) : [...S.lenses, k]; save(); paintLenses();
+});
+$("#secChips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return; const k = b.dataset.s;
+  S.secs = S.secs.includes(k) ? S.secs.filter(x => x!==k) : [...S.secs, k]; save(); paintLenses();
+});
+$("#lensNext").addEventListener("click", () => { go("time"); paintTime(); });
+paintLenses();
+
+/* ------------------------------ PASO 3 ------------------------------- */
+function paintTime(){
+  const opts = [20,45,90]; const i = Math.max(0, opts.indexOf(S.minutes));
+  $$("#seg button").forEach((b,j) => b.classList.toggle("on", j===i));
+  $("#seg .pill").style.transform = `translateX(${i*100}%)`;
+  const r = buildRoute(), st = tourStats(r);
+  $("#preview").innerHTML = `<span class="spark" style="position:static;width:16px;height:16px"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#C0272D"/></svg></span><span><b>${r.length} paradas</b> · ${(st.m/1000).toLocaleString("es-AR",{maximumFractionDigits:1})} km · unos ${Math.round(st.mins)} minutos</span>`;
+  $$(".mode").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
+  $("#startTour").disabled = !S.mode;
+}
+$("#seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.minutes = +b.dataset.min; save(); paintTime(); });
+$$(".mode").forEach(b => b.addEventListener("click", () => {
+  S.mode = b.dataset.mode; save(); paintTime();
+  if (S.mode === "campus") askCompass();
+}));
+$("#startTour").addEventListener("click", () => {
+  S.route = buildRoute().map(s => s.id); S.visited = S.visited.filter(id => S.route.includes(id)); save();
+  reordered = false; arrivedId = null; go("map");
+});
+
+/* ---------------------- MAPA (MapLibre, tipo Google Maps) ------------------- */
+STOPS.forEach(s => { const g = pxToGeo(s.x, s.y); s.lat = g.lat; s.lon = g.lon; });
+const ll = p => { const g = pxToGeo(p[0], p[1]); return [g.lon, g.lat]; };
+/* Base: OpenFreeMap (vectorial, sin clave). Satélite: Esri World Imagery. Para producción se puede pasar a Google o MapTiler con clave. */
+const STYLES = { mapa:"https://tiles.openfreemap.org/styles/liberty", noche:"https://tiles.openfreemap.org/styles/dark" };
+const SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const ATTR = { mapa:"© OpenFreeMap · © OpenMapTiles · © OpenStreetMap", noche:"© OpenFreeMap · © OpenMapTiles · © OpenStreetMap", satelite:"Imágenes © Esri, Maxar · © OpenStreetMap" };
+let styleKey = "mapa", satOn = false;
+let map = null, mapReady = false, walking = false, follow = false, base = "mapa", reordered = false;
+let myPx = null, myLL = null, navTravel = null, arrivedId = null, markers = {}, meMarker = null, meEl = null;
+const nightMode = () => S.lenses.length === 1 && S.lenses[0] === "ley";
+const FC = (features=[]) => ({type:"FeatureCollection", features});
+const line = pts => ({type:"Feature", properties:{}, geometry:{type:"LineString", coordinates:pts.map(ll)}});
+const isMobile = () => innerWidth < 900;
+const padOverview = () => isMobile() ? {top:110, bottom:250, left:30, right:70} : {top:120, bottom:230, left:80, right:120};
+const padNav = () => ({top:isMobile() ? 150 : 180, bottom:isMobile() ? 300 : 260, left:0, right:0});
+
+function routeBounds(){
+  const b = new maplibregl.LngLatBounds();
+  S.route.forEach(id => b.extend([BY_ID[id].lon, BY_ID[id].lat]));
+  if (myLL) b.extend(myLL);
+  return b;
+}
+function initMap(){
+  if (!S.route.length) S.route = buildRoute().map(s => s.id);
+  document.body.classList.toggle("night", nightMode());
+  const want = nightMode() ? "noche" : "mapa";
+  if (map){ setStyleKey(want); map.resize(); refresh(); start(); overview(false); return; }
+  styleKey = want;
+  map = new maplibregl.Map({
+    container:"mapgl", style:STYLES[styleKey], attributionControl:false, maxZoom:20.5, minZoom:13.5, maxPitch:65,
+    center:[BY_ID.entrada.lon, BY_ID.entrada.lat], zoom:16, bearing:-32
+  });
+  drawTray();
+  map.on("style.load", () => {
+    addCustom();
+    if (!mapReady){ mapReady = true; buildMarkers(); refresh(); overview(false); start(); } else refresh();
+  });
+  map.on("dragstart", () => setFollow(false));
+  map.on("rotatestart", e => { if (e.originalEvent) setFollow(false); });
+  map.on("zoom", () => $("#map").classList.toggle("near", map.getZoom() >= 17.3));
+  paintAttr();
+}
+function addCustom(){
+  const C = [ll([0,0]), ll([W,0]), ll([W,H]), ll([0,H])];
+  const firstSymbol = (map.getStyle().layers.find(l => l.type === "symbol") || {}).id;
+  const lineLayer = (id, src, color, w0, w1, extra={}) => ({id, type:"line", source:src, layout:{"line-cap":"round","line-join":"round"},
+    paint:Object.assign({"line-color":color, "line-width":["interpolate",["exponential",1.6],["zoom"],15,w0,20,w1]}, extra)});
+  map.addSource("sat", {type:"raster", tiles:[SAT], tileSize:256, maxzoom:19});
+  map.addLayer({id:"sat", type:"raster", source:"sat", layout:{visibility:satOn ? "visible" : "none"}}, firstSymbol);
+  map.addSource("plano", {type:"image", url:"assets/plano-quilmes.png", coordinates:C});
+  map.addLayer({id:"plano", type:"raster", source:"plano", layout:{visibility:$("#planoChk").checked ? "visible" : "none"}, paint:{"raster-opacity":0.9, "raster-fade-duration":0}});
+  ["rAll","rDone","rNext"].forEach(k => map.addSource(k, {type:"geojson", data:FC()}));
+  map.addLayer(lineLayer("rAllCase","rAll","#ffffff",4,14,{"line-opacity":.8}));
+  map.addLayer(lineLayer("rAll","rAll","#19164A",2,6,{"line-dasharray":[0.5,2]}));
+  map.addLayer(lineLayer("rDone","rDone","#109AA9",3,9));
+  map.addLayer(lineLayer("rNextCase","rNext","#ffffff",7,22));
+  map.addLayer(lineLayer("rNext","rNext","#C0272D",4,13));
+}
+function setStyleKey(k){ if (!map || k === styleKey) return; styleKey = k; map.setStyle(STYLES[k], {diff:false}); paintAttr(); }
+function setSat(on){ satOn = on; if (map && map.getLayer("sat")) map.setLayoutProperty("sat", "visibility", on ? "visible" : "none"); paintAttr(); paintLayersPop(); }
+function paintAttr(){ $("#attr").textContent = satOn ? ATTR.satelite : ATTR[styleKey]; }
+function paintLayersPop(){ $$(".layers .opt").forEach(o => o.classList.toggle("on", (o.dataset.base === "satelite") === satOn)); }
+function buildMarkers(){
+  STOPS.forEach(s => {
+    const el = document.createElement("button"); el.className = "pin"; el.dataset.id = s.id;
+    el.innerHTML = `<span class="dot"></span><span class="tag">${esc(s.name)}</span>`;
+    el.addEventListener("click", e => { e.stopPropagation(); openStop(s.id); });
+    markers[s.id] = new maplibregl.Marker({element:el, anchor:"center"}).setLngLat([s.lon, s.lat]).addTo(map);
+  });
+  meEl = document.createElement("div"); meEl.className = "me"; meEl.innerHTML = '<div class="cone"></div><div class="core"></div>';
+  meMarker = new maplibregl.Marker({element:meEl, anchor:"center", rotationAlignment:"map", pitchAlignment:"map"});
+}
+function refresh(){ if (!mapReady) return; drawPins(); drawRoute(); drawTray(); updateNav(); }
+function nextStop(){ return S.route.map(id => BY_ID[id]).find(s => !S.visited.includes(s.id)); }
+function drawPins(){
+  const nx = nextStop();
+  STOPS.forEach(s => {
+    const el = markers[s.id] && markers[s.id].getElement(); if (!el) return;
+    const idx = S.route.indexOf(s.id);
+    el.className = ["pin", idx >= 0 ? "inroute" : "off", S.visited.includes(s.id) ? "visited" : "", nx && nx.id === s.id ? "next" : ""].join(" ");
+    el.querySelector(".dot").textContent = idx >= 0 ? (idx + 1) : s.n;
+  });
+  applyYear();
+}
+function drawRoute(){
+  const route = S.route.map(id => BY_ID[id]); const all = [], done = [];
+  for (let i = 1; i < route.length; i++){
+    const l = leg(route[i-1], route[i]);
+    (S.visited.includes(route[i].id) && S.visited.includes(route[i-1].id) ? done : all).push(line(l.pts));
+  }
+  map.getSource("rAll").setData(FC(all)); map.getSource("rDone").setData(FC(done));
+}
+function drawTray(){
+  const route = S.route.map(id => BY_ID[id]); const nx = nextStop();
+  $("#stopList").innerHTML = route.map((s,i) => `<button class="sc ${S.visited.includes(s.id)?'visited':''} ${nx&&nx.id===s.id?'next':''}" data-id="${s.id}"><i>${i+1}</i>${esc(s.name)}</button>`).join("");
+  if (nx){
+    $("#nextLbl").textContent = `Próxima parada · ${S.route.indexOf(nx.id)+1} de ${S.route.length}`;
+    $("#nextName").textContent = nx.name; $("#btnInfo").style.display = "";
+  } else {
+    $("#nextLbl").textContent = "Recorrido completo"; $("#nextName").textContent = "Abrí tu pasaporte"; $("#nextEta").textContent = "";
+    $("#btnInfo").style.display = "none"; $("#btnNext").textContent = "Pasaporte";
+  }
+  $("#passCnt").textContent = S.visited.length;
+  const sc = $("#stopList .sc.next"); if (sc) sc.scrollIntoView({inline:"start", block:"nearest", behavior:"smooth"});
+}
+
+/* ---------- cámara del mapa ---------- */
+function overview(anim){
+  setFollow(false);
+  map.fitBounds(routeBounds(), {padding:padOverview(), bearing:-32, pitch:0, duration:anim ? 900 : 0, maxZoom:18});
+}
+function setFollow(on){ follow = on; $("#btnRecenter").classList.toggle("on", !on && !!myLL); }
+function camBearing(){ return (S.mode === "campus" && heading !== null) ? heading : (navTravel ?? map.getBearing()); }
+function followCam(dur=700){
+  if (!myLL) return;
+  map.easeTo({center:myLL, zoom:18.5, pitch:55, bearing:camBearing(), padding:padNav(), duration:dur});
+}
+
+/* ---------- posición propia ---------- */
+function setMe(x, y){
+  myPx = [x, y]; myLL = ll(myPx);
+  if (meMarker){ meMarker.setLngLat(myLL); if (!meMarker._map) meMarker.addTo(map); }
+  if (!follow) $("#btnRecenter").classList.toggle("on", true);
+}
+
+/* ---------- ruteo desde cualquier punto ---------- */
+function projOnSeg(p, a, b){
+  const dx = b[0]-a[0], dy = b[1]-a[1];
+  const t = Math.max(0, Math.min(1, ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / ((dx*dx + dy*dy) || 1)));
+  return [a[0] + dx*t, a[1] + dy*t];
+}
+function pathFrom(p, stop){
+  const target = [stop.x, stop.y];
+  if (dist(p, target) * M_PER_PX < 25) return [p, target];
+  let best = null;
+  for (const [a,b] of EDGES){ const q = projOnSeg(p, NODES[a], NODES[b]); const d = dist(p, q); if (!best || d < best.d) best = {a, b, q, d}; }
+  const sa = shortest(best.a, stop.node), sb = shortest(best.b, stop.node);
+  const ca = dist(best.q, NODES[best.a]) + sa.d, cb = dist(best.q, NODES[best.b]) + sb.d;
+  let pts = [p, best.q, ...(ca <= cb ? sa.path : sb.path).map(k => NODES[k]), target];
+  pts = pts.filter((q,i) => i === 0 || dist(q, pts[i-1]) > 3);
+  if (pts.length > 2 && dist(pts[0], pts[1]) * M_PER_PX < 12) pts.splice(1, 1);
+  return pts;
+}
+const plen = pts => pts.reduce((a, q, i) => i ? a + dist(pts[i-1], q) : 0, 0);
+function maneuver(pts){
+  let acc = 0;
+  for (let i = 1; i < pts.length - 1; i++){
+    acc += dist(pts[i-1], pts[i]);
+    const v1 = [pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]], v2 = [pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1]];
+    const ang = Math.atan2(v1[0]*v2[1] - v1[1]*v2[0], v1[0]*v2[0] + v1[1]*v2[1]) * 180 / Math.PI;
+    if (Math.abs(ang) >= 140 && acc * M_PER_PX < 20) continue; // ruido del GPS o del enganche al camino
+    if (Math.abs(ang) >= 30) return {m: acc * M_PER_PX, ang};
+  }
+  return null;
+}
+function reorderFrom(p){
+  const rest = S.route.filter(id => !S.visited.includes(id)).map(id => BY_ID[id]); if (rest.length < 2) return;
+  let bi = 0, bd = 1e9; rest.forEach((s,i) => { const d = plen(pathFrom(p, s)); if (d < bd){ bd = d; bi = i; } });
+  let cur = rest.splice(bi, 1)[0]; const out = [cur];
+  while (rest.length){ let j = 0, jd = 1e9; rest.forEach((s,i) => { const d = leg(cur, s).px; if (d < jd){ jd = d; j = i; } }); cur = rest.splice(j, 1)[0]; out.push(cur); }
+  S.route = [...S.route.filter(id => S.visited.includes(id)), ...out.map(s => s.id)]; save();
+}
+
+/* ---------- indicaciones paso a paso ---------- */
+const fmtM = m => m >= 1000 ? `${(m/1000).toLocaleString("es-AR",{maximumFractionDigits:1})} km` : `${Math.max(5, Math.round(m/5)*5)} m`;
+function turnText(ang){
+  const a = Math.abs(ang), side = ang > 0 ? "derecha" : "izquierda";
+  if (a >= 140) return "pegá la vuelta"; if (a < 55) return `girá levemente a la ${side}`; return `doblá a la ${side}`;
+}
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></svg>';
+const PINI = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+function setBanner(icon, rot, main, sub, arrived){
+  const nb = $("#navb"); nb.classList.toggle("arrived", !!arrived);
+  const a = $("#navArrow"); if (a.dataset.icon !== icon){ a.innerHTML = icon === "arrow" ? ARROW : icon === "pin" ? PINI : '<img class="crest" src="assets/logo-white.png" alt="">'; a.dataset.icon = icon; }
+  const svg = a.querySelector("svg"); if (svg) svg.style.transform = `rotate(${rot||0}deg)`;
+  $("#navMain").textContent = main; $("#navSub").textContent = sub || "";
+}
+function updateNav(){
+  if (!mapReady) return;
+  const nx = nextStop();
+  if (!nx){ map.getSource("rNext").setData(FC()); setBanner("crest", 0, "¡Recorrido completo!", "Vestigia nulla retrorsum"); return; }
+  if (!myPx){
+    map.getSource("rNext").setData(FC());
+    setBanner("crest", 0, S.mode === "campus" ? "Buscando tu ubicación…" : "Vestigia", `${S.route.length} paradas · unos ${Math.round(tourStats(S.route.map(id=>BY_ID[id])).mins)} minutos`);
+    $("#nextEta").textContent = ""; $("#btnNext").textContent = S.mode === "campus" ? "Ir" : "Empezar"; return;
+  }
+  const pts = pathFrom(myPx, nx); map.getSource("rNext").setData(FC([line(pts)]));
+  const m = plen(pts) * M_PER_PX;
+  $("#nextEta").textContent = `${Math.max(1, Math.round(m / WALK_M_MIN))} min · ${fmtM(m)}`;
+  const a = pxToGeo(...pts[0]), b = pxToGeo(...(pts[1] || pts[0])); if (pts.length > 1) navTravel = bearing(a, b);
+  if (m < 18){
+    setBanner("pin", 0, `Llegaste a ${nx.name}`, "Tocá acá para abrir la ficha", true);
+    $("#btnNext").textContent = "Abrir";
+    if (arrivedId !== nx.id){ arrivedId = nx.id; navigator.vibrate && navigator.vibrate([30,60,30]); }
+    return;
+  }
+  $("#btnNext").textContent = S.mode === "remote" ? "Caminar" : (follow ? "Abrir" : "Ir");
+  if (S.mode === "campus" && follow) $("#btnNext").textContent = "Ficha";
+  const mv = maneuver(pts);
+  if (mv && mv.m < m - 12){
+    const t = turnText(mv.ang); const rot = Math.max(-150, Math.min(150, mv.ang));
+    setBanner("arrow", rot, mv.m < 10 ? t[0].toUpperCase() + t.slice(1) : `En ${fmtM(mv.m)}, ${t}`, `hacia ${nx.name}`);
+  } else setBanner("arrow", 0, `Seguí ${fmtM(m)}`, `hasta ${nx.name}`);
+}
+$("#navb").addEventListener("click", () => { if ($("#navb").classList.contains("arrived")){ const nx = nextStop(); if (nx) openStop(nx.id); } });
+
+/* ---------- arranque según el modo ---------- */
+function start(){
+  if (S.mode === "remote"){
+    const lastId = [...S.route].reverse().find(id => S.visited.includes(id));
+    const p = lastId ? BY_ID[lastId] : BY_ID.entrada; setMe(p.x, p.y); updateNav();
+    if (!S.visited.length) toast("Estás en la entrada por Guido. Tocá Caminar para empezar el recorrido.");
+  } else { askCompass(); startGPS(); updateNav(); }
+}
+
+/* ---------- caminata simulada (modo desde casa) ---------- */
+function lerpAngle(a, b, t){ const d = ((b - a + 540) % 360) - 180; return a + d * t; }
+function walkTo(stop, done){
+  const pts = pathFrom(myPx || [BY_ID.entrada.x, BY_ID.entrada.y], stop);
+  const lens = [0]; for (let i = 1; i < pts.length; i++) lens.push(lens[i-1] + dist(pts[i-1], pts[i]));
+  const total = lens[lens.length-1]; const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dur = reduce ? 1 : Math.max(2500, Math.min(9000, total * M_PER_PX * 38));
+  walking = true; setFollow(true); updateNav();
+  let brg = navTravel ?? map.getBearing();
+  map.easeTo({center:myLL, zoom:18.6, pitch:55, bearing:brg, padding:padNav(), duration:reduce ? 0 : 900});
+  const t0 = performance.now() + (reduce ? 0 : 950); let lastNav = 0;
+  (function step(now){
+    const k = Math.max(0, Math.min(1, (now - t0) / dur)); const d = k * total;
+    let i = 1; while (i < lens.length - 1 && lens[i] < d) i++;
+    const f = (d - lens[i-1]) / ((lens[i] - lens[i-1]) || 1);
+    setMe(pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * f, pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * f);
+    if (now - lastNav > 120){ updateNav(); lastNav = now; }
+    if (now >= t0){ brg = lerpAngle(brg, navTravel ?? brg, 0.06); if (follow) map.jumpTo({center:myLL, bearing:brg}); }
+    if (k < 1) requestAnimationFrame(step); else { walking = false; setMe(stop.x, stop.y); updateNav(); done(); }
+  })(performance.now());
+}
+
+/* ---------- botones del mapa ---------- */
+$("#btnNext").addEventListener("click", () => {
+  if (walking) return; const nx = nextStop();
+  if (!nx) return openPassport();
+  if (myPx && plen(pathFrom(myPx, nx)) * M_PER_PX < 18) return openStop(nx.id);
+  if (S.mode === "remote") return walkTo(nx, () => openStop(nx.id));
+  if (!myPx) return toast("Todavía no tenemos tu ubicación. Revisá que el GPS esté activado.");
+  if (follow) return openStop(nx.id);
+  setFollow(true); followCam(900); updateNav();
+});
+$("#btnInfo").addEventListener("click", () => { const nx = nextStop(); if (nx) openStop(nx.id); });
+$("#stopList").addEventListener("click", e => {
+  const b = e.target.closest(".sc"); if (!b) return; const s = BY_ID[b.dataset.id];
+  setFollow(false); map.easeTo({center:[s.lon, s.lat], zoom:18, pitch:30, duration:700});
+  setTimeout(() => openStop(s.id), 650);
+});
+$("#btnFit").addEventListener("click", () => overview(true));
+$("#btnRecenter").addEventListener("click", () => { setFollow(true); followCam(800); });
+$("#btnLayers").addEventListener("click", e => { e.stopPropagation(); const on = $("#layersPop").classList.toggle("on"); $("#btnLayers").classList.toggle("on", on); paintLayersPop(); });
+$$(".layers .opt").forEach(o => o.addEventListener("click", () => setSat(o.dataset.base === "satelite")));
+$("#planoChk").addEventListener("change", e => map && map.setLayoutProperty("plano", "visibility", e.target.checked ? "visible" : "none"));
+document.addEventListener("click", e => { if (!e.target.closest("#layersPop,#btnLayers")){ $("#layersPop").classList.remove("on"); $("#btnLayers").classList.remove("on"); } });
+
+/* línea de tiempo del campus */
+$("#btnTime").addEventListener("click", () => {
+  const on = !$("#timebar").classList.contains("on"); $("#timebar").classList.toggle("on", on); $("#btnTime").classList.toggle("on", on);
+  if (!on){ $("#yr").value = 2026; applyYear(); }
+});
+const ERAS = [[1898,"Abre el colegio en la Quinta Rooke"],[1914,"Llega la Capilla"],[1929,"Nace el Prep (hoy Boarding)"],[1945,"Junior School y laboratorios"],[1960,"Comedor nuevo tras el Gran Incendio"],[1975,"Llegan las chicas"],[1998,"Centenario y teatro"],[2016,"Todo el Prep junto y boarding renovado"],[2026,"El campus hoy"]];
+function applyYear(){
+  const y = +$("#yr").value; $("#yrLbl").textContent = y;
+  $("#yrTxt").textContent = [...ERAS].reverse().find(e => y >= e[0])[1];
+  STOPS.forEach(s => { const el = markers[s.id] && markers[s.id].getElement(); if (el) el.classList.toggle("future", s.year > y); });
+}
+$("#yr").addEventListener("input", applyYear);
+
+/* ------------------------------- FICHA ------------------------------- */
+const lensBy = Object.fromEntries(LENSES.map(l => [l.k,l]));
+function stampSVG(s, idx){
+  const id = "sp"+s.id+(idx||"");
+  return `<svg class="stampsvg" viewBox="0 0 100 100" aria-hidden="true">
+    <defs><path id="${id}" d="M50 50 m-36 0 a36 36 0 1 1 72 0 a36 36 0 1 1 -72 0"/></defs>
+    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/>
+    <text font-family="Asap Condensed" font-size="8.6" font-weight="700" letter-spacing="1.5" fill="currentColor"><textPath href="#${id}">VESTIGIA · NULLA · RETRORSUM ·</textPath></text>
+    <text x="50" y="49" text-anchor="middle" font-family="Asap" font-weight="700" font-size="17" fill="currentColor">${esc(s.n)}</text>
+    <text x="50" y="62" text-anchor="middle" font-family="Asap Condensed" font-weight="600" font-size="7" letter-spacing=".8" fill="currentColor">${esc(String(s.year))}</text></svg>`;
+}
+function openStop(id){
+  const s = BY_ID[id]; if (!s) return;
+  const near = S.mode !== "campus" || (myPx && dist(myPx, [s.x, s.y]) * M_PER_PX < 40);
+  const first = !S.visited.includes(id) && S.route.includes(id) && near;
+  const pending = !S.visited.includes(id) && S.route.includes(id) && !near;
+  const slides = [`<figure class="slide mapcrop" style="background-image:url(assets/mapa-quilmes.jpg);background-size:${W*1.3}px ${H*1.3}px;background-position:calc(50% - ${(s.x*1.3).toFixed(0)}px + 0px) 0" data-x="${s.x}" data-y="${s.y}"><figcaption>Ubicación en el campus${/^\d/.test(s.n) ? ` · #${s.n}` : ""}</figcaption></figure>`]
+    .concat((s.photos||[]).map(([src,cap]) => `<figure class="slide"><img src="${src}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)} · Foto: stgeorges.edu.ar</figcaption></figure>`));
+  if (s.photos && s.photos.length) slides.push(slides.shift()); // la foto primero, el mapa después
+  const lt = LENSES.filter(l => s.lens[l.k] >= 2).map(l => `<span class="ltag" style="--c:${l.c==='#0E0C2C'?'#4B3FA0':l.c}">${l.name}</span>`).join("");
+  const acc = (s.bullets||[]).map(([t,d]) => `<div class="acc"><button><i></i><span>${esc(t)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pane"><div><p>${esc(d)}</p></div></div></div>`).join("");
+  const showLegend = s.legend && (S.lenses.includes("ley") || S.lenses.includes("leg") || true);
+  const routeIdx = S.route.indexOf(id);
+  $("#sheetScroll").innerHTML = `
+    <div class="slides"><div class="track">${slides.join("")}</div><div class="dotsnav">${slides.length>1 ? slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join("") : ""}</div></div>
+    <div class="sbody">
+      <div class="kick cond"><span class="num">${routeIdx>0 ? routeIdx : esc(s.n)}</span>${esc(s.kicker)}</div>
+      <h2>${esc(s.name)}</h2>
+      <div class="ltags">${lt}</div>
+      <p class="intro">${esc(s.intro)}</p>
+      ${s.more ? `<div class="more" id="more"><div><p>${esc(s.more)}</p></div></div><button class="link" id="moreBtn">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ""}
+      ${showLegend && S.lenses.includes("ley") && s.legend ? legendHTML(s) : ""}
+      ${acc ? `<div class="h3 cond">Para saber más</div><div>${acc}</div>` : ""}
+      ${s.timeline ? `<div class="h3 cond">Línea de tiempo</div><ul class="tl">${s.timeline.map(([y,t]) => `<li><b>${y}</b><span>${esc(t)}</span></li>`).join("")}</ul>` : ""}
+      ${s.quote ? `<blockquote class="quote"><p>“${esc(s.quote[0])}”</p><cite>${esc(s.quote[1])}</cite></blockquote>` : ""}
+      ${s.fact ? `<div class="fact"><span class="spark"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#C0272D"/></svg></span><span class="cond">¿Sabías que…?</span><p>${esc(s.fact)}</p></div>` : ""}
+      ${s.legend && !S.lenses.includes("ley") ? legendHTML(s) : ""}
+      ${s.cta ? `<div class="cta-card"><p>¿Querés conocer el colegio en persona?</p><a href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener">Admisiones</a></div>` : ""}
+      ${S.route.includes(id) ? `<div class="stampbox"><div class="stamp ${first?'thud':''}" style="transform:rotate(-8deg);${pending?'opacity:.25':''}">${stampSVG(s)}</div><p>${first ? "¡Sellaste esta parada en tu pasaporte!" : pending ? "El sello se estampa cuando llegás a esta parada." : "Parada sellada en tu pasaporte."}<br><span style="color:var(--navy);font-weight:600">${S.visited.length + (first?1:0)} de ${S.route.length}</span></p></div>` : ""}
+      <div class="credit-s">Fuente: D. Pringle, The History of St George’s College, Argentina (2023).</div>
+    </div>`;
+  // ubicar el recorte del mapa centrado en la parada
+  $$(".slide.mapcrop").forEach(f => {
+    const k = 1.3, w = f.clientWidth || 400, h = f.clientHeight || 300;
+    f.style.backgroundPosition = `${(w/2 - s.x*k).toFixed(0)}px ${(h/2 - s.y*k).toFixed(0)}px`;
+  });
+  const tr = $("#sheetScroll .track"); const dots = $$("#sheetScroll .dotsnav i");
+  tr.addEventListener("scroll", () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); dots.forEach((d,j) => d.classList.toggle("on", i===j)); }, {passive:true});
+  const mb = $("#moreBtn"); if (mb) mb.addEventListener("click", () => { const on = $("#more").classList.toggle("on"); mb.classList.toggle("on", on); mb.firstChild.textContent = on ? "Ver menos " : "Ver más "; });
+  $$("#sheetScroll .acc button").forEach(b => b.addEventListener("click", () => b.parentElement.classList.toggle("on")));
+  $("#sheetScroll").scrollTop = 0;
+  $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
+  requestAnimationFrame(() => $$(".slide.mapcrop").forEach(f => { const k=1.3; f.style.backgroundPosition = `${(f.clientWidth/2 - s.x*k).toFixed(0)}px ${(f.clientHeight/2 - s.y*k).toFixed(0)}px`; }));
+  if (first){ S.visited.push(id); save(); }
+  if (S.mode === "remote") setMe(s.x, s.y);
+}
+function legendHTML(s){ return `<div class="legend"><span class="cond">Leyendas</span><h4>${esc(s.legend[0])}</h4><p>${esc(s.legend[1])}</p></div>`; }
+function closeSheet(){
+  $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on");
+  if (S.mode === "campus" && myPx) reorderFrom(myPx);
+  refresh();
+  if (!nextStop() && S.route.length) setTimeout(openPassport, 380);
+}
+$("#sheetClose").addEventListener("click", closeSheet);
+$("#scrim").addEventListener("click", closeSheet);
+addEventListener("keydown", e => { if (e.key === "Escape"){ if ($("#sheet").classList.contains("on")) closeSheet(); $$(".modal.on").forEach(m => m.classList.remove("on")); } });
+// arrastrar la ficha hacia abajo para cerrarla (celular)
+(() => { let y0 = null; const sh = $("#sheet");
+  sh.addEventListener("touchstart", e => { if ($("#sheetScroll").scrollTop <= 0 && innerWidth < 900) y0 = e.touches[0].clientY; }, {passive:true});
+  sh.addEventListener("touchmove", e => { if (y0 === null) return; const dy = e.touches[0].clientY - y0; if (dy > 0){ sh.style.transition = "none"; sh.style.transform = `translateY(${dy}px)`; } }, {passive:true});
+  sh.addEventListener("touchend", e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; sh.style.transition = ""; sh.style.transform = ""; y0 = null; if (dy > 110) closeSheet(); });
+})();
+
+/* ----------------------------- PASAPORTE ----------------------------- */
+function openPassport(){
+  const v = S.route.filter(id => S.visited.includes(id)).map(id => BY_ID[id]); const left = S.route.length - v.length;
+  $("#passTitle").innerHTML = left ? `Tu <b>pasaporte</b>` : `¡Recorrido <b>completo</b>!`;
+  $("#passSub").textContent = left ? `${v.length} de ${S.route.length} paradas selladas. Te faltan ${left}.` : `Sellaste las ${v.length} paradas. Vestigia nulla retrorsum: siempre para adelante.`;
+  $("#stampGrid").innerHTML = v.map((s,i) => `<div class="st" style="--r:${((i*37)%17)-8}deg">${stampSVG(s,"p")}<div>${esc(s.name)}</div></div>`).join("");
+  $("#passActions").innerHTML = (left ? `<button class="btn" data-close="passport">Seguir recorriendo</button>` : "") +
+    `<a class="btn ${left?'ghost':''}" href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener" style="text-decoration:none">Agendá tu visita</a>` +
+    (navigator.share ? `<button class="btn ghost" id="shareBtn">Compartir</button>` : "") +
+    `<button class="btn ghost" id="restartBtn" style="opacity:.75">Armar otro recorrido</button>`;
+  $("#passport").classList.add("on");
+  const sb = $("#shareBtn"); if (sb) sb.onclick = () => navigator.share({title:"Vestigia · St George’s Quilmes", text:`Hice el recorrido por St George’s Quilmes: ${v.length} paradas.`, url:location.href}).catch(()=>{});
+  $("#restartBtn").onclick = () => { S.visited = []; S.route = []; save(); $("#passport").classList.remove("on"); reordered = false; go("lenses"); };
+}
+$("#btnPass").addEventListener("click", openPassport);
+document.addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) $("#"+c.dataset.close).classList.remove("on"); });
+
+/* ------------------------- GPS y BRÚJULA ----------------------------- */
+let gpsId = null, heading = null, compassOn = false, myGeo = null, lastCamTurn = 0;
+function askCompass(){
+  const D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission === "function") D.requestPermission().then(r => { if (r === "granted") listenCompass(); }).catch(() => {});
+  else listenCompass();
+}
+function listenCompass(){
+  if (compassOn) return; compassOn = true;
+  const h = e => {
+    let hd = null;
+    if (typeof e.webkitCompassHeading === "number") hd = e.webkitCompassHeading;
+    else if (e.absolute && typeof e.alpha === "number") hd = 360 - e.alpha;
+    if (hd === null) return; heading = hd;
+    if (meEl){ meEl.classList.add("heading"); meMarker.setRotation(hd); }
+    const now = performance.now();
+    if (follow && S.mode === "campus" && !walking && map && now - lastCamTurn > 350){ lastCamTurn = now; map.easeTo({bearing:hd, duration:320}); }
+    if ($("#ar").classList.contains("on")) paintAR();
+  };
+  addEventListener("deviceorientationabsolute", h); addEventListener("deviceorientation", h);
+}
+function goRemote(msg){
+  toast(msg); if (gpsId !== null) navigator.geolocation.clearWatch(gpsId); gpsId = null;
+  S.mode = "remote"; save(); start(); refresh();
+}
+function startGPS(){
+  if (!navigator.geolocation) return goRemote("Tu navegador no comparte la ubicación. Seguimos con el recorrido guiado.");
+  if (gpsId !== null) return;
+  gpsId = navigator.geolocation.watchPosition(p => {
+    myGeo = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy};
+    const {x, y} = geoToPx(myGeo.lat, myGeo.lon);
+    if (x < -250 || x > W + 250 || y < -250 || y > H + 250){
+      const km = haversine(myGeo, pxToGeo(W/2, H/2)) / 1000;
+      return goRemote(`Estás a ${km.toLocaleString("es-AR",{maximumFractionDigits:1})} km del colegio. Te mostramos el recorrido guiado.`);
+    }
+    const firstFix = !myPx; setMe(x, y);
+    if (!reordered && !S.visited.length){ reordered = true; reorderFrom(myPx); refresh(); }
+    if (firstFix){ setFollow(true); followCam(900); }
+    updateNav();
+    if (follow && !walking) map.easeTo({center:myLL, duration:600, padding:padNav()});
+    if ($("#ar").classList.contains("on")) paintAR();
+  }, () => goRemote("No pudimos acceder a tu ubicación. Seguimos con el recorrido guiado."),
+  {enableHighAccuracy:true, maximumAge:2000, timeout:15000});
+}
+function haversine(a, b){ const R = 6371000, r = Math.PI/180, dLa = (b.lat-a.lat)*r, dLo = (b.lon-a.lon)*r;
+  const h = Math.sin(dLa/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+function bearing(a, b){ const r = Math.PI/180, y = Math.sin((b.lon-a.lon)*r)*Math.cos(b.lat*r), x = Math.cos(a.lat*r)*Math.sin(b.lat*r) - Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lon-a.lon)*r);
+  return (Math.atan2(y, x)/r + 360) % 360; }
+
+/* ------------------- CÁMARA: etiquetas en dirección real ------------- */
+const FOV = 60;
+$("#btnAR").addEventListener("click", async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast("Tu navegador no permite usar la cámara.");
+  askCompass(); if (S.mode !== "campus"){ toast("La cámara funciona en el colegio, con tu ubicación. Probala cuando estés en el campus.", "Probar igual", openAR, 6000); return; }
+  openAR();
+});
+async function openAR(){
+  try{
+    const st = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}, audio:false});
+    $("#arVideo").srcObject = st; $("#ar").classList.add("on");
+    if (!myGeo) startGPS();
+    paintAR();
+  }catch(e){ toast("No pudimos abrir la cámara."); }
+}
+function closeAR(){ const v = $("#arVideo"); (v.srcObject ? v.srcObject.getTracks() : []).forEach(t => t.stop()); v.srcObject = null; $("#ar").classList.remove("on"); }
+$("#arClose").addEventListener("click", closeAR);
+function paintAR(){
+  const box = $("#arLbls"); const w = box.clientWidth, h = box.clientHeight;
+  if (!myGeo || heading === null){ $("#arHint").textContent = !myGeo ? "Buscando tu ubicación…" : "Mové el teléfono en forma de 8 para calibrar la brújula."; box.innerHTML = ""; return; }
+  $("#arHint").textContent = "Apuntá el teléfono hacia los edificios: las paradas aparecen en su dirección real.";
+  const items = S.route.map(id => BY_ID[id]).map(s => {
+    const g = pxToGeo(s.x, s.y); const d = haversine(myGeo, g); let rel = bearing(myGeo, g) - heading; rel = ((rel + 540) % 360) - 180;
+    return {s, d, rel};
+  }).filter(o => Math.abs(o.rel) < FOV/2 + 5 && o.d < 450).sort((a,b) => b.d - a.d);
+  box.innerHTML = items.map((o,i) => {
+    const x = w/2 + (o.rel / (FOV/2)) * (w/2); const y = h*0.42 - Math.min(140, 9000/(o.d+40)) + (i%3)*26;
+    const n = S.route.indexOf(o.s.id);
+    return `<button class="arl" data-id="${o.s.id}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;opacity:${Math.max(.55, 1 - o.d/600)}"><i>${n||"G"}</i><span><b>${esc(o.s.name)}</b><small>${Math.round(o.d)} m</small></span></button>`;
+  }).join("");
+}
+$("#arLbls").addEventListener("click", e => { const b = e.target.closest(".arl"); if (b){ closeAR(); openStop(b.dataset.id); } });
+
+/* ------------------------------ ARRANQUE ----------------------------- */
+if (S.lead && S.route.length && S.mode) go("map");
+</script>
+</body>
+</html>
