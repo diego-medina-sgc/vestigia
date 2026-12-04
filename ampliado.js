@@ -26,7 +26,7 @@ AMPLIADO.entrada = {
 
 AMPLIADO.capilla = {
   es: {
-    more: "La capilla tardó diez años en pagarse, y Stevenson insistía en que una capilla “no es un lujo, sino una necesidad”. Adentro, buscá el retablo con cuatro ángeles de mármol que la familia Stevenson dedicó a su hijo Philip, las seis figuras de piedra talladas en Cheltenham y, en una alcoba del muro sur, el busto del Canon: cada Founders’ Day se coloca una corona en su placa. Las placas de bronce recuerdan a los 13 miembros de la comunidad caídos en la Gran Guerra y a los 48 de la Segunda.",
+    more: "La capilla tardó diez años en pagarse, y Stevenson insistía en que una capilla “no es un lujo, sino una necesidad”. Adentro, buscá el retablo con cuatro ángeles de mármol que la familia Stevenson dedicó a su hijo Philip, las seis figuras de piedra talladas en Cheltenham y, en una alcoba del muro sur, el busto del Canon: cada Founders’ Day se coloca una corona en su placa. Las placas de bronce recuerdan a los 13 miembros de la comunidad caídos en la Gran Guerra (así se llamó a la Primera Guerra Mundial) y a los 48 de la Segunda.",
     bullets: [
       ["En el tren de las 2.17", "Para la piedra fundamental de 1913, Stevenson avisó al público que tomara el tren de las 2.17 en Constitución: en la estación de Quilmes esperaban tranvías especiales que paraban a dos cuadras del colegio."],
       ["Juntos antes del Concilio", "En los 60, anglicanos y católicos ya rezaban juntos cada mañana en la capilla, antes del Concilio Vaticano II. Eso fue lo que atrajo al Headmaster Colville. Desde 1967 también se celebra acá la misa católica de los domingos."]
@@ -51,10 +51,10 @@ AMPLIADO.capilla = {
 
 AMPLIADO.boarding = {
   es: {
-    more: "Lo diseñó Sydney Follett, el arquitecto de la estación Retiro, y casi desde el día en que abrió se volvió el ícono de St George’s. Se decidió justo a tiempo: dos meses después llegó el crack de Wall Street. Tuvo biblioteca propia desde 1934 (ampliada en 1955 como Rattray Library), comedor con escenario desde 1938 y, detrás, una pileta pagada con donaciones que funcionó de 1939 a 2000. Los últimos pupilos del Prep durmieron acá en 1991. Para la renovación, Nick Follett, nieto de Sydney, también ex alumno y arquitecto, empujó la idea de convertirlo en el boarding mixto de hoy.",
+    more: "Lo diseñó Sydney Follett, el arquitecto de la estación Retiro, y casi desde el día en que abrió se volvió el ícono de St George’s. Se decidió justo a tiempo: dos meses después llegó el crack de Wall Street, la caída de la Bolsa de Nueva York que desató la Gran Depresión. Tuvo biblioteca propia desde 1934 (ampliada en 1955 como Rattray Library), comedor con escenario desde 1938 y, detrás, una pileta pagada con donaciones que funcionó de 1939 a 2000. Los últimos pupilos del Prep durmieron acá en 1991. Para la renovación, Nick Follett, nieto de Sydney, también ex alumno y arquitecto, empujó la idea de convertirlo en el boarding mixto de hoy.",
     bullets: [["Dos banderas", "En una foto de los años 30, el Prep muestra la bandera argentina a la izquierda y la británica a la derecha. Pocos años después, exhibir la segunda se volvió impensable."]],
     stories: [
-      ["“That’s enough, Daddy”", "La inauguración, el 10 de agosto de 1929, fue un espectáculo: una procesión cruzó las canchas desde el College, con el Canon Stevenson, el Board, los OGs, el coro, el clero y el obispo, todos con sotana “contra un viento sur salvaje”, cantando un himno de seis estrofas de doce versos. Hubo discursos desde el balcón. Cuando Stevenson se extendía, su esposa, sentada frente al coro, levantó su trompetilla y dijo con firmeza: “That’s enough, Daddy”. Todo terminó con un té en el comedor del Prep."],
+      ["“That’s enough, Daddy”", "La inauguración, el 10 de agosto de 1929, fue un espectáculo: una procesión cruzó las canchas desde el College, con el Canon Stevenson, el Board, los OGs, el coro, el clero y el obispo, todos con sotana “contra un viento sur salvaje”, cantando un himno de seis estrofas de doce versos. Hubo discursos desde el balcón. Cuando Stevenson se extendía, su esposa, sentada frente al coro, levantó su trompetilla (un cono que se apoyaba en la oreja para oír mejor, el audífono de la época) y dijo con firmeza: “That’s enough, Daddy” (“Ya basta, querido”). Todo terminó con un té en el comedor del Prep."],
       ["Londres y Mr Rattray", "Eric Rattray, el primer Headmaster del Prep, era para sus alumnos una figura casi divina. Un ex alumno lo contó en las bodas de plata del Prep, en 1954: en un cuaderno había encontrado esta lección de gramática: “Hay dos clases de sustantivos: comunes, como escritorio, trabajo y queso, y propios: Londres y Mr Rattray”."]
     ],
     timeline: [[1991, "Últimos pupilos del Prep"]]
@@ -103,7 +103,7 @@ AMPLIADO.kinder = {
     bullets: [["Pavos reales", "Desde el año 2000 hubo pavos reales paseando sueltos por el Kinder."]],
     stories: [
       ["El loro", "En los primeros años, el Kinder tenía un loro que los chicos adoraban. Cuando murió, para no darles un disgusto, se buscó con mucho esfuerzo otro casi idéntico, y nadie notó el cambio. Años después, por miedo a que las aves contagiaran enfermedades, se hizo una ceremonia con todos los chicos para devolverle la libertad."],
-      ["La cancha de los OGs", "A fines de 1947, el Canon Jackson le ofreció al Old Georgian Club su propia cancha de rugby dentro del colegio, en la parte alta del campus. Los OGs construyeron su pavilion y jugaron acá desde abril de 1950. Jackson lo resumió así: “we stand or fall together”. Ese pavilion es hoy el Kinder."]
+      ["La cancha de los OGs", "A fines de 1947, el Canon Jackson le ofreció al Old Georgian Club su propia cancha de rugby dentro del colegio, en la parte alta del campus. Los OGs construyeron su pavilion y jugaron acá desde abril de 1950. Jackson lo resumió así: “we stand or fall together”, o sea, nos sostenemos juntos o caemos juntos. Ese pavilion es hoy el Kinder."]
     ],
     timeline: [[1979, "Los OGs dejan el rugby competitivo"], [2000, "Llegan los pavos reales"], [2018, "149 chicos en el Kinder"]]
   },
@@ -121,7 +121,7 @@ AMPLIADO.kinder = {
 AMPLIADO.hmhouse = {
   es: {
     more: "El Canon Stevenson vivió acá desde 1902 hasta su retiro, en 1936. Debajo de la casa estaba “el bajo”, la parte baja del terreno donde el colegio criaba chanchos, patos, pavos y conejos, y donde en 1910 se construyó “una estructura sustancial con abundante agua para los cerdos”. El Canon Jackson se mudó en 1940, cuando dejó la casa del capellán para ser Headmaster. Por los jardines del Speech Day pasaron obispos, embajadores y exploradores: en 1924, el embajador de Estados Unidos dijo que St George’s era conocido en su país.",
-    bullets: [["Un Headmaster con buena pipa", "Una, la hija de Jackson, recordaba que si su padre fumaba pipa estaba de buen humor: era el momento de pedirle permisos."]],
+    bullets: [["Un Headmaster con buena pipa", "La hija de Jackson, que se llamaba Una, recordaba que si su padre fumaba pipa estaba de buen humor: era el momento de pedirle permisos."]],
     stories: [
       ["La hija que volvió", "A principios de 1962 la familia del Reverendo Colville se mudó a esta casa, y su hija mayor, Cecilia, festejó acá su cumpleaños pocos días después. Veinticuatro años más tarde volvió a vivir en la misma casa: su esposo, Graham Sims, fue nombrado Headmaster en 1986."]
     ],
@@ -154,7 +154,7 @@ AMPLIADO.sanatorio = {
 
 AMPLIADO.pavilion = {
   es: {
-    more: "Lo diseñaron Chambers & Thomas, los mismos arquitectos de la capilla y de las primeras aulas del College. En esos años el cricket era el deporte rey: los grandes partidos de la temporada eran contra los padres, contra los Old Georgians y contra tripulaciones de barcos mercantes y de la Royal Navy que pasaban por Buenos Aires. Para los 80 el Pavilion había quedado como depósito de equipos deportivos, hasta que una donación lo recuperó en 1991 como centro social para los alumnos.",
+    more: "Lo diseñaron Chambers & Thomas, los mismos arquitectos de la capilla y de las primeras aulas del College. En esos años el cricket era el deporte rey: los grandes partidos de la temporada eran contra los padres, contra los Old Georgians y contra tripulaciones de barcos mercantes y de la Royal Navy (la marina de guerra británica) que pasaban por Buenos Aires. Para los 80 el Pavilion había quedado como depósito de equipos deportivos, hasta que una donación lo recuperó en 1991 como centro social para los alumnos.",
     bullets: [["Ladrones, primero acá", "En 1915 entraron ladrones al Pavilion y se llevaron la ropa de atletismo. Al año siguiente volvieron, esta vez a la capilla."]],
     stories: [],
     timeline: [[1915, "Roban la ropa de atletismo"]]
@@ -172,7 +172,7 @@ AMPLIADO.labs = {
     more: "El bloque de 1946 se inauguró con un anfiteatro para clases demostrativas y dos laboratorios, en plena expansión del colegio bajo el Canon Jackson: en diez años la matrícula había pasado de 264 a casi 400 alumnos. Antes, la ciencia se hacía en un laboratorio con cuarto oscuro para revelar fotos, donde hoy están las aulas de Spanish. La conexión ferroviaria no era casual: muchos egresados entraban directo a trabajar en los ferrocarriles y en empresas británicas. En 1993 el anfiteatro se convirtió en laboratorio, y en 1995 y 2007 se sumaron dos más.",
     bullets: [["Agronomía en el colegio", "En los años 20, Stevenson trajo especialistas de Inglaterra para enseñar ciencia agrícola: muchos alumnos venían del campo y las tierras compradas en 1922 se usaban para cultivos experimentales."]],
     stories: [
-      ["Copias en papel carbónico", "En 1944, en plena guerra, Robert Malpas y otros tres alumnos fueron los primeros de Sudamérica en rendir el Cambridge Higher Certificate. Los exámenes viajaban en barco a Inglaterra, así que se mandaba una copia en papel carbónico por si un submarino alemán hundía el primero. Malpas llegó a ser un ingeniero reconocido en Gran Bretaña, con título de Sir."]
+      ["Copias en papel carbónico", "En 1944, en plena guerra, Robert Malpas y otros tres alumnos fueron los primeros de Sudamérica en rendir el Cambridge Higher Certificate, el examen británico de fin de secundaria para entrar a la universidad. Los exámenes viajaban en barco a Inglaterra, así que se mandaba una copia en papel carbónico por si un submarino alemán hundía el primero. Malpas llegó a ser un ingeniero reconocido en Gran Bretaña, con título de Sir."]
     ],
     timeline: [[1922, "Cultivos experimentales"]]
   },
@@ -230,7 +230,7 @@ AMPLIADO.houses = {
     bullets: [["Ranitas en el bolsillo", "Entre los primeros housemasters hubo veteranos de guerra. El capitán Noakes, fundador de Cutts, había perdido un brazo, entrenaba tenis, fútbol y cricket… y llevaba ranitas en el bolsillo del saco."]],
     stories: [
       ["El Gran Incendio", "Fue un domingo de vacaciones de invierno de 1959. El fuego empezó, probablemente, por unos leños que quedaron en la chimenea del departamento de un profesor. Los bomberos tardaron, no había presión de agua y la pileta estaba vacía por limpieza. Con viento sur, el entretecho donde se guardaban los baúles funcionó como chimenea y el incendio duró más de siete horas. Jugadores y público de un partido de rugby de los OGs hicieron cadenas para salvar libros; los escudos de plata de los deportes se derritieron. Se perdieron seis dormitorios y el comedor; solo se salvó Agar. En dos semanas el colegio volvió a abrir."],
-      ["Dólares chamuscados", "Entre los escombros del incendio, el profesor Porter encontró la valijita donde guardaba sus ahorros en dólares, con los billetes chamuscados. El banco igual se los aceptó. Una, la hija de Jackson, estaba de luna de miel: sus regalos de boda se habían guardado a último momento en los laboratorios y se salvaron."]
+      ["Dólares chamuscados", "Entre los escombros del incendio, el profesor Porter encontró la valijita donde guardaba sus ahorros en dólares, con los billetes chamuscados. El banco igual se los aceptó. La hija de Jackson, Una, estaba de luna de miel: sus regalos de boda se habían guardado a último momento en los laboratorios y se salvaron."]
     ],
     timeline: [[1908, "Primer piso con seis dormitorios"], [1959, "El Gran Incendio"], [1992, "Primer externo house captain"]]
   },
@@ -247,7 +247,7 @@ AMPLIADO.houses = {
 
 AMPLIADO.teatro = {
   es: {
-    more: "El Director General Nigel Green lo impulsó en 1995 para tener “instalaciones culturales y artísticas a la altura de las deportivas”. Junto con el Humanities Block, transformó lo que Green llamaba “una zona bastante fea del centro del colegio”. El teatro tiene raíces largas: el Canon Jackson era fanático de Gilbert & Sullivan, y Colin y Joan Graham dirigieron en los 70 obras de Brecht y de Beckett. En el foyer están las listas de los ex alumnos que fueron voluntarios en la Segunda Guerra.",
+    more: "El Director General Nigel Green lo impulsó en 1995 para tener “instalaciones culturales y artísticas a la altura de las deportivas”. Junto con el Humanities Block, transformó lo que Green llamaba “una zona bastante fea del centro del colegio”. El teatro tiene raíces largas: el Canon Jackson era fanático de Gilbert & Sullivan, el dúo inglés de operetas cómicas, y Colin y Joan Graham dirigieron en los 70 obras de Brecht y de Beckett. En el hall de entrada están las listas de los ex alumnos que fueron voluntarios en la Segunda Guerra.",
     bullets: [["Teatro propio", "Desde 2009 los alumnos del College crean sus propias obras, y desde 2011 hay dos producciones por año."]],
     stories: [
       ["De Quilmes a Berlín", "En 2015, “selfi.e”, una obra creada por los propios alumnos, se presentó en este teatro, en Buenos Aires y en dos funciones en Berlín."],
@@ -344,7 +344,7 @@ AMPLIADO.humanities = {
 
 AMPLIADO.admisiones = {
   es: {
-    more: "La casa se pensó en 1937 como un ala de la futura Junior School, pero terminó siendo independiente. Después de Jackson vivieron acá el bursar y varios housemasters, antes que Peter Stoyle. Stoyle, a quien llamaban “Mr Education, South America”, transformó lo académico del colegio, organizó “roadshows” para sumar alumnos de Bolivia y además tocaba el órgano de la capilla. En los 90, Lally Barr fue la primera Promotions Officer del colegio, una de las primeras de América Latina: mostró que St George’s ya no era solo para varones, ni solo para pupilos, ni solo para familias angloargentinas.",
+    more: "La casa se pensó en 1937 como un ala de la futura Junior School, pero terminó siendo independiente. Después de Jackson vivieron acá el bursar y varios housemasters, antes que Peter Stoyle. Stoyle, a quien llamaban “Mr Education, South America”, transformó lo académico del colegio, organizó “roadshows”, giras para presentar el colegio, para sumar alumnos de Bolivia y además tocaba el órgano de la capilla. En los 90, Lally Barr fue la primera Promotions Officer (encargada de dar a conocer el colegio), una de las primeras de América Latina: mostró que St George’s ya no era solo para varones, ni solo para pupilos, ni solo para familias angloargentinas.",
     bullets: [["Tres programas IB", "En 2002 St George’s Quilmes y St George’s North estaban entre los apenas seis colegios de América Latina autorizados en los tres programas del IB."]],
     stories: [
       ["Una autopista y un country", "En 1997 ningún alumno vivía en Abril Club de Campo; en 1999 eran 23 y en 2002, 57. La autopista a La Plata, el micro desde Capital desde 1990 y el horario de salida que pasó de las 18 a las 16.30 hicieron que el colegio de “la punta de Quilmes” quedara cerca de todos."]
@@ -414,13 +414,13 @@ AMPLIADO.sanford = {
 
 AMPLIADO.rugby = {
   es: {
-    more: "En los años 20 y 30 casi ningún colegio jugaba al rugby (St Andrew’s empezó en 1936), así que el First XV se enfrentaba a clubes como CUBA, Belgrano, Lomas, Gimnasia y Esgrima o San Isidro, con jugadores mayores y más pesados. La prensa local escribía que el rugby de St George’s era superior al de la mayoría de los partidos del torneo. En 1945 había ocho canchas, el doble que diez años antes. La rivalidad con St Andrew’s nació en los 50; en 1960 llegó la primera gira, a Montevideo. En el centenario, en 1998, el First XV no perdió en toda la temporada.",
+    more: "En los años 20 y 30 casi ningún colegio jugaba al rugby (St Andrew’s empezó en 1936), así que el First XV se enfrentaba a clubes como CUBA (Club Universitario de Buenos Aires), Belgrano, Lomas, Gimnasia y Esgrima o San Isidro, con jugadores mayores y más pesados. La prensa local escribía que el rugby de St George’s era superior al de la mayoría de los partidos del torneo. En 1945 había ocho canchas, el doble que diez años antes. La rivalidad con St Andrew’s nació en los 50; en 1960 llegó la primera gira, a Montevideo. En el centenario, en 1998, el First XV no perdió en toda la temporada.",
     bullets: [
-      ["Uno de cada seis", "En un seven de los años 60, el colegio presentó siete equipos: uno de cada seis chicos del College representaba a St George’s."],
+      ["Uno de cada seis", "En un torneo de seven (rugby de siete jugadores) de los años 60, el colegio presentó siete equipos: uno de cada seis chicos del College representaba a St George’s."],
       ["Fair play", "Cuando un rival de la URBA no completa el equipo, los chicos de St George’s sacan jugadores para igualar el partido."]
     ],
     stories: [
-      ["Diez pulgadas más alto", "Peter Graham, del First XV de 1975, contó lo que se sentía: a las tres y media, cuando terminaban los otros partidos y el público se acomodaba, “trotábamos por el camino sintiéndonos por lo menos diez pulgadas más altos, por los gritos y por lo que significa llevar la camiseta del First XV”. Ese día le ganaron 31 a 17 a un Belgrano muy fuerte."],
+      ["Diez pulgadas más alto", "Peter Graham, del First XV de 1975, contó lo que se sentía: a las tres y media, cuando terminaban los otros partidos y el público se acomodaba, “trotábamos por el camino sintiéndonos por lo menos diez pulgadas (unos 25 cm) más altos, por los gritos y por lo que significa llevar la camiseta del First XV”. Ese día le ganaron 31 a 17 a un Belgrano muy fuerte."],
       ["Una lágrima contra Cheltenham", "En 1988, en el primer partido de un equipo inglés en Argentina desde 1982, St George’s le ganó a Cheltenham College. Peter Ashton, el entrenador, lo recordó así: con el pitazo final, los jugadores se abrazaron y lloraron sin vergüenza. Para él fue una victoria del rugby “dondequiera que se juegue”."]
     ],
     timeline: [[1960, "Primera gira internacional, a Montevideo"], [1984, "Primer torneo propio de 15"], [1998, "First XV invicto en el centenario"], [2011, "Renace el rugby Old Georgian en la URBA"]]
@@ -463,7 +463,7 @@ AMPLIADO.cricket = {
     more: "Para Stevenson, el cricket era el deporte más importante: quería que el colegio fuera “el semillero del cricket argentino”, y durante décadas trajo profesionales ingleses para entrenar a los chicos. Lo logró: cuando el MCC inglés visitó Argentina en 1927 y en 1959, la mayoría de la selección eran Old Georgians. Con los años el colegio fue menos anglo y el cricket perdió terreno: en 1949 Jackson sumó el softball, y en 1970 el colegio dejó la liga escolar porque los partidos se suspendían la noche anterior. Pero nunca se apagó: hoy hay equipos en primera, segunda y tercera división, cricket femenino desde fines de los 90 y chicos en las selecciones juveniles.",
     bullets: [["Cricket en los pasillos", "Martin Henry, Head del Prep de 1967 a 1983, era tan fanático que a veces tiraba bolas en los pasillos del Prep."]],
     stories: [
-      ["Sobre el miriñaque", "En diciembre de 1909 el equipo fue a jugar contra Locomotive AC en Tolosa. Al llegar a La Plata los esperaba una locomotora, y los chicos hicieron el último tramo hasta la cancha montados sobre el miriñaque, “la experiencia más novedosa”, según The Georgian."]
+      ["Sobre el miriñaque", "En diciembre de 1909 el equipo fue a jugar contra Locomotive AC en Tolosa. Al llegar a La Plata los esperaba una locomotora, y los chicos hicieron el último tramo hasta la cancha montados sobre el miriñaque (la reja de hierro que las locomotoras llevan adelante para apartar animales y obstáculos de las vías), “la experiencia más novedosa”, según The Georgian."]
     ],
     timeline: [[1909, "A Tolosa, sobre una locomotora"], [1927, "Visita del MCC: selección de OGs"], [1949, "Llega el softball"]]
   },
@@ -501,7 +501,7 @@ AMPLIADO.sixth = {
     more: "Hasta 1991 los sábados eran largos: clases a la mañana, partidos a la tarde y cine a la noche en este salón. Ese año terminaron las clases de los sábados, y por primera vez hubo más alumnos externos que pupilos. El último año también cambió de sentido. En los 40 y 50 muchos egresados entraban directo a trabajar en empresas británicas o de ex alumnos; en 1945 todos los gerentes de primera línea de Alpargatas eran OGs. En 1968, en cambio, todos los egresados siguieron una carrera universitaria. Hoy el Sixth Form es la etapa del Diploma IB, y en 1997 Juan Santucci fue el primer alumno externo elegido School Captain.",
     bullets: [],
     stories: [
-      ["El micro de las fábricas", "En los tiempos en que había muchas empresas británicas en Argentina, un micro llevaba a los alumnos de último año a recorrer las fábricas vinculadas con ex alumnos, para que eligieran entre los programas de trainees que les ofrecían. Los buscaban por bilingües, por su formación y porque conocían el sistema de pesos y medidas inglés, clave para exportar al Reino Unido."]
+      ["El micro de las fábricas", "En los tiempos en que había muchas empresas británicas en Argentina, un micro llevaba a los alumnos de último año a recorrer las fábricas vinculadas con ex alumnos, para que eligieran entre los programas de trainees (puestos de formación para egresados jóvenes) que les ofrecían. Los buscaban por bilingües, por su formación y porque conocían el sistema de pesos y medidas inglés, clave para exportar al Reino Unido."]
     ],
     timeline: [[1968, "Todos los egresados a la universidad"], [1991, "Fin de las clases de los sábados"], [1997, "Primer School Captain externo"]]
   },

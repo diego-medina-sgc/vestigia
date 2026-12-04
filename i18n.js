@@ -197,7 +197,7 @@ function applyContentLang(STOPS, LENSES){
 function applyGlossLang(GLOSS){
   const C = typeof I18N_CONTENT !== "undefined" ? I18N_CONTENT : null; if (!C) return;
   for (const [k, g] of Object.entries(GLOSS)){
-    const t = C.gloss[k]; if (!t) continue;
+    const t = C.gloss[k] || (g.en ? {en:g.en} : null); if (!t) continue;
     if (LG === "en" && t.en){ g.k = t.en.k; g.n = t.en.n; g.t = t.en.t; try { g.re = new RegExp(t.en.re); } catch(e){} }
     else if (LG === "es" && t.es_t) g.t = t.es_t;
   }
