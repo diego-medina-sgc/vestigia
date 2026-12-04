@@ -644,7 +644,7 @@ body.aron #map{visibility:hidden}
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
 <script src="i18n.js?v=5"></script>
-<script src="i18n-content.js?v=11"></script>
+<script src="i18n-content.js?v=14"></script>
 <script>
 startTranslator();
 /* =====================================================================
@@ -777,7 +777,7 @@ const STOPS = [
   ["Hoy","Desde 1998, el Speech Day se hace en el Centenary Theatre."]],
  timeline:[[1902,"Se construye la casa"],[1903,"Primer Speech Day"],[1906,"Ampliación"],[1926,"Macbeth (y un murciélago)"],[1998,"El Speech Day se muda al teatro"]]},
 
-{id:"sanatorio", n:"22", name:"Sanatorium", x:1222, y:274, year:1910, mins:4, sec:ALL,
+{id:"sanatorio", n:"22", name:"Sanatorium", x:1242, y:294, year:1910, mins:4, sec:ALL,
  lens:{adm:1,edi:2,leg:2,ley:1,dep:0}, photos:[["assets/fotos/sanatorio-b27.jpg","El Sanatorium"]],
  kicker:"1910 · Sanatorium",
  intro:"Uno de los primeros edificios del campus, y todavía en uso. Abrió en marzo de 1910, después de un brote de difteria, con dos salas para atender dos enfermedades a la vez.",
@@ -844,16 +844,16 @@ const STOPS = [
  legend:["St George’s y la Antártida","Las aulas de madera que había acá venían de Oates College, que cerró en 1938. Llevaban una placa por el capitán Lawrence Oates, el de la expedición de Scott: “I am just going outside and may be some time”. La placa hoy está en el museo. Lo de que las trajo Shackleton es un mito, aunque él sí estuvo en el Speech Day de 1917."]},
 
 {id:"pileta", n:"18", name:"Heated Swimming Pool", x:1161, y:478, year:1928, mins:3, sec:ALL,
- lens:{adm:2,edi:2,leg:1,ley:2,dep:3}, photos:[],
+ lens:{adm:2,edi:2,leg:1,ley:2,dep:3}, photos:[["assets/fotos/pileta-1.jpg","La pileta climatizada, bajo su cubierta"],["assets/fotos/pileta-2.jpg","Clase de natación en la pileta climatizada"]],
  kicker:"1928 · Heated Swimming Pool",
- intro:"El colegio tuvo cuatro piletas. Esta es de 1928, y desde 2019 está techada para nadar todo el año.",
+ intro:"El colegio tuvo cuatro piletas. Esta es de 1928, y desde 2018 está techada para nadar todo el año.",
  more:"La original (1901) quedó debajo del edificio de Matemática. La del Prep funcionó de 1939 a 2000, y la del Sanford se sumó en 1996. En 1905 había competencias de “Diving for Plates” y en 1908, una carrera de dos largos… vestidos.",
  bullets:[["Récords","Las tablas de récords de natación cuelgan en el comedor, en yardas y en metros."],
   ["Campeonas","Las chicas ganaron el intercolegial de natación de 1980 a 1982."]],
- timeline:[[1901,"Primera pileta"],[1928,"Pileta nueva"],[1996,"Pileta del Sanford"],[2019,"Techada y climatizada"]],
+ timeline:[[1901,"Primera pileta"],[1928,"Pileta nueva"],[1996,"Pileta del Sanford"],[2018,"Techada y climatizada"]],
  legend:["Juan Salvador, el pingüino","Michael Thompson, profesor desde 1976, rescató un pingüino empetrolado en Punta del Este. Vivió en la terraza de School House, nadaba en la pileta y miraba los partidos de rugby. Su historia es el libro The Penguin Lessons (2015)."]},
 
-{id:"comedor", n:"13", name:"Dining Room", x:571, y:473, year:1960, mins:3, sec:ALL,
+{id:"comedor", n:"13", name:"Dining Room", x:659, y:452, year:1960, mins:3, sec:ALL,
  lens:{adm:1,edi:2,leg:2,ley:2,dep:1}, photos:[["assets/fotos/comedor-b6.jpg","El comedor"],["assets/fotos/comedor-b9.jpg","El comedor desde la calle interna"],["assets/libro/comedor-1.jpg","La casa original de la Quinta Rooke, donde arrancó el colegio en 1898"],["assets/libro/comedor-3.jpg","Speech Day de 1964 en el comedor"],["assets/libro/comedor-2.jpg","Lo que quedó del viejo School House tras el incendio de 1959"]],
  kicker:"1960 · Dining Room",
  intro:"El comedor se inauguró en diciembre de 1960: en pleno Speech Day, el Headmaster Jackson invitó al público a cruzar las canchas para estrenarlo.",
@@ -878,7 +878,7 @@ const STOPS = [
  bullets:[["Aulas con nombre","Harold Duggan, Francisco Soldati, Roberto Kirk, Lucio García del Solar, Arturo Goodliffe y Raúl Gómez Alzaga."]],
  timeline:[[1994,"Humanities Block, seis aulas"]]},
 
-{id:"admisiones", n:"03", name:"Admisiones", x:619, y:555, year:1937, mins:3, sec:ALL,
+{id:"admisiones", n:"03", name:"Admisiones", x:627, y:562, year:1937, mins:3, sec:ALL,
  lens:{adm:3,edi:1,leg:2,ley:0,dep:0}, photos:[["assets/fotos/admisiones-b11.jpg","Jackson House: oficinas del Headmaster y de Admisiones"],["assets/fotos/admisiones-b10.jpg","Jackson House"],["assets/fotos/admisiones-1.jpg","La Central Office"]],
  kicker:"1937 · Headmaster · Admission office",
  intro:"Acá funcionan hoy las oficinas de Admisiones y del Headmaster. La casa se hizo en 1937 para el capellán y, entre 1982 y 1994, fue la oficina del Bachillerato Internacional para toda América Latina.",
@@ -887,12 +887,26 @@ const STOPS = [
  fact:"El artículo 1 de la constitución de 1898 dice que el colegio se fundó para chicos “in the Argentine and neighbouring Republics”: desde el primer día, pensado para todo el país y la región.",
  cta:true},
 
-{id:"sanjose", n:"30", name:"Gimnasio San José", x:1655, y:725, year:1995, mins:3, sec:ALL,
+{id:"sanjose", n:"30", name:"Gimnasio San José", x:1209, y:557, year:1995, mins:3, sec:ALL,
  lens:{adm:2,edi:2,leg:1,ley:0,dep:2}, photos:[["assets/fotos/sanjose-b41.jpg","El Gimnasio San José"],["assets/fotos/sanjose-b40.jpg","Adentro del Gimnasio San José"]],
  kicker:"1995 · San José",
  intro:"El gimnasio San José llegó con la compra de 1995, la última del campus. En 2020 se convirtió en hospital temporario para la comunidad de Quilmes, y funcionó como vacunatorio hasta mayo de 2022.",
  more:"Con el Sanford (1996), el colegio sumó gimnasio, pileta y clubhouse, y mudó la administración.",
  timeline:[[1995,"Compra del San José"],[1996,"Compra del Sanford"],[2020,"Hospital temporario"],[2022,"Fin del vacunatorio"]]},
+
+{id:"admin", n:"09", name:"Administración", x:1223, y:622, year:1996, mins:2, sec:ALL,
+ lens:{adm:1,edi:1,leg:0,ley:0,dep:0}, photos:[],
+ kicker:"1996 · Administración",
+ intro:"Las oficinas de la administración del colegio, pegadas al Gimnasio San José. Se mudaron acá en 1996, cuando el colegio compró el Sanford Club.",
+ more:"Antes, desde 1979, la administración funcionaba arriba de la Jackson Library.",
+ timeline:[[1979,"Administración arriba de la Jackson Library"],[1996,"Se muda al Sanford"]]},
+
+{id:"sanford", n:"17", name:"Sanford", x:1300, y:580, year:1996, mins:3, sec:ALL,
+ lens:{adm:1,edi:1,leg:0,ley:1,dep:2}, photos:[["assets/fotos/pileta-3.jpg","La Sanford Pool, la pileta descubierta, en el Swimming Gala"],["assets/fotos/pileta-4.jpg","Largada en la Sanford Pool"]],
+ kicker:"1996 · Sanford Pool y quincho",
+ intro:"La Sanford Pool, la pileta descubierta, y al lado el quincho del Sanford. Llegaron en 1996, cuando el colegio compró el Sanford Club: gimnasio, pileta y clubhouse.",
+ more:"El nombre viene de Charles Sanford, director de la Anglo-Argentine Tramway Co.: así se conocía la quinta vecina, que la compañía compró en 1917 como colonia de vacaciones para los hijos de sus empleados.",
+ timeline:[[1917,"La Tramway compra la quinta vecina"],[1996,"El colegio compra el Sanford Club"]]},
 
 {id:"rugby", n:"C", name:"Canchas de rugby", x:817, y:361, year:1922, mins:4, sec:["college","prep","og"],
  lens:{adm:2,edi:0,leg:2,ley:0,dep:3}, photos:[["assets/fotos/rugby-b15.jpg","Las canchas"],["assets/fotos/rugby-1.jpg","Haches de rugby en la cancha"]],
@@ -1322,7 +1336,7 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#F6F5F1", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=3"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=6"});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
@@ -1833,7 +1847,7 @@ const GLOSS = {
   follett:{k:"Arquitectos", n:"Los Follett", re:/Follett/, t:"Tres generaciones de arquitectos del colegio: Sidney Follett proyectó el Prep de 1929 (hoy Boarding). Richard Follett, la biblioteca de 1979 y la casa de chicas de 1988. Y Nick Follett trabaja hoy con el colegio."},
   rooke:{k:"Lugar", n:"La Quinta Rooke", re:/Quinta Rooke/, t:"La más grande de las seis compras de tierra del colegio, hecha en 1900. En 1898 las clases arrancaron en su casa de una planta, en el medio del predio, que tenía cocina, dos comedores y sala de billar. Por eso la entrada original era por la parte baja de Guido.\n\nEsa casa fue la Original School House. En 1908 sumó un primer piso con seis dormitorios y tres departamentos de staff. El Gran Incendio de 1959 la destruyó. Una construcción temporaria con parte de las paredes originales siguió en pie hasta 2001, cuando se demolió. Hoy en ese lugar hay aulas de arte y un lecture theatre."},
   gwozdz:{k:"Médico del colegio", n:"Dr Luciano Gwozdz", re:/Luciano Gwozdz|Gwozdz/, t:"Médico del colegio de 1962 a 2010, con diez Headmasters. Nació en Polonia antes de la Segunda Guerra. De chico se escondió dos años con su madre en un altillo para evitar la deportación a Siberia. Escaparon a pie y en 1946 encontraron al padre, Frank Gwozdz, que desde 1949 fue profesor del colegio y en 1955 construyó el altar portátil para la misa católica.\n\nLuciano fue alumno, médico, padre y abuelo de alumnos. Es uno de los solo cuatro médicos que tuvo el colegio entre 1909 y 2022. Suya es la frase, de 2015: “The school is like a factory that produces good people”."},
-  founders:{k:"Tradición", n:"Founders’ Day", re:/Founders[’']? Day/, t:"El día de los fundadores, el 1° de octubre. El colegio arrancó en octubre de 1898 porque seguía el calendario inglés. En los primeros años era día libre, con excursiones al río y asado. En 1913 se puso ese día la piedra fundacional de la capilla.\n\nEl formato actual, con deporte y servicio en la capilla, lo creó Heriz-Smith en 1936. Desde 1938 se lleva una ofrenda floral a la tumba del Canon Stevenson, en el cementerio de Quilmes. Hoy la llevan los líderes estudiantiles.\n\nEn 1966 se inauguraron los portones de Guido donados por el OG Club y se hizo el primer servicio interreligioso. Cada año un OG da “The Address”, una charla sobre la historia del colegio."},
+  founders:{k:"Tradición", n:"Founders’ Day", re:/Founders[’']? Day/, t:"El día de los fundadores, el 3 de octubre. El colegio arrancó en octubre de 1898 porque seguía el calendario inglés. En los primeros años era día libre, con excursiones al río y asado. En 1913 se puso ese día la piedra fundacional de la capilla.\n\nEl formato actual, con deporte y servicio en la capilla, lo creó Heriz-Smith en 1936. Desde 1938 se lleva una ofrenda floral a la tumba del Canon Stevenson, en el cementerio de Quilmes. Hoy la llevan los líderes estudiantiles.\n\nEn 1966 se inauguraron los portones de Guido donados por el OG Club y se hizo el primer servicio interreligioso. Cada año un OG da “The Address”, una charla sobre la historia del colegio."},
   fundadores:{k:"Historia", n:"Los 19 fundadores", re:/19 fundadores|fundadores/, t:"Diecinueve vecinos pusieron 15 libras cada uno: 285 libras, unos USD 4.750 de entonces, cuando el sueldo semanal promedio no llegaba a USD 10. En marzo de 1898 el obispado desaconsejó el proyecto y Stevenson llegó a presentar la renuncia.\n\nFaltando poco para septiembre de 1898 había solo 6 inscriptos de los 20 necesarios. En una reunión de emergencia decidieron abrir igual, y Stevenson trabajó sin sueldo. Tres fundadores dan nombre a Houses: Cutts, Farran y Lockwood. Sus nombres están en una placa de la pared sur de la capilla, donada por el OG Club en 1948, por los 50 años."},
   farran:{k:"Fundador", n:"Richard Farran", re:/Richard Farran|Farran/, t:"Hombre de negocios y estanciero, tesorero y secretario del primer Board (1898-1904), en los años más difíciles. Una de las cuatro Houses del College lleva su nombre desde 1923, cuando arrancó el sistema formal.\n\nEn la capilla tiene un vitral, en el extremo izquierdo de la serie del Buen Pastor. Su House ganó el primer Sports Day por Houses, en 1924, con 51 puntos. Entre 1963 y 2000 se fusionó con Agar en School House, y en 2000 volvió a ser una House propia."},
   lockwood:{k:"Fundador", n:"Charles Lockwood", re:/Lockwood/, t:"Uno de los 19 fundadores y el más longevo: murió en 1952, a los 96 años. Fue Chairman de 1909 a 1916 y armó la figura legal sin fines de lucro con la que el colegio funciona hasta hoy. Su nieto figura en la placa de los caídos de la Segunda Guerra, en la capilla.\n\nUna de las cuatro Houses del College lleva su nombre. También lo llevaron el primer piso de Field House (1960) y Lockwood House, el edificio de 1961-1967 que después fue School House, inaugurado en el Speech Day de 1967."},
