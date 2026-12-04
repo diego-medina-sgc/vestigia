@@ -87,6 +87,7 @@ input,select{font:inherit;font-size:16px}
 .step .foot{padding:14px 22px calc(16px + var(--safe-b));border-top:1px solid #EEE;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);display:flex;gap:10px;position:relative;z-index:2}
 .step .foot .btn{flex:1}
 .field{display:block;margin-bottom:14px}
+.field[hidden]{display:none}
 .field span{display:block;font-size:12px;color:var(--grey);margin-bottom:6px}
 .field input,.field select{width:100%;border:1.5px solid #DADBE5;border-radius:8px;padding:13px 14px;background:#fff;color:var(--navy);outline:none;transition:border-color .15s}
 .field input:focus,.field select:focus{border-color:var(--navy)}
@@ -542,8 +543,8 @@ body.aron #map{visibility:hidden}
   <span class="spark" style="right:8%;top:12%"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="none" stroke="#C0272D" stroke-width="1.6"/></svg></span>
   <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)" id="formStep">Paso 1 de 3</span><div class="prog" id="formProg"><i class="on"></i><i></i><i></i></div></div>
   <div class="body"><div class="inner">
-    <h2>Antes de arrancar, <b>presentate</b></h2>
-    <p class="sub">Así te guardamos el recorrido y, si querés, te contamos más sobre el colegio.</p>
+    <h2 id="formH">Antes de arrancar, <b>presentate</b></h2>
+    <p class="sub" id="formSub">Así te guardamos el recorrido y, si querés, te contamos más sobre el colegio.</p>
     <form id="leadForm" autocomplete="on" novalidate>
       <div class="row2">
         <label class="field"><span>Nombre</span><input name="first" required autocomplete="given-name"></label>
@@ -731,7 +732,7 @@ body.aron #map{visibility:hidden}
 <div class="gpop" id="gpop" role="dialog"><div class="gcard"><button class="gx" id="gx" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="cond" id="gkind"></span><h4 id="gname"></h4><div class="gbody" id="gbody"><p id="gtxt"></p></div><div class="ghint" id="ghint">Deslizá para leer más</div></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
-<script src="i18n.js?v=6"></script>
+<script src="i18n.js?v=7"></script>
 <script src="i18n-content.js?v=14"></script>
 <script src="perfiles.js?v=1"></script>
 <script>
@@ -1219,6 +1220,8 @@ let S = Object.assign({lead:null, prof:null, lenses:["adm"], secs:[], boarding:n
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
 /* ------------------------------ PERFILES ----------------------------- */
+// Link de la guardia (/visita o ?visita): entra directo como visitante. El link general no ofrece "Visitante".
+const VISITA = /\/visita\/?$/.test(location.pathname) || new URLSearchParams(location.search).has("visita");
 // Cada perfil define qué lentes arma el recorrido y con qué peso. w.doc suma las paradas con "mirada docente".
 // anec: puede leer y dejar anécdotas (exalumnos y staff; lo define el "Soy", decisión de Diego 04/12/2026).
 const PERFILES = {
@@ -1331,6 +1334,11 @@ F.addEventListener("input", () => $("#formNext").disabled = !formOk());
 F.addEventListener("change", () => $("#formNext").disabled = !formOk());
 if (S.lead){ for (const k in S.lead){ if (F[k]) { if (F[k].type === "checkbox") F[k].checked = !!S.lead[k]; else F[k].value = S.lead[k]; } } $("#formNext").disabled = !formOk(); }
 paintForm();
+if (VISITA){
+  F.who.value = "visitante"; F.who.closest(".field").hidden = true;
+  $("#formH").innerHTML = "Registrá tu <b>visita</b>"; $("#formSub").textContent = "Completá tus datos y te llevamos directo al edificio adonde vas.";
+  paintForm(); $("#formNext").disabled = !formOk();
+} else F.who.querySelector('option[value="visitante"]').remove();
 $("#formNext").addEventListener("click", () => {
   const d = Object.fromEntries(new FormData(F)); d.consent = F.consent.checked; d.at = new Date().toISOString();
   // un visitante deja una fila por visita (fecha y hora de cada ingreso); el resto actualiza su fila
@@ -2393,9 +2401,15 @@ if (SNAP){
 }
 
 /* ------------------------------ ARRANQUE ----------------------------- */
+// link de visita: cada escaneo del QR es una visita nueva, salvo que la misma persona vuelva a abrir la app durante su visita (2 h)
+if (VISITA && !(S.prof === "visitante" && S.lead && S.lead.who === "visitante" && S.route.length && Date.now() - new Date(S.lead.at).getTime() < 2 * 3600e3)){
+  S.prof = "visitante"; S.route = []; S.visited = []; S.dest = null; save();
+}
+if (!VISITA && S.prof === "visitante"){ S.prof = null; S.route = []; S.visited = []; S.dest = null; save(); }
 if (S.prefMode === "campus" && S.mode === "remote"){ S.mode = "campus"; save(); }
 if (S.lead && S.route.length && S.mode && (!SNAP || SNAP.scr === "map" || SNAP.scr === "intro")) go("map");
 if (S.mode === "remote") checkOnCampus();
+if (VISITA && !S.route.length) go("form");
 </script>
 </body>
 </html>

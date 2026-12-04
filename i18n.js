@@ -26,6 +26,7 @@ const DICT_EN = {
   "Elegí una opción":"Choose an option",
   "Familia interesada en el colegio":"A family interested in the school",
   // perfiles (dic 2026)
+  "Registrá tu":"Register your","visita":"visit","Completá tus datos y te llevamos directo al edificio adonde vas.":"Fill in your details and we will take you straight to the building you are visiting.",
   "Familia actual del colegio":"A current St George’s family","Alumno o alumna del colegio":"A St George’s pupil",
   "Exalumno o exalumna (OG)":"An Old Georgian (OG)","Staff o ex staff":"Staff or former staff",
   "Camada (año de egreso)":"Year group (year you left)","Ej.: 1998":"E.g. 1998","Años en el colegio (opcional)":"Years at the school (optional)","Ej.: 1995-2012":"E.g. 1995-2012",

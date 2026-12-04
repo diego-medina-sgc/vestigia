@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/visita", "destination": "/index.html" },
+    { "source": "/visita/:path*", "destination": "/:path*" }
+  ]
+}
