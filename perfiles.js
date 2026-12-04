@@ -29,8 +29,8 @@ const TRIVIA = {
           en:{q:"What were the four College Houses from 1923?",o:["Lockwood, Farran, Agar and Cutts","Haxell, Roberts, Stevenson and Jackson","North, South, East and West"],a:0,x:"Lockwood, Farran, Agar and Cutts. Three are named after founders; the Agars were great benefactors. Haxell, Roberts, Stevenson and Jackson are the Prep Houses."}},
   teatro:{es:{q:"¿De dónde salieron las aulas de madera que había donde hoy está el teatro?",o:["De Oates College, que cerró en 1938","Del barco de Shackleton","De una estancia del Chaco"],a:0,x:"De Oates College: las trajo el Headmaster Cuff en 1938. Les decían la “Antarctic hut”. Que las trajo Shackleton es un mito."},
           en:{q:"Where did the wooden classrooms that stood where the theatre is today come from?",o:["From Oates College, which closed in 1938","From Shackleton’s ship","From an estancia in the Chaco"],a:0,x:"From Oates College: Headmaster Cuff brought them in 1938. They were called the “Antarctic hut”. The idea that Shackleton brought them is a myth."}},
-  pileta:{es:{q:"¿Qué animal nadaba en esta pileta y miraba el rugby desde una terraza?",o:["Un pingüino","Una nutria","Un pato criollo"],a:0,x:"Juan Salvador, un pingüino magallánico que rescató el profesor Michael Thompson. Su historia es el libro The Penguin Lessons (2015)."},
-          en:{q:"Which animal swam in this pool and watched the rugby from a terrace?",o:["A penguin","An otter","A Muscovy duck"],a:0,x:"Juan Salvador, a Magellanic penguin rescued by teacher Michael Thompson. His story is the book The Penguin Lessons (2015)."}},
+  pileta:{es:{q:"¿Qué animal nadaba en esta pileta y miraba el rugby desde una terraza?",o:["Un pingüino","Una nutria","Un pato criollo"],a:0,x:"Juan Salvador, un pingüino magallánico que rescató el profesor Michael Thompson. Su historia es el libro The Penguin Lessons (2015), que después fue película."},
+          en:{q:"Which animal swam in this pool and watched the rugby from a terrace?",o:["A penguin","An otter","A Muscovy duck"],a:0,x:"Juan Salvador, a Magellanic penguin rescued by teacher Michael Thompson. His story is the book The Penguin Lessons (2015), later a film."}},
   comedor:{es:{q:"¿Qué bandera histórica colgó casi 30 años en el comedor?",o:["La del Almirante Brown","La del Ejército de los Andes","La de la Revolución de Mayo"],a:0,x:"La del Almirante Brown, de la guerra con Brasil. En 1929 se prestó al Museo de Luján, y así se salvó del incendio de 1959."},
            en:{q:"Which historic flag hung in the dining room for almost 30 years?",o:["Admiral Brown’s","The Army of the Andes’","The May Revolution’s"],a:0,x:"Admiral Brown’s, from the war with Brazil. In 1929 it was lent to the Luján Museum, which saved it from the 1959 fire."}},
   college:{es:{q:"¿Qué exámenes internacionales se tomaron por primera vez en el país acá, en 1902?",o:["Oxford Local","IB","IGCSE"],a:0,x:"Los Oxford Local, con el colegio como “Quilmes centre”. Hoy se rinden IGCSE y el Diploma IB."},
@@ -93,6 +93,6 @@ const DOCENTES = {
 };
 
 const OG_CTA = {
-  es:{t:"Que tus hijos vivan lo que viviste", p:"Si todavía no son parte del colegio, Admisiones te muestra cómo es St George’s hoy.", b:"Conocé Admisiones"},
-  en:{t:"Let your children live what you lived", p:"If they are not at the school yet, Admissions can show you what St George’s is like today.", b:"Discover Admissions"}
+  es:{t:"Que tus hijos vivan lo que viviste", p:"Las familias de exalumnos tienen prioridad en admisiones. Conocé cómo es St George’s hoy.", b:"Conocé Admisiones"},
+  en:{t:"Let your children live what you lived", p:"Old Georgian families have priority in admissions. See what St George’s is like today.", b:"Discover Admissions"}
 };
