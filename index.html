@@ -461,6 +461,22 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .stamps .st:nth-child(4n) svg{color:#F08A8E}
 .modal .actions{display:flex;flex-direction:column;gap:10px;margin-top:28px;max-width:420px}
 .modal .btn.ghost{color:#fff}
+.feat{position:fixed;inset:0;z-index:45;background:rgba(25,22,74,.6);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .25s var(--ease-out),visibility 0s .25s}
+.feat.on{opacity:1;visibility:visible;transition:opacity .25s var(--ease-out)}
+.feat .fc{background:#fff;color:var(--navy);width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px 22px calc(18px + var(--safe-b));transform:translateY(30px);transition:transform .3s var(--ease-out)}
+.feat.on .fc{transform:none}
+@media (min-width:700px){.feat{align-items:center}.feat .fc{border-radius:16px}}
+.feat .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:700}
+.feat h2{font-weight:300;font-size:28px;line-height:1.12;margin:6px 0 4px}
+.feat h2 b{font-weight:700}
+.feat .sub{color:var(--grey);font-size:14px;margin:0 0 14px}
+.feat ul{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:12px}
+.feat li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.feat li .i{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--c,var(--navy))}
+.feat li .i svg{width:20px;height:20px}
+.feat li h3{font-size:15px;font-weight:700;margin:2px 0 2px}
+.feat li p{font-size:13.5px;line-height:1.4;margin:0;color:#4A4870}
+.feat .btn{width:100%}
 
 /* ---------- Cámara (AR liviana) ---------- */
 #ar{position:fixed;inset:0;z-index:40;background:#000;display:none}
@@ -731,6 +747,8 @@ body.aron #map{visibility:hidden}
 </div>
 
 <div class="gpop" id="gpop" role="dialog"><div class="gcard"><button class="gx" id="gx" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="cond" id="gkind"></span><h4 id="gname"></h4><div class="gbody" id="gbody"><p id="gtxt"></p></div><div class="ghint" id="ghint">Deslizá para leer más</div></div></div>
+<!-- ============ QUÉ VAS A ENCONTRAR (al terminar el registro, según el perfil) ============ -->
+<div class="feat" id="feat" role="dialog" aria-modal="true" data-notr><div class="fc" id="featCard"></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
 <script src="i18n.js?v=9"></script>
@@ -1326,7 +1344,10 @@ function go(id){
   if (id === "map") initMap();
 }
 let toastT;
+let toastHeld = null, toastLast = null;
 function toast(tx, btn, fn, ms=4200){
+  if ($("#feat").classList.contains("on")) { toastHeld = [tx, btn, fn, ms]; return; }
+  toastLast = [tx, btn, fn, ms];
   $("#toastTx").textContent = tx; const b = $("#toastBtn");
   b.textContent = btn || ""; b.style.display = btn ? "" : "none"; b.onclick = () => { $("#toast").classList.remove("on"); fn && fn(); };
   $("#toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("#toast").classList.remove("on"), ms);
@@ -1399,7 +1420,7 @@ $("#destQ").addEventListener("input", paintDest);
 $("#destList").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (!b) return;
   S.dest = b.dataset.id; S.route = ["entrada", S.dest]; S.visited = []; S.lenses = []; S.secs = [];
   S.mode = "campus"; S.prefMode = "campus"; save(); askCompass();
-  reordered = false; arrivedId = null; sendLead(); go("map");
+  reordered = false; arrivedId = null; sendLead(); go("map"); showFeatures();
 });
 
 /* ------------------------------ PASO 2 ------------------------------- */
@@ -1445,8 +1466,73 @@ $$(".mode").forEach(b => b.addEventListener("click", () => {
 }));
 $("#startTour").addEventListener("click", () => {
   S.route = buildRoute().map(s => s.id); S.visited = S.visited.filter(id => S.route.includes(id)); save();
-  reordered = false; arrivedId = null; sendLead(); go("map");
+  reordered = false; arrivedId = null; sendLead(); go("map"); showFeatures();
 });
+
+/* ------------- QUÉ VAS A ENCONTRAR: 4 o 5 funciones según el perfil ------------- */
+// Se muestra una vez por perfil, al terminar el registro. Textos propios en ES y EN (el contenedor no pasa por tr()).
+const FI = {
+  route:'<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M8 7h7M8 11h7"/>',
+  time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  pass:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/>',
+  today:'<path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-6h4v6"/>',
+  ghost:'<path d="M6 21V11a6 6 0 0 1 12 0v10l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z"/><circle cx="10" cy="11" r="1"/><circle cx="14" cy="11" r="1"/>',
+  quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".6"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/>',
+  teach:'<path d="M3 9l9-5 9 5-9 5-9-5Z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
+  sport:'<circle cx="12" cy="12" r="9"/><path d="M3.5 9c4 1 13 1 17 0M3.5 15c4-1 13-1 17 0M12 3v18"/>'
+};
+function featList(){
+  const en = LG === "en", campus = S.mode === "campus", p = S.prof;
+  const T = (es, e) => en ? e : es;
+  const F = {
+    route: campus
+      ? ["route", T("Te guiamos con el GPS","We guide you by GPS"), T("Tocá “Ir” y seguí la línea roja hasta la próxima parada. Te avisamos cuando llegás.","Tap “Go” and follow the red line to the next stop. We’ll tell you when you arrive."), "var(--red)"]
+      : ["route", T("Tu recorrido, parada por parada","Your tour, stop by stop"), T("Tocá “Caminar” y recorré el colegio desde donde estés, en el orden sugerido.","Tap “Walk” and tour the school from wherever you are, in the suggested order."), "var(--red)"],
+    book:["book", T("Cada edificio tiene su historia","Every building has a story"), T("Tocá un edificio o “Ficha”: fotos, fechas e historias del libro de Derek Pringle.","Tap a building or “Details”: photos, dates and stories from Derek Pringle’s book."), "var(--navy)"],
+    time:["time", T("Viajá en el tiempo","Travel back in time"), T("Con el botón del reloj ves cómo creció el campus desde 1898, año por año.","Use the clock button to watch the campus grow from 1898, year by year."), "var(--teal)"],
+    cam:["cam", T("Mirá con la cámara","Look through the camera"), T("Apuntá el teléfono a los edificios y aparecen las paradas en su dirección real.","Point your phone at the buildings and the stops appear in their real direction."), "var(--teal)"],
+    pass:["pass", T("Tu pasaporte","Your passport"), T("Cada parada que visitás suma un sello. Al final, tenés tu pasaporte completo.","Every stop you visit adds a stamp. By the end, your passport is complete."), "var(--green)"],
+    today:["today", T("El colegio hoy","The school today"), T("En cada ficha, “Hoy en el colegio” cuenta cómo funcionan los niveles, el boarding y el día a día. En Admisiones están los pasos para inscribirse.","In each card, “The school today” explains the sections, boarding and daily life. Admissions has the steps to apply."), "var(--red)"],
+    ghost:["ghost", T("Historias y leyendas","Stories and legends"), T("Fantasmas, misterios y anécdotas increíbles, pero ciertas, en cada parada.","Ghosts, mysteries and incredible but true stories at every stop."), "var(--navy)"],
+    sport:["sport", T("Deporte y tradición","Sport and tradition"), T("Rugby, hockey, cricket y la historia de las Houses que se juegan hasta hoy.","Rugby, hockey, cricket and the history of the Houses that still compete today."), "var(--green)"],
+    quiz:["quiz", T("El Desafío","The Challenge"), T("Una pregunta por parada sobre lo que acabás de leer. Tu puntaje queda en el pasaporte.","One question per stop about what you’ve just read. Your score goes into your passport."), "var(--red)"],
+    pen:["pen", T("Contá tu anécdota","Share your story"), T("En cada ficha podés dejar un recuerdo con hasta 3 fotos. Se publica después de una revisión, con tu firma.","In each card you can leave a memory with up to 3 photos. It is published after review, with your name."), "var(--red)"],
+    legacy:["heart", T("Tu legado","Your legacy"), T("Un recorrido pensado para volver: la capilla, las Houses y los lugares que marcaron a cada camada.","A tour designed for coming back: the chapel, the Houses and the places that shaped every year group."), "var(--navy)"],
+    kids:["today", T("Que tus hijos vivan lo que viviste","Let your children live what you lived"), T("En Kinder, Prep, College y Boarding te contamos cómo es hoy, por si pensás en la próxima generación.","At Kinder, Prep, College and Boarding we show what it’s like today, in case you’re thinking of the next generation."), "var(--teal)"],
+    teach:["teach", T("La mirada docente","Through teachers’ eyes"), T("Quiénes enseñaron en cada edificio y qué dejaron: profesores, housemasters y directores.","Who taught in each building and what they left behind: teachers, housemasters and heads."), "var(--teal)"],
+    dest:["route", T("Directo a tu destino","Straight to where you’re going"), T("La línea roja te lleva desde la entrada hasta la puerta del edificio.","The red line takes you from the gate to the door of the building."), "var(--red)"],
+    arrive:["pass", T("Te avisamos al llegar","We’ll tell you when you arrive"), T("Cuando estás en la puerta, el teléfono vibra y el edificio se pone verde.","When you reach the door, your phone vibrates and the building turns green."), "var(--green)"]
+  };
+  const extra = campus ? "cam" : "time";
+  const by = {
+    visitante:campus ? ["dest","route","arrive","book"] : ["dest","route","book","time"],
+    interesada:["route","today","book",extra,"pass"],
+    actual:["route","book","ghost","sport",extra],
+    alumno:["route","quiz","ghost","pass",extra],
+    og:["legacy","pen","kids","route",extra],
+    staff:["route","teach","pen","ghost",extra]
+  }[p] || ["route","book","time","pass"];
+  return by.map(k => F[k]);
+}
+function closeFeatures(){ $("#feat").classList.remove("on"); S.featSeen = S.prof; save(); if (toastHeld){ const t = toastHeld; toastHeld = null; setTimeout(() => toast(...t), 350); } }
+function showFeatures(force){
+  if (!force && S.featSeen === S.prof) return;
+  const en = LG === "en", items = featList(), vis = S.prof === "visitante";
+  const head = vis ? (en ? "Your <b>visit</b>" : "Tu <b>visita</b>") : (en ? "What you’ll <b>find</b>" : "Qué vas a <b>encontrar</b>");
+  const first = S.lead && S.lead.first ? esc(S.lead.first.trim().split(" ")[0]) : "";
+  const sub = en ? `${first ? first + ", h" : "H"}ere’s what the app can do for you.` : `${first ? first + ", e" : "E"}sto es lo que la app tiene para vos.`;
+  $("#featCard").innerHTML = `<span class="k">Vestigia</span><h2>${head}</h2><p class="sub">${sub}</p><ul>${items.map(([ic, t, d, c]) =>
+    `<li><span class="i" style="--c:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FI[ic]}</svg></span><div><h3>${t}</h3><p>${d}</p></div></li>`).join("")}</ul>
+    <button class="btn" id="featGo">${en ? "Let’s go" : "Empezar"}</button>`;
+  if ($("#toast").classList.contains("on")) { $("#toast").classList.remove("on"); clearTimeout(toastT); toastHeld = toastLast; }
+  $("#feat").classList.add("on");
+  $("#featGo").onclick = closeFeatures;
+}
+$("#feat").addEventListener("click", e => { if (e.target.id === "feat") closeFeatures(); });
 
 /* ---------------------- MAPA (MapLibre, tipo Google Maps) ------------------- */
 STOPS.forEach(s => { const g = pxToGeo(s.x, s.y); s.lat = g.lat; s.lon = g.lon; });
