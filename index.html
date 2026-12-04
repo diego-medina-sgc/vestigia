@@ -2196,7 +2196,9 @@ function linkGloss(root){
   for (const node of nodes){
     for (const [key, g] of Object.entries(GLOSS)){
       if (used.has(key)) continue;
-      const m = node.nodeValue.match(g.re); if (!m) continue;
+      // palabra completa: "Roberts" no debe enganchar dentro de "Robertson"
+      if (!g.reW) g.reW = new RegExp("(?<![A-Za-zÀ-ÿ0-9])(?:" + g.re.source + ")(?![A-Za-zÀ-ÿ0-9])", g.re.flags.replace("g", ""));
+      const m = node.nodeValue.match(g.reW); if (!m) continue;
       used.add(key);
       const after = node.splitText(m.index); after.nodeValue = after.nodeValue.slice(m[0].length);
       const b = document.createElement("button"); b.className = "gl"; b.dataset.g = key; b.textContent = m[0];
