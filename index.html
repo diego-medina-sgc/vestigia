@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#19164A">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="Vestigia - Tour Guide">
+<meta name="apple-mobile-web-app-title" content="Vestigia - Tour Guide">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
 <title>Vestigia · St George’s College Quilmes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -315,6 +324,11 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .slides .track::-webkit-scrollbar{display:none}
 .slide{flex:none;width:100%;height:100%;scroll-snap-align:center;position:relative;overflow:hidden}
 .slide img{width:100%;height:100%;object-fit:cover;display:block}
+.today{margin:18px 0 6px;padding:4px 14px 10px;border-left:3px solid var(--navy);background:rgba(25,22,74,.045);border-radius:0 12px 12px 0}
+.today .h3{margin-top:10px}
+.today .titem{margin:8px 0}
+.today .titem b{display:block;font-size:14px;color:var(--navy)}
+.today .titem p{margin:2px 0 0;font-size:14px;line-height:1.45}
 .noslides{height:58px}
 .slide figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;color:#fff;font-size:12px;background:linear-gradient(transparent,rgba(14,12,44,.7))}
 .slides .dotsnav{position:absolute;bottom:12px;right:14px;display:flex;gap:5px;z-index:2}
@@ -337,11 +351,11 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .h3{margin:28px 0 10px;font-size:12px;color:var(--navy)}
 .acc{border-top:1px solid #ECECF2}
 .acc:last-child{border-bottom:1px solid #ECECF2}
-.acc button{width:100%;display:flex;align-items:center;gap:12px;padding:15px 0;text-align:left;font-weight:600;font-size:15px;color:var(--navy)}
-.acc button i{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
-.acc button span{flex:1}
-.acc button svg{width:16px;height:16px;color:var(--grey);transition:transform .25s var(--ease-out)}
-.acc.on button svg{transform:rotate(45deg)}
+.acc > button{width:100%;display:flex;align-items:center;gap:12px;padding:15px 0;text-align:left;font-weight:600;font-size:15px;color:var(--navy)}
+.acc > button i{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
+.acc > button span{flex:1}
+.acc > button svg{width:16px;height:16px;color:var(--grey);transition:transform .25s var(--ease-out)}
+.acc.on > button svg{transform:rotate(45deg)}
 .acc .pane{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s var(--ease-out)}
 .acc.on .pane{grid-template-rows:1fr}
 .acc .pane > div{overflow:hidden}
@@ -630,7 +644,7 @@ body.aron #map{visibility:hidden}
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
 <script src="i18n.js?v=5"></script>
-<script src="i18n-content.js?v=7"></script>
+<script src="i18n-content.js?v=10"></script>
 <script>
 startTranslator();
 /* =====================================================================
@@ -709,7 +723,7 @@ const STOPS = [
  fact:"Faltando poco para abrir había 6 inscriptos de los 20 necesarios. Los 19 fundadores decidieron abrir igual, y el Canon Stevenson trabajó sin sueldo."},
 
 {id:"capilla", n:"25", name:"La Capilla", x:1326, y:225, year:1914, mins:8, sec:ALL,
- lens:{adm:3,edi:3,leg:3,ley:2,dep:0}, photos:[["assets/fotos/capilla-1.jpg","La Capilla y su torre del reloj entre jacarandás"],["assets/libro/capilla-1.jpg","El coro de la capilla en 1946, frente a la capilla"],["assets/libro/capilla-2.jpg","Procesión de la capilla en los años 40, con la torre del reloj"],["assets/libro/capilla-3.jpg","Todo el colegio en la puerta de la capilla, tras su dedicación en 1914"]],
+ lens:{adm:3,edi:3,leg:3,ley:2,dep:0}, photos:[["assets/fotos/capilla-b28.jpg","La Capilla"],["assets/fotos/capilla-1.jpg","La Capilla y su torre del reloj entre jacarandás"],["assets/libro/capilla-1.jpg","El coro de la capilla en 1946, frente a la capilla"],["assets/libro/capilla-2.jpg","Procesión de la capilla en los años 40, con la torre del reloj"],["assets/libro/capilla-3.jpg","Todo el colegio en la puerta de la capilla, tras su dedicación en 1914"]],
  kicker:"1914 · El corazón del colegio",
  intro:"Se pagó entera con donaciones y se inauguró el día de San Jorge de 1914, bajo la lluvia. El Canon Stevenson la llamaba “the heart of St George’s”.",
  more:"Es gótico inglés temprano, obra de Chambers & Thomas, y desde 2005 es patrimonio histórico de Quilmes. Hoy es ecuménica: todos los alumnos pasan por ella al menos una vez por semana desde Prep, y casi no hay mes sin una boda o un bautismo de la comunidad.",
@@ -724,7 +738,7 @@ const STOPS = [
  fact:"Tenía lugar para 156 personas y en 1936 ya eran 220. La ampliación a 400 se frenó por la guerra y nunca se hizo."},
 
 {id:"boarding", n:"14", name:"Boarding House", x:631, y:338, year:1929, mins:6, sec:["boarding","prep","college"],
- lens:{adm:3,edi:3,leg:2,ley:3,dep:0}, photos:[["assets/fotos/boarding-1.jpg","Vista aérea del Boarding House y su jardín"],["assets/fotos/boarding-2.jpg","El Boarding House frente a la cancha principal"],["assets/libro/boarding-1.jpg","La biblioteca del Prep de 1929 (hoy Boarding House) en los años 40"],["assets/libro/boarding-2.jpg","Docentes y alumnos del Prep a comienzos de los 70, frente al edificio"]],
+ lens:{adm:3,edi:3,leg:2,ley:3,dep:0}, photos:[["assets/fotos/boarding-b2.jpg","El Boarding House y su torre del reloj"],["assets/fotos/boarding-b18.jpg","El Boarding House desde la cancha"],["assets/fotos/boarding-1.jpg","Vista aérea del Boarding House y su jardín"],["assets/libro/boarding-1.jpg","La biblioteca del Prep de 1929 (hoy Boarding House) en los años 40"],["assets/libro/boarding-2.jpg","Docentes y alumnos del Prep a comienzos de los 70, frente al edificio"]],
  kicker:"1929 · Boarding House",
  intro:"Se construyó en 1929 como Prep School, sobre lo que era un viñedo. Hoy es el boarding: St George’s es el único colegio de Argentina con alumnos residentes, chicos y chicas, además de jornada completa.",
  more:"Lo financió William Haxell, tesorero del colegio. Entre 2016 y 2019 se renovó por completo conservando las fachadas: en 2018 abrió la sección de varones y en 2019 la de mujeres. Hoy hay flexi-boarding de lunes a viernes, que creció después del Covid.",
@@ -736,7 +750,7 @@ const STOPS = [
  legend:["El fantasma de Haxell","Es el más visto del colegio, en el segundo piso, cerca de la escalera. Sillas que se mueven, libros que se caen. Roberto Prata vio una figura de galera y capa y se mudó al día siguiente. El nombre viene del busto de Haxell en el descanso de la escalera, que los pupilos de los 80 daban vuelta contra la pared para culpar al fantasma. Haxell, en realidad, murió en su casa de Belgrano en 1932."]},
 
 {id:"prep", n:"02", name:"Prep School", x:559, y:648, year:1945, mins:5, sec:["prep"],
- lens:{adm:3,edi:2,leg:1,ley:0,dep:0}, photos:[["assets/fotos/prep-1.jpg","Edificio de ladrillo de la Prep School"],["assets/fotos/prep-2.jpg","La Prep School y su patio de juegos"],["assets/libro/prep-1.jpg","Nota de diario sobre la inauguración de la Junior School, hoy Prep, 1945"]],
+ lens:{adm:3,edi:2,leg:1,ley:0,dep:0}, photos:[["assets/fotos/prep-b14.jpg","La Prep School"],["assets/fotos/prep-b12.jpg","La Prep School desde el parque"],["assets/fotos/prep-1.jpg","Edificio de ladrillo de la Prep School"],["assets/libro/prep-1.jpg","Nota de diario sobre la inauguración de la Junior School, hoy Prep, 1945"]],
  kicker:"1945 · Prep School",
  intro:"Desde 2016, todo el Prep vive acá. El edificio nació en 1945 como Junior School, una residencia para chicos de 11 a 13 años.",
  more:"En 1960 pasó a llamarse Field House, con los dormitorios de Lockwood y Cutts. Para hacerle lugar, en los años 30 y 40 los “Pioneers”, alumnos voluntarios, talaron un huerto. En 2012 se sumó la extensión Peggy Robertson.",
@@ -754,7 +768,7 @@ const STOPS = [
  timeline:[[1950,"Pavilion de rugby de los OGs"],[1988,"Aulas de Kinder"],[1990,"Entrada por Pringles"],[2004,"SUM"],[2011,"Sala de música y learning centre"]]},
 
 {id:"hmhouse", n:"04", name:"Headmaster’s House", x:1475, y:397, year:1902, mins:4, sec:ALL,
- lens:{adm:1,edi:2,leg:3,ley:1,dep:0}, photos:[[PH.aerea,"Campus Quilmes"],["assets/libro/hmhouse-2.jpg","Colville y Jackson en la puerta de la Headmaster's House, 1961"]],
+ lens:{adm:1,edi:2,leg:3,ley:1,dep:0}, photos:[["assets/fotos/hmhouse-b30.jpg","La Headmaster’s House"],["assets/libro/hmhouse-2.jpg","Colville y Jackson en la puerta de la Headmaster's House, 1961"]],
  kicker:"1902 · Headmaster’s House",
  intro:"La casa del Headmaster es de 1902. Durante más de 80 años, el Speech Day de diciembre se hizo al aire libre en sus jardines.",
  more:"La diseñó Walter Bassett Smith, uno de los 19 fundadores, y se amplió en 1906. El primer Speech Day, en 1903, tuvo coro, piano y una comedia en un acto.",
@@ -764,7 +778,7 @@ const STOPS = [
  timeline:[[1902,"Se construye la casa"],[1903,"Primer Speech Day"],[1906,"Ampliación"],[1926,"Macbeth (y un murciélago)"],[1998,"El Speech Day se muda al teatro"]]},
 
 {id:"sanatorio", n:"22", name:"Sanatorium", x:1222, y:274, year:1910, mins:4, sec:ALL,
- lens:{adm:1,edi:2,leg:2,ley:1,dep:0}, photos:[],
+ lens:{adm:1,edi:2,leg:2,ley:1,dep:0}, photos:[["assets/fotos/sanatorio-b27.jpg","El Sanatorium"]],
  kicker:"1910 · Sanatorium",
  intro:"Uno de los primeros edificios del campus, y todavía en uso. Abrió en marzo de 1910, después de un brote de difteria, con dos salas para atender dos enfermedades a la vez.",
  more:"Stevenson lo ubicó “within easy reach of the school, and yet quite far enough away”. En 1920 sumó dos salas grandes, y en 1963 parte se convirtió en la oficina del Bursar. Hoy el San se ocupa de medicina deportiva, nutrición y prevención para cerca de 900 alumnos.",
@@ -777,7 +791,7 @@ const STOPS = [
  fact:"The Georgian de 1911 contaba que el Dr Pennington visitaba el colegio una vez por semana, aunque no hubiera enfermos, “and has a cigarette with the Headmaster”."},
 
 {id:"pavilion", n:"20", name:"Pavilion", x:1184, y:346, year:1911, mins:3, sec:["college"],
- lens:{adm:2,edi:3,leg:2,ley:2,dep:1}, photos:[["assets/fotos/pavilion-1.jpg","El Pavilion de madera entre los árboles"]],
+ lens:{adm:2,edi:3,leg:2,ley:2,dep:1}, photos:[["assets/fotos/pavilion-b24.jpg","El Pavilion"],["assets/fotos/pavilion-b21.jpg","El Pavilion entre los árboles"],["assets/fotos/pavilion-1.jpg","El Pavilion de madera entre los árboles"]],
  kicker:"1911 · Pavilion",
  intro:"El Pavilion se hizo en 1911 con donaciones, para celebrar la coronación de Jorge V. Con los años fue depósito, vestuario y, desde 1991, centro social.",
  more:"En los años 50 era depósito y vestuario; en 1991 se refaccionó como centro social. Stevenson ya había planificado, años antes, el gimnasio que quedó pegado al pavilion.",
@@ -785,7 +799,7 @@ const STOPS = [
  legend:["El Mate Club","En los años 10, un grupo de alumnos tenía un escondite secreto debajo del Pavilion: se entraba en cuatro patas por un túnel, y adentro había yerba, azúcar, cerveza y un primus. Lo descubrió el profesor de gimnasia, Aimé Tschiffely."]},
 
 {id:"labs", n:"21", name:"Laboratorios de ciencias", x:1126, y:245, year:1946, mins:3, sec:["college"],
- lens:{adm:2,edi:3,leg:1,ley:0,dep:0}, photos:[],
+ lens:{adm:2,edi:3,leg:1,ley:0,dep:0}, photos:[["assets/fotos/labs-b20.jpg","El edificio de Ciencias"]],
  kicker:"1946 · Science block",
  intro:"En 1946 se levantaron los laboratorios de ciencias, donde estaban las primeras canchas de tenis del colegio, de 1901.",
  more:"El bloque de ciencias lo financió en gran parte el Great Southern Railway y se renovó en 1993, 1995 y 2007.",
@@ -794,7 +808,7 @@ const STOPS = [
  timeline:[[1901,"Canchas de tenis"],[1946,"Laboratorios de ciencias"],[1993,"Laboratorios renovados"],[2007,"Laboratorios nuevos"]]},
 
 {id:"biblioteca", n:"19", name:"Library y Museo", x:1165, y:420, year:1920, mins:6, sec:ALL,
- lens:{adm:2,edi:3,leg:3,ley:2,dep:1}, photos:[["assets/fotos/biblioteca-1.jpg","Mostrador y salas de la Jackson Library"],["assets/fotos/biblioteca-2.jpg","Libros antiguos de la colección histórica"],["assets/libro/biblioteca-2.jpg","El altar portátil de Frank Gwozdz (1955) para misas en el gimnasio, hoy biblioteca"]],
+ lens:{adm:2,edi:3,leg:3,ley:2,dep:1}, photos:[["assets/fotos/biblioteca-b26.jpg","Library y Museo"],["assets/fotos/biblioteca-1.jpg","Mostrador y salas de la Jackson Library"],["assets/fotos/biblioteca-2.jpg","Libros antiguos de la colección histórica"],["assets/libro/biblioteca-2.jpg","El altar portátil de Frank Gwozdz (1955) para misas en el gimnasio, hoy biblioteca"]],
  kicker:"1920 · Library · Museum",
  intro:"Nació en 1920 como Peace Memorial Gymnasium, en homenaje al esfuerzo británico en la Primera Guerra. Hoy es la Jackson Library y, en el primer piso, el museo del colegio.",
  more:"Fue gimnasio, ring de boxeo, cancha de básquet, capilla católica de los domingos y comedor después del Gran Incendio de 1959. La biblioteca llegó en 1979 y el museo en 2015, a partir del archivo que armó Rick Baylis a fines de los 70.",
@@ -802,7 +816,7 @@ const STOPS = [
  legend:["La carta de Darwin","En 1987, la bibliotecaria Nora Luaces encontró una carta de Charles Darwin de 1882 dentro de un libro donado por la familia Leng. Cambridge confirmó que es auténtica. Hoy está en el museo."]},
 
 {id:"maths", n:"08", name:"College Maths", x:1317, y:384, year:1928, mins:3, sec:["college"],
- lens:{adm:1,edi:2,leg:1,ley:3,dep:0}, photos:[["assets/fotos/maths-1.jpg","Fachada de ladrillo del Maths Block"]],
+ lens:{adm:1,edi:2,leg:1,ley:3,dep:0}, photos:[["assets/fotos/maths-b32.jpg","College Maths"],["assets/fotos/maths-1.jpg","Fachada de ladrillo del Maths Block"]],
  kicker:"1928 · College Maths Department",
  intro:"Hoy son las aulas de Matemática. El edificio se levantó en 1927-28 sobre la pileta original del colegio, que sigue ahí abajo, convertida en depósito.",
  more:"Se pensó como biblioteca, museo de historia natural y sala de arte. Alojó al Prep hasta agosto de 1929 y tuvo arriba el dormitorio Gibson. Fue dormitorio de chicas desde 1975 y aulas de Matemática desde 1989.",
@@ -810,7 +824,7 @@ const STOPS = [
  legend:["El fantasma de la pileta","La leyenda dice que un alumno murió en la pileta vieja y que por eso la cerraron. No hay ningún registro: el cambio de pileta estaba planeado desde 1924. Aun así, en los 90 unos mozos de un evento dijeron haberlo visto y se fueron del colegio."]},
 
 {id:"houses", n:"24", name:"Las Houses", x:1356, y:337, year:1917, mins:5, sec:["college","prep","boarding"],
- lens:{adm:3,edi:2,leg:3,ley:0,dep:1}, photos:[[PH.houses,"Los escudos de las Houses"],["assets/libro/houses-1.jpg","El equipo de cinchada de Lockwood con Martin Garvie, 1976"]],
+ lens:{adm:3,edi:2,leg:3,ley:0,dep:1}, photos:[["assets/fotos/houses-b29.jpg","Arte arriba y oficinas de las Houses abajo"],["assets/fotos/houses-b33.jpg","El otro lado: Arte arriba y Lecture Theatre abajo"],[PH.houses,"Los escudos de las Houses"],["assets/libro/houses-1.jpg","El equipo de cinchada de Lockwood con Martin Garvie, 1976"]],
  kicker:"1917 · House offices",
  intro:"Acá están las oficinas de las Houses. En 1917 era el dormitorio Agar, y de los dormitorios con nombres de fundadores salieron las cuatro Houses del College.",
  more:"El sistema formal arrancó en agosto de 1923: Lockwood, Farran, Agar y Cutts, cada una con dos dormitorios y su propia mesa en el comedor. St George’s North usa las mismas Houses desde 1991.",
@@ -822,7 +836,7 @@ const STOPS = [
  fact:"En el primer Sports Day por Houses, en 1924, ganó Farran con 51 puntos. Agar sacó 33, Cutts 30 y Lockwood 18."},
 
 {id:"teatro", n:"23", name:"Centenary Theatre", x:1244, y:436, year:1998, mins:4, sec:ALL,
- lens:{adm:3,edi:2,leg:2,ley:2,dep:0}, photos:[[PH.teatro,"Teatro en el colegio"],["assets/libro/teatro-1.jpg","El Centenary Theatre en construcción, 1996"]],
+ lens:{adm:3,edi:2,leg:2,ley:2,dep:0}, photos:[["assets/fotos/teatro-b25.jpg","El Centenary Theatre"],["assets/fotos/teatro-b23.jpg","Llegada al Centenary Theatre"],["assets/libro/teatro-1.jpg","El Centenary Theatre en construcción, 1996"]],
  kicker:"1998 · Centenary Hall",
  intro:"El teatro se inauguró en 1998, por los 100 años del colegio. Desde entonces acá se hace el Speech Day.",
  more:"Antes, en este lugar hubo caballerizas (hasta 1916), un Tuck Shop, talleres, el lavadero y la “Antarctic hut”. En el centenario, el servicio de la capilla se transmitió por circuito cerrado al teatro para los cientos que no entraban.",
@@ -840,7 +854,7 @@ const STOPS = [
  legend:["Juan Salvador, el pingüino","Michael Thompson, profesor desde 1976, rescató un pingüino empetrolado en Punta del Este. Vivió en la terraza de School House, nadaba en la pileta y miraba los partidos de rugby. Su historia es el libro The Penguin Lessons (2015)."]},
 
 {id:"comedor", n:"13", name:"Dining Room", x:571, y:473, year:1960, mins:3, sec:ALL,
- lens:{adm:1,edi:2,leg:2,ley:2,dep:1}, photos:[["assets/libro/comedor-1.jpg","La casa original de la Quinta Rooke, donde arrancó el colegio en 1898"],["assets/libro/comedor-3.jpg","Speech Day de 1964 en el comedor"],["assets/libro/comedor-2.jpg","Lo que quedó del viejo School House tras el incendio de 1959"]],
+ lens:{adm:1,edi:2,leg:2,ley:2,dep:1}, photos:[["assets/fotos/comedor-b6.jpg","El comedor"],["assets/fotos/comedor-b9.jpg","El comedor desde la calle interna"],["assets/libro/comedor-1.jpg","La casa original de la Quinta Rooke, donde arrancó el colegio en 1898"],["assets/libro/comedor-3.jpg","Speech Day de 1964 en el comedor"],["assets/libro/comedor-2.jpg","Lo que quedó del viejo School House tras el incendio de 1959"]],
  kicker:"1960 · Dining Room",
  intro:"El comedor se inauguró en diciembre de 1960: en pleno Speech Day, el Headmaster Jackson invitó al público a cruzar las canchas para estrenarlo.",
  more:"Hasta 1987 tuvo una High Table, una tarima para el Headmaster, el staff senior y el School Captain. En las paredes cuelgan las tablas de récords de atletismo, divididas antes y después de 1996.",
@@ -848,7 +862,7 @@ const STOPS = [
  legend:["La bandera del Almirante Brown","Una bandera de seda de la guerra con Brasil (1826-28), donada en 1900 por descendientes, colgó casi 30 años en el comedor del colegio. En 1929 se prestó al Museo de Luján, y así se salvó del incendio de 1959."]},
 
 {id:"college", n:"06", name:"College", x:1368, y:440, year:1919, mins:4, sec:["college"],
- lens:{adm:3,edi:2,leg:2,ley:0,dep:0}, photos:[["assets/fotos/college-1.jpg","Aulas del College, bloque de Inglés y Castellano"],["assets/libro/college-2.jpg","La primera promoción del Colegio Nacional, 1944, junto a la capilla"]],
+ lens:{adm:3,edi:2,leg:2,ley:0,dep:0}, photos:[["assets/fotos/college-b36.jpg","El bloque de Inglés del College"],["assets/fotos/college-1.jpg","Aulas del College, bloque de Inglés y Castellano"],["assets/libro/college-2.jpg","La primera promoción del Colegio Nacional, 1944, junto a la capilla"]],
  kicker:"1919 · College · Primeras aulas",
  intro:"Las primeras ocho aulas del College son de 1919, con un laboratorio y un aula de demostraciones. Desde entonces es el corazón académico del colegio.",
  more:"Entre 2008 y 2015, los alumnos de último año con diploma IB pasaron del 38% al 85%. Los primeros exámenes internacionales del país se tomaron en este colegio: Oxford Local, en 1902.",
@@ -865,7 +879,7 @@ const STOPS = [
  timeline:[[1994,"Humanities Block, seis aulas"]]},
 
 {id:"admisiones", n:"03", name:"Admisiones", x:619, y:555, year:1937, mins:3, sec:ALL,
- lens:{adm:3,edi:1,leg:2,ley:0,dep:0}, photos:[["assets/fotos/admisiones-1.jpg","La Central Office, sede de Admisiones"]],
+ lens:{adm:3,edi:1,leg:2,ley:0,dep:0}, photos:[["assets/fotos/admisiones-b11.jpg","Jackson House: oficinas del Headmaster y de Admisiones"],["assets/fotos/admisiones-b10.jpg","Jackson House"],["assets/fotos/admisiones-1.jpg","La Central Office"]],
  kicker:"1937 · Headmaster · Admission office",
  intro:"Acá funcionan hoy las oficinas de Admisiones y del Headmaster. La casa se hizo en 1937 para el capellán y, entre 1982 y 1994, fue la oficina del Bachillerato Internacional para toda América Latina.",
  more:"Peter Stoyle, primer director regional del IB para América Latina, vivió y trabajó acá, y en 1989 el IB pagó la ampliación. Desde 2016 es la oficina del Headmaster y de Development & Communications.",
@@ -874,14 +888,14 @@ const STOPS = [
  cta:true},
 
 {id:"sanjose", n:"30", name:"Gimnasio San José", x:1655, y:725, year:1995, mins:3, sec:ALL,
- lens:{adm:2,edi:2,leg:1,ley:0,dep:2}, photos:[],
+ lens:{adm:2,edi:2,leg:1,ley:0,dep:2}, photos:[["assets/fotos/sanjose-b41.jpg","El Gimnasio San José"],["assets/fotos/sanjose-b40.jpg","Adentro del Gimnasio San José"]],
  kicker:"1995 · San José",
  intro:"El gimnasio San José llegó con la compra de 1995, la última del campus. En 2020 se convirtió en hospital temporario para la comunidad de Quilmes, y funcionó como vacunatorio hasta mayo de 2022.",
  more:"Con el Sanford (1996), el colegio sumó gimnasio, pileta y clubhouse, y mudó la administración.",
  timeline:[[1995,"Compra del San José"],[1996,"Compra del Sanford"],[2020,"Hospital temporario"],[2022,"Fin del vacunatorio"]]},
 
 {id:"rugby", n:"C", name:"Canchas de rugby", x:817, y:361, year:1922, mins:4, sec:["college","prep","og"],
- lens:{adm:2,edi:0,leg:2,ley:0,dep:3}, photos:[["assets/fotos/rugby-1.jpg","Haches de rugby en la cancha"]],
+ lens:{adm:2,edi:0,leg:2,ley:0,dep:3}, photos:[["assets/fotos/rugby-b15.jpg","Las canchas"],["assets/fotos/rugby-1.jpg","Haches de rugby en la cancha"]],
  kicker:"1922 · Rugby",
  intro:"El rugby llegó en 1922 y en 1927 ya era el deporte oficial de invierno. El primer partido fue contra los Old Georgians, en 1923: ganaron los OGs 34 a 3.",
  more:"En 1932 se ganaron 18 de 19 partidos. En 1944 se ganó el Torneo Intercolegial y el Presidente de la Nación entregó la copa en River. En 1988, en el primer partido contra un equipo inglés desde Malvinas, se le ganó a Cheltenham College 11 a 6.",
@@ -904,7 +918,7 @@ const STOPS = [
  kicker:"Desde 1898 · Cricket",
  intro:"El cricket se juega desde el primer año del colegio. El propio Canon Stevenson, fundador del Quilmes Cricket Club en 1897, seguía bateando pasados los 50.",
  more:"En 1919, Stevenson tuvo el segundo mejor promedio de bateo del equipo. Desde 1903 se juega cricket en el Founders’ Day.",
- bullets:[["La Steeplechase","Desde 1937, la carrera más esperada: 1,5 millas, saltos y mucho barro. Un Headmaster la largaba vestido de gaucho; otro la recorría a caballo con su blazer de remo de Cambridge."]],
+ bullets:[["Steeplechase","Desde 1937, la carrera más esperada: 1,5 millas, saltos y mucho barro. Un Headmaster la largaba vestido de gaucho; otro la recorría a caballo con su blazer de remo de Cambridge."]],
  timeline:[[1897,"Stevenson funda el Quilmes Cricket Club"],[1903,"Cricket en Founders’ Day"],[1937,"Primera Steeplechase"]],
  fact:"En 1921, en pleno Sports Day, aterrizó en la cancha un biplano piloteado por el pariente de dos alumnos. Al despegar chocó contra el alambrado. Nadie salió herido."},
 
@@ -917,7 +931,7 @@ const STOPS = [
  legend:["El polígono escondido","Debajo hay un polígono de tiro en miniatura de 1942. Hasta 1935, los alumnos podían traer sus propias armas al colegio. El tiro terminó en 2004 y el polígono pasó a ser sala de música."]},
 
 {id:"sixth", n:"05", name:"Sixth Form", x:1425, y:458, year:1918, mins:3, sec:["college"],
- lens:{adm:2,edi:2,leg:2,ley:1,dep:0}, photos:[],
+ lens:{adm:2,edi:2,leg:2,ley:1,dep:0}, photos:[["assets/fotos/sixth-b37.jpg","El antiguo salón de actos, hoy Sixth Form Centre"],["assets/fotos/sixth-b34.jpg","La sala de profesores del College"]],
  kicker:"1918 · Sixth Form Centre",
  intro:"Hoy es el Sixth Form Centre y la sala de profesores del College. En 1918 era el salón de actos: conciertos, teatro y, de los años 30 a los 80, el cine de los sábados a la noche.",
  more:"También fue ring de boxeo, aulas y biblioteca. En 2008 se convirtió en el Sixth Form Centre.",
@@ -1035,9 +1049,9 @@ const EXTRA = {
       ["Hockey de varones","Los varones jugaron hockey entre 1947 y 1995. Según un profesor, “black eyes and damaged limbs exceeded rugger”."]],
     timeline:[[1977,"Primera final"],[1990,"Primera gira intercontinental"]]},
   cricket:{
-    bullets:[["La Steeplechase hoy","Desde 1971, todo el recorrido de la carrera es dentro del campus."],
+    bullets:[["Steeplechase hoy","Desde 1971, todo el recorrido de la carrera es dentro del campus."],
       ["Fútbol desde el principio","El fútbol se juega desde la fundación. Desde 1947, la Copa Ricagno enfrenta a alumnos contra el staff."]],
-    timeline:[[1971,"La Steeplechase, toda dentro del campus"]]},
+    timeline:[[1971,"La carrera Steeplechase, toda dentro del campus"]]},
   guesthouse:{
     bullets:[["Tiro","El colegio compitió en tiro desde los años 40: la Haileybury Cup se disputa desde 1941."]],
     timeline:[[1942,"Polígono de tiro debajo"],[2018,"Último año de pupilas"]]},
@@ -1673,6 +1687,8 @@ $("#b3dChk").addEventListener("change", applyBase);
 document.addEventListener("click", e => { if (!e.target.closest("#layersPop,#btnLayers")){ $("#layersPop").classList.remove("on"); $("#btnLayers").classList.remove("on"); } });
 
 /* viaje en el tiempo: paso a paso, del edificio más viejo al más nuevo; el mapa te lleva a cada uno */
+/* Lente Admisiones: el colegio hoy, por edificio (fuente: Información Básica sobre St. George's College y Guía para familias) */
+const TODAY = {"entrada":{"es":[["St George’s hoy","Una fundación sin fines de lucro, creada en 1898 por la comunidad inglesa. Dos sedes, Quilmes y North, bajo el modelo One School, dirigidas por una comisión de ex alumnos que trabaja ad honorem."],["Colegio del Mundo IB","Desde Kinder, una propuesta internacional fusionada con la currícula argentina, centrada en la indagación y el pensamiento crítico, con grupos reducidos y acompañamiento personalizado."]],"en":[["St George’s today","A not-for-profit foundation created in 1898 by the English community. Two campuses, Quilmes and North, under the One School model, led by a board of Old Georgians who serve on a voluntary basis."],["An IB World School","From Kindergarten, an international programme blended with the Argentine curriculum, focused on inquiry and critical thinking, with small groups and personalised support."]]},"kinder":{"es":[["Programa internacional","Desde inicial, el Programa de la Escuela Primaria del IB (PEP)."],["Arte desde chicos","Música, Artes Visuales y Teatro desde Kinder, y talleres multiedad."],["Tecnología","Herramientas digitales en el aula desde Kinder."],["Experiencias","Campamentos desde Sala de 5."]],"en":[["International programme","From the early years, the IB Primary Years Programme (PYP)."],["Arts from the start","Music, Visual Arts and Drama from Kindergarten, plus mixed-age workshops."],["Technology","Digital tools in the classroom from Kindergarten."],["Experiences","Camps from age 5."]]},"prep":{"es":[["Programa internacional","PEP del IB y, en 6º grado, el PET: el primer examen internacional."],["Tecnología","Programa BYOD (cada alumno con su dispositivo) desde 1º grado. Colegio referente de Google for Education desde 2019."],["Arte","Música, Artes Visuales, Teatro y Danza."],["Viajes","Gira internacional de Prep a Uruguay."]],"en":[["International programme","The IB PYP and, in Year 6, the PET: the first international exam."],["Technology","BYOD programme (Bring Your Own Device) from Year 1. A Google for Education reference school since 2019."],["Arts","Music, Visual Arts, Drama and Dance."],["Trips","The Prep’s international tour to Uruguay."]]},"college":{"es":[["IGCSE","En 3º y 4º año, exámenes IGCSE. Troncales: English First Language, Spanish First Language, Mathematics, Combined Sciences y Geography o History."],["Lenguas en el Diploma IB","Español: Lengua y Literatura A o Literatura A. Inglés: Language & Literature A, Literature A o English B."]],"en":[["IGCSE","In Years 3 and 4 of secondary, IGCSE exams. Core subjects: English First Language, Spanish First Language, Mathematics, Combined Sciences and Geography or History."],["Languages in the IB Diploma","Spanish: Lengua y Literatura A or Literatura A. English: Language & Literature A, Literature A or English B."]]},"sixth":{"es":[["Diploma IB","En 5º y 6º año: seis materias (tres en Higher Level y tres en Standard Level), Extended Essay, Theory of Knowledge (TOK) y Creativity, Activity, Service (CAS)."],["Elegir el camino","Los alumnos eligen sus materias del Diploma entre lenguas, humanidades, ciencias, matemáticas y artes."]],"en":[["IB Diploma","In the last two years: six subjects (three at Higher Level and three at Standard Level), the Extended Essay, Theory of Knowledge (TOK) and Creativity, Activity, Service (CAS)."],["Choosing the path","Students choose their Diploma subjects across languages, humanities, sciences, mathematics and the arts."]]},"maths":{"es":[["Matemáticas hoy","IGCSE Mathematics, en nivel Core o Extended. En el Diploma IB: Applications and Interpretation o Analysis and Approaches."]],"en":[["Mathematics today","IGCSE Mathematics, at Core or Extended level. In the IB Diploma: Applications and Interpretation or Analysis and Approaches."]]},"labs":{"es":[["Ciencias hoy","IGCSE Combined Sciences. En el Diploma IB: Biology, Chemistry, Physics y Sports, Exercise and Health Sciences."]],"en":[["Sciences today","IGCSE Combined Sciences. In the IB Diploma: Biology, Chemistry, Physics and Sports, Exercise and Health Sciences."]]},"humanities":{"es":[["Humanidades hoy","IGCSE Geography o History, y optativas como Business Studies, Global Perspectives y Environmental Management. En el Diploma IB: Economics, Geography, Global Politics, History y Environmental Systems and Societies."]],"en":[["Humanities today","IGCSE Geography or History, plus options such as Business Studies, Global Perspectives and Environmental Management. In the IB Diploma: Economics, Geography, Global Politics, History and Environmental Systems and Societies."]]},"teatro":{"es":[["Artes hoy","Teatro y producción artística en Secundaria. IGCSE: Art & Design, Music y Drama. Diploma IB: Music, Theatre y Visual Arts."]],"en":[["The arts today","Drama and artistic production in secondary. IGCSE: Art & Design, Music and Drama. IB Diploma: Music, Theatre and Visual Arts."]]},"boarding":{"es":[["Boarding hoy","La residencia es el alma del colegio. Desde 6º grado, tres modalidades: completo (lunes a domingo), semanal (lunes a viernes) y flexi (días específicos)."],["Una tarde en el Boarding","Cada tarde un profesor tutor acompaña a los alumnos, con rutinas que combinan estudio, recreación y descanso en comunidad."]],"en":[["Boarding today","Boarding is the heart of the school. From Year 6, three options: full (Monday to Sunday), weekly (Monday to Friday) and flexi (specific days)."],["An afternoon in Boarding","Every afternoon a teacher acts as tutor, with routines that combine study, recreation and rest as a community."]]},"houses":{"es":[["Las Houses hoy","Cada alumno es asignado a una House al empezar primaria y participa en actividades deportivas, académicas y culturales: vínculos, liderazgo y trabajo en equipo."]],"en":[["Houses today","Every pupil joins a House on starting primary and takes part in sporting, academic and cultural activities: friendships, leadership and teamwork."]]},"pileta":{"es":[["Natación hoy","Natación y clavados forman parte del programa deportivo. El campus tiene dos piletas."]],"en":[["Swimming today","Swimming and diving are part of the sports programme. The campus has two pools."]]},"sanjose":{"es":[["Educación física","Un enfoque progresivo desde jardín hasta secundaria, dentro del programa de Multideporte que cambia por temporada."]],"en":[["Physical education","A progressive approach from Kindergarten to secondary, within a Multisport programme that changes each season."]]},"rugby":{"es":[["Deporte hoy","Multideporte que cambia por temporada: natación, fútbol, atletismo, hockey, rugby, handball, básquet, clavados y cross country."],["Giras","Giras deportivas y académicas a Nueva Zelanda y Europa. En 2026, gira deportiva y cultural al Reino Unido para S4 y S5."]],"en":[["Sport today","A Multisport programme that changes each season: swimming, football, athletics, hockey, rugby, handball, basketball, diving and cross country."],["Tours","Sports and academic tours to New Zealand and Europe. In 2026, a sports and cultural tour to the UK for S4 and S5."]]},"hockey":{"es":[["Deporte hoy","Multideporte que cambia por temporada: natación, fútbol, atletismo, hockey, rugby, handball, básquet, clavados y cross country."],["Giras","Giras deportivas y académicas a Nueva Zelanda y Europa. En 2026, gira deportiva y cultural al Reino Unido para S4 y S5."]],"en":[["Sport today","A Multisport programme that changes each season: swimming, football, athletics, hockey, rugby, handball, basketball, diving and cross country."],["Tours","Sports and academic tours to New Zealand and Europe. In 2026, a sports and cultural tour to the UK for S4 and S5."]]},"cricket":{"es":[["Deporte hoy","Multideporte que cambia por temporada, con canchas de rugby, hockey y cricket en un entorno natural."]],"en":[["Sport today","A Multisport programme that changes each season, with rugby, hockey and cricket pitches in a natural setting."]]},"admisiones":{"es":[["1. Consulta","Por formulario, mail, teléfono o WhatsApp. Un primer llamado para conocer a la familia."],["2. Visita informativa","Recorrida por el campus con el equipo de Admisiones, la propuesta educativa y la carpeta institucional."],["3. Solicitud de vacante","El formulario Application Request y la documentación inicial."],["4. Entrevistas","Una con los padres y otra con el alumno, con el Head del nivel y docentes."],["5. Nivelación","Si hace falta, para alumnos que vienen de otros sistemas o países."],["6. Aprobación","El equipo directivo evalúa todo el recorrido y el Headmaster valida la decisión."],["7. Vacante y reserva","Se ofrece la vacante y la familia la confirma con el formulario de inscripción y la documentación final. Contacto: admisiones.quilmes@stgeorges.edu.ar"]],"en":[["1. Enquiry","By form, email, phone or WhatsApp. A first call to get to know the family."],["2. Information visit","A tour of the campus with the Admissions team, the educational proposal and the school pack."],["3. Application","The Application Request form and the initial documents."],["4. Interviews","One with the parents and one with the pupil, with the Head of section and teachers."],["5. Placement","If needed, for pupils coming from other systems or countries."],["6. Approval","The leadership team reviews the whole process and the Headmaster confirms the decision."],["7. Offer and enrolment","A place is offered and the family confirms it with the enrolment form and the final documents. Contact: admisiones.quilmes@stgeorges.edu.ar"]]}};
 const HIST = STOPS.filter(x => x.id !== "entrada" || true).slice().sort((p, q) => p.year - q.year || p.mins - q.mins);
 let histI = -1;
 function firstSentence(t){ const m = String(t).match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
@@ -1725,6 +1741,7 @@ function openStop(id){
   const acc = (s.bullets||[]).map(([t,d]) => `<div class="acc"><button><i></i><span>${esc(t)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div class="pane"><div><p>${esc(d)}</p></div></div></div>`).join("");
   const showLegend = s.stories.length && (S.lenses.includes("ley") || S.lenses.includes("leg") || true);
   const routeIdx = S.route.indexOf(id);
+  const td = (S.lenses.includes("adm") || id === "admisiones") && TODAY[id] ? TODAY[id][LG === "en" ? "en" : "es"] : null;
   $("#sheetScroll").innerHTML = `
     ${slides.length ? `<div class="slides"><div class="track">${slides.join("")}</div><div class="dotsnav">${slides.length>1 ? slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join("") : ""}</div></div>` : `<div class="noslides"></div>`}
     <div class="sbody">
@@ -1734,6 +1751,7 @@ function openStop(id){
       ${!S.visited.includes(id) && !first && !arOn() && (S.mode === "campus" ? !!myPx : true) ? `<button class="btn sm gosheet">${S.mode === "campus" ? "Ir hasta acá" : "Caminar hasta acá"}</button>` : ""}
       <p class="intro">${esc(s.intro)}</p>
       ${s.more ? `<div class="more" id="more"><div><p>${esc(s.more)}</p></div></div><button class="link" id="moreBtn">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ""}
+      ${td ? `<div class="today"><div class="h3 cond">${LG === "en" ? "St George’s today" : "Hoy en el colegio"}</div>${td.map(([t,d]) => `<div class="titem"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join("")}</div>` : ""}
       ${showLegend && S.lenses.includes("ley") && s.stories.length ? legendHTML(s) : ""}
       ${acc ? `<div class="h3 cond">Para saber más</div><div>${acc}</div>` : ""}
       ${s.timeline ? `<div class="h3 cond">Línea de tiempo</div><ul class="tl">${s.timeline.map(([y,t]) => `<li><b>${y}</b><span>${esc(t)}</span></li>`).join("")}</ul>` : ""}
@@ -1748,7 +1766,7 @@ function openStop(id){
   const tr = $("#sheetScroll .track"); const dots = $$("#sheetScroll .dotsnav i");
   if (tr) tr.addEventListener("scroll", () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); dots.forEach((d,j) => d.classList.toggle("on", i===j)); }, {passive:true});
   const mb = $("#moreBtn"); if (mb) mb.addEventListener("click", () => { const on = $("#more").classList.toggle("on"); mb.classList.toggle("on", on); mb.firstChild.textContent = on ? "Ver menos " : "Ver más "; });
-  $$("#sheetScroll .acc button").forEach(b => b.addEventListener("click", () => b.parentElement.classList.toggle("on")));
+  $$("#sheetScroll .acc > button").forEach(b => b.addEventListener("click", () => b.parentElement.classList.toggle("on")));
   linkGloss($("#sheetScroll .sbody"));
   wireLegend($("#sheetScroll"));
   $$("#sheetScroll .routebox .sc").forEach(b => b.addEventListener("click", () => { closeSheet(); setTimeout(() => focusStop(b.dataset.id), 260); }));
