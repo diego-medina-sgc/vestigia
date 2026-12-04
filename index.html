@@ -401,6 +401,47 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .stamp.thud{animation:thud .5s var(--ease-out) both}
 @keyframes thud{0%{transform:scale(1.8) rotate(-18deg);opacity:0}60%{transform:scale(.94) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
 .credit-s{margin-top:18px;font-size:11px;color:#A3A3B5}
+/* ---------- Perfiles: visita, desafío, mirada docente, anécdotas ---------- */
+.dlist{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.dlist button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:12px;background:var(--paper);color:var(--navy);font-size:15px;font-weight:500}
+.dlist button:active{transform:scale(.98)}
+.dlist i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.dlist small{display:block;font-size:12px;color:var(--grey);font-weight:400}
+.quiz{margin-top:22px;border-radius:16px;border:1.5px solid #DADBE5;padding:16px}
+.quiz .h3{margin:0 0 6px;color:var(--teal)}
+.quiz .qq{margin:0 0 12px;font-size:16px;font-weight:600;color:var(--navy);line-height:1.35}
+.qopts{display:flex;flex-direction:column;gap:8px}
+.qopt{text-align:left;padding:12px 14px;border-radius:10px;background:var(--paper);color:var(--navy);font-size:15px;transition:background .18s,color .18s}
+.qopt.ok{background:var(--green);color:#fff}
+.qopt.bad{background:var(--red);color:#fff}
+.quiz.done .qopt:not(.ok):not(.bad){opacity:.5}
+.quiz .qx{margin:12px 0 0;font-size:14px;line-height:1.45;color:#2E2C55}
+.quiz .qx b{color:var(--navy)}
+.today.doc{border-left-color:var(--teal);background:rgba(16,154,169,.07)}
+.legend.anecl{background:#F4F1EA;color:var(--navy)}
+.legend.anecl::before{background:radial-gradient(circle at 85% 10%,rgba(192,39,45,.10),transparent 45%)}
+.legend.anecl .cond,.legend.anecl .lcount{color:var(--red)}
+.legend.anecl .aq{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.55;color:#2E2C55;font-style:italic}
+.legend.anecl .aby{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--navy)}
+.legend.anecl .lbtn{background:rgba(25,22,74,.08);color:var(--navy)}
+.legend.anecl .ldots i{background:rgba(25,22,74,.25)}
+.legend.anecl .ldots i.on{background:var(--navy)}
+.aths{display:flex;gap:8px;margin-top:12px}
+.aths button{width:64px;height:64px;border-radius:10px;overflow:hidden;background:#ddd;padding:0}
+.aths img{width:100%;height:100%;object-fit:cover;display:block}
+.anec-cta{margin-top:12px;width:100%}
+.anec-empty{margin:24px 0 0;font-size:14px;color:var(--grey)}
+#anecModal textarea{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:14px;font:inherit;font-size:16px;line-height:1.5;color:var(--navy);resize:vertical;min-height:150px}
+.anec-count{text-align:right;font-size:12px;color:var(--sky);margin-top:4px}
+.anec-ph{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.14);font-size:14px;cursor:pointer}
+.anec-thumbs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.anec-thumbs span{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden}
+.anec-thumbs img{width:100%;height:100%;object-fit:cover}
+.anec-thumbs button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:22px}
+.anec-note{font-size:13px;color:var(--sky);line-height:1.45;margin-top:16px}
+#lightbox{position:fixed;inset:0;z-index:40;background:rgba(10,9,30,.94);display:none;align-items:center;justify-content:center;padding:20px}
+#lightbox.on{display:flex}
+#lightbox img{max-width:100%;max-height:100%;border-radius:8px}
 
 /* ---------- Pasaporte y final ---------- */
 .modal{position:fixed;inset:0;z-index:30;background:var(--navy);color:#fff;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:scale(.98);transition:opacity .22s var(--ease-out),transform .22s var(--ease-out),visibility 0s .22s}
@@ -499,7 +540,7 @@ body.aron #map{visibility:hidden}
 <!-- ============ PASO 1: DATOS ============ -->
 <section id="form" class="screen step">
   <span class="spark" style="right:8%;top:12%"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="none" stroke="#C0272D" stroke-width="1.6"/></svg></span>
-  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 1 de 3</span><div class="prog"><i class="on"></i><i></i><i></i></div></div>
+  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)" id="formStep">Paso 1 de 3</span><div class="prog" id="formProg"><i class="on"></i><i></i><i></i></div></div>
   <div class="body"><div class="inner">
     <h2>Antes de arrancar, <b>presentate</b></h2>
     <p class="sub">Así te guardamos el recorrido y, si querés, te contamos más sobre el colegio.</p>
@@ -508,22 +549,51 @@ body.aron #map{visibility:hidden}
         <label class="field"><span>Nombre</span><input name="first" required autocomplete="given-name"></label>
         <label class="field"><span>Apellido</span><input name="last" required autocomplete="family-name"></label>
       </div>
-      <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" inputmode="email"></label>
+      <label class="field"><span id="emailLbl">Email</span><input name="email" type="email" required autocomplete="email" inputmode="email"></label>
       <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <label class="field"><span>Teléfono (opcional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+      <label class="field"><span id="phoneLbl">Teléfono (opcional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
       <label class="field"><span>Soy</span>
         <select name="who" required>
           <option value="">Elegí una opción</option>
-          <option value="Familia interesada en el colegio">Familia interesada en el colegio</option>
-          <option value="Familia del colegio">Familia del colegio</option>
-          <option value="Alumno o ex alumno (OG)">Alumno o ex alumno (OG)</option>
-          <option value="Visitante">Visitante</option>
+          <option value="visitante">Visitante</option>
+          <option value="interesada">Familia interesada en el colegio</option>
+          <option value="actual">Familia actual del colegio</option>
+          <option value="alumno">Alumno o alumna del colegio</option>
+          <option value="og">Exalumno o exalumna (OG)</option>
+          <option value="staff">Staff o ex staff</option>
         </select>
       </label>
-      <label class="check"><input type="checkbox" name="consent" required><span>Acepto que St George’s College guarde estos datos y me contacte por el recorrido y por admisiones.</span></label>
+      <label class="field" id="camadaF" hidden><span>Camada (año de egreso)</span><input name="camada" inputmode="numeric" maxlength="4" placeholder="Ej.: 1998"></label>
+      <label class="field" id="periodoF" hidden><span>Años en el colegio (opcional)</span><input name="periodo" maxlength="20" placeholder="Ej.: 1995-2012"></label>
+      <label class="check"><input type="checkbox" name="consent" required><span id="consentTx">Acepto que St George’s College guarde estos datos y me contacte por el recorrido y por admisiones.</span></label>
     </form>
   </div></div>
   <div class="foot"><button class="btn ghost" data-go="intro" style="flex:0 0 auto">Volver</button><button class="btn" id="formNext" disabled>Continuar</button></div>
+</section>
+
+<!-- ============ PASO 2 (familia interesada): NIVELES ============ -->
+<section id="levels" class="screen step">
+  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 2 de 3</span><div class="prog"><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="body"><div class="inner">
+    <h2>¿Qué <b>niveles</b> te interesan?</h2>
+    <p class="sub">Marcá uno o varios. El recorrido pasa por esas secciones.</p>
+    <div class="chips" id="lvlChips"><button class="chip" data-s="kinder">Kinder</button><button class="chip" data-s="prep">Prep</button><button class="chip" data-s="college">College</button></div>
+    <div class="label cond">¿Les interesa el boarding?</div>
+    <div class="chips" id="brdChips"><button class="chip" data-b="1">Sí</button><button class="chip" data-b="0">No</button></div>
+  </div></div>
+  <div class="foot"><button class="btn ghost" data-go="form" style="flex:0 0 auto">Volver</button><button class="btn" id="lvlNext" disabled>Continuar</button></div>
+</section>
+
+<!-- ============ VISITANTE: DESTINO ============ -->
+<section id="dest" class="screen step">
+  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 2 de 2</span><div class="prog"><i class="on"></i><i class="on"></i></div></div>
+  <div class="body"><div class="inner">
+    <h2>¿Adónde <b>vas</b>?</h2>
+    <p class="sub">Elegí el edificio y te llevamos directo desde la entrada.</p>
+    <label class="field"><input id="destQ" type="search" placeholder="Buscar edificio" autocomplete="off"></label>
+    <div class="dlist" id="destList"></div>
+  </div></div>
+  <div class="foot"><button class="btn ghost" data-go="form" style="flex:0 0 auto">Volver</button></div>
 </section>
 
 <!-- ============ PASO 2: LENTES ============ -->
@@ -542,7 +612,7 @@ body.aron #map{visibility:hidden}
 <!-- ============ PASO 3: TIEMPO Y MODO ============ -->
 <section id="time" class="screen step">
   <div class="dots" style="right:0;bottom:90px;transform:scaleX(-1)"></div>
-  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 3 de 3</span><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)" id="timeStep">Paso 3 de 3</span><div class="prog" id="timeProg"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
   <div class="body"><div class="inner">
     <h2>¿Cuánto <b>tiempo</b> tenés?</h2>
     <p class="sub">Con más tiempo, el recorrido se estira y suma paradas.</p>
@@ -552,13 +622,14 @@ body.aron #map{visibility:hidden}
       <button data-min="90"><b>90</b><small>minutos</small></button>
     </div>
     <div class="preview" id="preview"></div>
+    <button class="link" id="customize" style="margin-top:8px">Cambiar qué querés ver</button>
     <div class="label cond">¿Dónde estás?</div>
     <div class="modes">
       <button class="mode" data-mode="campus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><h3>En el colegio</h3><p>Te guiamos con tu ubicación y la brújula del teléfono.</p></button>
       <button class="mode" data-mode="remote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg><h3>Desde casa</h3><p>Recorrido guiado: avanzás parada por parada.</p></button>
     </div>
   </div></div>
-  <div class="foot"><button class="btn ghost" data-go="lenses" style="flex:0 0 auto">Volver</button><button class="btn" id="startTour" disabled>Armar mi recorrido</button></div>
+  <div class="foot"><button class="btn ghost" id="timeBack" style="flex:0 0 auto">Volver</button><button class="btn" id="startTour" disabled>Armar mi recorrido</button></div>
 </section>
 
 <!-- ============ MAPA ============ -->
@@ -626,10 +697,27 @@ body.aron #map{visibility:hidden}
     <div class="dots" style="right:0;top:0;transform:scaleX(-1)"></div>
     <h2 id="passTitle"></h2>
     <p class="s" id="passSub"></p>
+    <p class="s" id="passQuiz" style="margin-top:-14px"></p>
     <div class="stamps" id="stampGrid"></div>
     <div class="actions" id="passActions"></div>
   </div>
 </div>
+
+<!-- ============ ANÉCDOTA (exalumnos y staff) ============ -->
+<div class="modal" id="anecModal">
+  <div class="head"><span class="cond" style="font-size:11px;color:var(--sky)">Anécdotas de la comunidad</span><button class="ibtn" data-close="anecModal" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="content">
+    <h2>Contá tu <b>anécdota</b></h2>
+    <p class="s" id="anecSub"></p>
+    <textarea id="anecTx" maxlength="700" rows="7" placeholder="¿Qué recordás de este lugar?"></textarea>
+    <div class="anec-count"><span id="anecN">0</span>/700</div>
+    <label class="anec-ph"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span>Sumar fotos (hasta 3)</span><input type="file" accept="image/*" multiple id="anecPh" hidden></label>
+    <div class="anec-thumbs" id="anecThumbs"></div>
+    <p class="anec-note" id="anecNote"></p>
+    <div class="actions"><button class="btn" id="anecSend" disabled>Enviar</button></div>
+  </div>
+</div>
+<div id="lightbox"><img alt=""></div>
 
 <!-- ============ CÁMARA ============ -->
 <div id="ar">
@@ -643,8 +731,9 @@ body.aron #map{visibility:hidden}
 <div class="gpop" id="gpop" role="dialog"><div class="gcard"><button class="gx" id="gx" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="cond" id="gkind"></span><h4 id="gname"></h4><div class="gbody" id="gbody"><p id="gtxt"></p></div><div class="ghint" id="ghint">Deslizá para leer más</div></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
-<script src="i18n.js?v=5"></script>
+<script src="i18n.js?v=6"></script>
 <script src="i18n-content.js?v=14"></script>
+<script src="perfiles.js?v=1"></script>
 <script>
 startTranslator();
 /* =====================================================================
@@ -1126,8 +1215,27 @@ function leg(a, b){ // a, b: stops -> {pts, px}; sale y entra por la combinació
 
 /* ------------------------------ ESTADO ------------------------------- */
 const KEY = "vestigia:v1";
-let S = Object.assign({lead:null, lenses:["adm"], secs:[], minutes:45, mode:null, visited:[], route:[], seen:[]}, JSON.parse(localStorage.getItem(KEY) || "{}"));
+let S = Object.assign({lead:null, prof:null, lenses:["adm"], secs:[], boarding:null, dest:null, quiz:{}, minutes:45, mode:null, visited:[], route:[], seen:[]}, JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+
+/* ------------------------------ PERFILES ----------------------------- */
+// Cada perfil define qué lentes arma el recorrido y con qué peso. w.doc suma las paradas con "mirada docente".
+// anec: puede leer y dejar anécdotas (exalumnos y staff; lo define el "Soy", decisión de Diego 04/12/2026).
+const PERFILES = {
+  visitante:{label:"Visitante", steps:2},
+  interesada:{label:"Familia interesada en el colegio", lenses:["adm"], steps:3, adm:true},
+  actual:{label:"Familia actual del colegio", lenses:["leg","ley","dep"], must:["capilla"], steps:2},
+  alumno:{label:"Alumno o alumna del colegio", lenses:["leg","ley","dep"], must:["capilla"], steps:2, trivia:true},
+  og:{label:"Exalumno o exalumna (OG)", lenses:["leg","adm","dep"], must:["capilla"], w:{leg:1.6, adm:0.8, dep:0.8}, steps:2, anec:true, adm:true},
+  staff:{label:"Staff o ex staff", lenses:["leg","ley"], must:["capilla"], w:{leg:1.2, ley:0.6, doc:1.6}, steps:2, anec:true}
+};
+const prof = () => PERFILES[S.prof] || {};
+function signature(L){   // firma de la anécdota: "OG 1998" o "Staff 1995-2012"
+  if (!L) return "";
+  if (L.who === "og") return L.camada ? `OG ${L.camada}` : "OG";
+  if (L.who === "staff") return L.periodo ? `Staff ${L.periodo}` : "Staff";
+  return "";
+}
 
 /* ------------------------- LEADS -> GOOGLE SHEET ---------------------- */
 // Web app de Apps Script que solo agrega/actualiza filas. No lee ni devuelve datos.
@@ -1136,7 +1244,8 @@ function sendLead(){
   if (!LEADS_URL || !S.lead || !S.lead.consent) return;
   if (!S.lead.id){ S.lead.id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); save(); }
   const L = S.lead, body = JSON.stringify({
-    id:L.id, first:L.first, last:L.last, email:L.email, phone:L.phone || "", who:L.who, consent:true,
+    id:L.id, first:L.first, last:L.last, email:L.email || "", phone:L.phone || "", who:(PERFILES[L.who] || {}).label || L.who, consent:true,
+    camada:L.who === "og" ? (L.camada || "") : L.who === "staff" ? (L.periodo || "") : "", dest:S.prof === "visitante" && BY_ID[S.dest] ? BY_ID[S.dest].name : "",
     lenses:S.lenses.join(","), secs:S.secs.join(","), minutes:S.minutes, mode:S.mode || "",
     visited:S.visited.join(","), route:S.route.length, hp:L.hp || ""
   });
@@ -1144,9 +1253,14 @@ function sendLead(){
 }
 
 /* --------------------------- ARMAR RECORRIDO ------------------------- */
-const secPick = s => S.secs.length && s.sec.length < 5 && s.sec.some(x => S.secs.includes(x));
+// familia interesada: una sección elegida solo fuerza sus paradas centrales para admisiones (las canchas y demás entran si alcanza el tiempo)
+const secPick = s => S.secs.length && s.sec.length < 5 && s.sec.some(x => S.secs.includes(x)) && (S.prof !== "interesada" || (s.lens.adm >= 3 && !(s.id === "boarding" && S.boarding === false)));
+// paradas que un perfil no se puede perder (la Capilla, "the heart of St George’s", en los recorridos de legado)
+const mustPick = s => (prof().must || []).includes(s.id);
 function scoreOf(s){
-  let sc = 0; for (const k of S.lenses) sc += s.lens[k] || 0;
+  const w = prof().w || {};
+  let sc = 0; for (const k of S.lenses) sc += (w[k] ?? 1) * (s.lens[k] || 0);
+  if (w.doc && DOCENTES[s.id]) sc += 3 * w.doc;
   // una sección elegida en el onboarding (Kinder, Prep, College, Boarding, OG Club) hace entrar sus paradas propias aunque la mirada no las priorice
   if (secPick(s)) return 100 + sc;
   return sc;
@@ -1169,7 +1283,7 @@ function tourStats(list){
 function buildRoute(){
   const cands = STOPS.filter(s => s.id !== "entrada" && scoreOf(s) > 0)
     .sort((a,b) => scoreOf(b) - scoreOf(a) || a.mins - b.mins);
-  let chosen = orderNN([BY_ID.entrada, ...cands.filter(secPick)]);   // las de la sección elegida van sí o sí
+  let chosen = orderNN([BY_ID.entrada, ...cands.filter(s => secPick(s) || mustPick(s))]);   // las de la sección elegida van sí o sí
   for (const s of cands){
     if (chosen.includes(s)) continue;
     const trial = orderNN([...chosen, s]);
@@ -1198,16 +1312,64 @@ $$("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go))
 const F = $("#leadForm");
 function formOk(){
   const d = new FormData(F);
-  return d.get("first").trim() && d.get("last").trim() && /\S+@\S+\.\S+/.test(d.get("email")) && d.get("who") && F.consent.checked;
+  const who = d.get("who"), mailOk = /\S+@\S+\.\S+/.test(d.get("email")), phoneOk = d.get("phone").replace(/\D/g, "").length >= 6;
+  const contact = who === "visitante" ? (phoneOk || mailOk) : mailOk;
+  const camada = who !== "og" || /^(19|20)\d\d$/.test(d.get("camada").trim());
+  return d.get("first").trim() && d.get("last").trim() && contact && who && camada && F.consent.checked;
 }
+function paintForm(){
+  const who = F.who.value, P = PERFILES[who] || {};
+  $("#camadaF").hidden = who !== "og"; $("#periodoF").hidden = who !== "staff";
+  $("#emailLbl").textContent = who === "visitante" ? "Email (opcional)" : "Email";
+  $("#phoneLbl").textContent = who === "visitante" ? "Teléfono" : "Teléfono (opcional)";
+  $("#consentTx").textContent = P.adm || !who ? "Acepto que St George’s College guarde estos datos y me contacte por el recorrido y por admisiones." : "Acepto que St George’s College guarde estos datos.";
+  const n = P.steps || 3; $("#formStep").textContent = `Paso 1 de ${n}`;
+  $("#formProg").innerHTML = '<i class="on"></i>' + "<i></i>".repeat(n - 1);
+}
+F.who.addEventListener("change", paintForm);
 F.addEventListener("input", () => $("#formNext").disabled = !formOk());
 F.addEventListener("change", () => $("#formNext").disabled = !formOk());
 if (S.lead){ for (const k in S.lead){ if (F[k]) { if (F[k].type === "checkbox") F[k].checked = !!S.lead[k]; else F[k].value = S.lead[k]; } } $("#formNext").disabled = !formOk(); }
+paintForm();
 $("#formNext").addEventListener("click", () => {
   const d = Object.fromEntries(new FormData(F)); d.consent = F.consent.checked; d.at = new Date().toISOString();
-  if (S.lead && S.lead.id && S.lead.email === d.email) d.id = S.lead.id;
+  // un visitante deja una fila por visita (fecha y hora de cada ingreso); el resto actualiza su fila
+  const sameVisit = d.who !== "visitante" || (S.lead && Date.now() - new Date(S.lead.at).getTime() < 2 * 3600e3 && S.lead.who === "visitante");
+  if (S.lead && S.lead.id && S.lead.email === d.email && S.lead.phone === d.phone && sameVisit) d.id = S.lead.id;
+  const changed = S.prof !== d.who; S.prof = d.who; const P = prof();
+  if (changed || P.lenses){ S.lenses = (P.lenses || []).slice(); if (changed) S.secs = []; }
   S.lead = d; save(); sendLead();
-  go("lenses");
+  if (d.who === "visitante"){ paintDest(); go("dest"); }
+  else if (d.who === "interesada"){ paintLevels(); go("levels"); }
+  else { go("time"); paintTime(); }
+});
+
+/* ------------------- FAMILIA INTERESADA: NIVELES ---------------------- */
+function paintLevels(){
+  $$("#lvlChips .chip").forEach(b => b.classList.toggle("on", S.secs.includes(b.dataset.s)));
+  $$("#brdChips .chip").forEach(b => b.classList.toggle("on", S.boarding === (b.dataset.b === "1")));
+  $("#lvlNext").disabled = !S.secs.some(x => x !== "boarding") || S.boarding === null;
+}
+$("#lvlChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; const k = b.dataset.s;
+  S.secs = S.secs.includes(k) ? S.secs.filter(x => x !== k) : [...S.secs, k]; save(); paintLevels(); });
+$("#brdChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return;
+  S.boarding = b.dataset.b === "1"; S.secs = S.secs.filter(x => x !== "boarding").concat(S.boarding ? ["boarding"] : []); save(); paintLevels(); });
+$("#lvlNext").addEventListener("click", () => { S.lenses = ["adm"]; save(); go("time"); paintTime(); });
+
+/* -------------------------- VISITANTE: DESTINO ------------------------ */
+const DEST_ALIAS = {teatro:"teatro auditorio", comedor:"comedor dining", pileta:"pileta natacion piscina", biblioteca:"biblioteca museo", sanatorio:"enfermeria medico", hmhouse:"casa del headmaster rector", labs:"laboratorio ciencias", maths:"matematica", humanities:"humanidades", admin:"administracion tesoreria", sanjose:"gimnasio", guesthouse:"casa de huespedes", houses:"informatica computacion", reddragon:"restaurante og club", cricket:"cricket", sanford:"quincho pileta"};
+function paintDest(){
+  const q = $("#destQ").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const list = STOPS.filter(s => s.id !== "entrada" && s.id !== "rugby" && s.id !== "hockey")
+    .filter(s => !q || (s.name + " " + s.kicker + " " + s.id + " " + (DEST_ALIAS[s.id] || "")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name, LOCALE));
+  $("#destList").innerHTML = list.map(s => `<button data-id="${s.id}"><i>${esc(s.n)}</i><span>${esc(s.name)}<small>${esc(s.kicker)}</small></span></button>`).join("") || `<p class="sub">No encontramos ese edificio.</p>`;
+}
+$("#destQ").addEventListener("input", paintDest);
+$("#destList").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (!b) return;
+  S.dest = b.dataset.id; S.route = ["entrada", S.dest]; S.visited = []; S.lenses = []; S.secs = [];
+  S.mode = "campus"; S.prefMode = "campus"; save(); askCompass();
+  reordered = false; arrivedId = null; sendLead(); go("map");
 });
 
 /* ------------------------------ PASO 2 ------------------------------- */
@@ -1241,8 +1403,11 @@ function paintTime(){
   const r = buildRoute(), st = tourStats(r);
   $("#preview").innerHTML = `<span class="spark" style="position:static;width:16px;height:16px"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#C0272D"/></svg></span><span><b>${r.length} paradas</b> · ${(st.m/1000).toLocaleString(LOCALE,{maximumFractionDigits:1})} km · unos ${Math.round(st.mins)} minutos</span>`;
   $$(".mode").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
-  $("#startTour").disabled = !S.mode;
+  $("#startTour").disabled = !S.mode; paintTimeSteps();
 }
+$("#timeBack").addEventListener("click", () => go(S.prof === "interesada" ? "levels" : S.prof && PERFILES[S.prof] ? "form" : "lenses"));
+$("#customize").addEventListener("click", () => { paintLenses(); go("lenses"); });
+function paintTimeSteps(){ const n = prof().steps || 3; $("#timeStep").textContent = `Paso ${n} de ${n}`; $("#timeProg").innerHTML = '<i class="on"></i>'.repeat(n); }
 $("#seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.minutes = +b.dataset.min; save(); paintTime(); });
 $$(".mode").forEach(b => b.addEventListener("click", () => {
   S.mode = b.dataset.mode; S.prefMode = S.mode; save(); paintTime();
@@ -1788,13 +1953,17 @@ function openStop(id){
       <p class="intro">${esc(s.intro)}</p>
       ${s.more ? `<div class="more" id="more"><div><p>${esc(s.more)}</p></div></div><button class="link" id="moreBtn">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ""}
       ${td ? `<div class="today"><div class="h3 cond">${LG === "en" ? "St George’s today" : "Hoy en el colegio"}</div>${td.map(([t,d]) => `<div class="titem"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join("")}</div>` : ""}
+      ${quizHTML(id)}
+      ${docHTML(id)}
       ${showLegend && S.lenses.includes("ley") && s.stories.length ? legendHTML(s) : ""}
+      ${prof().anec ? `<div id="anecBox">${anecHTML(id)}</div>` : ""}
       ${acc ? `<div class="h3 cond">Para saber más</div><div>${acc}</div>` : ""}
       ${s.timeline ? `<div class="h3 cond">Línea de tiempo</div><ul class="tl">${s.timeline.map(([y,t]) => `<li><b>${y}</b><span>${esc(t)}</span></li>`).join("")}</ul>` : ""}
       ${s.quote ? `<blockquote class="quote"><p>“${esc(s.quote[0])}”</p><cite>${esc(s.quote[1])}</cite></blockquote>` : ""}
       ${s.fact ? `<div class="fact"><span class="spark"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#C0272D"/></svg></span><span class="cond">¿Sabías que…?</span><p>${esc(s.fact)}</p></div>` : ""}
       ${s.stories.length && !S.lenses.includes("ley") ? legendHTML(s) : ""}
-      ${s.cta ? `<div class="cta-card"><p>¿Querés conocer el colegio en persona?</p><a href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener">Admisiones</a></div>` : ""}
+      ${S.prof === "og" && OG_STOPS.includes(id) ? ogCtaHTML() : ""}
+      ${s.cta && !(S.prof === "og" && OG_STOPS.includes(id)) ? `<div class="cta-card"><p>¿Querés conocer el colegio en persona?</p><a href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener">Admisiones</a></div>` : ""}
       ${S.route.includes(id) ? `<div class="stampbox"><div class="stamp ${first?'thud':''}" style="transform:rotate(-8deg);${pending?'opacity:.25':''}">${stampSVG(s)}</div><p>${first ? "¡Sellaste esta parada en tu pasaporte!" : pending ? "El sello se estampa cuando llegás a esta parada." : "Parada sellada en tu pasaporte."}<br><span style="color:var(--navy);font-weight:600">${S.visited.length + add} de ${S.route.length}</span></p></div>` : ""}
       ${routeBoxHTML(id)}
       <div class="credit-s">Fuente: D. Pringle, The History of St George’s College, Argentina (2023).</div>
@@ -1805,6 +1974,9 @@ function openStop(id){
   $$("#sheetScroll .acc > button").forEach(b => b.addEventListener("click", () => b.parentElement.classList.toggle("on")));
   linkGloss($("#sheetScroll .sbody"));
   wireLegend($("#sheetScroll"));
+  wireQuiz($("#sheetScroll"));
+  wireAnec($("#sheetScroll"), id);
+  if (prof().anec) loadAnec().then(ch => { if (ch && sheetId === id && $("#anecBox")){ $("#anecBox").innerHTML = anecHTML(id); wireLegend($("#anecBox")); wireAnec($("#anecBox"), id); } });
   $$("#sheetScroll .routebox .sc").forEach(b => b.addEventListener("click", () => { closeSheet(); setTimeout(() => focusStop(b.dataset.id), 260); }));
   $("#sheetScroll").scrollTop = 0;
   $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
@@ -1812,6 +1984,99 @@ function openStop(id){
   const gs = $("#sheetScroll .gosheet"); if (gs) gs.addEventListener("click", () => { closeSheet(); setTimeout(() => goTo(id), 280); });
   if (mapReady){ drawPins(); drawTray(); }
 }
+/* ---- Desafío (perfil Alumno): una pregunta por parada, sacada de la ficha ---- */
+const hashId = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+function quizHTML(id){
+  const T = prof().trivia && TRIVIA[id] && TRIVIA[id][LG === "en" ? "en" : "es"]; if (!T) return "";
+  const r = hashId(id) % T.o.length, order = T.o.map((_, i) => (i + r) % T.o.length);   // la correcta no siempre primero
+  const ans = S.quiz[id];   // undefined | índice elegido
+  const done = ans !== undefined;
+  return `<div class="quiz ${done ? "done" : ""}" data-id="${id}"><div class="h3 cond">Desafío</div><p class="qq">${esc(T.q)}</p>
+    <div class="qopts">${order.map(i => `<button class="qopt ${done && i === T.a ? "ok" : ""} ${done && i === ans && i !== T.a ? "bad" : ""}" data-i="${i}">${esc(T.o[i])}</button>`).join("")}</div>
+    <p class="qx" ${done ? "" : "hidden"}><b>${done && ans === T.a ? "¡Correcto!" : "La respuesta:"}</b> ${esc(T.x)}</p></div>`;
+}
+function wireQuiz(root){
+  const qz = root.querySelector(".quiz"); if (!qz) return; const id = qz.dataset.id;
+  qz.addEventListener("click", e => { const b = e.target.closest(".qopt"); if (!b || S.quiz[id] !== undefined) return;
+    S.quiz[id] = +b.dataset.i; save(); qz.outerHTML = quizHTML(id); wireQuiz(root); });
+}
+function quizScore(){ const ids = Object.keys(S.quiz).filter(id => TRIVIA[id]); return {n:ids.length, ok:ids.filter(id => S.quiz[id] === TRIVIA[id].es.a).length}; }
+/* ---- La mirada docente (perfil Staff) ---- */
+function docHTML(id){
+  if (!(prof().w || {}).doc || !DOCENTES[id]) return "";
+  const D = DOCENTES[id][LG === "en" ? "en" : "es"];
+  return `<div class="today doc"><div class="h3 cond">${LG === "en" ? "Through teachers’ eyes" : "La mirada docente"}</div>${D.map(([t, d]) => `<div class="titem"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join("")}</div>`;
+}
+/* ---- Invitación de admisiones para exalumnos ---- */
+const OG_STOPS = ["kinder","prep","college","boarding","admisiones","sixth"];
+function ogCtaHTML(){ const C = OG_CTA[LG === "en" ? "en" : "es"];
+  return `<div class="cta-card"><p><b>${esc(C.t)}</b><br>${esc(C.p)}</p><a href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener">${esc(C.b)}</a></div>`; }
+
+/* ---- Anécdotas de exalumnos y staff ----
+   Se leen y se mandan al mismo Apps Script de los leads (acciones anec_list / anec_add).
+   Solo se publican las que el colegio marca "Aprobada" en la pestaña Anecdotas del Sheet. */
+let ANEC = null, anecAt = 0, anecLoading = null;
+function loadAnec(){
+  if (!LEADS_URL || !prof().anec) return Promise.resolve(false);
+  if (ANEC && Date.now() - anecAt < 5 * 60e3) return Promise.resolve(false);
+  if (anecLoading) return anecLoading;
+  anecLoading = fetch(LEADS_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"anec_list"})})
+    .then(r => r.json()).then(j => { const before = JSON.stringify(ANEC); ANEC = Array.isArray(j.items) ? j.items : []; anecAt = Date.now(); return JSON.stringify(ANEC) !== before; })
+    .catch(() => false).finally(() => { anecLoading = null; });
+  return anecLoading;
+}
+const driveImg = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+function anecHTML(id){
+  const L = (ANEC || []).filter(a => a.s === id), n = L.length;
+  const ar = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const box = n ? `<div class="legend anecl"><div class="lhead"><span class="cond">Anécdotas de la comunidad</span>${n > 1 ? `<span class="lcount">1 de ${n}</span>` : ""}</div>
+    <div class="ltrack">${L.map(a => `<div class="lstory"><div class="lscroll"><p class="aq">“${esc(a.t)}”</p></div>
+      ${a.p && a.p.length ? `<div class="aths">${a.p.map(p => `<button data-full="${esc(p)}" aria-label="Ver foto"><img src="${driveImg(p, 160)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join("")}</div>` : ""}
+      <p class="aby">${esc(a.n)}${a.g ? ` · ${esc(a.g)}` : ""}</p></div>`).join("")}</div>
+    ${n > 1 ? `<div class="lnav"><button class="lbtn lprev" aria-label="Anterior" disabled>${ar("m15 6-6 6 6 6")}</button><div class="ldots">${L.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><button class="lbtn lnext" aria-label="Siguiente">${ar("m9 6 6 6-6 6")}</button></div>` : ""}</div>`
+    : `<p class="anec-empty">${ANEC ? "Todavía nadie dejó una anécdota de este lugar. ¿Sos el primero?" : ""}</p>`;
+  return box + `<button class="btn ghost anec-cta" data-anec="${id}">Contá tu anécdota de este lugar</button>`;
+}
+function wireAnec(root, id){
+  root.querySelectorAll(".aths button").forEach(b => b.addEventListener("click", () => { const lb = $("#lightbox"); lb.querySelector("img").src = driveImg(b.dataset.full, 1600); lb.classList.add("on"); }));
+  const c = root.querySelector("[data-anec]"); if (c) c.addEventListener("click", () => openAnecForm(id));
+}
+$("#lightbox").addEventListener("click", () => $("#lightbox").classList.remove("on"));
+let anecPhotos = [], anecStop = null;
+function openAnecForm(id){
+  anecStop = id; anecPhotos = []; $("#anecTx").value = ""; $("#anecN").textContent = "0"; paintAnecThumbs();
+  $("#anecSub").textContent = BY_ID[id].name;
+  const L = S.lead || {};
+  $("#anecNote").textContent = `Se publica firmada como “${[L.first, L.last].filter(Boolean).join(" ")}${signature(L) ? " · " + signature(L) : ""}”, solo para exalumnos y staff, después de que el colegio la revise.`;
+  $("#anecSend").disabled = true; $("#anecSend").textContent = "Enviar";
+  $("#anecModal").classList.add("on");
+}
+$("#anecTx").addEventListener("input", () => { const n = $("#anecTx").value.trim().length; $("#anecN").textContent = $("#anecTx").value.length; $("#anecSend").disabled = n < 20; });
+function paintAnecThumbs(){
+  $("#anecThumbs").innerHTML = anecPhotos.map((p, i) => `<span><img src="data:image/jpeg;base64,${p}" alt=""><button data-i="${i}" aria-label="Quitar foto">×</button></span>`).join("");
+}
+$("#anecThumbs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; anecPhotos.splice(+b.dataset.i, 1); paintAnecThumbs(); });
+function shrinkImage(file, max = 1280){
+  return new Promise((ok, ko) => { const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", .82).split(",")[1]); };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(); }; img.src = url; });
+}
+$("#anecPh").addEventListener("change", async e => {
+  for (const f of [...e.target.files].slice(0, 3 - anecPhotos.length)){ try { anecPhotos.push(await shrinkImage(f)); } catch(err){} }
+  e.target.value = ""; paintAnecThumbs();
+});
+$("#anecSend").addEventListener("click", () => {
+  const L = S.lead || {}, b = $("#anecSend"); b.disabled = true; b.textContent = "Enviando…";
+  const body = JSON.stringify({action:"anec_add", id:L.id, stop:anecStop, first:L.first, last:L.last, email:L.email, who:(PERFILES[L.who] || {}).label || "", sig:signature(L),
+    text:$("#anecTx").value.trim(), photos:anecPhotos, hp:L.hp || ""});
+  fetch(LEADS_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body}).then(r => r.text()).then(t => {
+    if (t.trim() !== "ok") throw 0;
+    $("#anecModal").classList.remove("on"); toast("¡Gracias! La vamos a revisar y después se publica.");
+  }).catch(() => { b.disabled = false; b.textContent = "Reintentar"; toast("No se pudo enviar. Revisá la conexión y probá de nuevo."); });
+});
+
 function routeBoxHTML(id){
   if (!S.route.length) return "";
   const nx = nextStop();
@@ -1825,8 +2090,8 @@ function legendHTML(s){
     <div class="ltrack">${L.map(([t, p]) => `<div class="lstory"><h4>${esc(t)}</h4><div class="lscroll"><p style="white-space:pre-line">${esc(p)}</p></div></div>`).join("")}</div>
     ${n > 1 ? `<div class="lnav"><button class="lbtn lprev" aria-label="Historia anterior" disabled>${ar("m15 6-6 6 6 6")}</button><div class="ldots">${L.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><button class="lbtn lnext" aria-label="Historia siguiente">${ar("m9 6 6 6-6 6")}</button></div>` : ""}</div>`;
 }
-function wireLegend(root){
-  const lg = root.querySelector(".legend"); if (!lg) return;
+function wireLegend(root){ root.querySelectorAll(".legend").forEach(wireOneLegend); }
+function wireOneLegend(lg){
   lg.querySelectorAll(".lscroll").forEach(el => { requestAnimationFrame(() => fadeCheck(el)); el.addEventListener("scroll", () => fadeCheck(el), {passive:true}); });
   if (!lg.querySelector(".lnav")) return;
   const lt = lg.querySelector(".ltrack"), ld = lg.querySelectorAll(".ldots i"), lc = lg.querySelector(".lcount"), pv = lg.querySelector(".lprev"), nx = lg.querySelector(".lnext"), n = ld.length;
@@ -1840,7 +2105,7 @@ function closeSheet(){
   sheetId = null; $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on");
   if (S.mode === "campus" && myPx) reorderFrom(myPx);
   refresh();
-  if (!nextStop() && S.route.length) setTimeout(openPassport, 380);
+  if (!nextStop() && S.route.length && S.prof !== "visitante") setTimeout(openPassport, 380);
 }
 $("#sheetClose").addEventListener("click", closeSheet);
 $("#scrim").addEventListener("click", closeSheet);
@@ -1925,6 +2190,7 @@ function openPassport(){
   const v = S.route.filter(id => S.visited.includes(id)).map(id => BY_ID[id]); const left = S.route.length - v.length;
   $("#passTitle").innerHTML = left ? `Tu <b>pasaporte</b>` : `¡Recorrido <b>completo</b>!`;
   $("#passSub").textContent = left ? `${v.length} de ${S.route.length} paradas selladas. Te faltan ${left}.` : `Sellaste las ${v.length} paradas. Vestigia nulla retrorsum: siempre para adelante.`;
+  const qs = prof().trivia ? quizScore() : {n:0}; $("#passQuiz").textContent = qs.n ? `Desafíos: ${qs.ok} de ${qs.n} bien.` : "";
   $("#stampGrid").innerHTML = v.map((s,i) => `<div class="st" style="--r:${((i*37)%17)-8}deg">${stampSVG(s,"p")}<div>${esc(s.name)}</div></div>`).join("");
   $("#passActions").innerHTML = (left ? `<button class="btn" data-close="passport">Seguir recorriendo</button>` : "") +
     `<a class="btn ${left?'ghost':''}" href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener" style="text-decoration:none">Agendá tu visita</a>` +

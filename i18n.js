@@ -25,6 +25,26 @@ const DICT_EN = {
   "Nombre":"First name","Apellido":"Last name","Email":"Email","Teléfono (opcional)":"Phone (optional)","Soy":"I am",
   "Elegí una opción":"Choose an option",
   "Familia interesada en el colegio":"A family interested in the school",
+  // perfiles (dic 2026)
+  "Familia actual del colegio":"A current St George’s family","Alumno o alumna del colegio":"A St George’s pupil",
+  "Exalumno o exalumna (OG)":"An Old Georgian (OG)","Staff o ex staff":"Staff or former staff",
+  "Camada (año de egreso)":"Year group (year you left)","Ej.: 1998":"E.g. 1998","Años en el colegio (opcional)":"Years at the school (optional)","Ej.: 1995-2012":"E.g. 1995-2012",
+  "Email (opcional)":"Email (optional)","Teléfono":"Phone",
+  "Acepto que St George’s College guarde estos datos.":"I agree that St George’s College may keep these details.",
+  "¿Qué":"Which","niveles":"sections","te interesan?":"are you interested in?",
+  "Marcá uno o varios. El recorrido pasa por esas secciones.":"Choose one or more. The tour will take in those sections.",
+  "¿Les interesa el boarding?":"Are you interested in boarding?","Sí":"Yes","No":"No",
+  "¿Adónde":"Where are you","vas":"going","Elegí el edificio y te llevamos directo desde la entrada.":"Choose the building and we will take you straight there from the gate.",
+  "Buscar edificio":"Search for a building","No encontramos ese edificio.":"We could not find that building.",
+  "Cambiar qué querés ver":"Change what you want to see",
+  "Desafío":"Challenge","¡Correcto!":"Correct!","La respuesta:":"The answer:",
+  "Anécdotas de la comunidad":"Community stories","Contá tu anécdota de este lugar":"Share your story about this place",
+  "Todavía nadie dejó una anécdota de este lugar. ¿Sos el primero?":"Nobody has shared a story about this place yet. Will you be the first?",
+  "Contá tu":"Share your","anécdota":"story","¿Qué recordás de este lugar?":"What do you remember about this place?",
+  "Sumar fotos (hasta 3)":"Add photos (up to 3)","Enviar":"Send","Enviando…":"Sending…","Reintentar":"Try again",
+  "Ver foto":"View photo","Quitar foto":"Remove photo","Anterior":"Previous","Siguiente":"Next",
+  "¡Gracias! La vamos a revisar y después se publica.":"Thank you! We will review it and then publish it.",
+  "No se pudo enviar. Revisá la conexión y probá de nuevo.":"It could not be sent. Check your connection and try again.",
   "Familia del colegio":"A St George’s family",
   "Alumno o ex alumno (OG)":"A pupil or Old Georgian (OG)",
   "Visitante":"A visitor",
@@ -87,6 +107,9 @@ const DICT_EN = {
 
 /* Textos con partes variables */
 const PATTERNS_EN = [
+  [/^Paso (\d) de (\d)$/, (m, a, b) => `Step ${a} of ${b}`],
+  [/^Desafíos: (\d+) de (\d+) bien\.$/, (m, a, b) => `Challenges: ${a} of ${b} correct.`],
+  [/^Se publica firmada como “(.*)”, solo para exalumnos y staff, después de que el colegio la revise\.$/, (m, n) => `It will be published signed as “${n}”, for Old Georgians and staff only, once the school has reviewed it.`],
   [/^(\d+) paradas$/, (m, n) => `${n} stops`],
   [/^(\d+) parada$/, (m, n) => `${n} stop`],
   [/^· (.+) km · unos (\d+) minutos$/, (m, k, n) => `· ${k} km · about ${n} minutes`],
@@ -127,7 +150,7 @@ function tr(t){
   return raw.slice(0, raw.indexOf(k)) + out + raw.slice(raw.indexOf(k) + k.length);
 }
 /* Traducción automática de lo que se escribe en pantalla */
-const TR_ATTRS = ["title", "aria-label", "alt"];
+const TR_ATTRS = ["title", "aria-label", "alt", "placeholder"];
 function trNode(n){
   if (n.nodeType === 3){
     const p = n.parentElement; if (!p || p.closest("script,style,[data-notr]")) return;
