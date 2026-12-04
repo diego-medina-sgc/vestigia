@@ -917,7 +917,7 @@ function paintTime(){
 }
 $("#seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.minutes = +b.dataset.min; save(); paintTime(); });
 $$(".mode").forEach(b => b.addEventListener("click", () => {
-  S.mode = b.dataset.mode; save(); paintTime();
+  S.mode = b.dataset.mode; S.prefMode = S.mode; save(); paintTime();
   if (S.mode === "campus") askCompass();
 }));
 $("#startTour").addEventListener("click", () => {
@@ -961,7 +961,7 @@ function initMap(){
   drawTray();
   map.on("style.load", () => {
     addCustom();
-    if (!mapReady){ mapReady = true; buildMarkers(); refresh(); overview(false); start(); } else refresh();
+    if (!mapReady){ mapReady = true; buildMarkers(); refresh(); overview(false); start(); } else { refresh(); paintAcc(); }
   });
   map.on("dragstart", () => setFollow(false));
   map.on("rotatestart", e => { if (e.originalEvent) setFollow(false); });
@@ -979,12 +979,27 @@ function addCustom(){
   map.addSource("plano", {type:"image", url:"assets/plano-quilmes.png", coordinates:C});
   map.addLayer({id:"plano", type:"raster", source:"plano", layout:{visibility:$("#planoChk").checked ? "visible" : "none"}, paint:{"raster-opacity":0.92, "raster-fade-duration":0, "raster-resampling":"linear"}});
   applyBase();
+  if (map.getSource("openmaptiles")) map.addLayer({id:"b3d", type:"fill-extrusion", source:"openmaptiles", "source-layer":"building", minzoom:16,
+    paint:{"fill-extrusion-color":"#E9E6F2", "fill-extrusion-height":["coalesce",["get","render_height"],7], "fill-extrusion-base":["coalesce",["get","render_min_height"],0],
+           "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],16,0,17,0.55]}});
   ["rAll","rDone","rNext"].forEach(k => map.addSource(k, {type:"geojson", data:FC()}));
+  map.addSource("acc", {type:"geojson", data:FC()});
+  map.addLayer({id:"accFill", type:"fill", source:"acc", paint:{"fill-color":"#2B7BEA", "fill-opacity":0.13}});
+  map.addLayer({id:"accLine", type:"line", source:"acc", paint:{"line-color":"#2B7BEA", "line-opacity":0.35, "line-width":1}});
   map.addLayer(lineLayer("rAllCase","rAll","#ffffff",4,14,{"line-opacity":.8}));
   map.addLayer(lineLayer("rAll","rAll","#19164A",2,6,{"line-dasharray":[0.5,2]}));
   map.addLayer(lineLayer("rDone","rDone","#109AA9",3,9));
   map.addLayer(lineLayer("rNextCase","rNext","#ffffff",7,22));
   map.addLayer(lineLayer("rNext","rNext","#C0272D",4,13));
+}
+// círculo de precisión del GPS (como Google Maps): radio = precisión informada por el celular
+function paintAcc(){
+  if (!map || !map.getSource("acc")) return;
+  if (S.mode !== "campus" || !myGeo || !myLL) return map.getSource("acc").setData(FC());
+  const r = Math.max(4, Math.min(myGeo.acc || 10, 120)), lat = myLL[1] * Math.PI / 180, ring = [];
+  for (let i = 0; i <= 48; i++){ const a = i / 48 * 2 * Math.PI;
+    ring.push([myLL[0] + r * Math.sin(a) / (111320 * Math.cos(lat)), myLL[1] + r * Math.cos(a) / 110540]); }
+  map.getSource("acc").setData(FC([{type:"Feature", properties:{}, geometry:{type:"Polygon", coordinates:[ring]}}]));
 }
 function setStyleKey(k){ if (!map || k === styleKey) return; styleKey = k; map.setStyle(STYLES[k], {diff:false}); paintAttr(); }
 // Mapa: calles + plano. Satélite: foto sola. Híbrido: foto + nombres de calles. El plano arranca prendido solo en Mapa.
@@ -1165,7 +1180,8 @@ function walkTo(stop, done){
   map.easeTo({center:myLL, zoom:18.6, pitch:40, bearing:brg, padding:padNav(), duration:reduce ? 0 : 900});
   const t0 = performance.now() + (reduce ? 0 : 950); let lastNav = 0;
   (function step(now){
-    const k = Math.max(0, Math.min(1, (now - t0) / dur)); const d = k * total;
+    if (S.mode !== "remote"){ walking = false; return; } // si volvió el GPS, se corta la simulación
+    const k =Math.max(0, Math.min(1, (now - t0) / dur)); const d = k * total;
     let i = 1; while (i < lens.length - 1 && lens[i] < d) i++;
     const f = (d - lens[i-1]) / ((lens[i] - lens[i-1]) || 1);
     setMe(pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * f, pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * f);
@@ -1323,21 +1339,27 @@ function listenCompass(){
   };
   addEventListener("deviceorientationabsolute", h); addEventListener("deviceorientation", h);
 }
-function goRemote(msg){
-  toast(msg); if (gpsId !== null) navigator.geolocation.clearWatch(gpsId); gpsId = null;
-  S.mode = "remote"; save(); start(); refresh();
+function goRemote(msg, canRetry){
+  if (gpsId !== null) navigator.geolocation.clearWatch(gpsId); gpsId = null; clearTimeout(gpsWaitT);
+  S.mode = "remote"; save(); paintAcc(); start(); refresh();
+  canRetry ? toast(msg, "Usar GPS", retryGPS, 9000) : toast(msg);
 }
+function retryGPS(){ S.mode = "campus"; save(); walking = false; myPx = null; myLL = null; reordered = false; start(); refresh(); }
+let gpsWaitT = null;
 function startGPS(){
   if (!navigator.geolocation) return goRemote("Tu navegador no comparte la ubicación. Seguimos con el recorrido guiado.");
   if (gpsId !== null) return;
+  clearTimeout(gpsWaitT);
+  gpsWaitT = setTimeout(() => { if (!myPx && S.mode === "campus") toast("Seguimos buscando tu ubicación. Si estás bajo techo, salí a un lugar abierto.", "Recorrer sin GPS", () => goRemote("Listo, seguimos con el recorrido guiado.", true), 9000); }, 20000);
   gpsId = navigator.geolocation.watchPosition(p => {
+    if (S.mode !== "campus") return;
     myGeo = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy};
     const {x, y} = geoToPx(myGeo.lat, myGeo.lon);
     if (x < -250 || x > W + 250 || y < -250 || y > H + 250){
       const km = haversine(myGeo, pxToGeo(W/2, H/2)) / 1000;
-      return goRemote(`Estás a ${km.toLocaleString("es-AR",{maximumFractionDigits:1})} km del colegio. Te mostramos el recorrido guiado.`);
+      return goRemote(`Estás a ${km.toLocaleString("es-AR",{maximumFractionDigits:1})} km del colegio. Te mostramos el recorrido guiado.`, true);
     }
-    const firstFix = !myPx; setMe(x, y);
+    const firstFix = !myPx; setMe(x, y); paintAcc();
     if (!reordered && !S.visited.length){
       reordered = true;
       const g = BY_ID.entrada;
@@ -1348,8 +1370,10 @@ function startGPS(){
     updateNav();
     if (follow && !walking) map.easeTo({center:myLL, duration:600, padding:padNav()});
     if ($("#ar").classList.contains("on")) paintAR();
-  }, () => goRemote("No pudimos acceder a tu ubicación. Seguimos con el recorrido guiado."),
-  {enableHighAccuracy:true, maximumAge:2000, timeout:15000});
+  }, err => {
+    // 1 = permiso negado: ahí sí pasamos al recorrido guiado. Señal perdida o demora (2, 3): seguimos esperando.
+    if (err && err.code === 1) goRemote("Sin permiso de ubicación no podemos guiarte en el campus. Para activarlo: Ajustes › Safari › Ubicación. Mientras, seguimos con el recorrido guiado.", true);
+  }, {enableHighAccuracy:true, maximumAge:3000});
 }
 function haversine(a, b){ const R = 6371000, r = Math.PI/180, dLa = (b.lat-a.lat)*r, dLo = (b.lon-a.lon)*r;
   const h = Math.sin(dLa/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
@@ -1390,6 +1414,7 @@ function paintAR(){
 $("#arLbls").addEventListener("click", e => { const b = e.target.closest(".arl"); if (b){ closeAR(); openStop(b.dataset.id); } });
 
 /* ------------------------------ ARRANQUE ----------------------------- */
+if (S.prefMode === "campus" && S.mode === "remote"){ S.mode = "campus"; save(); }
 if (S.lead && S.route.length && S.mode) go("map");
 </script>
 </body>
