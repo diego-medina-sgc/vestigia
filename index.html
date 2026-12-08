@@ -394,6 +394,13 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .ldots{display:flex;gap:6px}
 .ldots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.4);transition:all .2s}
 .ldots i.on{width:18px;background:#fff}
+.reel{margin:22px 0 6px}
+.reel .h3{margin:0 0 4px}
+.reel .rt{margin:0 0 10px;font-size:16px;font-weight:600;color:var(--navy);line-height:1.35}
+.rbox{position:relative;border-radius:14px;overflow:hidden;background:var(--paper);box-shadow:0 0 0 1px #E2E3EC;min-height:430px}
+.rbox span{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:14px;color:var(--grey)}
+.rbox iframe{position:relative;display:block;width:100%;height:520px;border:0;background:transparent}
+.reel .rlink{display:inline-block;margin-top:8px;font-size:13px;color:var(--grey)}
 .contact{margin-top:24px;border-radius:16px;background:var(--red);color:#fff;padding:18px}
 .contact.alu{background:var(--navy)}
 .contact p{margin:0 0 14px;font-size:15px;line-height:1.4}
@@ -2093,6 +2100,7 @@ function openStop(id){
       ${!S.visited.includes(id) && !first && !arOn() && (S.mode === "campus" ? !!myPx : true) ? `<button class="btn sm gosheet">${S.mode === "campus" ? "Ir hasta acá" : "Caminar hasta acá"}</button>` : ""}
       <p class="intro">${esc(s.intro)}</p>
       ${s.more ? `<div class="more" id="more"><div><p>${esc(s.more)}</p></div></div><button class="link" id="moreBtn">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ""}
+      ${reelHTML(id)}
       ${td ? `<div class="today"><div class="h3 cond">${LG === "en" ? "St George’s today" : "Hoy en el colegio"}</div>${td.map(([t,d]) => `<div class="titem"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join("")}<p class="tsrc">${LG === "en" ? "Sources" : "Fuentes"}: stgeorges.edu.ar · The Good Schools Guide (2026)</p></div>` : ""}
       ${quizHTML(id)}
       ${docHTML(id)}
@@ -2116,6 +2124,7 @@ function openStop(id){
   wireLegend($("#sheetScroll"));
   wireQuiz($("#sheetScroll"));
   wireAnec($("#sheetScroll"), id);
+  wireReel($("#sheetScroll"));
   if (prof().anec) loadAnec().then(ch => { if (ch && sheetId === id && $("#anecBox")){ $("#anecBox").innerHTML = anecHTML(id); wireLegend($("#anecBox")); wireAnec($("#anecBox"), id); } });
   $$("#sheetScroll .routebox .sc").forEach(b => b.addEventListener("click", () => { closeSheet(); setTimeout(() => focusStop(b.dataset.id), 260); }));
   $("#sheetScroll").scrollTop = 0;
@@ -2150,6 +2159,49 @@ function docHTML(id){
 }
 /* ---- Invitación de admisiones para exalumnos ---- */
 const OG_STOPS = ["kinder","prep","college","boarding","admisiones","sixth"];
+/* ---- Hoy, en video: reels del Instagram del colegio, embebidos (no se copian ni se alojan aca).
+   Solo reels que se reproducen adentro: los que tienen musica con derechos mandan a Instagram. ---- */
+const REELS = {
+  admisiones:{c:"DUJF-fgkVKj", es:"Cinco razones para elegir St George’s", en:"Five reasons to choose St George’s"},
+  boarding:{c:"Decf1EIoIDy", es:"Una forma diferente de vivir St George’s", en:"A different way of living St George’s"},
+  college:{c:"DduKX1WOiRq", es:"Un día en la vida del College", en:"A day in the life of a College student"},
+  teatro:{c:"DdRnF9yoSvK", es:"La obra de teatro de College Junior", en:"The College Junior play"},
+  prep:{c:"DairYVHJuv4", es:"PYP Exhibition: los proyectos de fin de primaria", en:"The PYP Exhibition"},
+  rugby:{c:"DNEQJQOx4i8", es:"Torneo de rugby y hockey en Quilmes", en:"Rugby and hockey tournament in Quilmes"},
+  hockey:{c:"DNEQJQOx4i8", es:"Torneo de rugby y hockey en Quilmes", en:"Rugby and hockey tournament in Quilmes"},
+  kinder:{c:"Db80FvCpgUF", es:"Así es nuestro Kinder", en:"This is our Kinder"},
+  capilla:{c:"De-Bio6BCFY", es:"50 años de las Georgettes, las primeras egresadas", en:"50 years of the Georgettes, the first girls to leave the school", only:"og"}
+};
+function reelHTML(id){
+  const r = REELS[id]; if (!r || (r.only && r.only !== S.prof)) return "";
+  const en = LG === "en", url = "https://www.instagram.com/reel/" + r.c + "/";
+  return `<div class="reel"><div class="h3 cond">${en ? "Today, on video" : "Hoy, en video"}</div><p class="rt">${esc(en ? r.en : r.es)}</p>
+    <div class="rbox" data-id="${id}" data-src="${url}embed/"><span>${en ? "Loading video…" : "Cargando video…"}</span></div>
+    <a class="rlink" href="${url}" target="_blank" rel="noopener">${en ? "Open in Instagram" : "Abrir en Instagram"}</a></div>`;
+}
+// el reproductor recien se carga cuando la seccion esta por verse: no gasta datos si no se llega
+function wireReel(root){
+  const box = root.querySelector(".rbox"); if (!box) return;
+  if (!navigator.onLine){ box.querySelector("span").textContent = LG === "en" ? "No connection: the video cannot load." : "Sin conexión: el video no se puede cargar."; return; }
+  const io = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return; io.disconnect();
+    const f = document.createElement("iframe");
+    f.src = box.dataset.src; f.title = "Video"; f.setAttribute("scrolling", "no"); f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+    box.appendChild(f);
+  }, {rootMargin:"250px"});
+  io.observe(box);
+}
+// Instagram avisa cuanto mide su reproductor
+addEventListener("message", e => {
+  if (e.origin !== "https://www.instagram.com") return;
+  let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch(x){ return; }
+  if (!d || d.type !== "MEASURE" || !d.details) return;
+  const f = [...document.querySelectorAll(".rbox iframe")].find(f => f.contentWindow === e.source);
+  if (f && d.details.height > 200){ f.style.height = d.details.height + "px"; f.parentElement.style.minHeight = "0"; f.parentElement.querySelector("span").hidden = true; }
+});
+// el toque cae dentro del reproductor (otro sitio): se mide cuando el foco pasa al video
+addEventListener("blur", () => setTimeout(() => { const f = document.activeElement; if (f && f.tagName === "IFRAME" && f.closest(".rbox")) track("video", f.closest(".rbox").dataset.id); }, 0));
+
 /* ---- Contacto: datos publicos de stgeorges.edu.ar/admisiones ---- */
 const CONTACT = {wa:"5491155778040", mail:"admisiones.quilmes@stgeorges.edu.ar", aluMail:"alumni@stgeorges.edu.ar", aluTel:"+541136552504"};
 function contactHref(k){
@@ -2274,6 +2326,7 @@ function wireOneLegend(lg){
   nx.addEventListener("click", () => lt.scrollTo({left:(cur() + 1) * lt.clientWidth, behavior:"smooth"}));
 }
 function closeSheet(){
+  document.querySelectorAll("#sheetScroll .rbox iframe").forEach(f => f.remove());   // que no siga sonando
   sheetId = null; $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on");
   if (S.mode === "campus" && myPx) reorderFrom(myPx);
   refresh();
