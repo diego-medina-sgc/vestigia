@@ -84,16 +84,16 @@ AMPLIADO.prep = {
     timeline: [[1982, "Se abren 1º y 2º grado"], [2014, "Llegan 5º y 6º grado"]]
   },
   en: {
-    more: "It began as the Junior School residence: boys aged 11 to 13 slept here and crossed over to College for lessons. After 2003, when Grades 1 and 2 moved onto the ground floor, the building gradually became the new Prep. The 900 m² Peggy Robertson extension brought in Grades 3 and 4 in 2012; Grades 5 and 6 followed in 2014, and the boys’ old dormitories became specialist rooms.",
+    more: "It began as the Junior School residence: boys aged 11 to 13 slept here and crossed over to College for lessons. After 2003, when P1 and P2 moved onto the ground floor, the building gradually became the new Prep. The 900 m² Peggy Robertson extension brought in P3 and P4 in 2012; P5 and P6 followed in 2014, and the boys’ old dormitories became specialist rooms.",
     bullets: [
       ["Field House", "The name means “the house in the fields”: when it was built it was surrounded by pitches."],
-      ["Two teachers in the room", "In 1989 the Prep began to have two teachers together in the Grade 1 classroom all day, following what Kindergarten had done since 1988."]
+      ["Two teachers in the room", "In 1989 the Prep began to have two teachers together in the P1 classroom all day, following what Kindergarten had done since 1988."]
     ],
     stories: [
       ["Too much rugby", "In 1933 the Prep tried rugby, and Headmaster Rattray concluded that “in this climate, rugby is too energetic and exacting for boys of so young an age”. For 35 years the Prep played football, and boys reached the Junior School without ever having handled an oval ball. Only in 1968 did rugby return to the Prep for good."],
-      ["The grades that changed everything", "Until 1982 the school took pupils from Grade 3, at eight or nine, since it made no sense to have younger boarders. That year Janine Dodds opened Grades 1 and 2, all day pupils. It was the start of the growth: in 1988 Kinder and Prep had 126 pupils; twenty years later, 434."]
+      ["The grades that changed everything", "Until 1982 the school took pupils from what is now P3, at eight or nine, since it made no sense to have younger boarders. That year Janine Dodds opened P1 and P2, all day pupils. It was the start of the growth: in 1988 Kinder and Prep had 126 pupils; twenty years later, 434."]
     ],
-    timeline: [[1982, "Grades 1 and 2 open"], [2014, "Grades 5 and 6 move in"]]
+    timeline: [[1982, "P1 and P2 open"], [2014, "P5 and P6 move in"]]
   }
 };
 
@@ -215,7 +215,7 @@ AMPLIADO.maths = {
     timeline: [[1975, "Dormitorios de las primeras chicas"], [1997, "Arriba también, aulas de Matemática"]]
   },
   en: {
-    more: "The Gibson dormitory was for boys in their first year of College, which is why some still call it the Gibson block. The library was downstairs from 1929; after the Great Fire it too became a dormitory, until Lockwood opened in 1967. When girls arrived in 1975, their dormitories were here, and they were more personal than the boys’: furniture was used to create private corners. Since 1997 both floors have been Maths classrooms.",
+    more: "The Gibson dormitory was for boys in C1, the first year of College, which is why some still call it the Gibson block. The library was downstairs from 1929; after the Great Fire it too became a dormitory, until Lockwood opened in 1967. When girls arrived in 1975, their dormitories were here, and they were more personal than the boys’: furniture was used to create private corners. Since 1997 both floors have been Maths classrooms.",
     bullets: [],
     stories: [
       ["The first 35", "In March 1975 the first 35 girls arrived, after years of debate: in 1964 the boys had voted against co-education by 37 votes to 16. Boys complained that girls were allowed umbrellas; girls complained that boys did their homework in their house while they had to go to the classrooms. Female staff were forbidden to wear trousers, yet the girls’ uniform included them. Today almost half the pupils are girls, and nearly everyone came to the same conclusion: St George’s became a more humane place."]
@@ -296,7 +296,7 @@ AMPLIADO.comedor = {
   },
   en: {
     more: "The Great Fire of 1959, which destroyed the old dining room, was “a blessing in disguise”, since Jackson had been asking for a new one for years. While it was being built, meals were served in the gymnasium, today the College library. On the walls hangs the board of College Captains, which only begins to list girls in 1991. Until then there was a male School Captain and a Head Girl, whose status was not the same.",
-    bullets: [["Records from another era", "In athletics, every boys’ record from before 1996 beats today’s in the one comparable category. That year Grade 7 moved into College and the age ranges changed."]],
+    bullets: [["Records from another era", "In athletics, every boys’ record from before 1996 beats today’s in the one comparable category. That year the seventh year of primary, today’s C1, moved into College and the age ranges changed."]],
     stories: [
       ["Silence and heels", "Colin Graham, Headmaster from 1968 to 1977, had been a captain in the Korean War at 21. One pupil remembered that when he walked into the dining room there was total silence and all you could hear was the click of his heels on the floor. His 1968 line is still quoted: “St George’s is not just a school. It is a way of life”."]
     ],
