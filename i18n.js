@@ -85,7 +85,7 @@ const DICT_EN = {
   "Ubicación en el campus":"Location on campus",
   // pasaporte
   "Pasaporte Vestigia":"Vestigia Passport","Tu":"Your","pasaporte":"passport","¡Recorrido":"Tour","completo":"complete",
-  "Seguir recorriendo":"Keep exploring","Agendá tu visita":"Book your visit","Compartir":"Share","Armar otro recorrido":"Build another tour",
+  "Seguir recorriendo":"Keep exploring","Actualizando tu ubicación…":"Updating your location…","Agendá tu visita":"Book your visit","Compartir":"Share","Armar otro recorrido":"Build another tour",
   // cámara
   "Volver al mapa":"Back to the map","Mirá alrededor":"Look around","Cerrar cámara":"Close camera",
   "Apuntá el teléfono hacia los edificios: las paradas aparecen en su dirección real.":"Point your phone at the buildings: the stops appear in their real direction.",
