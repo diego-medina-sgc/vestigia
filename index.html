@@ -394,9 +394,13 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .ldots{display:flex;gap:6px}
 .ldots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.4);transition:all .2s}
 .ldots i.on{width:18px;background:#fff}
-.cta-card{margin-top:24px;border-radius:16px;background:var(--red);color:#fff;padding:18px;display:flex;align-items:center;gap:12px}
-.cta-card p{margin:0;flex:1;font-size:15px;line-height:1.4}
-.cta-card a{color:var(--red);background:#fff;border-radius:5px;padding:10px 14px;font-weight:700;font-size:12px;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.contact{margin-top:24px;border-radius:16px;background:var(--red);color:#fff;padding:18px}
+.contact.alu{background:var(--navy)}
+.contact p{margin:0 0 14px;font-size:15px;line-height:1.4}
+.contact .cbtns{display:flex;flex-wrap:wrap;gap:8px}
+.contact a{flex:1;min-width:84px;text-align:center;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75);border-radius:5px;padding:12px 10px;font-weight:700;font-size:12px;text-transform:uppercase;text-decoration:none}
+.contact a.pri{flex-basis:100%;background:#fff;color:var(--red);box-shadow:none}
+.contact.alu a.pri{color:var(--navy)}
 .stampbox{display:flex;align-items:center;gap:14px;margin-top:28px;padding-top:20px;border-top:1px solid #ECECF2}
 .stampbox p{margin:0;font-size:14px;color:var(--grey);line-height:1.4;flex:1}
 .stamp{width:88px;height:88px;flex:none;color:var(--red)}
@@ -461,6 +465,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .stamps .st:nth-child(4n) svg{color:#F08A8E}
 .modal .actions{display:flex;flex-direction:column;gap:10px;margin-top:28px;max-width:420px}
 .modal .btn.ghost{color:#fff}
+.modal .actions a{text-decoration:none}
 .feat{position:fixed;inset:0;z-index:45;background:rgba(25,22,74,.6);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .25s var(--ease-out),visibility 0s .25s}
 .feat.on{opacity:1;visibility:visible;transition:opacity .25s var(--ease-out)}
 .feat .fc{background:#fff;color:var(--navy);width:100%;max-width:480px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px 22px calc(18px + var(--safe-b));transform:translateY(30px);transition:transform .3s var(--ease-out)}
@@ -1283,6 +1288,20 @@ function signature(L){   // firma de la anécdota: "OG 1998" o "Staff 1995-2012"
 /* ------------------------- LEADS -> GOOGLE SHEET ---------------------- */
 // Web app de Apps Script que solo agrega/actualiza filas. No lee ni devuelve datos.
 const LEADS_URL = "https://script.google.com/macros/s/AKfycbyWvFgEcK8pnAWxoMJNCI7TDB0upb8UkX_PKI7f3dc4EL9KxOarxlXc6vF-sLT0rug3Jw/exec";
+/* ---- Medicion de uso, anonima: un id al azar por pestaña, sin nombre, mail ni el id del lead ---- */
+const SID = (() => { const r = () => (Math.random().toString(36).slice(2) + "000000").slice(0, 10);
+  try { let v = sessionStorage.getItem("vestigia.sid"); if (!v){ v = r(); sessionStorage.setItem("vestigia.sid", v); } return v; } catch(e){ return r(); } })();
+const sentEv = new Set();
+function track(ev, v){
+  if (!LEADS_URL || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !window.TRACK_TEST)) return;   // las pruebas locales no cuentan
+  const k = ev + "|" + (v || "");
+  if (ev !== "contact" && sentEv.has(k)) return; sentEv.add(k);
+  const body = JSON.stringify({action:"ev", sid:SID, ev, v:v || "", prof:S.prof || "", mode:S.mode || "", lang:LG, visita:VISITA ? 1 : 0});
+  try { fetch(LEADS_URL, {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"text/plain;charset=utf-8"}, body}).catch(() => {}); } catch(e){}
+}
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-ev]"); if (a) track("contact", a.dataset.ev); }, true);
+track("open");
+
 function sendLead(){
   if (!LEADS_URL || !S.lead || !S.lead.consent) return;
   if (!S.lead.id){ S.lead.id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); save(); }
@@ -1389,7 +1408,7 @@ $("#formNext").addEventListener("click", () => {
   if (S.lead && S.lead.id && S.lead.email === d.email && S.lead.phone === d.phone && sameVisit) d.id = S.lead.id;
   const changed = S.prof !== d.who; S.prof = d.who; const P = prof();
   if (changed || P.lenses){ S.lenses = (P.lenses || []).slice(); if (changed) S.secs = []; }
-  S.lead = d; save(); sendLead();
+  S.lead = d; save(); sendLead(); track("form");
   if (d.who === "visitante"){ paintDest(); go("dest"); }
   else if (d.who === "interesada"){ paintLevels(); go("levels"); }
   else { go("time"); paintTime(); }
@@ -1715,7 +1734,7 @@ function addToRoute(id){
 }
 function goTo(id){
   const s = BY_ID[id]; if (!s) return; hideCallout();
-  addToRoute(id);
+  addToRoute(id); track("nav", id);
   if (S.mode === "remote"){ if (walking) return; navTarget = id; refresh(); return walkTo(s, () => { navTarget = null; openStop(id); }); }
   const nx = nextStop(); navTarget = nx && nx.id === id ? null : id;
   // sin ubicación todavía: queda anotado y la guía arranca sola con la primera lectura del GPS
@@ -1939,6 +1958,7 @@ function checkOnCampus(){
   }).catch(() => {});
 }
 function start(){
+  track("start");
   if (S.mode === "remote"){
     const lastId = [...S.route].reverse().find(id => S.visited.includes(id));
     const p = lastId ? BY_ID[lastId] : BY_ID.entrada; setMe(...p.door); updateNav();
@@ -2083,8 +2103,7 @@ function openStop(id){
       ${s.quote ? `<blockquote class="quote"><p>“${esc(s.quote[0])}”</p><cite>${esc(s.quote[1])}</cite></blockquote>` : ""}
       ${s.fact ? `<div class="fact"><span class="spark"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#C0272D"/></svg></span><span class="cond">¿Sabías que…?</span><p>${esc(s.fact)}</p></div>` : ""}
       ${s.stories.length && !S.lenses.includes("ley") ? legendHTML(s) : ""}
-      ${S.prof === "og" && OG_STOPS.includes(id) ? ogCtaHTML() : ""}
-      ${s.cta && !(S.prof === "og" && OG_STOPS.includes(id)) ? `<div class="cta-card"><p>¿Querés conocer el colegio en persona?</p><a href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener">Admisiones</a></div>` : ""}
+      ${ctaHTML(s, td)}
       ${S.route.includes(id) ? `<div class="stampbox"><div class="stamp ${first?'thud':''}" style="transform:rotate(-8deg);${pending?'opacity:.25':''}">${stampSVG(s)}</div><p>${first ? "¡Sellaste esta parada en tu pasaporte!" : pending ? "El sello se estampa cuando llegás a esta parada." : "Parada sellada en tu pasaporte."}<br><span style="color:var(--navy);font-weight:600">${S.visited.length + add} de ${S.route.length}</span></p></div>` : ""}
       ${routeBoxHTML(id)}
       <div class="credit-s">Fuente: D. Pringle, The History of St George’s College, Argentina (2023).</div>
@@ -2101,7 +2120,8 @@ function openStop(id){
   $$("#sheetScroll .routebox .sc").forEach(b => b.addEventListener("click", () => { closeSheet(); setTimeout(() => focusStop(b.dataset.id), 260); }));
   $("#sheetScroll").scrollTop = 0;
   $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
-  if (add){ S.visited.push(id); save(); sendLead(); }
+  track("stop", id);
+  if (add){ S.visited.push(id); save(); sendLead(); track("stamp", id); if (S.route.every(x => S.visited.includes(x))) track("done"); }
   const gs = $("#sheetScroll .gosheet"); if (gs) gs.addEventListener("click", () => { closeSheet(); setTimeout(() => goTo(id), 280); });
   if (mapReady){ drawPins(); drawTray(); }
 }
@@ -2130,8 +2150,38 @@ function docHTML(id){
 }
 /* ---- Invitación de admisiones para exalumnos ---- */
 const OG_STOPS = ["kinder","prep","college","boarding","admisiones","sixth"];
-function ogCtaHTML(){ const C = OG_CTA[LG === "en" ? "en" : "es"];
-  return `<div class="cta-card"><p><b>${esc(C.t)}</b><br>${esc(C.p)}</p><a href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener">${esc(C.b)}</a></div>`; }
+/* ---- Contacto: datos publicos de stgeorges.edu.ar/admisiones ---- */
+const CONTACT = {wa:"5491155778040", mail:"admisiones.quilmes@stgeorges.edu.ar", aluMail:"alumni@stgeorges.edu.ar", aluTel:"+541136552504"};
+function contactHref(k){
+  const en = LG === "en", q = encodeURIComponent;
+  if (k === "wa_visit") return "https://wa.me/" + CONTACT.wa + "?text=" + q(en ? "Hello, I took the virtual campus tour and I would like to book a visit to St George’s Quilmes." : "Hola, hice el recorrido virtual del campus y quiero agendar una visita a St George’s Quilmes.");
+  if (k === "wa") return "https://wa.me/" + CONTACT.wa + "?text=" + q(en ? "Hello, I have a question about admissions at St George’s Quilmes." : "Hola, tengo una consulta sobre admisiones en St George’s Quilmes.");
+  if (k === "mail") return "mailto:" + CONTACT.mail + "?subject=" + q(en ? "Admissions enquiry (campus tour)" : "Consulta de admisiones (recorrido del campus)");
+  if (k === "alu_mail") return "mailto:" + CONTACT.aluMail + "?subject=" + q(en ? "Old Georgian getting back in touch" : "Exalumno/a que quiere reconectar");
+  return "tel:" + CONTACT.aluTel;
+}
+function contactLink(k, label, cls){
+  const ext = contactHref(k).startsWith("https") ? ' target="_blank" rel="noopener"' : "";
+  return `<a class="${cls || ""}" data-ev="${k}" href="${esc(contactHref(k))}"${ext}>${esc(label)}</a>`;
+}
+function admCard(title, text){
+  const en = LG === "en";
+  return `<div class="contact"><p><b>${esc(title)}</b><br>${esc(text)}</p><div class="cbtns">${contactLink("wa_visit", en ? "Book a visit" : "Agendar visita", "pri")}${contactLink("wa", "WhatsApp")}${contactLink("mail", "Mail")}</div></div>`;
+}
+function aluCard(){
+  const en = LG === "en";
+  return `<div class="contact alu"><p><b>${en ? "Get back in touch" : "Volvé a estar en contacto"}</b><br>${en ? "Talk to John Cavernelis, from St George’s Alumni." : "Hablá con John Cavernelis, de Alumni St George’s."}</p><div class="cbtns">${contactLink("alu_mail", en ? "Write to Alumni" : "Escribir a Alumni", "pri")}${contactLink("alu_tel", en ? "Call John" : "Llamar a John")}</div></div>`;
+}
+// que contacto ve cada perfil al final de la ficha
+function ctaHTML(s, td){
+  const en = LG === "en", og = S.prof === "og";
+  let out = "";
+  if (og && OG_STOPS.includes(s.id)){ const C = OG_CTA[en ? "en" : "es"]; out += admCard(C.t, C.p); }
+  else if (!["og","alumno","staff"].includes(S.prof) && (s.cta || S.prof === "interesada" || (S.prof === "visitante" && td)))
+    out += admCard(en ? "Would you like to see the school in person?" : "¿Querés conocer el colegio en persona?", en ? "Admissions team, Quilmes campus." : "Equipo de Admisiones, sede Quilmes.");
+  if (og && (OG_STOPS.includes(s.id) || s.id === "capilla")) out += aluCard();
+  return out;
+}
 
 /* ---- Anécdotas de exalumnos y staff ----
    Se leen y se mandan al mismo Apps Script de los leads (acciones anec_list / anec_add).
@@ -2357,18 +2407,26 @@ $("#gbody").addEventListener("scroll", () => fadeCheck($("#gbody"), $("#ghint"))
 $("#gpop").addEventListener("click", e => { if (e.target.id === "gpop" || e.target.closest("#gx")) $("#gpop").classList.remove("on"); });
 
 /* ----------------------------- PASAPORTE ----------------------------- */
+function passContacts(left){
+  const en = LG === "en", main = "btn" + (left ? " ghost" : "");
+  if (S.prof === "alumno" || S.prof === "staff") return "";
+  const visit = contactLink("wa_visit", en ? "Book your visit" : "Agendá tu visita", S.prof === "og" ? "btn ghost" : main);
+  if (S.prof === "og") return contactLink("alu_mail", en ? "Talk to Alumni (John)" : "Hablar con Alumni (John)", main) + visit;
+  return visit + contactLink("mail", en ? "Email Admissions" : "Escribir a Admisiones", "btn ghost");
+}
 function openPassport(){
+  track("pass");
   const v = S.route.filter(id => S.visited.includes(id)).map(id => BY_ID[id]); const left = S.route.length - v.length;
   $("#passTitle").innerHTML = left ? `Tu <b>pasaporte</b>` : `¡Recorrido <b>completo</b>!`;
   $("#passSub").textContent = left ? `${v.length} de ${S.route.length} paradas selladas. Te faltan ${left}.` : `Sellaste las ${v.length} paradas. Vestigia nulla retrorsum: siempre para adelante.`;
   const qs = prof().trivia ? quizScore() : {n:0}; $("#passQuiz").textContent = qs.n ? `Desafíos: ${qs.ok} de ${qs.n} bien.` : "";
   $("#stampGrid").innerHTML = v.map((s,i) => `<div class="st" style="--r:${((i*37)%17)-8}deg">${stampSVG(s,"p")}<div>${esc(s.name)}</div></div>`).join("");
   $("#passActions").innerHTML = (left ? `<button class="btn" data-close="passport">Seguir recorriendo</button>` : "") +
-    `<a class="btn ${left?'ghost':''}" href="https://stgeorges.edu.ar/admisiones/" target="_blank" rel="noopener" style="text-decoration:none">Agendá tu visita</a>` +
+    passContacts(left) +
     (navigator.share ? `<button class="btn ghost" id="shareBtn">Compartir</button>` : "") +
     `<button class="btn ghost" id="restartBtn" style="opacity:.75">Armar otro recorrido</button>`;
   $("#passport").classList.add("on");
-  const sb = $("#shareBtn"); if (sb) sb.onclick = () => navigator.share({title:"Vestigia · St George’s Quilmes", text:LG === "en" ? `I did the St George’s Quilmes tour: ${v.length} stops.` : `Hice el recorrido por St George’s Quilmes: ${v.length} paradas.`, url:location.href}).catch(()=>{});
+  const sb = $("#shareBtn"); if (sb) sb.onclick = () => track("share") || navigator.share({title:"Vestigia · St George’s Quilmes", text:LG === "en" ? `I did the St George’s Quilmes tour: ${v.length} stops.` : `Hice el recorrido por St George’s Quilmes: ${v.length} paradas.`, url:location.href}).catch(()=>{});
   $("#restartBtn").onclick = () => { S.visited = []; S.route = []; S.seen = []; save(); $("#passport").classList.remove("on"); reordered = false; go("lenses"); };
 }
 $("#btnPass").addEventListener("click", openPassport);
