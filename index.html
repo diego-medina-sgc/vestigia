@@ -2158,6 +2158,7 @@ function contactHref(k){
   if (k === "wa") return "https://wa.me/" + CONTACT.wa + "?text=" + q(en ? "Hello, I have a question about admissions at St George’s Quilmes." : "Hola, tengo una consulta sobre admisiones en St George’s Quilmes.");
   if (k === "mail") return "mailto:" + CONTACT.mail + "?subject=" + q(en ? "Admissions enquiry (campus tour)" : "Consulta de admisiones (recorrido del campus)");
   if (k === "alu_mail") return "mailto:" + CONTACT.aluMail + "?subject=" + q(en ? "Old Georgian getting back in touch" : "Exalumno/a que quiere reconectar");
+  if (k === "alu_wa") return "https://wa.me/549" + CONTACT.aluTel.slice(3) + "?text=" + q(en ? "Hello John, I am an Old Georgian and would like to get back in touch." : "Hola John, soy exalumno/a de St George’s y quiero reconectar.");
   return "tel:" + CONTACT.aluTel;
 }
 function contactLink(k, label, cls){
@@ -2170,14 +2171,14 @@ function admCard(title, text){
 }
 function aluCard(){
   const en = LG === "en";
-  return `<div class="contact alu"><p><b>${en ? "Get back in touch" : "Volvé a estar en contacto"}</b><br>${en ? "Talk to John Cavernelis, from St George’s Alumni." : "Hablá con John Cavernelis, de Alumni St George’s."}</p><div class="cbtns">${contactLink("alu_mail", en ? "Write to Alumni" : "Escribir a Alumni", "pri")}${contactLink("alu_tel", en ? "Call John" : "Llamar a John")}</div></div>`;
+  return `<div class="contact alu"><p><b>${en ? "Get back in touch" : "Volvé a estar en contacto"}</b><br>${en ? "Talk to John Cavernelis, from St George’s Alumni." : "Hablá con John Cavernelis, de Alumni St George’s."}</p><div class="cbtns">${contactLink("alu_mail", en ? "Write to Alumni" : "Escribir a Alumni", "pri")}${contactLink("alu_wa", "WhatsApp")}${contactLink("alu_tel", en ? "Call John" : "Llamar a John")}</div></div>`;
 }
 // que contacto ve cada perfil al final de la ficha
 function ctaHTML(s, td){
   const en = LG === "en", og = S.prof === "og";
   let out = "";
   if (og && OG_STOPS.includes(s.id)){ const C = OG_CTA[en ? "en" : "es"]; out += admCard(C.t, C.p); }
-  else if (!["og","alumno","staff"].includes(S.prof) && (s.cta || S.prof === "interesada" || (S.prof === "visitante" && td)))
+  else if (!["og","alumno","staff","actual"].includes(S.prof) && (s.cta || S.prof === "interesada" || (S.prof === "visitante" && td)))
     out += admCard(en ? "Would you like to see the school in person?" : "¿Querés conocer el colegio en persona?", en ? "Admissions team, Quilmes campus." : "Equipo de Admisiones, sede Quilmes.");
   if (og && (OG_STOPS.includes(s.id) || s.id === "capilla")) out += aluCard();
   return out;
@@ -2409,7 +2410,7 @@ $("#gpop").addEventListener("click", e => { if (e.target.id === "gpop" || e.targ
 /* ----------------------------- PASAPORTE ----------------------------- */
 function passContacts(left){
   const en = LG === "en", main = "btn" + (left ? " ghost" : "");
-  if (S.prof === "alumno" || S.prof === "staff") return "";
+  if (["alumno","staff","actual"].includes(S.prof)) return "";
   const visit = contactLink("wa_visit", en ? "Book your visit" : "Agendá tu visita", S.prof === "og" ? "btn ghost" : main);
   if (S.prof === "og") return contactLink("alu_mail", en ? "Talk to Alumni (John)" : "Hablar con Alumni (John)", main) + visit;
   return visit + contactLink("mail", en ? "Email Admissions" : "Escribir a Admisiones", "btn ghost");
