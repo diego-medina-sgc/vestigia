@@ -1645,8 +1645,8 @@ function bldHeight(){
   const fut = futIds();
   return fut.length ? ["case", ["in", ["get","sid"], ["literal", fut]], 0, ["get","h"]] : ["get","h"];
 }
-function paintBld(){ if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none"); map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null); map.setPaintProperty("c-det", "fill-extrusion-opacity", navOn ? 0.72 : 0.96); }
-  if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", navOn ? 0.72 : 0.96); } }   // al navegar, los edificios dejan ver la ruta
+function paintBld(){ if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none"); map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null); map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
+  if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", 0.96); } }   // al navegar, los edificios dejan ver la ruta
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
    Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
 function buildDetail(fc){
@@ -1733,7 +1733,7 @@ function buildDetail(fc){
     const rc = pr.rc || "#8A8D93", ov = 0.6;
     // un tramo rectangular de techo (centro cu,cv; semiejes a,b; ejes del marco c,s)
     const roofRect = (cu, cv, a, b, c, s, kd, base) => {
-      const steps = kd === "hip" ? 6 : kd === "vault" ? 6 : 7, rh = kd === "vault" ? 2.2 : (pr.rh || 2.5) * 0.75;
+      const steps = kd === "hip" ? 12 : kd === "vault" ? 10 : 14, rh = kd === "vault" ? 2.2 : (pr.rh || 2.5) * 0.75;
       const rp = (ai, bi) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => { const U = cu + sx * ai, V = cv + sy * bi; return [U * c - V * s, U * s + V * c]; });
       add(rp(a + ov, b + ov), sid, rc, base, base + 0.35);   // alero
       for (let i = 1; i <= steps; i++){
@@ -1783,7 +1783,7 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#F6F5F1", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=15"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=16"});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
@@ -1797,7 +1797,7 @@ function addCustom(){
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  fetch("assets/campus.geojson?v=15").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  fetch("assets/campus.geojson?v=16").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
@@ -1807,11 +1807,11 @@ function addCustom(){
   map.addSource("acc", {type:"geojson", data:FC()});
   map.addLayer({id:"accFill", type:"fill", source:"acc", paint:{"fill-color":"#2B7BEA", "fill-opacity":0.13}});
   map.addLayer({id:"accLine", type:"line", source:"acc", paint:{"line-color":"#2B7BEA", "line-opacity":0.35, "line-width":1}});
-  map.addLayer(lineLayer("rAllCase","rAll","#ffffff",4,14,{"line-opacity":.8}));
-  map.addLayer(lineLayer("rAll","rAll","#19164A",2,6,{"line-dasharray":[0.5,2]}));
-  map.addLayer(lineLayer("rDone","rDone","#1E9E5A",3,9));
-  map.addLayer(lineLayer("rNextCase","rNext","#ffffff",7,22));
-  map.addLayer(lineLayer("rNext","rNext","#C0272D",4,13));
+  map.addLayer(lineLayer("rAllCase","rAll","#ffffff",4,14,{"line-opacity":.8}), "c-bld");
+  map.addLayer(lineLayer("rAll","rAll","#19164A",2,6,{"line-dasharray":[0.5,2]}), "c-bld");
+  map.addLayer(lineLayer("rDone","rDone","#1E9E5A",3,9), "c-bld");
+  map.addLayer(lineLayer("rNextCase","rNext","#ffffff",7,22), "c-bld");
+  map.addLayer(lineLayer("rNext","rNext","#C0272D",4,13), "c-bld");
 }
 // círculo de precisión del GPS (como Google Maps): radio = precisión informada por el celular
 function paintAcc(){
