@@ -1895,6 +1895,21 @@ function buildDetail(fc){
         roofRect((r.u0 + r.u1) / 2, (r.v0 + r.v1) / 2, (r.u1 - r.u0) / 2 - 0.2, (r.v1 - r.v0) / 2 - 0.2, R.c, R.s, kind === "gable" ? "gable" : "hip", h + 0.35); });
     }
   });
+  // portón de la entrada por Guido: dos pilares de ladrillo con capitel blanco y reja de hierro (posición y giro ajustables)
+  {
+    const GATE = {lon:-58.243843, lat:-34.7246629, brg:58, half:3.2};
+    const quad = (cx, cy, u, v, w, o0, o1) => [[-w, o0], [w, o0], [w, o1], [-w, o1]].map(([a, o]) => [cx + u[0] * a + v[0] * o, cy + u[1] * a + v[1] * o]);
+    const c = toM([GATE.lon, GATE.lat]), r = GATE.brg * Math.PI / 180, u = [Math.sin(r), Math.cos(r)], v = [-u[1], u[0]], sid = "entrada";
+    [-1, 1].forEach(sg => {
+      const px = c[0] + u[0] * GATE.half * sg, py = c[1] + u[1] * GATE.half * sg;
+      add(quad(px, py, u, v, 0.45, -0.45, 0.45), sid, "#9A5440", 0, 2.5);
+      add(quad(px, py, u, v, 0.55, -0.55, 0.55), sid, "#F1EEE6", 2.5, 2.75);
+    });
+    const W = GATE.half - 0.45;                                                                      // reja: barrotes + travesaños
+    for (let k = 0; k <= 12; k++){ const o = -W + 0.12 + k * (2 * W - 0.24) / 12; add(quad(c[0] + u[0] * o, c[1] + u[1] * o, u, v, 0.03, -0.03, 0.03), sid, "#23262B", 0.15, 2.0); }
+    add(quad(c[0], c[1], u, v, W, -0.05, 0.05), sid, "#23262B", 1.85, 2.0);
+    add(quad(c[0], c[1], u, v, W, -0.05, 0.05), sid, "#23262B", 0.25, 0.4);
+  }
   return {type:"FeatureCollection", features:out};
 }
 function addCustom(){
