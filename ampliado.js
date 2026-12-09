@@ -72,16 +72,16 @@ AMPLIADO.boarding = {
 
 AMPLIADO.prep = {
   es: {
-    more: "Primero fue la residencia de la Junior School: los chicos de 11 a 13 años dormían acá y cruzaban a tomar clase en el College. Después de 2003, cuando la planta baja recibió a 1º y 2º grado, el edificio se fue convirtiendo en el nuevo Prep. La extensión Peggy Robertson, de 900 m², sumó a 3º y 4º grado en 2012; 5º y 6º llegaron en 2014, y los viejos dormitorios de los varones se convirtieron en aulas especiales.",
+    more: "Primero fue la residencia de la Junior School: los chicos de 11 a 13 años dormían acá y cruzaban a tomar clase en el College. Después de 2003, cuando la planta baja recibió a P1 y P2, el edificio se fue convirtiendo en el nuevo Prep. La extensión Peggy Robertson, de 900 m², sumó a P3 y P4 en 2012; P5 y P6 llegaron en 2014, y los viejos dormitorios de los varones se convirtieron en aulas especiales.",
     bullets: [
       ["Field House", "El nombre quiere decir “la casa de los campos”: cuando se construyó, estaba rodeada de canchas."],
-      ["Dos maestras en el aula", "En 1989 el Prep empezó a tener dos docentes juntas en el aula de 1º grado todo el día, siguiendo lo que el Kinder hacía desde 1988."]
+      ["Dos maestras en el aula", "En 1989 el Prep empezó a tener dos docentes juntas en el aula de P1 todo el día, siguiendo lo que el Kinder hacía desde 1988."]
     ],
     stories: [
       ["Demasiado rugby", "En 1933 el Prep probó con el rugby, y el Headmaster Rattray concluyó que “en este clima, es demasiado enérgico y exigente para chicos tan chicos”. Durante 35 años el Prep jugó al fútbol, y los chicos llegaban a la Junior School sin haber tocado una pelota ovalada. Recién en 1968 el rugby volvió al Prep para quedarse."],
-      ["Los grados que cambiaron todo", "Hasta 1982 el colegio recibía chicos desde 3º grado, a los 8 o 9 años, porque no tenía sentido tener pupilos más chicos. Ese año Janine Dodds abrió 1º y 2º grado, todos externos. Fue el comienzo del crecimiento: en 1988 el Kinder y el Prep tenían 126 alumnos; veinte años después, 434."]
+      ["Los cursos que cambiaron todo", "Hasta 1982 el colegio recibía chicos desde P3, a los 8 o 9 años, porque no tenía sentido tener pupilos más chicos. Ese año Janine Dodds abrió P1 y P2, todos externos. Fue el comienzo del crecimiento: en 1988 el Kinder y el Prep tenían 126 alumnos; veinte años después, 434."]
     ],
-    timeline: [[1982, "Se abren 1º y 2º grado"], [2014, "Llegan 5º y 6º grado"]]
+    timeline: [[1982, "Se abren P1 y P2"], [2014, "Llegan P5 y P6"]]
   },
   en: {
     more: "It began as the Junior School residence: boys aged 11 to 13 slept here and crossed over to College for lessons. After 2003, when P1 and P2 moved onto the ground floor, the building gradually became the new Prep. The 900 m² Peggy Robertson extension brought in P3 and P4 in 2012; P5 and P6 followed in 2014, and the boys’ old dormitories became specialist rooms.",
@@ -91,7 +91,7 @@ AMPLIADO.prep = {
     ],
     stories: [
       ["Too much rugby", "In 1933 the Prep tried rugby, and Headmaster Rattray concluded that “in this climate, rugby is too energetic and exacting for boys of so young an age”. For 35 years the Prep played football, and boys reached the Junior School without ever having handled an oval ball. Only in 1968 did rugby return to the Prep for good."],
-      ["The grades that changed everything", "Until 1982 the school took pupils from what is now P3, at eight or nine, since it made no sense to have younger boarders. That year Janine Dodds opened P1 and P2, all day pupils. It was the start of the growth: in 1988 Kinder and Prep had 126 pupils; twenty years later, 434."]
+      ["The year groups that changed everything", "Until 1982 the school took pupils from what is now P3, at eight or nine, since it made no sense to have younger boarders. That year Janine Dodds opened P1 and P2, all day pupils. It was the start of the growth: in 1988 Kinder and Prep had 126 pupils; twenty years later, 434."]
     ],
     timeline: [[1982, "P1 and P2 open"], [2014, "P5 and P6 move in"]]
   }
@@ -288,7 +288,7 @@ AMPLIADO.pileta = {
 AMPLIADO.comedor = {
   es: {
     more: "El Gran Incendio de 1959, que destruyó el comedor viejo, fue “una bendición disfrazada”, porque Jackson venía pidiendo uno nuevo desde hacía años. Mientras se construía, se comió en el gimnasio, hoy la biblioteca del College. En las paredes está el tablero de los College Captains, que recién empieza a registrar nombres de chicas en 1991. Hasta ese momento había un School Captain varón y una Head Girl, con distinto rango.",
-    bullets: [["Récords de otra época", "En atletismo, todos los récords de varones anteriores a 1996 son mejores que los actuales en la única categoría comparable. Ese año 7º grado pasó al College y cambiaron las edades de las categorías."]],
+    bullets: [["Récords de otra época", "En atletismo, todos los récords de varones anteriores a 1996 son mejores que los actuales en la única categoría comparable. Ese año C1 pasó a ser parte del College y cambiaron las edades de las categorías."]],
     stories: [
       ["Silencio y tacos", "Colin Graham, Headmaster de 1968 a 1977, había sido capitán en la Guerra de Corea a los 21 años. Un ex alumno recordaba que, cuando entraba al comedor, se hacía un silencio total y solo se oía el taconeo de sus zapatos sobre el piso. Su frase de 1968 sigue citándose: “St George’s no es solo un colegio. Es una forma de vida”."]
     ],
