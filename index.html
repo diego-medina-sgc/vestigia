@@ -1805,6 +1805,13 @@ function buildDetail(fc){
       const u = [dx / L, dy / L], v = nrm(dx, dy, L), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
       [[0.45, 0.5], [1.0, 1.06]].forEach(([z0, z1]) => add(quad(mx, my, u, v, L / 2, -0.35, -0.28), sid, "#1E2023", h + 0.4 + z0, h + 0.4 + z1));
     });
+    // columnas de acero en el frente norte (Cricket): sostienen la losa en voladizo
+    if (pr.cl) ring.forEach((a, i) => {
+      const b = ring[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 6) return;
+      const u = [dx / L, dy / L], v = nrm(dx, dy, L); if (v[1] < 0.6) return;
+      const k = Math.max(2, Math.round(L / 3.6));
+      for (let j = 0; j <= k; j++){ const s = L * j / k, cx = a[0] + u[0] * s, cy = a[1] + u[1] * s; add(quad(cx, cy, u, v, 0.11, 1.35, 1.57), sid, "#1E2023", 0, h); }
+    });
     // volumen sobre la terraza (Cricket): cubo con ventana grande
     if (pr.cb && bestR){
       const R = bestR, cu = (R.u0 + R.u1) / 2 + (R.u1 - R.u0) * 0.06, cv = (R.v0 + R.v1) / 2;
@@ -1828,7 +1835,15 @@ function buildDetail(fc){
         add(rp(ai, bi), sid, rc, base + 0.35 + (i - 1) * rh / steps, base + 0.35 + i * rh / steps);
       }
     };
-    if (kind === "flat" || !bestR || area < 30) add(ring, sid, rc, h, h + 0.4);
+    if (kind === "shed" && bestR && rect){   // techo de una sola agua: lajas que suben hacia un lado (pr.sd = 1 o -1)
+      const R = bestR, N = 9, W = R.u1 - R.u0, rise = pr.rh || 1.5, ovv = pr.ov || 0.5, sd = pr.sd || 1;
+      for (let i = 0; i < N; i++){
+        const f0 = i / N, a0 = sd > 0 ? R.u0 + W * f0 : R.u0 - ovv, a1 = sd > 0 ? R.u1 + ovv : R.u1 - W * f0;
+        const poly = [[a0, R.v0 - ovv], [a1, R.v0 - ovv], [a1, R.v1 + ovv], [a0, R.v1 + ovv]].map(([U, V]) => [U * R.c - V * R.s, U * R.s + V * R.c]);
+        add(poly, sid, rc, h + i * rise / N, h + i * rise / N + 0.3);
+      }
+    }
+    else if (kind === "flat" || !bestR || area < 30) add(ring, sid, rc, h, h + 0.4);
     else if (rect && area < 1300 && kind !== "vault" || kind === "vault"){
       const R = bestR; roofRect((R.u0 + R.u1) / 2, (R.v0 + R.v1) / 2, (R.u1 - R.u0) / 2, (R.v1 - R.v0) / 2, R.c, R.s, kind, h);
     } else {
@@ -1866,7 +1881,7 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#F6F5F1", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=38"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=39"});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
@@ -1880,7 +1895,7 @@ function addCustom(){
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  fetch("assets/campus.geojson?v=38").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  fetch("assets/campus.geojson?v=39").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
