@@ -1803,7 +1803,7 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#F6F5F1", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=28"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=29"});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
@@ -1817,7 +1817,7 @@ function addCustom(){
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  fetch("assets/campus.geojson?v=28").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  fetch("assets/campus.geojson?v=29").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
