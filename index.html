@@ -340,6 +340,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .slides .dotsnav i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.5);transition:all .2s}
 .slides .dotsnav i.on{width:18px;background:#fff}
 .sbody{padding:20px 22px calc(30px + var(--safe-b));position:relative}
+.audbtn{display:inline-flex;align-items:center;gap:8px;margin:10px 0 2px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:600 14px Asap,sans-serif;cursor:pointer}.audbtn svg{width:16px;height:16px}.audbtn.on{background:var(--navy);color:#fff}
 .kick{display:flex;align-items:center;gap:10px;color:var(--red);font-size:12px}
 .kick .num{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:Asap;letter-spacing:0;font-size:13px}
 .sbody h2{font-size:30px;font-weight:300;line-height:1.1;margin:12px 0 10px;color:var(--navy)}
@@ -2270,7 +2271,7 @@ function stampSVG(s, idx){
 }
 let sheetId = null;
 function openStop(id){
-  const s = BY_ID[id]; if (!s) return; sheetId = id;
+  const s = BY_ID[id]; if (!s) return; sheetId = id; stopAudio();
   const near = !!(myPx && Math.min(dist(myPx, [s.x, s.y]), doorDist(myPx, s)) * M_PER_PX < 40);
   // en el campus el sello lo pone la llegada física (GPS); desde la web, la caminata simulada
   const first = freshArrive.has(id) || (S.mode !== "campus" && !S.visited.includes(id) && S.route.includes(id) && near);
@@ -2291,6 +2292,7 @@ function openStop(id){
       <div class="kick cond"><span class="num">${routeIdx>0 ? routeIdx : esc(s.n)}</span>${esc(s.kicker)}</div>
       <h2>${esc(s.name)}</h2>
       <div class="ltags">${lt}</div>
+      <button class="audbtn" data-aid="${id}" aria-label="${LG === "en" ? "Listen to this stop" : "Escuchar esta parada"}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>${LG === "en" ? "Listen" : "Escuchar"}</span></button>
       ${!S.visited.includes(id) && !first && !arOn() && (S.mode === "campus" ? !!myPx : true) ? `<button class="btn sm gosheet">${S.mode === "campus" ? "Ir hasta acá" : "Caminar hasta acá"}</button>` : ""}
       <p class="intro">${esc(s.intro)}</p>
       ${s.more ? `<div class="more" id="more"><div><p>${esc(s.more)}</p></div></div><button class="link" id="moreBtn">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ""}
@@ -2519,7 +2521,18 @@ function wireOneLegend(lg){
   pv.addEventListener("click", () => lt.scrollTo({left:(cur() - 1) * lt.clientWidth, behavior:"smooth"}));
   nx.addEventListener("click", () => lt.scrollTo({left:(cur() + 1) * lt.clientWidth, behavior:"smooth"}));
 }
-function closeSheet(){
+/* ------------------------- AUDIOGUÍA (mp3 por parada e idioma) ------------------------- */
+let audioEl = null, audioId = null;
+function stopAudio(){ if (audioEl){ audioEl.pause(); audioEl = null; } audioId = null; document.querySelectorAll(".audbtn.on").forEach(b => { b.classList.remove("on"); const sp = b.querySelector("span"); if (sp) sp.textContent = LG === "en" ? "Listen" : "Escuchar"; }); }
+document.addEventListener("click", e => {
+  const b = e.target.closest(".audbtn"); if (!b) return;
+  const id = b.dataset.aid, was = audioId === id; stopAudio(); if (was) return;
+  audioEl = new Audio("assets/audio/" + id + "-" + (LG === "en" ? "en" : "es") + ".mp3"); audioId = id;
+  b.classList.add("on"); b.querySelector("span").textContent = LG === "en" ? "Pause" : "Pausar";
+  audioEl.addEventListener("ended", stopAudio); audioEl.addEventListener("error", stopAudio);
+  audioEl.play().catch(stopAudio); try { track("audio"); } catch(_){}
+});
+function closeSheet(){ stopAudio();
   document.querySelectorAll("#sheetScroll .rbox iframe").forEach(f => f.remove());   // que no siga sonando
   sheetId = null; $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on");
   if (S.mode === "campus" && myPx) reorderFrom(myPx);
