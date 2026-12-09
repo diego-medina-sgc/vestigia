@@ -1727,7 +1727,12 @@ function buildDetail(fc){
     mine.forEach(m => {
       const a = ring[m.i], b = ring[(m.i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
       const u = [dx / L, dy / L], v = nrm(dx, dy, L);
-      if (pr.da) add(quad(m.px, m.py, u, v, (pr.dw || 1.4) / 2 + 0.35, 0.03, 0.2), sid, "#FFFFFF", 0, Math.min((pr.dh || 2.3) + 0.5, h - 0.3));   // marco blanco del arco
+      if (pr.da){   // marco blanco con remate en arco (escalonado) y hoja de madera
+        const hw = (pr.dw || 1.4) / 2, dh = Math.min(pr.dh || 2.3, h - 1.2);
+        add(quad(m.px, m.py, u, v, hw + 0.3, 0.03, 0.2), sid, "#FFFFFF", 0, dh);
+        [[0.9, 0], [0.7, 0.22], [0.45, 0.44]].forEach(([f, dz]) => add(quad(m.px, m.py, u, v, (hw + 0.3) * f, 0.03, 0.2), sid, "#FFFFFF", dh + dz, dh + dz + 0.24));
+        [[0.8, 0], [0.55, 0.22]].forEach(([f, dz]) => add(quad(m.px, m.py, u, v, hw * f, 0.2, 0.28), sid, pr.dc || "#6B4A2F", dh - 0.1 + dz, dh + 0.14 + dz));
+      }
       add(quad(m.px, m.py, u, v, (pr.dw || 1.4) / 2, 0.05, 0.26), sid, pr.dc || "#6B4A2F", 0, Math.min(pr.dh || 2.3, h - 0.4));
     });
     // pórtico de entrada (Comedor): losa blanca sobre dos columnas, delante de cada puerta
@@ -1736,6 +1741,9 @@ function buildDetail(fc){
       const u = [dx / L, dy / L], v = nrm(dx, dy, L), top = Math.min(3.4, h - 0.6);
       add(quad(m.px, m.py, u, v, 2.0, 0.05, 2.7), sid, "#F4F2EC", top, top + 0.35);
       [-1.5, 1.5].forEach(sg => add(quad(m.px + u[0] * sg, m.py + u[1] * sg, u, v, 0.2, 2.1, 2.5), sid, "#F4F2EC", 0, top));
+      if (pr.bal){ [[0.45, 0.5], [0.95, 1.0]].forEach(([z0, z1]) => {   // balcón: baranda fina sobre la losa
+        add(quad(m.px, m.py, u, v, 1.95, 2.62, 2.68), sid, "#2A2D31", top + 0.35 + z0, top + 0.35 + z1);
+        [-1, 1].forEach(sg => add(quad(m.px + u[0] * sg * 1.9, m.py + u[1] * sg * 1.9, u, v, 0.05, 0.1, 2.65), sid, "#2A2D31", top + 0.35 + z0, top + 0.35 + z1)); }); }
     });
     // porche de ladrillo con techito a dos aguas (Maths, Lenguas): columnas de ladrillo y techo de teja escalonado
     if (pr.pt === 2) mine.forEach(m => {
@@ -1858,7 +1866,7 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#F6F5F1", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=37"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=38"});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
@@ -1872,7 +1880,7 @@ function addCustom(){
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  fetch("assets/campus.geojson?v=37").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  fetch("assets/campus.geojson?v=38").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
