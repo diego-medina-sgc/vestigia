@@ -1701,6 +1701,7 @@ function buildDetail(fc){
             const b0 = k * fh + wk[4], t0 = b0 + wk[1]; if (t0 > Math.min((k + 1) * fh - 0.3, h - 0.3)) continue;
             add(quad(cx, cy, u, v, wk[0] / 2, 0.05, 0.12), sid, pr.wf || "#F2F0EA", b0, t0);
             const g0 = b0 + (wk[1] - wk[3]) / 2; add(quad(cx, cy, u, v, wk[2] / 2, 0.12, 0.18), sid, pr.wg || "#3E5068", g0, g0 + wk[3]);
+            if (pr.sh){ [-1, 1].forEach(sg => { const ox = cx + u[0] * sg * (wk[0] / 2 + 0.3), oy = cy + u[1] * sg * (wk[0] / 2 + 0.3); add(quad(ox, oy, u, v, 0.28, 0.05, 0.15), sid, pr.sh, b0, t0); }); }
           }
         }
       });
@@ -1730,7 +1731,17 @@ function buildDetail(fc){
     });
     const area = Math.abs(P.A), rect = bestR && area / bestR.ar > 0.72 && area > 30 && area < 1300;
     let kind = pr.roof || "auto"; if (kind === "auto") kind = rect && area < 500 && h <= 8 ? "hip" : "flat";
-    const rc = pr.rc || "#8A8D93", ov = 0.6;
+    // galería con zócalo y columnas (Sanford): losa, postes y alero largo
+    if (pr.ver && bestR && area > 30 && area / bestR.ar > 0.72){
+      const R = bestR, cu = (R.u0 + R.u1) / 2, cv = (R.v0 + R.v1) / 2, a = (R.u1 - R.u0) / 2 + 1.5, b = (R.v1 - R.v0) / 2 + 1.5;
+      const P = (U, V) => [(cu + U) * R.c - (cv + V) * R.s, (cu + U) * R.s + (cv + V) * R.c];
+      add([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => P(x * a, y * b)), sid, pr.pl || "#767C58", 0, 0.8);
+      const post = (U, V) => add([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => P(U + x * 0.18, V + y * 0.18)), sid, pr.pc || "#3A3A2C", 0.8, Math.min(fh, h) + 0.2);
+      const along = (len, fn) => { const k = Math.max(1, Math.round(len / 3.6)); for (let i = 0; i <= k; i++) fn(-len / 2 + len * i / k); };
+      along(2 * a - 0.4, U => { post(U, -b + 0.2); post(U, b - 0.2); });
+      along(2 * b - 0.4, V => { post(-a + 0.2, V); post(a - 0.2, V); });
+    }
+    const rc = pr.rc || "#8A8D93", ov = pr.ov || 0.6;
     // un tramo rectangular de techo (centro cu,cv; semiejes a,b; ejes del marco c,s)
     const roofRect = (cu, cv, a, b, c, s, kd, base) => {
       const steps = kd === "hip" ? 12 : kd === "vault" ? 10 : 14, rh = kd === "vault" ? 2.2 : (pr.rh || 2.5) * 0.75;
@@ -1783,7 +1794,7 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#F6F5F1", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=16"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=17"});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
@@ -1797,7 +1808,7 @@ function addCustom(){
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  fetch("assets/campus.geojson?v=16").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  fetch("assets/campus.geojson?v=17").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
