@@ -1682,7 +1682,7 @@ function buildDetail(fc){
     });
   });
   // ventanas según el tipo de fachada que se ve en las fotos: [marco ancho, marco alto, vidrio ancho, vidrio alto, desde el piso]
-  const WK = {sash:[1.3, 1.9, 0.9, 1.5, 0.8], grid:[1.7, 1.8, 1.4, 1.5, 0.8], wide:[2.0, 2.5, 1.7, 2.2, 0.7], narrow:[1.0, 3.6, 0.6, 3.2, 1.5]};
+  const WK = {sash:[1.3, 1.9, 0.9, 1.5, 0.8], grid:[1.7, 1.8, 1.4, 1.5, 0.8], wide:[2.0, 2.5, 1.7, 2.2, 0.7], narrow:[1.0, 3.6, 0.6, 3.2, 1.5], lancet:[1.0, 2.6, 0.7, 2.3, 1.0]};
   polys.forEach((P, pi) => {
     const {ring, ccw, h, sid, pr} = P, n = ring.length, nf = pr.nf || Math.max(1, Math.round(h / 3.3)), fh = pr.fh || h / nf;
     const mine = Object.keys(best).filter(k => best[k].pi === pi).map(k => best[k]);
@@ -1702,6 +1702,9 @@ function buildDetail(fc){
             const b0 = k * fh + wk[4], t0 = b0 + wk[1]; if (t0 > Math.min((k + 1) * fh - 0.3, h - 0.3)) continue;
             add(quad(cx, cy, u, v, wk[0] / 2, 0.05, 0.12), sid, pr.wf || "#F2F0EA", b0, t0);
             const g0 = b0 + (wk[1] - wk[3]) / 2; add(quad(cx, cy, u, v, wk[2] / 2, 0.12, 0.18), sid, pr.wg || "#3E5068", g0, g0 + wk[3]);
+            if (pr.ga){ [[0.5, 0.0], [0.33, 0.28], [0.16, 0.56]].forEach(([w, dz]) => { const z0 = t0 + dz;
+              add(quad(cx, cy, u, v, wk[0] * w, 0.05, 0.12), sid, pr.wf || "#F2F0EA", z0, z0 + 0.3);
+              add(quad(cx, cy, u, v, wk[2] * w, 0.12, 0.18), sid, pr.wg || "#3E5068", z0, z0 + 0.3); }); }
             if (pr.mu){ add(quad(cx, cy, u, v, 0.05, 0.18, 0.22), sid, pr.wf || "#F2F0EA", g0, g0 + wk[3]);
               if (pr.mu > 1) add(quad(cx, cy, u, v, wk[2] / 2, 0.18, 0.22), sid, pr.wf || "#F2F0EA", g0 + wk[3] * 0.55, g0 + wk[3] * 0.55 + 0.07); }
             if (pr.sh){ [-1, 1].forEach(sg => { const ox = cx + u[0] * sg * (wk[0] / 2 + 0.3), oy = cy + u[1] * sg * (wk[0] / 2 + 0.3); add(quad(ox, oy, u, v, 0.28, 0.05, 0.15), sid, pr.sh, b0, t0); }); }
@@ -1709,6 +1712,17 @@ function buildDetail(fc){
         }
       });
     }
+    // contrafuertes entre ventana y ventana (Capilla)
+    if (pr.bt) ring.forEach((a, i) => {
+      const b = ring[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 8) return;
+      const u = [dx / L, dy / L], v = nrm(dx, dy, L), sp = pr.sp || 3.4, usable = L - 2 * 1.6, cnt = Math.floor(usable / sp) + 1; if (cnt < 2) return;
+      const step = usable / (cnt - 1);
+      for (let j = 0; j <= cnt; j++){
+        const s = j === 0 ? 0.35 : j === cnt ? L - 0.35 : 1.6 + step * (j - 0.5), cx = a[0] + u[0] * s, cy = a[1] + u[1] * s;
+        if (polys.some((Q, qi) => qi !== pi && pip(cx + v[0] * 0.8, cy + v[1] * 0.8, Q.ring))) continue;
+        add(quad(cx, cy, u, v, 0.32, 0.0, 0.75), sid, pr.btc || "#7A4F3E", 0, Math.min(fh * 0.92, h - 0.3));
+      }
+    });
     // puertas
     mine.forEach(m => {
       const a = ring[m.i], b = ring[(m.i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
@@ -1777,9 +1791,15 @@ function buildDetail(fc){
       along(2 * a - 0.4, U => { post(U, -b + 0.2); post(U, b - 0.2); });
       along(2 * b - 0.4, V => { post(-a + 0.2, V); post(a - 0.2, V); });
     }
+    // baranda de acero sobre el borde de la terraza (Cricket): dos barras finas, se ve a través
+    if (pr.rl) ring.forEach((a, i) => {
+      const b = ring[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1) return;
+      const u = [dx / L, dy / L], v = nrm(dx, dy, L), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      [[0.45, 0.5], [1.0, 1.06]].forEach(([z0, z1]) => add(quad(mx, my, u, v, L / 2, -0.35, -0.28), sid, "#1E2023", h + 0.4 + z0, h + 0.4 + z1));
+    });
     // volumen sobre la terraza (Cricket): cubo con ventana grande
     if (pr.cb && bestR){
-      const R = bestR, cu = (R.u0 + R.u1) / 2 - (R.u1 - R.u0) * 0.05, cv = (R.v0 + R.v1) / 2;
+      const R = bestR, cu = (R.u0 + R.u1) / 2 + (R.u1 - R.u0) * 0.06, cv = (R.v0 + R.v1) / 2;
       const P = (U, V) => [(cu + U) * R.c - (cv + V) * R.s, (cu + U) * R.s + (cv + V) * R.c];
       const top = h + 0.4;
       add([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => P(x * 2.6, y * 1.7)), sid, pr.cbc || "#D9D3C3", top, top + 2.7);
@@ -1838,7 +1858,7 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#F6F5F1", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=34"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=37"});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
@@ -1852,7 +1872,7 @@ function addCustom(){
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  fetch("assets/campus.geojson?v=34").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  fetch("assets/campus.geojson?v=37").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
