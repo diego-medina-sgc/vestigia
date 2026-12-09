@@ -1648,7 +1648,7 @@ function bldHeight(){
 function paintBld(){ if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none"); map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null); map.setPaintProperty("c-det", "fill-extrusion-opacity", navOn ? 0.72 : 0.96); }
   if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", navOn ? 0.72 : 0.96); } }   // al navegar, los edificios dejan ver la ruta
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
-   Las alturas y el tipo de techo son estimados (techo a cuatro aguas en los edificios chicos y rectangulares, plano en el resto). ---- */
+   Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
 function buildDetail(fc){
   const LON0 = -58.2410, LAT0 = -34.725, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 111132;
   const toM = p => [(p[0] - LON0) * KX, (p[1] - LAT0) * KY];
@@ -1656,18 +1656,19 @@ function buildDetail(fc){
   const out = [];
   const add = (pts, sid, c, b, t) => out.push({type:"Feature", properties:{sid, c, b:+b.toFixed(2), t:+t.toFixed(2)},
     geometry:{type:"Polygon", coordinates:[pts.map(p => toLL(p[0], p[1])).concat([toLL(pts[0][0], pts[0][1])])]}});
+  const pip = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++){ const a = r[i], b = r[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   const polys = [];
   fc.features.filter(f => f.properties.k === "bld").forEach(f => {
     const g = f.geometry, list = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
     list.forEach(pc => {
       const ring = pc[0].slice(0, -1).map(toM); if (ring.length < 3) return;
       let A = 0; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; A += p[0] * q[1] - q[0] * p[1]; }); A /= 2;
-      polys.push({sid:f.properties.sid || "", h:f.properties.h || 7, ring, A, ccw:A > 0});
+      polys.push({pr:f.properties, sid:f.properties.sid || "", h:f.properties.h || 7, ring, A, ccw:A > 0});
     });
   });
   const doorsOf = {};
   STOPS.forEach(s => { doorsOf[s.id] = (s.doors || []).map(d => toM(ll(d))); });
-  const best = {};   // la puerta se pone en la pared más cercana de entre los edificios de la parada
+  const best = {};   // la puerta va en la pared más cercana de entre los edificios de la parada
   polys.forEach((P, pi) => {
     if (!P.sid || !doorsOf[P.sid]) return;
     doorsOf[P.sid].forEach((d, di) => {
@@ -1679,33 +1680,38 @@ function buildDetail(fc){
       });
     });
   });
+  // ventanas según el tipo de fachada que se ve en las fotos: [marco ancho, marco alto, vidrio ancho, vidrio alto, desde el piso]
+  const WK = {sash:[1.3, 1.9, 0.9, 1.5, 0.8], grid:[1.7, 1.8, 1.4, 1.5, 0.8], wide:[2.0, 2.5, 1.7, 2.2, 0.7], narrow:[1.0, 3.6, 0.6, 3.2, 1.5]};
   polys.forEach((P, pi) => {
-    const {ring, ccw, h, sid} = P, n = ring.length, nf = Math.max(1, Math.round(h / 3.3)), fh = h / nf;
+    const {ring, ccw, h, sid, pr} = P, n = ring.length, nf = pr.nf || Math.max(1, Math.round(h / 3.3)), fh = pr.fh || h / nf;
     const mine = Object.keys(best).filter(k => best[k].pi === pi).map(k => best[k]);
     const nrm = (dx, dy, L) => ccw ? [dy / L, -dx / L] : [-dy / L, dx / L];
-    // ventanas: filas por piso sobre cada pared larga
-    ring.forEach((a, i) => {
-      const b = ring[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 3.4) return;
-      const u = [dx / L, dy / L], v = nrm(dx, dy, L), usable = L - 1.8, cnt = Math.floor(usable / 2.5); if (cnt < 1) return;
-      const step = usable / cnt;
-      for (let j = 0; j < cnt; j++){
-        const s = 0.9 + step * (j + 0.5), cx = a[0] + u[0] * s, cy = a[1] + u[1] * s;
-        if (mine.some(m => Math.hypot(m.px - cx, m.py - cy) < 1.7)) continue;
-        const q = [[-0.65, 0.05], [0.65, 0.05], [0.65, 0.2], [-0.65, 0.2]].map(([w, o]) => [cx + u[0] * w + v[0] * o, cy + u[1] * w + v[1] * o]);
-        for (let k = 0; k < nf; k++){
-          const b0 = k * fh + 0.85, t0 = Math.min(b0 + 1.8, (k + 1) * fh - 0.4); if (t0 - b0 < 0.9 || t0 > h - 0.25) continue;
-          add(q, sid, "#D9E8F5", b0, t0);
+    const quad = (cx, cy, u, v, w, o0, o1) => [[-w, o0], [w, o0], [w, o1], [-w, o1]].map(([a, o]) => [cx + u[0] * a + v[0] * o, cy + u[1] * a + v[1] * o]);
+    const wk = WK[pr.wk];
+    if (wk){
+      const sp = pr.sp || 3.4, margin = 1.6;
+      ring.forEach((a, i) => {
+        const b = ring[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 5.4) return;
+        const u = [dx / L, dy / L], v = nrm(dx, dy, L), usable = L - 2 * margin, cnt = Math.floor(usable / sp) + 1, step = cnt > 1 ? usable / (cnt - 1) : 0;
+        for (let j = 0; j < cnt; j++){
+          const s = cnt > 1 ? margin + step * j : L / 2, cx = a[0] + u[0] * s, cy = a[1] + u[1] * s;
+          if (mine.some(m => Math.hypot(m.px - cx, m.py - cy) < 1.9)) continue;
+          if (polys.some((Q, qi) => qi !== pi && pip(cx + v[0] * 0.8, cy + v[1] * 0.8, Q.ring))) continue;   // pared pegada a otro edificio
+          for (let k = 0; k < nf; k++){
+            const b0 = k * fh + wk[4], t0 = b0 + wk[1]; if (t0 > Math.min((k + 1) * fh - 0.3, h - 0.3)) continue;
+            add(quad(cx, cy, u, v, wk[0] / 2, 0.05, 0.12), sid, pr.wf || "#F2F0EA", b0, t0);
+            const g0 = b0 + (wk[1] - wk[3]) / 2; add(quad(cx, cy, u, v, wk[2] / 2, 0.12, 0.18), sid, pr.wg || "#3E5068", g0, g0 + wk[3]);
+          }
         }
-      }
-    });
+      });
+    }
     // puertas
     mine.forEach(m => {
       const a = ring[m.i], b = ring[(m.i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
       const u = [dx / L, dy / L], v = nrm(dx, dy, L);
-      const q = [[-0.65, 0.05], [0.65, 0.05], [0.65, 0.28], [-0.65, 0.28]].map(([w, o]) => [m.px + u[0] * w + v[0] * o, m.py + u[1] * w + v[1] * o]);
-      add(q, sid, "#7A4E2D", 0, Math.min(2.3, h - 0.4));
+      add(quad(m.px, m.py, u, v, (pr.dw || 1.4) / 2, 0.05, 0.26), sid, pr.dc || "#6B4A2F", 0, Math.min(pr.dh || 2.3, h - 0.4));
     });
-    // techo: a cuatro aguas (escalonado) si la huella es un rectángulo chico; plano con borde si no
+    // techo: a cuatro aguas o a dos aguas (escalonado) si la huella es un rectángulo; plano si no
     let bestR = null;
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 2) return;
@@ -1713,16 +1719,22 @@ function buildDetail(fc){
       ring.forEach(p => { const pu = p[0] * c + p[1] * s, pv = -p[0] * s + p[1] * c; u0 = Math.min(u0, pu); u1 = Math.max(u1, pu); v0 = Math.min(v0, pv); v1 = Math.max(v1, pv); });
       const ar = (u1 - u0) * (v1 - v0); if (!bestR || ar < bestR.ar) bestR = {ar, c, s, u0, u1, v0, v1};
     });
-    const area = Math.abs(P.A), pitched = bestR && area / bestR.ar > 0.78 && area > 40 && area < 900 && h <= 10;
-    if (pitched){
-      add(ring, sid, "#A24A32", h, h + 0.6);
-      const R = bestR, cu = (R.u0 + R.u1) / 2, cv = (R.v0 + R.v1) / 2, a = (R.u1 - R.u0) / 2, b = (R.v1 - R.v0) / 2, t = Math.min(a, b) * 0.27;
-      for (let i = 1; i <= 3; i++){
-        const ai = a - i * t, bi = b - i * t; if (ai <= 0 || bi <= 0) break;
+    const area = Math.abs(P.A), rect = bestR && area / bestR.ar > 0.72 && area > 30 && area < 1300;
+    let kind = pr.roof || "auto"; if (kind === "auto") kind = rect && area < 500 && h <= 8 ? "hip" : "flat"; if (!rect) kind = "flat";
+    const rc = pr.rc || "#8A8D93";
+    if (kind === "flat") add(ring, sid, rc, h, h + 0.4);
+    else {
+      add(ring, sid, rc, h, h + 0.5);
+      const R = bestR, cu = (R.u0 + R.u1) / 2, cv = (R.v0 + R.v1) / 2, a = (R.u1 - R.u0) / 2, b = (R.v1 - R.v0) / 2, steps = kind === "hip" ? 3 : 4, rh = pr.rh || 2.5;
+      for (let i = 1; i <= steps; i++){
+        let ai = a, bi = b;
+        if (kind === "hip"){ const ts = Math.min(a, b) * 0.88 / steps; ai = a - i * ts; bi = b - i * ts; }
+        else if (a <= b) ai = a - i * a * 0.9 / steps; else bi = b - i * b * 0.9 / steps;
+        if (ai <= 0 || bi <= 0) break;
         const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => { const U = cu + sx * ai, V = cv + sy * bi; return [U * R.c - V * R.s, U * R.s + V * R.c]; });
-        add(pts, sid, "#A24A32", h + 0.6 + (i - 1) * 0.8, h + 0.6 + i * 0.8);
+        add(pts, sid, rc, h + 0.5 + (i - 1) * rh / steps, h + 0.5 + i * rh / steps);
       }
-    } else add(ring, sid, "#808698", h, h + 0.4);
+    }
   });
   return {type:"FeatureCollection", features:out};
 }
@@ -1738,21 +1750,22 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#F6F5F1", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=7"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=8"});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
   map.addLayer({id:"c-pool", type:"fill", source:"campus", filter:K("pool"), paint:{"fill-color":CC.pool, "fill-outline-color":"#ffffff"}}, firstSymbol);
-  map.addLayer({id:"c-line", type:"fill", source:"campus", filter:K("line"), minzoom:15.5, paint:{"fill-color":CC.line}}, firstSymbol);
+  map.addLayer({id:"c-line", type:"line", source:"campus", filter:K("mark"), minzoom:15.5, layout:{"line-cap":"round"}, paint:{"line-color":CC.line, "line-width":["interpolate",["linear"],["zoom"],16,0.7,19,1.8]}}, firstSymbol);
   map.addLayer({id:"c-path", type:"fill", source:"campus", filter:K("path"), paint:{"fill-color":CC.path}}, firstSymbol);
+  map.addLayer({id:"c-pline", type:"line", source:"campus", filter:K("pmark"), minzoom:16.5, paint:{"line-color":night ? "rgba(255,255,255,.2)" : "#D6D5CC", "line-width":["interpolate",["linear"],["zoom"],16.5,0.5,19,1.3]}}, firstSymbol);
   map.addLayer({id:"c-hedge", type:"fill", source:"campus", filter:K("hedge"), paint:{"fill-color":CC.hedge, "fill-opacity":0.95}}, firstSymbol);
   map.addLayer({id:"c-bld", type:"fill-extrusion", source:"campus", filter:K("bld"),
     paint:{"fill-extrusion-color":bldColor(), "fill-extrusion-height":bldHeight(), "fill-extrusion-base":0, "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  fetch("assets/campus.geojson?v=7").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
-  campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-hedge","c-bld"];
+  fetch("assets/campus.geojson?v=8").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
   baseSymbols = baseSymbols.filter(id => { if (/poi/i.test(id)){ map.setLayoutProperty(id, "visibility", "none"); return false; } return true; });   // sin íconos genéricos sobre el campus
