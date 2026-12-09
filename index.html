@@ -148,7 +148,8 @@ input,select{font:inherit;font-size:16px}
 @media (prefers-reduced-motion: reduce){.pin.arrive .dot,.pin.arrive .tag{animation:none}}
 .pin.next .dot{transform:scale(1.15)}
 .pin.next::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--red);animation:pulse 1.8s var(--ease-out) infinite}
-.pin.off .dot{opacity:.55;transform:scale(.7)}
+.pin.off .dot{opacity:.6;transform:scale(.82)}
+.pin.off::after{content:"";position:absolute;inset:-8px;border-radius:50%}   /* zona de toque más grande en los pines fuera del recorrido */
 .pin.off{transition:opacity .25s}
 #map:not(.near) .pin.off{opacity:0;pointer-events:none}   /* de lejos solo las paradas del recorrido: sin amontonar los pines que no son del recorrido */
 .pin.future{opacity:0;pointer-events:none;transition:opacity .3s}
