@@ -2544,12 +2544,21 @@ function wireOneLegend(lg){
 /* ------------------------- AUDIOGUÍA (mp3 por parada e idioma) ------------------------- */
 let audioEl = null, audioId = null;
 function stopAudio(){ if (audioEl){ audioEl.pause(); audioEl = null; } audioId = null; document.querySelectorAll(".audbtn.on").forEach(b => { b.classList.remove("on"); const sp = b.querySelector("span"); if (sp) sp.textContent = LG === "en" ? "Listen" : "Escuchar"; }); }
+function offerNext(id){
+  const i = S.route.indexOf(id), nx = i >= 0 ? S.route[i + 1] : null, cur = document.querySelector(".audbtn");
+  if (!nx || !BY_ID[nx] || sheetId !== id || !cur || document.querySelector(".audbtn.nxt")) return;
+  const b = document.createElement("button"); b.className = "audbtn nxt"; b.dataset.next = nx;
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span></span>'; b.querySelector("span").textContent = (LG === "en" ? "Next stop: " : "Próxima parada: ") + BY_ID[nx].name;
+  cur.after(b);
+}
 document.addEventListener("click", e => {
+  const nb = e.target.closest(".audbtn.nxt");
+  if (nb){ openStop(nb.dataset.next); setTimeout(() => { const a = document.querySelector(".audbtn:not(.nxt)"); if (a) a.click(); }, 400); return; }
   const b = e.target.closest(".audbtn"); if (!b) return;
   const id = b.dataset.aid, was = audioId === id; stopAudio(); if (was) return;
   audioEl = new Audio("assets/audio/" + id + "-" + (LG === "en" ? "en" : "es") + ".mp3"); audioId = id;
   b.classList.add("on"); b.querySelector("span").textContent = LG === "en" ? "Pause" : "Pausar";
-  audioEl.addEventListener("ended", stopAudio); audioEl.addEventListener("error", stopAudio);
+  audioEl.addEventListener("ended", () => { const done = audioId; stopAudio(); offerNext(done); }); audioEl.addEventListener("error", stopAudio);
   audioEl.play().catch(stopAudio); try { track("audio"); } catch(_){}
 });
 function closeSheet(){ stopAudio();
