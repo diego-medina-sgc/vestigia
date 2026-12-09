@@ -1724,15 +1724,15 @@ function buildDetail(fc){
     const rc = pr.rc || "#8A8D93";
     if (kind === "flat") add(ring, sid, rc, h, h + 0.4);
     else {
-      add(ring, sid, rc, h, h + 0.5);
-      const R = bestR, cu = (R.u0 + R.u1) / 2, cv = (R.v0 + R.v1) / 2, a = (R.u1 - R.u0) / 2, b = (R.v1 - R.v0) / 2, steps = kind === "hip" ? 3 : 4, rh = pr.rh || 2.5;
+      const R = bestR, cu = (R.u0 + R.u1) / 2, cv = (R.v0 + R.v1) / 2, a = (R.u1 - R.u0) / 2, b = (R.v1 - R.v0) / 2, steps = kind === "hip" ? 6 : 7, rh = (pr.rh || 2.5) * 0.75, ov = 0.6;
+      const rectPts = (ai, bi) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => { const U = cu + sx * ai, V = cv + sy * bi; return [U * R.c - V * R.s, U * R.s + V * R.c]; });
+      add(rectPts(a + ov, b + ov), sid, rc, h, h + 0.35);   // alero que sobresale de la pared
       for (let i = 1; i <= steps; i++){
-        let ai = a, bi = b;
-        if (kind === "hip"){ const ts = Math.min(a, b) * 0.88 / steps; ai = a - i * ts; bi = b - i * ts; }
-        else if (a <= b) ai = a - i * a * 0.9 / steps; else bi = b - i * b * 0.9 / steps;
-        if (ai <= 0 || bi <= 0) break;
-        const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => { const U = cu + sx * ai, V = cv + sy * bi; return [U * R.c - V * R.s, U * R.s + V * R.c]; });
-        add(pts, sid, rc, h + 0.5 + (i - 1) * rh / steps, h + 0.5 + i * rh / steps);
+        let ai = a + ov, bi = b + ov, f = i / (steps + 0.5);
+        if (kind === "hip"){ ai = a + ov - f * (a + ov) * 0.92; bi = b + ov - f * (b + ov) * 0.92; if (a < b) bi = Math.max(bi, 0.3 + (b - a) * (1 - f) + (a + ov) * (1 - f) * 0.08); else ai = Math.max(ai, 0.3 + (a - b) * (1 - f) + (b + ov) * (1 - f) * 0.08); }
+        else if (a <= b) ai = (a + ov) * (1 - f * 0.95); else bi = (b + ov) * (1 - f * 0.95);
+        if (ai <= 0.2 || bi <= 0.2) break;
+        add(rectPts(ai, bi), sid, rc, h + 0.35 + (i - 1) * rh / steps, h + 0.35 + i * rh / steps);
       }
     }
   });
@@ -1742,6 +1742,7 @@ function addCustom(){
   const C = [ll([0,0]), ll([W,0]), ll([W,H]), ll([0,H])];
   baseSymbols = map.getStyle().layers.filter(l => l.type === "symbol").map(l => l.id);
   const firstSymbol = baseSymbols[0];
+  map.setLight({anchor:"map", color:"#ffffff", intensity:0.22, position:[1.5,210,55]});   // menos sombra: los colores de las fachadas se parecen a las fotos
   const lineLayer = (id, src, color, w0, w1, extra={}) => ({id, type:"line", source:src, layout:{"line-cap":"round","line-join":"round"},
     paint:Object.assign({"line-color":color, "line-width":["interpolate",["exponential",1.6],["zoom"],15,w0,20,w1]}, extra)});
   map.addSource("sat", {type:"raster", tiles:[SAT], tileSize:256, maxzoom:19});
