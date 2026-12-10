@@ -347,6 +347,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .audseek{flex:1;min-width:0;height:28px;accent-color:#C0272D;cursor:pointer}
 .audrow2{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font:600 12.5px Asap,sans-serif;color:var(--navy)}
 .audspeed{padding:4px 12px;border-radius:999px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:700 12.5px Asap,sans-serif;cursor:pointer}
+.gatesign{padding:2px 7px;background:#B8262B;color:#fff;font:700 10px Asap,sans-serif;letter-spacing:.02em;border:1.5px solid #F4F2EC;border-radius:3px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .kick{display:flex;align-items:center;gap:10px;color:var(--red);font-size:12px}
 .kick .num{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:Asap;letter-spacing:0;font-size:13px}
 .sbody h2{font-size:30px;font-weight:300;line-height:1.1;margin:12px 0 10px;color:var(--navy)}
@@ -1633,7 +1634,7 @@ function initMap(){
   // a los 7 s seguimos con un fondo liso y el plano propio del campus, que se sirve desde acá.
   setTimeout(() => { if (!mapReady){ styleKey = "local"; map.setStyle(localStyle(), {diff:false}); paintAttr(); } }, 7000);
   map.on("style.load", () => {
-    addCustom();
+    addCustom(); gateSigns();
     if (!mapReady){ mapReady = true; buildMarkers(); refresh(); overview(false); start(); restoreSnap(); } else { refresh(); paintAcc(); }
   });
   map.on("dragstart", () => setFollow(false));
@@ -1657,6 +1658,9 @@ function paintBld(){ if (map && map.getLayer("c-det")){ const fut = futIds(); ma
   if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", 0.96); } }   // al navegar, los edificios dejan ver la ruta
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
    Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
+// portones: centro lon/lat, rumbo paralelo a la calle, medio ancho; booth = garita blanca con franja roja
+const GATES = [{lon:-58.2437537, lat:-34.7246708, brg:55.7, half:3.0, booth:0, sign:1},   // Guido: al final del camino, junto a la garita
+               {lon:-58.240343, lat:-34.725814, brg:57, half:3.8, booth:1, sign:1}];     // Gate 2 sobre Garay
 function buildDetail(fc){
   const LON0 = -58.2410, LAT0 = -34.725, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 111132;
   const toM = p => [(p[0] - LON0) * KX, (p[1] - LAT0) * KY];
@@ -1908,9 +1912,8 @@ function buildDetail(fc){
   {
     const quad = (cx, cy, u, v, w, o0, o1) => [[-w, o0], [w, o0], [w, o1], [-w, o1]].map(([a, o]) => [cx + u[0] * a + v[0] * o, cy + u[1] * a + v[1] * o]);
     // lon/lat del centro, rumbo paralelo a la calle, medio ancho; booth = garita blanca con franja roja al costado
-    [{lon:-58.24381, lat:-34.724697, brg:55.7, half:3.2, booth:0},      // Guido (las garitas ya están en el plano)
-     {lon:-58.240343, lat:-34.725814, brg:57, half:3.8, booth:1}      // Gate 2 sobre Garay
-    ].forEach(GATE => {
+    GATES
+.forEach(GATE => {
       const c = toM([GATE.lon, GATE.lat]), r = GATE.brg * Math.PI / 180, u = [Math.sin(r), Math.cos(r)], v = [-u[1], u[0]], sid = "entrada";
       [-1, 1].forEach(sg => {
         const px = c[0] + u[0] * GATE.half * sg, py = c[1] + u[1] * GATE.half * sg;
@@ -1939,6 +1942,14 @@ function buildDetail(fc){
     });
   }
   return {type:"FeatureCollection", features:out};
+}
+function gateSigns(){
+  if (!map || window._gateSigns) return; window._gateSigns = GATES.map(G => {
+    const r = G.brg * Math.PI / 180, u = [Math.sin(r), Math.cos(r)], v = [-u[1], u[0]], o = [-u[0] * (G.half + 3.6) + v[0] * 1.4, -u[1] * (G.half + 3.6) + v[1] * 1.4];
+    const el = document.createElement("div"); el.className = "gatesign"; el.textContent = "St George’s College";
+    return new maplibregl.Marker({element: el}).setLngLat([G.lon + o[0] / 91570, G.lat + o[1] / 110950]).addTo(map);
+  });
+  const vis = () => window._gateSigns.forEach(m => m.getElement().style.display = map.getZoom() >= 18.6 ? "" : "none"); map.on("zoom", vis); vis();
 }
 function addCustom(){
   const C = [ll([0,0]), ll([W,0]), ll([W,H]), ll([0,H])];
