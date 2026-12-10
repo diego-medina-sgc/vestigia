@@ -1921,6 +1921,15 @@ function buildDetail(fc){
       for (let k = 0; k <= 12; k++){ const o = -(W - 0.45) + 0.12 + k * (2 * (W - 0.45) - 0.24) / 12; add(quad(c[0] + u[0] * o, c[1] + u[1] * o, u, v, 0.03, -0.03, 0.03), sid, "#23262B", 0.15, 2.0); }
       add(quad(c[0], c[1], u, v, W, -0.05, 0.05), sid, "#23262B", 1.85, 2.0);
       add(quad(c[0], c[1], u, v, W, -0.05, 0.05), sid, "#23262B", 0.25, 0.4);
+      // cartel rojo (St George’s College) sobre dos postes y tres mástiles con banderas, del lado del colegio
+      { const sx = c[0] - u[0] * (W + 3.6) + v[0] * 1.4, sy = c[1] - u[1] * (W + 3.6) + v[1] * 1.4;
+        [-1.1, 1.1].forEach(o => add(quad(sx + u[0] * o, sy + u[1] * o, u, v, 0.06, -0.06, 0.06), sid, "#5B6068", 0, 2.2));
+        add(quad(sx, sy, u, v, 1.5, -0.08, 0.08), sid, "#B8262B", 1.2, 2.2);
+        add(quad(sx, sy, u, v, 1.3, -0.1, 0.1), sid, "#F4F2EC", 1.55, 1.75);
+        const fx = c[0] + u[0] * (W + 1.2) + v[0] * 3.2, fy = c[1] + u[1] * (W + 1.2) + v[1] * 3.2;
+        ["#B8262B", "#1F3A7A", "#F4F2EC"].forEach((fc, k) => { const px = fx + u[0] * k * 0.9, py = fy + u[1] * k * 0.9;
+          add(quad(px, py, u, v, 0.04, -0.04, 0.04), sid, "#C9CCD1", 0, 6.0);
+          add(quad(px + u[0] * 0.5, py + u[1] * 0.5, u, v, 0.45, -0.02, 0.02), sid, fc, 5.0, 5.9); }); }
       if (GATE.booth){
         const bx = c[0] + u[0] * (W + 2.4) + v[0] * 1.2, by = c[1] + u[1] * (W + 2.4) + v[1] * 1.2;
         add(quad(bx, by, u, v, 1.3, -1.3, 1.3), sid, "#F4F2EC", 0, 2.7);
@@ -1944,13 +1953,21 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#EEEBE2", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=42"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=43"});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
   map.addLayer({id:"c-pool", type:"fill", source:"campus", filter:K("pool"), paint:{"fill-color":CC.pool, "fill-outline-color":"#ffffff"}}, firstSymbol);
   map.addLayer({id:"c-line", type:"line", source:"campus", filter:K("mark"), minzoom:15.5, layout:{"line-cap":"round"}, paint:{"line-color":CC.line, "line-width":["interpolate",["linear"],["zoom"],16,0.7,19,1.8]}}, firstSymbol);
   map.addLayer({id:"c-path", type:"fill", source:"campus", filter:K("path"), paint:{"fill-color":CC.path}}, firstSymbol);
+  if (!map.hasImage("ptex")){   // baldosas sutiles para que el pavimento no sea un color liso
+    const cv = document.createElement("canvas"); cv.width = cv.height = 32; const cx = cv.getContext("2d");
+    cx.fillStyle = "rgba(0,0,0,0)"; cx.clearRect(0, 0, 32, 32);
+    for (let i = 0; i < 90; i++){ cx.fillStyle = `rgba(${night ? "255,255,255" : "120,110,90"},${(0.03 + ((i * 37) % 7) / 100).toFixed(2)})`; cx.fillRect((i * 13) % 32, (i * 29) % 32, 1 + (i % 3), 1 + ((i >> 1) % 2)); }
+    cx.strokeStyle = night ? "rgba(255,255,255,.07)" : "rgba(120,110,90,.16)"; cx.lineWidth = 1; cx.strokeRect(0.5, 0.5, 31, 31);
+    map.addImage("ptex", cx.getImageData(0, 0, 32, 32), {pixelRatio: 2});
+  }
+  map.addLayer({id:"c-ptex", type:"fill", source:"campus", filter:K("path"), minzoom:17.2, paint:{"fill-pattern":"ptex", "fill-opacity":["interpolate",["linear"],["zoom"],17.2,0,18.5,1]}}, firstSymbol);
   map.addLayer({id:"c-pedge", type:"line", source:"campus", filter:K("path"), minzoom:16.5, paint:{"line-color":night ? "rgba(255,255,255,.25)" : "#B9B4A6", "line-width":["interpolate",["linear"],["zoom"],16.5,0.6,19,1.8]}}, firstSymbol);
   map.addLayer({id:"c-pline", type:"line", source:"campus", filter:K("pmark"), minzoom:16.5, paint:{"line-color":night ? "rgba(255,255,255,.2)" : "#A9A699", "line-width":["interpolate",["linear"],["zoom"],16.5,0.6,19,1.6]}}, firstSymbol);
   map.addLayer({id:"c-hedge", type:"fill", source:"campus", filter:K("hedge"), paint:{"fill-color":CC.hedge, "fill-opacity":0.95}}, firstSymbol);
@@ -1959,8 +1976,8 @@ function addCustom(){
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  fetch("assets/campus.geojson?v=42").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
-  campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-pedge","c-pline","c-hedge","c-bld"];
+  fetch("assets/campus.geojson?v=43").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
   baseSymbols = baseSymbols.filter(id => { if (/poi/i.test(id)){ map.setLayoutProperty(id, "visibility", "none"); return false; } return true; });   // sin íconos genéricos sobre el campus
