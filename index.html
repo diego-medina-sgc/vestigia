@@ -60,7 +60,10 @@ input,select{font:inherit;font-size:16px}
 #intro .crest{width:132px;opacity:0;transform:translateY(10px);animation:rise .9s var(--ease-out) .1s forwards}
 #intro h1{font-weight:300;font-size:clamp(54px,13vw,104px);letter-spacing:.02em;margin:18px 0 0;line-height:1;opacity:0;animation:rise .9s var(--ease-out) .25s forwards}
 #intro .motto{margin-top:12px;color:var(--sky);font-size:12px;opacity:0;animation:rise .9s var(--ease-out) .35s forwards}
-#intro p.lead{font-size:clamp(17px,4.4vw,21px);font-weight:300;max-width:480px;line-height:1.45;margin:22px 0 28px;opacity:0;animation:rise .9s var(--ease-out) .45s forwards}
+#intro p.lead{font-size:clamp(17px,4.4vw,21px);font-weight:300;max-width:480px;line-height:1.45;margin:22px 0 14px;opacity:0;animation:rise .9s var(--ease-out) .45s forwards}
+#intro p.bookcred{max-width:420px;margin:0 0 26px;padding:9px 14px;border:1px solid rgba(143,195,232,.35);border-radius:10px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.82);opacity:0;animation:rise .9s var(--ease-out) .5s forwards}
+#intro p.bookcred b{font-weight:700;color:#fff}
+#intro p.bookcred i{color:var(--sky)}
 #intro p.lead b{font-weight:700;background:linear-gradient(transparent 82%,var(--red) 82%,var(--red) 94%,transparent 94%)}
 #intro .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:30px;opacity:0;animation:rise .9s var(--ease-out) .55s forwards}
 .badge{width:84px;height:84px;border-radius:50%;background:#fff;color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:12px}
@@ -68,7 +71,6 @@ input,select{font:inherit;font-size:16px}
 .badge.red{background:var(--red);color:#fff;transform:rotate(-6deg)}
 .badge.sky{background:var(--sky);color:var(--navy);border-radius:18px;transform:rotate(4deg)}
 #intro .cta{opacity:0;animation:rise .9s var(--ease-out) .65s forwards}
-#intro .credit{position:absolute;bottom:calc(14px + var(--safe-b));left:0;right:0;text-align:center;font-size:11px;color:rgba(255,255,255,.45);z-index:2}
 @keyframes rise{to{opacity:1;transform:none}}
 
 /* ---------- Pasos ---------- */
@@ -225,7 +227,8 @@ input,select{font:inherit;font-size:16px}
 #map.panning .timebar{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){#map .fabs,#map .tray,#map .timebar{transition:opacity .15s}#map.panning .fabs,#map.panning .tray{translate:none}}
 /* botonera agrupada */
-.fabs{align-items:flex-end}
+.fabs{align-items:flex-end;pointer-events:none}   /* la columna no ataja toques: solo sus botones (con el menú cerrado tapaba el + del globito) */
+.fabs > *{pointer-events:auto}
 .fabgroup{display:flex;flex-direction:column;gap:10px;transform-origin:top right;transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
 .fabs.closed .fabgroup{opacity:0;transform:translateY(-14px) scale(.6);pointer-events:none}
 .fabtog .i-open{display:none}
@@ -433,6 +436,11 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .dlist button:active{transform:scale(.98)}
 .dlist i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
 .dlist small{display:block;font-size:12px;color:var(--grey);font-weight:400}
+#parkList i{border-radius:8px;background:#2B5BA8;font-size:15px}
+#parkList .sug{box-shadow:inset 0 0 0 2px var(--red)}
+#parkList .sug small{color:var(--red);font-weight:600}
+.ppin{width:30px;height:30px;border-radius:8px;background:#2B5BA8;color:#fff;border:2px solid #fff;display:grid;place-items:center;font:700 16px Asap,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+.ppin.done{opacity:.7;transform:scale(.85)}
 .quiz{margin-top:22px;border-radius:16px;border:1.5px solid #DADBE5;padding:16px}
 .quiz .h3{margin:0 0 6px;color:var(--teal)}
 .quiz .qq{margin:0 0 12px;font-size:16px;font-weight:600;color:var(--navy);line-height:1.35}
@@ -574,6 +582,7 @@ body.aron #map{visibility:hidden}
     <h1>Vestigia</h1>
     <div class="motto cond">Vestigia nulla retrorsum</div>
     <p class="lead">El recorrido por <b>St George’s Quilmes</b>, armado a tu medida: lo que querés ver, en el tiempo que tenés.</p>
+    <p class="bookcred">La historia de este recorrido está basada en el libro de <b>Derek Pringle</b>, <i>The History of St George’s College</i>.</p>
     <div class="badges">
       <div class="badge"><b>1898</b>fundado</div>
       <div class="badge red"><b>22</b>hectáreas</div>
@@ -581,7 +590,6 @@ body.aron #map{visibility:hidden}
     </div>
     <div class="cta"><button class="btn" data-go="form">Empezar el recorrido</button></div>
   </div>
-  <div class="credit">Contenido: Derek Pringle, <i>The History of St George’s College</i></div>
 </section>
 
 <!-- ============ PASO 1: DATOS ============ -->
@@ -633,14 +641,25 @@ body.aron #map{visibility:hidden}
 
 <!-- ============ VISITANTE: DESTINO ============ -->
 <section id="dest" class="screen step">
-  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 2 de 2</span><div class="prog"><i class="on"></i><i class="on"></i></div></div>
+  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 2 de 3</span><div class="prog"><i class="on"></i><i class="on"></i><i></i></div></div>
   <div class="body"><div class="inner">
     <h2>¿Adónde <b>vas</b>?</h2>
-    <p class="sub">Elegí el edificio y te llevamos directo desde la entrada.</p>
+    <p class="sub">Elegí el edificio. Primero te llevamos al estacionamiento y después, a pie, hasta la puerta.</p>
     <label class="field"><input id="destQ" type="search" placeholder="Buscar edificio" autocomplete="off"></label>
     <div class="dlist" id="destList"></div>
   </div></div>
   <div class="foot"><button class="btn ghost" data-go="form" style="flex:0 0 auto">Volver</button></div>
+</section>
+
+<!-- ============ VISITANTE: ESTACIONAMIENTO ============ -->
+<section id="park" class="screen step">
+  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 3 de 3</span><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  <div class="body"><div class="inner">
+    <h2>¿Dónde <b>estacionás</b>?</h2>
+    <p class="sub" id="parkSub"></p>
+    <div class="dlist" id="parkList"></div>
+  </div></div>
+  <div class="foot"><button class="btn ghost" data-go="dest" style="flex:0 0 auto">Volver</button><button class="btn ghost" id="parkWalk">Vine a pie</button></div>
 </section>
 
 <!-- ============ PASO 2: LENTES ============ -->
@@ -1251,6 +1270,7 @@ const NODES = NET.N, EDGES = NET.E;
 const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
 const ADJ = NODES.map(() => []);
 for (const [a,b] of EDGES){ const d = dist(NODES[a],NODES[b]); ADJ[a].push([b,d]); ADJ[b].push([a,d]); }
+const ADJ_CAR = ADJ.map(a => a.slice());   // para ir en auto al estacionamiento: sin los atajos por el pasto
 for (const [a,b,w] of (NET.X || [])){ ADJ[a].push([b,w]); ADJ[b].push([a,w]); }   // atajos a campo traviesa (herramientas/red_atajos.js)
 function nearestNode(p){ let best=0, bd=1e9; NODES.forEach((q,i) => { const d = dist(p,q); if (d<bd){bd=d;best=i;} }); return best; }
 // puerta de cada edificio (planos AutoCAD); sin puerta, el pin
@@ -1261,7 +1281,7 @@ STOPS.forEach(s => {
   s.door = s.doors[0]; s.node = s.nodes[0];
 });
 const doorDist = (p, s) => Math.min(...s.doors.map(d => dist(p, d)));
-function shortest(from, to){ // Dijkstra con heap binario
+function shortest(from, to, adj = ADJ){ // Dijkstra con heap binario
   const n = NODES.length, D = new Float64Array(n).fill(Infinity), P = new Int32Array(n).fill(-1), h = [[0,from]];
   D[from] = 0;
   const push = it => { h.push(it); let i = h.length-1; while (i){ const j = (i-1)>>1; if (h[j][0] <= h[i][0]) break; [h[i],h[j]] = [h[j],h[i]]; i = j; } };
@@ -1269,7 +1289,7 @@ function shortest(from, to){ // Dijkstra con heap binario
     if (l < h.length && h[l][0] < h[m][0]) m = l; if (r < h.length && h[r][0] < h[m][0]) m = r; if (m === i) break; [h[i],h[m]] = [h[m],h[i]]; i = m; } } return top; };
   while (h.length){
     const [du, u] = pop(); if (du > D[u]) continue; if (u === to) break;
-    for (const [v,w] of ADJ[u]) if (du + w < D[v]){ D[v] = du + w; P[v] = u; push([D[v], v]); }
+    for (const [v,w] of adj[u]) if (du + w < D[v]){ D[v] = du + w; P[v] = u; push([D[v], v]); }
   }
   const path = [to]; let c = to; while (c !== from && P[c] >= 0){ c = P[c]; path.unshift(c); }
   return {d:D[to], path};
@@ -1295,7 +1315,7 @@ const VISITA = /\/visita\/?$/.test(location.pathname) || new URLSearchParams(loc
 // Cada perfil define qué lentes arma el recorrido y con qué peso. w.doc suma las paradas con "mirada docente".
 // anec: puede leer y dejar anécdotas (exalumnos y staff; lo define el "Soy", decisión de Diego 04/12/2026).
 const PERFILES = {
-  visitante:{label:"Visitante", steps:2},
+  visitante:{label:"Visitante", steps:3},
   interesada:{label:"Familia interesada en el colegio", lenses:["adm"], steps:3, adm:true},
   actual:{label:"Familia actual del colegio", lenses:["leg","ley","dep"], must:["capilla"], steps:2},
   alumno:{label:"Alumno o alumna del colegio", lenses:["leg","ley","dep"], must:["capilla"], steps:2, trivia:true},
@@ -1462,10 +1482,65 @@ function paintDest(){
 }
 $("#destQ").addEventListener("input", paintDest);
 $("#destList").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (!b) return;
-  S.dest = b.dataset.id; S.route = ["entrada", S.dest]; S.visited = []; S.lenses = []; S.secs = [];
-  S.mode = "campus"; S.prefMode = "campus"; save(); askCompass();
-  reordered = false; arrivedId = null; sendLead(); go("map"); showFeatures();
+  S.dest = b.dataset.id; save(); paintPark(); go("park");
 });
+
+/* --------------------- VISITANTE: ESTACIONAMIENTO --------------------- */
+// Primero lo llevamos al estacionamiento (el que indica la guardia o el más cercano al edificio); cuando estaciona, a pie hasta la puerta.
+// Ubicación: centro de las rayas de estacionamiento del plano CAD (assets/campus.geojson, k:"pmark").
+const PARKS = [
+  {id:"p-kinder", near:"kinder", lon:-58.2451155, lat:-34.7269322},
+  {id:"p-admisiones", near:"admisiones", lon:-58.2429577, lat:-34.7260017},
+  {id:"p-pavilion", near:"pavilion", lon:-58.2413405, lat:-34.7241891},
+  {id:"p-sanjose", near:"sanjose", lon:-58.2409669, lat:-34.7246987},
+  {id:"p-sixth", near:"sixth", lon:-58.239735, lat:-34.7241292}
+].map(p => { const g = geoToPx(p.lat, p.lon); p.x = g.x; p.y = g.y; p.doors = [[g.x, g.y]]; p.nodes = [nearestNode([g.x, g.y])];
+  p.name = `Estacionamiento junto a ${BY_ID[p.near].name}`; return p; });
+const parkOf = id => PARKS.find(p => p.id === id);
+const parkPhase = () => S.prof === "visitante" && !S.parked && !!parkOf(S.park);
+function paintPark(){
+  const d = BY_ID[S.dest]; if (!d) return;
+  $("#parkSub").textContent = `Si el personal de la guardia te indica dónde estacionar, seguí su indicación y elegí ese lugar. Si no, te sugerimos el más cercano a ${d.name}.`;
+  const list = PARKS.map(p => ({p, m:plen(pathFrom([p.x, p.y], d)) * M_PER_PX})).sort((a, b) => a.m - b.m);
+  $("#parkList").innerHTML = list.map(({p, m}, i) => `<button data-id="${p.id}"${i ? "" : ' class="sug"'}><i>P</i><span>${esc(p.name)}<small>${i ? "" : "Sugerido · "}${fmtM(m)} a pie hasta el edificio</small></span></button>`).join("");
+}
+function startVisit(pid){
+  S.park = pid || null; S.parked = !pid;
+  S.route = pid ? [S.dest] : ["entrada", S.dest]; S.visited = []; S.lenses = []; S.secs = [];
+  S.mode = "campus"; S.prefMode = "campus"; save(); askCompass();
+  reordered = false; arrivedId = null; navTarget = null; if (pid){ pendingNav = true; track("nav", pid); }
+  sendLead(); go("map"); showFeatures(); refresh();
+}
+$("#parkList").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) startVisit(b.dataset.id); });
+$("#parkWalk").addEventListener("click", () => startVisit(null));
+// ya estacionó (donde sugerimos o donde le indicó la guardia): de ahí, a pie hasta el edificio
+function parkDone(){
+  S.parked = true; save(); navOn = false; drawPark(); drawTray(); goTo(S.dest);
+}
+let parkMk = null;
+function drawPark(){
+  if (!map) return; const p = S.prof === "visitante" && parkOf(S.park);
+  if (!p){ if (parkMk){ parkMk.remove(); parkMk = null; } return; }
+  if (!parkMk){ const el = document.createElement("div"); el.className = "ppin"; el.textContent = "P"; parkMk = new maplibregl.Marker({element:el, anchor:"center"}); }
+  parkMk.setLngLat([p.lon, p.lat]); if (!parkMk._map) parkMk.addTo(map);
+  parkMk.getElement().classList.toggle("done", !!S.parked);
+}
+function navPark(){
+  const p = parkOf(S.park); setNext("Ya estacioné");
+  if (!myPx){
+    map.getSource("rNext").setData(FC()); $("#nextEta").textContent = "";
+    return setBanner("crest", 0, "Buscando tu ubicación…", `Primero, ${p.name}`);
+  }
+  const pts = pathFrom(myPx, p, true); map.getSource("rNext").setData(FC([line(pts)]));
+  const m = plen(pts) * M_PER_PX; $("#nextEta").textContent = fmtM(m);
+  const ah = ahead(pts, 20 / M_PER_PX); if (ah && dist(pts[0], ah) > 2) navTravel = bearing(pxToGeo(...pts[0]), pxToGeo(...ah));
+  if (m < 25) return setBanner("pin", 0, "Llegaste al estacionamiento", "Cuando estaciones, tocá «Ya estacioné»", true);
+  const mv = maneuver(pts);
+  if (mv && mv.m < m - 12){
+    const t = turnText(mv.ang); const rot = Math.max(-150, Math.min(150, mv.ang));
+    setBanner("arrow", rot, mv.m < 10 ? t[0].toUpperCase() + t.slice(1) : `En ${fmtM(mv.m)}, ${t}`, `hacia ${p.name}`);
+  } else setBanner("arrow", 0, `Seguí ${fmtM(m)}`, `hasta ${p.name}`);
+}
 
 /* ------------------------------ PASO 2 ------------------------------- */
 const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg>';
@@ -1549,11 +1624,13 @@ function featList(){
     kids:["today", T("Que tus hijos vivan lo que viviste","Let your children live what you lived"), T("En Kinder, Prep, College y Boarding te contamos cómo es hoy, por si pensás en la próxima generación.","At Kinder, Prep, College and Boarding we show what it’s like today, in case you’re thinking of the next generation."), "var(--teal)"],
     teach:["teach", T("La mirada docente","Through teachers’ eyes"), T("Quiénes enseñaron en cada edificio y qué dejaron: profesores, housemasters y directores.","Who taught in each building and what they left behind: teachers, housemasters and heads."), "var(--teal)"],
     dest:["route", T("Directo a tu destino","Straight to where you’re going"), T("La línea roja te lleva desde la entrada hasta la puerta del edificio.","The red line takes you from the gate to the door of the building."), "var(--red)"],
+    park:["route", T("Primero, el estacionamiento","First, the car park"), T("La línea roja te lleva hasta el estacionamiento. Si el personal de la guardia te indica otro lugar, seguí su indicación.","The red line takes you to the car park. If the gate staff direct you elsewhere, follow their directions."), "var(--red)"],
+    walk:["route", T("Después, a pie hasta el edificio","Then, on foot to the building"), T("Cuando estaciones, tocá “Ya estacioné” y te llevamos hasta la puerta del edificio.","Once you’ve parked, tap “I’ve parked” and we’ll take you to the door of the building."), "var(--navy)"],
     arrive:["pass", T("Te avisamos al llegar","We’ll tell you when you arrive"), T("Cuando estás en la puerta, el teléfono vibra y el edificio se pone verde.","When you reach the door, your phone vibrates and the building turns green."), "var(--green)"]
   };
   const extra = campus ? "cam" : "time";
   const by = {
-    visitante:campus ? ["dest","route","arrive","book"] : ["dest","route","book","time"],
+    visitante:S.park ? ["park","walk","arrive","book"] : campus ? ["dest","route","arrive","book"] : ["dest","route","book","time"],
     interesada:["route","today","book",extra,"pass"],
     actual:["route","book","ghost","sport",extra],
     alumno:["route","quiz","ghost","pass",extra],
@@ -2051,14 +2128,26 @@ function showCallout(id){
     .setLngLat([s.lon, s.lat]).setDOMContent(el).addTo(map);
   const pe = markers[id] && markers[id].getElement(); if (pe) pe.classList.add("called");
   callout.on("close", () => { if (pe) pe.classList.remove("called"); });
+  requestAnimationFrame(fitCallout);
+}
+// Si el globito queda cortado por el borde, el banner o la bandeja de abajo, se corre el mapa para que se vea entero (y se pueda tocar el +).
+function fitCallout(){
+  if (!callout || !map) return; const el = callout.getElement(); if (!el) return;
+  const m = $("#map").getBoundingClientRect(), r = el.getBoundingClientRect(), pad = 10;
+  const nb = $("#navb").getBoundingClientRect(), tr = $(".tray").getBoundingClientRect();
+  const top = Math.max(m.top, nb.height ? nb.bottom : m.top) + pad, bot = Math.min(m.bottom, tr.height ? tr.top : m.bottom) - pad;
+  let dx = 0, dy = 0;
+  if (r.left < m.left + pad) dx = r.left - (m.left + pad); else if (r.right > m.right - pad) dx = r.right - (m.right - pad);
+  if (r.top < top) dy = r.top - top; else if (r.bottom > bot) dy = r.bottom - bot;
+  if (dx || dy){ setFollow(false); map.panBy([dx, dy], {duration:300}); }
 }
 function hideCallout(){ if (callout){ callout.remove(); callout = null; } }
 function focusStop(id, zoom){
   const s = BY_ID[id]; if (!s) return; setFollow(false);
   map.easeTo({center:[s.lon, s.lat], zoom:zoom || Math.max(map.getZoom(), 17.8), pitch:Math.min(map.getPitch(), 35), padding:padNav(), duration:650});
-  showCallout(id);
+  showCallout(id); map.once("moveend", fitCallout);
 }
-function refresh(){ if (!mapReady) return; drawPins(); drawRoute(); drawTray(); updateNav(); }
+function refresh(){ if (!mapReady) return; drawPins(); drawPark(); drawRoute(); drawTray(); updateNav(); }
 function nextStop(){ return S.route.map(id => BY_ID[id]).find(s => !S.visited.includes(s.id)); }
 /* Destino: el que eligió con "Ir" (aunque no sea el sugerido) o, si no, el próximo del orden sugerido */
 let navOn = false, navTarget = null, atStop = null; const freshArrive = new Set();
@@ -2071,13 +2160,17 @@ function addToRoute(id){
 function goTo(id){
   const s = BY_ID[id]; if (!s) return; hideCallout();
   addToRoute(id); track("nav", id);
-  if (S.mode === "remote"){ if (walking) return; navTarget = id; refresh(); return walkTo(s, () => { navTarget = null; openStop(id); }); }
+  if (S.mode === "remote"){ navTarget = id; refresh(); return walkTo(s, () => { navTarget = null; openStop(id); }); }   // si ya caminaba, cambia de destino desde donde está
   const nx = nextStop(); navTarget = nx && nx.id === id ? null : id;
   // sin ubicación todavía: queda anotado y la guía arranca sola con la primera lectura del GPS
   if (!myPx){ pendingNav = true; startGPS(); return toast(`Buscando tu ubicación. Apenas te encontremos, te guiamos a ${s.name}.`); }
   startNav();
 }
 function startNav(){
+  if (parkPhase()){
+    showAll = false; navOn = true; setFollow(true); updateNav(); navCam(800);
+    return toast(`Primero, ${parkOf(S.park).name}. Seguí la línea roja; si la guardia te indica otro lugar, seguí su indicación.`);
+  }
   const t = target(); if (!t) return;
   showAll = false; navOn = true; setFollow(true); drawRoute(); drawTray(); updateNav(); navCam(800);
   toast(`Vamos a ${t.name}. Seguí la línea roja: te avisamos cuando llegues.`);
@@ -2142,6 +2235,7 @@ function drawTray(){
     $("#nextLbl").textContent = "Recorrido completo"; $("#nextName").textContent = "Abrí tu pasaporte"; $("#nextEta").textContent = "";
     $("#btnInfo").style.display = "none"; setNext("Pasaporte");
   }
+  if (parkPhase()){ $("#nextLbl").textContent = "Primero · estacionamiento"; $("#nextName").textContent = parkOf(S.park).name; $("#btnInfo").style.display = "none"; }
   $("#passCnt").textContent = S.visited.length || ""; $("#passCnt2").textContent = S.visited.length || "";
   const sc = $("#stopList .sc.next"); if (sc) sc.scrollIntoView({inline:"start", block:"nearest", behavior:"smooth"});
 }
@@ -2190,12 +2284,12 @@ function projOnSeg(p, a, b){
   const t = Math.max(0, Math.min(1, ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / ((dx*dx + dy*dy) || 1)));
   return [a[0] + dx*t, a[1] + dy*t];
 }
-function pathFrom(p, stop){
+function pathFrom(p, stop, car){
   const near = stop.doors.find(d => dist(p, d) * M_PER_PX < 25); if (near) return [p, near];
   let best = null;
   for (const [a,b] of EDGES){ const q = projOnSeg(p, NODES[a], NODES[b]); const d = dist(p, q); if (!best || d < best.d) best = {a, b, q, d}; }
   let pick = null;
-  stop.nodes.forEach((n, i) => { for (const e of [best.a, best.b]){ const sp = shortest(e, n); const c = dist(best.q, NODES[e]) + sp.d; if (!pick || c < pick.c) pick = {c, sp, i}; } });
+  stop.nodes.forEach((n, i) => { for (const e of [best.a, best.b]){ const sp = shortest(e, n, car ? ADJ_CAR : ADJ); const c = dist(best.q, NODES[e]) + sp.d; if (!pick || c < pick.c) pick = {c, sp, i}; } });
   let pts = [p, best.q, ...pick.sp.path.map(k => NODES[k]), stop.doors[pick.i]];
   pts = pts.filter((q,i) => i === 0 || dist(q, pts[i-1]) > 3);
   if (pts.length > 2 && dist(pts[0], pts[1]) * M_PER_PX < 12) pts.splice(1, 1);
@@ -2238,13 +2332,14 @@ function setBanner(icon, rot, main, sub, arrived){
 function setNext(t){ const b = $("#btnNext"); b.style.display = t ? "" : "none"; if (t) b.textContent = t; }
 function updateNav(){
   if (!mapReady || $("#map").classList.contains("histon")) return;
+  if (parkPhase()) return navPark();
   if (S.mode === "campus" && myPx){
     if (atStop){ const a = BY_ID[atStop]; if (doorDist(myPx, a) * M_PER_PX > 35) setAt(null); }
     if (!atStop){
       const t = target(); let best = null, bd = 1e9;
       STOPS.forEach(q => { if (S.visited.includes(q.id)) return; const d = doorDist(myPx, q) * M_PER_PX; if (d < bd){ bd = d; best = q; } });
       if (t && doorDist(myPx, t) * M_PER_PX < 18) return arriveAt(t);
-      if (best && bd < 13) return arriveAt(best);
+      if (best && bd < 13 && S.prof !== "visitante") return arriveAt(best);   // el visitante solo "llega" a su edificio
     }
     if (atStop){
       const a = BY_ID[atStop]; map.getSource("rNext").setData(FC());
@@ -2279,7 +2374,7 @@ function updateNav(){
     setBanner("arrow", rot, mv.m < 10 ? t[0].toUpperCase() + t.slice(1) : `En ${fmtM(mv.m)}, ${t}`, `hacia ${nx.name}`);
   } else setBanner("arrow", 0, `Seguí ${fmtM(m)}`, `hasta ${nx.name}`);
 }
-$("#navb").addEventListener("click", () => { if ($("#navb").classList.contains("arrived")){ const nx = atStop ? BY_ID[atStop] : target(); if (nx) openStop(nx.id); } });
+$("#navb").addEventListener("click", () => { if ($("#navb").classList.contains("arrived")){ if (parkPhase()) return parkDone(); const nx = atStop ? BY_ID[atStop] : target(); if (nx) openStop(nx.id); } });
 
 /* ---------- arranque según el modo ---------- */
 function checkOnCampus(){
@@ -2304,23 +2399,27 @@ function start(){
 
 /* ---------- caminata simulada (modo desde casa) ---------- */
 function lerpAngle(a, b, t){ const d = ((b - a + 540) % 360) - 180; return a + d * t; }
+let walkId = 0;   // cada caminata nueva corta la anterior
 function walkTo(stop, done){
+  const my = ++walkId;
   const pts = pathFrom(myPx || [BY_ID.entrada.x, BY_ID.entrada.y], stop);
   const lens = [0]; for (let i = 1; i < pts.length; i++) lens.push(lens[i-1] + dist(pts[i-1], pts[i]));
   const total = lens[lens.length-1]; const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dur = reduce ? 1 : Math.max(2500, Math.min(9000, total * M_PER_PX * 38));
   walking = true; setFollow(true); updateNav();
   let brg = navTravel ?? map.getBearing();
-  map.easeTo({center:myLL, zoom:19.1, pitch:62, bearing:brg, padding:padDrive(), duration:reduce ? 0 : 900});
-  const t0 = performance.now() + (reduce ? 0 : 950); let lastNav = 0;
+  // el punto arranca casi enseguida; la cámara termina de acomodarse mientras tanto y después lo sigue
+  map.easeTo({center:myLL, zoom:19.1, pitch:62, bearing:brg, padding:padDrive(), duration:reduce ? 0 : 550});
+  const t0 = performance.now() + (reduce ? 0 : 200), tCam = performance.now() + (reduce ? 0 : 600); let lastNav = 0;
   (function step(now){
+    if (my !== walkId) return;   // la reemplazó otra caminata
     if (S.mode !== "remote"){ walking = false; return; } // si volvió el GPS, se corta la simulación
     const k =Math.max(0, Math.min(1, (now - t0) / dur)); const d = k * total;
     let i = 1; while (i < lens.length - 1 && lens[i] < d) i++;
     const f = (d - lens[i-1]) / ((lens[i] - lens[i-1]) || 1);
     setMe(pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * f, pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * f);
     if (now - lastNav > 120){ updateNav(); lastNav = now; }
-    if (now >= t0){ brg = lerpAngle(brg, navTravel ?? brg, 0.06); if (follow) map.jumpTo({center:myLL, bearing:brg}); }
+    if (now >= tCam){ brg = lerpAngle(brg, navTravel ?? brg, 0.06); if (follow) map.jumpTo({center:myLL, bearing:brg}); }
     if (k < 1) requestAnimationFrame(step); else { walking = false; setMe(stop.x, stop.y); updateNav(); done(); }
   })(performance.now());
 }
@@ -2328,6 +2427,7 @@ function walkTo(stop, done){
 /* ---------- botones del mapa ---------- */
 $("#btnNext").addEventListener("click", () => {
   if (walking) return;
+  if (parkPhase()) return parkDone();
   if (atStop) return openStop(atStop);
   if (navOn && S.mode === "campus") return stopNav();
   const nx = target();
@@ -2896,6 +2996,8 @@ function startGPS(){
   clearTimeout(gpsWaitT);
   gpsWaitT = setTimeout(() => { if (!myPx && S.mode === "campus") toast("Seguimos buscando tu ubicación. Si estás bajo techo, salí a un lugar abierto.", "Recorrer sin GPS", () => goRemote("Listo, seguimos con el recorrido guiado.", true), 9000); }, 20000);
   gpsId = navigator.geolocation.watchPosition(onFix, onGpsErr, {enableHighAccuracy:true, maximumAge:1000});
+  // primera ubicación más rápida: acepta una lectura de hace unos segundos mientras el watch consigue una nueva
+  if (!myPx) navigator.geolocation.getCurrentPosition(p => { if (!myPx) onFix(p); }, () => {}, {enableHighAccuracy:true, maximumAge:15000, timeout:10000});
 }
 let lastGoodFix = 0, gpsResuming = false, pendingNav = false;
 function onGpsErr(err){
@@ -3047,15 +3149,16 @@ function restoreSnap(){
 }
 if (SNAP){
   const els = [...$("#leadForm").elements]; (SNAP.fields || []).forEach((v, k) => { const i = els[k]; if (!i || i.type === "submit" || i.type === "button") return; if (typeof v === "boolean") i.checked = v; else i.value = v; i.dispatchEvent(new Event(i.tagName === "SELECT" || typeof v === "boolean" ? "change" : "input", {bubbles:true})); });
+  if (SNAP.scr === "park") paintPark();
   if (SNAP.scr && SNAP.scr !== "intro" && SNAP.scr !== "map") go(SNAP.scr);
 }
 
 /* ------------------------------ ARRANQUE ----------------------------- */
 // link de visita: cada escaneo del QR es una visita nueva, salvo que la misma persona vuelva a abrir la app durante su visita (2 h)
 if (VISITA && !(S.prof === "visitante" && S.lead && S.lead.who === "visitante" && S.route.length && Date.now() - new Date(S.lead.at).getTime() < 2 * 3600e3)){
-  S.prof = "visitante"; S.route = []; S.visited = []; S.dest = null; save();
+  S.prof = "visitante"; S.route = []; S.visited = []; S.dest = null; S.park = null; S.parked = false; save();
 }
-if (!VISITA && S.prof === "visitante"){ S.prof = null; S.route = []; S.visited = []; S.dest = null; save(); }
+if (!VISITA && S.prof === "visitante"){ S.prof = null; S.route = []; S.visited = []; S.dest = null; S.park = null; S.parked = false; save(); }
 if (S.prefMode === "campus" && S.mode === "remote"){ S.mode = "campus"; save(); }
 if (S.lead && S.route.length && S.mode && (!SNAP || SNAP.scr === "map" || SNAP.scr === "intro")) go("map");
 if (S.mode === "remote") checkOnCampus();
