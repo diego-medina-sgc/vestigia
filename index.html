@@ -605,7 +605,7 @@ body.aron #map{visibility:hidden}
         <label class="field"><span>Apellido</span><input name="last" required autocomplete="family-name"></label>
       </div>
       <label class="field"><span id="emailLbl">Email</span><input name="email" type="email" required autocomplete="email" inputmode="email"></label>
-      <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <input name="x_ref" type="text" tabindex="-1" autocomplete="new-password" data-lpignore="true" data-1p-ignore aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <label class="field"><span id="phoneLbl">Teléfono (opcional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
       <label class="field"><span>Soy</span>
         <select name="who" required>
@@ -1354,7 +1354,7 @@ function sendLead(){
     id:L.id, first:L.first, last:L.last, email:L.email || "", phone:L.phone || "", who:(PERFILES[L.who] || {}).label || L.who, consent:true,
     camada:L.who === "og" ? (L.camada || "") : L.who === "staff" ? (L.periodo || "") : "", dest:S.prof === "visitante" && BY_ID[S.dest] ? BY_ID[S.dest].name : "",
     lenses:S.lenses.join(","), secs:S.secs.join(","), minutes:S.minutes, mode:S.mode || "",
-    visited:S.visited.join(","), route:S.route.length, hp:L.hp || ""
+    visited:S.visited.join(","), route:S.route.length, hp:L.x_ref || ""
   });
   try { fetch(LEADS_URL, {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"text/plain;charset=utf-8"}, body}); } catch(e){}
 }
@@ -2725,7 +2725,7 @@ $("#anecPh").addEventListener("change", async e => {
 $("#anecSend").addEventListener("click", () => {
   const L = S.lead || {}, b = $("#anecSend"); b.disabled = true; b.textContent = "Enviando…";
   const body = JSON.stringify({action:"anec_add", id:L.id, stop:anecStop, first:L.first, last:L.last, email:L.email, who:(PERFILES[L.who] || {}).label || "", sig:signature(L),
-    text:$("#anecTx").value.trim(), photos:anecPhotos, hp:L.hp || ""});
+    text:$("#anecTx").value.trim(), photos:anecPhotos, hp:L.x_ref || ""});
   fetch(LEADS_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body}).then(r => r.text()).then(t => {
     if (t.trim() !== "ok") throw 0;
     $("#anecModal").classList.remove("on"); toast("¡Gracias! La vamos a revisar y después se publica.");
