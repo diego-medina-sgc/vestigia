@@ -901,7 +901,7 @@ document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") re
 const NORTH_AUDIO = new Set(["entrada","nprep","nkinder","nscience","ncollege","ngeorgian","nogfield","nsports","nhockey","ndragon","ncovered","nparking","nroble","npavilion","nadmin","nadmissions"]);
 const CAMPUS_CFG = {
   quilmes:{geo:"assets/campus.geojson?v=48", trees:"assets/arboles.geojson?v=1", center:null, brg:-32},
-  north:{geo:"assets/campus-north.geojson?v=12", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
+  north:{geo:"assets/campus-north.geojson?v=13", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
 }[CAMPUS];
 if (CAMPUS === "north") document.getElementById("dropRow").hidden = true;   // zonas de descarga: solo Quilmes por ahora
 startTranslator();
