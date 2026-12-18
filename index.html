@@ -816,7 +816,7 @@ document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") re
 const NORTH_AUDIO = new Set(["entrada","nprep","nkinder","nscience","ncollege","ngeorgian","nogfield","nsports","nhockey"]);
 const CAMPUS_CFG = {
   quilmes:{geo:"assets/campus.geojson?v=46", center:null, brg:-32},
-  north:{geo:"assets/campus-north.geojson?v=3", center:[-58.68695, -34.49675], brg:-45}
+  north:{geo:"assets/campus-north.geojson?v=4", center:[-58.68695, -34.49675], brg:-45}
 }[CAMPUS];
 startTranslator();
 /* =====================================================================
@@ -1820,6 +1820,28 @@ function buildDetail(fc){
         }
       });
     }
+    // paredes libres (no pegadas a otro edificio), para las piezas que corren a lo largo de toda la pared
+    const freeWall = (a, u, v, L) => { for (let s = 0.5; s < L; s += Math.max(1, L / 8)){ const x = a[0] + u[0] * s + v[0] * 0.8, y = a[1] + u[1] * s + v[1] * 0.8; if (polys.some((Q, qi) => qi !== pi && pip(x, y, Q.ring))) return false; } return true; };
+    // ventanas corridas (North: College, Science, Sports Hall): una banda de vidrio por piso, con marco blanco y parantes
+    if (pr.wk === "band") ring.forEach((a, i) => {
+      const b = ring[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < (pr.bmin || 4)) return;
+      const u = [dx / L, dy / L], v = nrm(dx, dy, L); if (!freeWall(a, u, v, L)) return;
+      const mg = Math.min(1.2, L * 0.12), hw = L / 2 - mg, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      const fl = pr.bfl || [...Array(nf).keys()];   // en qué pisos va la banda (0 = planta baja)
+      fl.forEach(k => {
+        const z0 = k * fh + (pr.bz != null ? pr.bz : 0.9), z1 = Math.min(z0 + (pr.bh || 1.3), (k + 1) * fh - 0.2, h - 0.3); if (z1 - z0 < 0.5) return;
+        add(quad(mx, my, u, v, hw, 0.05, 0.12), sid, pr.wf || "#F2F1EC", z0, z1);
+        add(quad(mx, my, u, v, hw - 0.1, 0.12, 0.18), sid, pr.wg || "#3F5266", z0 + 0.1, z1 - 0.1);
+        const cnt = Math.max(1, Math.round(2 * hw / (pr.bsp || 1.4)));
+        for (let j = 1; j < cnt; j++){ const s = -hw + 2 * hw * j / cnt; add(quad(mx + u[0] * s, my + u[1] * s, u, v, 0.05, 0.18, 0.22), sid, pr.wf || "#F2F1EC", z0 + 0.1, z1 - 0.1); }
+      });
+    });
+    // franjas horizontales en cada losa y en el remate (blancas en el College, de ladrillo en el Prep)
+    if (pr.fb) ring.forEach((a, i) => {
+      const b = ring[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1.5) return;
+      const u = [dx / L, dy / L], v = nrm(dx, dy, L), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, t = pr.fbh || 0.35;
+      for (let k = 1; k <= nf; k++){ const z = Math.min(k * fh, h); add(quad(mx, my, u, v, L / 2 + 0.06, 0.0, 0.08), sid, pr.fb, z - t, z); }
+    });
     // contrafuertes entre ventana y ventana (Capilla)
     if (pr.bt) ring.forEach((a, i) => {
       const b = ring[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 8) return;
@@ -1921,6 +1943,24 @@ function buildDetail(fc){
     });
     const area = Math.abs(P.A), rect = bestR && area / bestR.ar > 0.72 && area > 30 && area < 1300;
     let kind = pr.roof || "auto"; if (kind === "auto") kind = rect && area < 500 && h <= 8 ? "hip" : "flat";
+    // pérgola (Georgian Hall): postes finos, vigas y una copa de enredadera calada; sin techo macizo
+    if (pr.pg && bestR){
+      const R = bestR, cu = (R.u0 + R.u1) / 2, cv = (R.v0 + R.v1) / 2, A = (R.u1 - R.u0) / 2, B = (R.v1 - R.v0) / 2, top = pr.ph || 3.1;
+      const Pt = (U, V) => [(cu + U) * R.c - (cv + V) * R.s, (cu + U) * R.s + (cv + V) * R.c];
+      const box = (U, V, a, b, z0, z1, col) => add([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => Pt(U + x * a, V + y * b)), sid, col, z0, z1);
+      const div = (len, sp) => { const k = Math.max(1, Math.round(len / sp)), o = []; for (let i = 0; i <= k; i++) o.push(-len / 2 + len * i / k); return o; };
+      const us = div(2 * A - 0.4, 3.2), vs = div(2 * B - 0.4, 3.2);
+      us.forEach(U => vs.forEach(V => box(U, V, 0.09, 0.09, 0, top, pr.pc || "#E9E7E1")));              // postes
+      us.forEach(U => box(U, 0, 0.07, B, top - 0.18, top, pr.pc || "#E9E7E1"));                           // vigas maestras
+      div(2 * B, 0.9).forEach(V => box(0, V, A, 0.04, top, top + 0.1, pr.pc || "#E9E7E1"));             // listones
+      const G = ["#4E7A3C", "#5E8A45", "#46703A", "#6A9650"], cs = 1.15;                                   // enredadera: manchas sueltas
+      for (let U = -A + cs / 2; U < A; U += cs) for (let V = -B + cs / 2; V < B; V += cs){
+        const r = Math.abs(Math.sin(U * 12.9898 + V * 78.233) * 43758.5453) % 1; if (r < 0.22) continue;
+        const z = top + 0.1 + r * 0.25; box(U, V, cs * (0.45 + r * 0.2), cs * (0.45 + r * 0.15), z, z + 0.35 + r * 0.3, G[Math.floor(r * 4)]);
+      }
+      [-1, 1].forEach(sg => us.forEach((U, j) => { if (j % 2) return; box(U, sg * (B - 0.2), 0.35, 0.18, 1.2, top + 0.1, G[j % 4]); }));   // guías que bajan por los postes
+      return;
+    }
     // galería con zócalo y columnas (Sanford): losa, postes y alero largo
     if (pr.ver && bestR && area > 30 && area / bestR.ar > 0.72){
       const R = bestR, cu = (R.u0 + R.u1) / 2, cv = (R.v0 + R.v1) / 2, a = (R.u1 - R.u0) / 2 + 1.5, b = (R.v1 - R.v0) / 2 + 1.5;
