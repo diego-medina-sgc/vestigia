@@ -76,7 +76,7 @@ const NORTH = {
 "lens": {adm:3,edi:3,leg:3,ley:1,dep:0},
 "photos": [["assets/fotos/north/prep-fachada.webp", "La entrada del Prep, con su patio de la bandera"], ["assets/fotos/north/prep-contrafrente.webp", "El contrafrente del Prep hoy"], ["assets/fotos/north/prep-contrafrente-90s.webp", "El mismo contrafrente en los años 90, con el centro todavía gris"], ["assets/fotos/north/prep-desde-cancha-90s.webp", "El Prep visto desde la cancha, en los primeros años"]],
 "kicker": "1990 · El primer edificio",
-"intro": "El primer edificio de North. La piedra fundamental se puso en junio de 1989 y abajo quedó enterrada una copia del proyecto del colegio.",
+"intro": "El primer edificio de North. La piedra fundamental se puso el 11 de noviembre de 1989 y abajo quedó enterrada una copia del proyecto del colegio.",
 "more": "Lo diseñó el estudio Manteola, Sánchez Gómez, Santos y Solsona, el mismo de la Goethe Schule. Está pensado sin pasillos: las aulas dan a espacios abiertos, para que no haya rincones donde pueda pasar el bullying. En 1990 funcionaba todo acá: también Kinder, el comedor, arte y música.",
 "bullets": [
 [
