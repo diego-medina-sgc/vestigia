@@ -824,7 +824,7 @@ document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") re
 const NORTH_AUDIO = new Set(["entrada","nprep","nkinder","nscience","ncollege","ngeorgian","nogfield","nsports","nhockey","ndragon","ncovered","nparking","nroble","npavilion","nadmin","nadmissions"]);
 const CAMPUS_CFG = {
   quilmes:{geo:"assets/campus.geojson?v=48", trees:"assets/arboles.geojson?v=1", center:null, brg:-32},
-  north:{geo:"assets/campus-north.geojson?v=9", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
+  north:{geo:"assets/campus-north.geojson?v=10", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
 }[CAMPUS];
 if (CAMPUS === "north") document.getElementById("dropRow").hidden = true;   // zonas de descarga: solo Quilmes por ahora
 startTranslator();
@@ -2137,7 +2137,9 @@ function buildDetail(fc){
   // portones (North): pilares de ladrillo; el de Mosconi es doble, de chapa lisa gris, con una hoja abierta (Street View, abr. 2025)
   const gates = fc.features.filter(f => f.properties.k === "gate").map(f => ({pr:f.properties, ab:f.geometry.coordinates.map(toM)}));
   gates.forEach(({pr, ab:[a, b]}) => {
-    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), u = [dx / L, dy / L], v = [-u[1], u[0]];
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), u = [dx / L, dy / L];
+    let v = [-u[1], u[0]];                                                    // v apunta hacia adentro del terreno
+    if (cc && (cc[0] - a[0]) * v[0] + (cc[1] - a[1]) * v[1] < 0) v = [-v[0], -v[1]];
     const box = (x, y, w, d, z0, z1, col) => add([[-w, -d], [w, -d], [w, d], [-w, d]].map(([p, q]) => [x + u[0] * p + v[0] * q, y + u[1] * p + v[1] * q]), "", col, z0, z1);
     const at = s => [a[0] + u[0] * s, a[1] + u[1] * s];
     [a, b].forEach(p => { box(p[0], p[1], 0.4, 0.4, 0, 2.5, "#9C5A45"); box(p[0], p[1], 0.46, 0.46, 2.5, 2.65, "#8E4E3C"); });
@@ -2167,16 +2169,32 @@ function buildDetail(fc){
         [-0.9, 0.0, 0.9].forEach(t => { const p = [mx + u[0] * t + v[0] * 0.75, my + u[1] * t + v[1] * 0.75]; add([[-0.35, -0.18], [0.35, -0.18], [0.35, 0.18], [-0.35, 0.18]].map(([x, y]) => [p[0] + u[0] * x + v[0] * y, p[1] + u[1] * x + v[1] * y]), "", "#E8B520", 0, 0.3); }); }
     });
   });
-  // muro perimetral (Mosconi): ladrillo de 2 m con pilares cada 3 m y postes de alambrado arriba; se corta en el portón
+  // cerco perimetral (North): muro de ladrillo de 2 m con pilares cada 3 m y postes de alambrado arriba sobre las calles;
+  // alambrado (postes y alambres) hacia el country San Jorge Village. Se corta en los portones.
+  const gsegs = gates.map(({ab}) => ab);
+  const dseg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+  const nearGate = p => gsegs.some(([a, b]) => dseg(p, a, b) < 0.9);
+  const bar = (a, b, w, z0, z1, col) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, v = [-dy / L * w, dx / L * w];
+    add([[a[0] - v[0], a[1] - v[1]], [b[0] - v[0], b[1] - v[1]], [b[0] + v[0], b[1] + v[1]], [a[0] + v[0], a[1] + v[1]]], "", col, z0, z1); };
+  const post = (p, w, z0, z1, col) => add([[p[0] - w, p[1] - w], [p[0] + w, p[1] - w], [p[0] + w, p[1] + w], [p[0] - w, p[1] + w]], "", col, z0, z1);
   fc.features.filter(f => f.properties.k === "wall").forEach(f => {
-    const [a, b] = f.geometry.coordinates.map(toM), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), u = [dx / L, dy / L], v = [-u[1], u[0]];
-    const box = (x, y, w, d, z0, z1, col) => add([[-w, -d], [w, -d], [w, d], [-w, d]].map(([p, q]) => [x + u[0] * p + v[0] * q, y + u[1] * p + v[1] * q]), "", col, z0, z1);
-    const cut = gates.map(({ab}) => ab.map(p => (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]).sort((x, y) => x - y)).filter(([s0, s1]) => s1 > 0 && s0 < L);
-    const free = s => !cut.some(([s0, s1]) => s > s0 - 0.5 && s < s1 + 0.5);
-    for (let s = 0; s < L; s += 3){
-      const m = s + 1.5, p = [a[0] + u[0] * s, a[1] + u[1] * s], q = [a[0] + u[0] * m, a[1] + u[1] * m];
-      if (free(m) && free(s + 0.3) && free(s + 2.7)) box(q[0], q[1], 1.5, 0.1, 0, 2.0, "#A65F48");
-      if (free(s)){ box(p[0], p[1], 0.22, 0.22, 0, 2.2, "#8E4E3C"); box(p[0], p[1], 0.03, 0.03, 2.2, 3.4, "#8A8F96"); }
+    const line = f.geometry.coordinates.map(toM), mesh = !!f.properties.mesh, pts = [line[0]];
+    let carry = 0;                                     // remuestreo cada 3 m a lo largo de la polilínea
+    for (let i = 0; i < line.length - 1; i++){
+      const a = line[i], b = line[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let s = 3 - carry; while (s <= L){ pts.push([a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L]); s += 3; }
+      carry = (carry + L) % 3;
+    }
+    pts.push(line[line.length - 1]);
+    for (let i = 0; i < pts.length; i++){
+      const p = pts[i], q = pts[i + 1];
+      if (q && Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.2 && !nearGate([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]) && !nearGate(p) && !nearGate(q)){
+        if (mesh){ [[0.05, 0.1], [0.95, 1.0], [1.85, 1.9]].forEach(([z0, z1]) => bar(p, q, 0.015, z0, z1, "#7D8580")); }
+        else bar(p, q, 0.1, 0, 2.0, "#A65F48");
+      }
+      if (nearGate(p)) continue;
+      if (mesh) post(p, 0.04, 0, 2.0, "#8A8F96");
+      else { post(p, 0.22, 0, 2.2, "#8E4E3C"); post(p, 0.03, 2.2, 3.4, "#8A8F96"); }
     }
   });
   // Covered Way (North): techo de chapa sobre postes blancos, con enredadera en algunos
@@ -2296,6 +2314,8 @@ function buildMarkers(){
     el.innerHTML = `<span class="dot"></span><span class="tag">${esc(s.name)}</span>`;
     el.addEventListener("click", e => { e.stopPropagation(); if (atStop === s.id) return openStop(s.id); showCallout(s.id); });   // al llegar, el pin abre la ficha directo
     markers[s.id] = new maplibregl.Marker({element:el, anchor:"center"}).setLngLat([s.lon, s.lat]).addTo(map);
+  const camp = fc.features.find(f => f.properties.k === "campus"), cring = camp ? camp.geometry.coordinates[0].map(toM) : null;
+  const cc = cring ? [cring.reduce((t, p) => t + p[0], 0) / cring.length, cring.reduce((t, p) => t + p[1], 0) / cring.length] : null;
   });
   meEl = document.createElement("div"); meEl.className = "me"; meEl.innerHTML = '<div class="cone"></div><div class="core"></div>';
   meMarker = new maplibregl.Marker({element:meEl, anchor:"center", rotationAlignment:"map", pitchAlignment:"map"});
