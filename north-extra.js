@@ -283,14 +283,6 @@ const NORTH_X = {
      "Se anunció en 2024 para liberar aulas y sumar una sala de profesores pensada para el trabajo en equipo."
     ]
    ]
-  },
-  "nadmissions": {
-   "bullets": [
-    [
-     "El primer reencuentro",
-     "En 2002 North reunió por primera vez a sus ex alumnos, en el Former Students’ Day: fueron más de 100, más o menos un tercio de todos los egresados hasta entonces."
-    ]
-   ]
   }
  },
  "stories": {
@@ -1037,7 +1029,7 @@ const NORTH_X = {
      "The North Campus opens"
     ]
    ],
-   "fact": "On the first day of school, in late February 1990, around 200 pupils arrived.",
+   "fact": "On the first day of school, in late February 1990, around 220 pupils arrived.",
    "quote": [
     "A place where teachers encourage us to define ourselves as we choose, where musicians, writers, sports players, painters, chess players, scientists and actors are all given a space to do what they are best at.",
     "Josefina Troccoli, Head Girl, at the 2011 graduation"
@@ -1612,16 +1604,10 @@ const NORTH_X = {
    ]
   },
   "nadmissions": {
-   "name": "Marketing & Admissions",
-   "kicker": "Admissions, Marketing and Alumni",
-   "intro": "This is home to Admissions, Marketing and Alumni. It is the place to ask for an interview or a visit.",
-   "more": "Alumni looks after the former pupils: the Old Georgians.",
-   "bullets": [
-    [
-     "The first reunion",
-     "In 2002 North brought its former pupils together for the first time, at the Former Students’ Day: more than 100 came, about a third of all leavers up to then."
-    ]
-   ]
+   "name": "Admissions",
+   "kicker": "Admissions · Your first step",
+   "intro": "This is home to Admissions: the place to ask for an interview, book a visit or begin the application process.",
+   "more": "The team guides each family every step of the way: the visit, the interviews and the offer of a place."
   }
  }
 };

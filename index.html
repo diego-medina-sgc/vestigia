@@ -496,6 +496,8 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 #parkList .sug small{color:var(--red);font-weight:600}
 .dpin{display:flex;flex-direction:column;align-items:center;padding:3px 8px;border-radius:8px;background:#fff;border:2px solid #C0272D;box-shadow:0 2px 8px rgba(0,0,0,.3);font:600 11px/1.15 Asap,sans-serif;color:#19164A;pointer-events:none;white-space:nowrap}
 .dpin.combi{border-color:#1E9E5A}
+.spin{display:flex;flex-direction:column;align-items:center;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.92);border:2px dashed #C0272D;box-shadow:0 2px 8px rgba(0,0,0,.25);font:600 11px/1.15 Asap,sans-serif;color:#19164A;cursor:pointer;white-space:nowrap}
+.spin b{font:700 10px "Asap Condensed",Asap,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#C0272D}
 .dpin b{font:700 10px "Asap Condensed",Asap,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#C0272D}
 .dpin.combi b{color:#1E9E5A}
 .ppin{width:30px;height:30px;border-radius:8px;background:#2B5BA8;color:#fff;border:2px solid #fff;display:grid;place-items:center;font:700 16px Asap,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
@@ -879,8 +881,8 @@ body.aron #map{visibility:hidden}
 <script src="perfiles.js?v=6"></script>
 <script src="ampliado.js?v=7"></script>
 <script src="planos.js?v=1"></script>
-<script src="north.js?v=6"></script>
-<script src="north-extra.js?v=2"></script>
+<script src="north.js?v=7"></script>
+<script src="north-extra.js?v=3"></script>
 <script>
 // Un motor, dos campus. El campus se fija al cargar: ?campus= en el link, si no el que la persona eligió antes (localStorage).
 // Si no hay ninguno, se muestra la bienvenida general y la elección de campus; elegir otro campus recarga la página con ?campus=.
@@ -1958,7 +1960,9 @@ function bldColor(){
   const t = (navOn || atStop) ? (atStop || (target() || {}).id) : null;
   return t ? ["case", ["==", ["get","sid"], t], atStop ? "#1E9E5A" : "#E8A33A", ["get","c"]] : ["get","c"];
 }
-function futIds(){ const y = typeof histI !== "undefined" && histI >= 0 ? HIST[histI].year : 9999; return STOPS.filter(s => s.year > y).map(s => s.id); }
+function futIds(){ const y = typeof histI !== "undefined" && histI >= 0 ? HIST[histI].year : 9999; return STOPS.filter(s => !s.nohist && s.year > y).map(s => s.id); }
+// Paradas sin hito histórico (Admissions en North): no entran al viaje en el tiempo y muestran "Hoy" en vez del año
+function yrTxt(s){ return s.nohist ? (LG === "en" ? "Today" : "Hoy") : String(s.year); }
 function bldHeight(){
   if (!$("#b3dChk").checked) return 0.6;
   const fut = futIds();
@@ -2527,6 +2531,15 @@ function buildMarkers(){
     el.addEventListener("click", e => { e.stopPropagation(); if (atStop === s.id) return openStop(s.id); showCallout(s.id); });   // al llegar, el pin abre la ficha directo
     markers[s.id] = new maplibregl.Marker({element:el, anchor:"center"}).setLngLat([s.lon, s.lat]).addTo(map);
   });
+  // North: el próximo proyecto, con pin propio (no es parada). Fuente: presentación "Community Centre" (Admisiones/Headmaster, dic. 2026)
+  if (CAMPUS === "north"){
+    const en = LG === "en", el = document.createElement("button"); el.className = "spin";
+    el.innerHTML = `<b>${en ? "Coming soon" : "Próximamente"}</b><span>Community Centre</span>`;
+    el.addEventListener("click", e => { e.stopPropagation(); toast(en
+      ? "The Georgian Community Centre (2026-2027): a meeting place for families, pupils, staff and Old Georgians, next to the Georgian Hall and the Pergola. About 224 m², with a main hall and kitchen."
+      : "The Georgian Community Centre (2026-2027): un lugar de encuentro para familias, alumnos, docentes y Old Georgians, junto al Georgian Hall y la Pérgola. Unos 224 m², con salón principal y cocina.", null, null, 9000); });
+    new maplibregl.Marker({element:el, anchor:"center"}).setLngLat([-58.68668, -34.49628]).addTo(map);
+  }
   meEl = document.createElement("div"); meEl.className = "me"; meEl.innerHTML = '<div class="cone"></div><div class="core"></div>';
   meMarker = new maplibregl.Marker({element:meEl, anchor:"center", rotationAlignment:"map", pitchAlignment:"map"});
 }
@@ -2537,7 +2550,7 @@ function showCallout(id){
   const s = BY_ID[id]; if (!s || !map) return; hideCallout();
   const i = S.route.indexOf(id), cls = S.visited.includes(id) ? "v" : i >= 0 ? "r" : "";
   const el = document.createElement("div"); el.className = "cwrap";
-  el.innerHTML = `<span class="cn ${cls}">${esc(pinLabel(s))}</span><span class="ct"><small>${esc(String(s.year))}</small><b>${esc(s.name)}</b></span>${S.visited.includes(id) ? "" : `<button class="goB">${S.mode === "campus" ? "Ir" : "Caminar"}</button>`}<button class="plus" aria-label="Abrir la ficha de ${esc(s.name)}">${PLUS}</button>`;
+  el.innerHTML = `<span class="cn ${cls}">${esc(pinLabel(s))}</span><span class="ct"><small>${esc(yrTxt(s))}</small><b>${esc(s.name)}</b></span>${S.visited.includes(id) ? "" : `<button class="goB">${S.mode === "campus" ? "Ir" : "Caminar"}</button>`}<button class="plus" aria-label="Abrir la ficha de ${esc(s.name)}">${PLUS}</button>`;
   el.style.cssText = "display:contents";
   el.querySelector(".plus").addEventListener("click", e => { e.stopPropagation(); hideCallout(); openStop(id); });
   el.querySelector(".ct").addEventListener("click", e => { e.stopPropagation(); hideCallout(); openStop(id); });
@@ -2932,12 +2945,12 @@ const BRIDGE = CAMPUS === "north"
      name:{es:"Nace el North Campus", en:"The North Campus opens"},
      txt:{es:"St George’s abre su segunda sede, en Los Polvorines: el mismo colegio, bajo el modelo One School.", en:"St George’s opens its second campus, in Los Polvorines: the same school, under the One School model."},
      go:{es:"Ver el North Campus →", en:"See the North Campus →"}};
-const HIST = STOPS.slice().concat([BRIDGE]).sort((p, q) => p.year - q.year || p.mins - q.mins);
+const HIST = STOPS.filter(s => !s.nohist).concat([BRIDGE]).sort((p, q) => p.year - q.year || p.mins - q.mins);
 let histI = -1;
 function firstSentence(t){ const m = String(t).match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
 function applyYear(){
   const y = histI >= 0 ? HIST[histI].year : 9999;
-  STOPS.forEach(s => { const el = markers[s.id] && markers[s.id].getElement(); if (el) el.classList.toggle("future", s.year > y); });
+  STOPS.forEach(s => { const el = markers[s.id] && markers[s.id].getElement(); if (el) el.classList.toggle("future", !s.nohist && s.year > y); });
   paintBld();
 }
 function histGo(i){
@@ -2973,7 +2986,7 @@ function stampSVG(s, idx){
     <circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/>
     <text font-family="Asap Condensed" font-size="8.6" font-weight="700" letter-spacing="1.5" fill="currentColor"><textPath href="#${id}">VESTIGIA · NULLA · RETRORSUM ·</textPath></text>
     <text x="50" y="49" text-anchor="middle" font-family="Asap" font-weight="700" font-size="17" fill="currentColor">${esc(s.n)}</text>
-    <text x="50" y="62" text-anchor="middle" font-family="Asap Condensed" font-weight="600" font-size="7" letter-spacing=".8" fill="currentColor">${esc(String(s.year))}</text></svg>`;
+    <text x="50" y="62" text-anchor="middle" font-family="Asap Condensed" font-weight="600" font-size="7" letter-spacing=".8" fill="currentColor">${esc(yrTxt(s))}</text></svg>`;
 }
 let sheetId = null;
 function openStop(id){
@@ -2999,7 +3012,7 @@ function openStop(id){
       <h2>${esc(s.name)}</h2>
       <div class="ltags">${lt}</div>
       ${dimsHTML(id)}
-      ${CAMPUS === "north" && (!NORTH_AUDIO.has(id) || LG === "en") ? "" : `<button class="audbtn" data-aid="${id}" aria-label="${LG === "en" ? "Listen to this stop" : "Escuchar esta parada"}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>${LG === "en" ? "Listen" : "Escuchar"}</span></button>`}
+      ${CAMPUS === "north" && !NORTH_AUDIO.has(id) ? "" : `<button class="audbtn" data-aid="${id}" aria-label="${LG === "en" ? "Listen to this stop" : "Escuchar esta parada"}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>${LG === "en" ? "Listen" : "Escuchar"}</span></button>`}
       ${!S.visited.includes(id) && !first && !arOn() && (S.mode === "campus" ? !!myPx : true) ? `<button class="btn sm gosheet">${S.mode === "campus" ? "Ir hasta acá" : "Caminar hasta acá"}</button>` : ""}
       <p class="intro">${esc(s.intro)}</p>
       ${s.more ? `<div class="more" id="more"><div><p>${esc(s.more)}</p></div></div><button class="link" id="moreBtn">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ""}
@@ -3268,7 +3281,7 @@ document.addEventListener("click", e => {
     return;
   }
   stopAudio();
-  audioEl = new Audio("assets/audio/" + (CAMPUS === "north" ? "north/" : "") + id + "-" + (LG === "en" && CAMPUS !== "north" ? "en" : "es") + ".mp3?v=" + (CAMPUS === "north" ? "20261218" : "20261214")); audioId = id;
+  audioEl = new Audio("assets/audio/" + (CAMPUS === "north" ? "north/" : "") + id + "-" + (LG === "en" ? "en" : "es") + ".mp3?v=" + (CAMPUS === "north" ? "20261218" : "20261214")); audioId = id;
   audSetBtn("pause"); audPlayer(b);
   audioEl.addEventListener("ended", () => { const done = audioId; stopAudio(); offerNext(done); }); audioEl.addEventListener("error", stopAudio);
   audioEl.play().catch(stopAudio); try { track("audio"); } catch(_){}
@@ -3574,7 +3587,7 @@ function paintARNow(){
     if (!el){
       el = document.createElement("button"); el.type = "button"; el.className = "arl"; el.dataset.id = o.s.id;
       const n = S.route.indexOf(o.s.id);
-      el.innerHTML = `<i>${n >= 0 ? n + 1 : esc(o.s.n)}</i><span><b>${esc(o.s.name)}</b><small></small></span><span class="ex"><em>${esc(String(o.s.year))}</em><span class="arplus">${PLUS}</span></span>`;
+      el.innerHTML = `<i>${n >= 0 ? n + 1 : esc(o.s.n)}</i><span><b>${esc(o.s.name)}</b><small></small></span><span class="ex"><em>${esc(yrTxt(o.s))}</em><span class="arplus">${PLUS}</span></span>`;
       box.appendChild(el);
     }
     el.classList.toggle("open", arOpen === o.s.id);
