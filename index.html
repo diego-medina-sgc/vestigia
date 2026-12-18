@@ -804,6 +804,13 @@ body.aron #map{visibility:hidden}
 <script src="perfiles.js?v=6"></script>
 <script src="ampliado.js?v=7"></script>
 <script>
+// Rama north: el mismo motor con el plano de North. ?campus=quilmes vuelve al de Quilmes (para comparar).
+// North sale del plano CAD 2025 de Matías Videla georreferenciado contra el satélite (herramientas/north/).
+const CAMPUS = /quilmes/i.test(new URLSearchParams(location.search).get("campus") || "") ? "quilmes" : "north";
+const CAMPUS_CFG = {
+  quilmes:{geo:"assets/campus.geojson?v=46", center:null, brg:-32},
+  north:{geo:"assets/campus-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
+}[CAMPUS];
 startTranslator();
 /* =====================================================================
    VESTIGIA · prototipo v0.1
@@ -1676,6 +1683,7 @@ const padNav = () => ({top:isMobile() ? 150 : 180, bottom:isMobile() ? 300 : 260
 
 function routeBounds(){
   const b = new maplibregl.LngLatBounds();
+  if (CAMPUS === "north"){ b.extend([-58.68888, -34.49804]); b.extend([-58.68427, -34.49467]); return b; }   // North todavía sin paradas: se encuadra el predio
   S.route.forEach(id => b.extend([BY_ID[id].lon, BY_ID[id].lat]));
   if (myLL) b.extend(myLL);
   return b;
@@ -1704,7 +1712,7 @@ function initMap(){
   styleKey = want;
   map = new maplibregl.Map({
     container:"mapgl", style:STYLES[styleKey], attributionControl:false, maxZoom:20.5, minZoom:13.5, maxPitch:65,
-    center:[BY_ID.entrada.lon, BY_ID.entrada.lat], zoom:16, bearing:-32
+    center:CAMPUS_CFG.center || [BY_ID.entrada.lon, BY_ID.entrada.lat], zoom:CAMPUS === "north" ? 16.6 : 16, bearing:CAMPUS_CFG.brg
   });
   drawTray();
   // Con conexión floja, el mapa base (OpenFreeMap) puede tardar o no llegar. La navegación no lo necesita:
@@ -2041,7 +2049,7 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#EEEBE2", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=46"});
+  map.addSource("campus", {type:"geojson", data:CAMPUS_CFG.geo});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
@@ -2064,7 +2072,7 @@ function addCustom(){
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  fetch("assets/campus.geojson?v=46").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  fetch(CAMPUS_CFG.geo).then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
@@ -2243,7 +2251,7 @@ function drawTray(){
 /* ---------- cámara del mapa ---------- */
 function overview(anim){
   setFollow(false);
-  map.fitBounds(routeBounds(), {padding:padOverview(), bearing:-32, pitch:0, duration:anim ? 900 : 0, maxZoom:18});
+  map.fitBounds(routeBounds(), {padding:padOverview(), bearing:CAMPUS_CFG.brg, pitch:0, duration:anim ? 900 : 0, maxZoom:18});
 }
 function setFollow(on){ follow = on; $("#btnRecenter").classList.toggle("on", !on && !!myLL); }
 function camBearing(){ if (S.mode === "campus" && heading !== null) return heading; return navTravel ?? map.getBearing(); }
@@ -2481,7 +2489,7 @@ function histGo(i){
   $("#histStep").textContent = `${histI + 1} de ${HIST.length}`; $("#histBar").style.width = `${(histI + 1) / HIST.length * 100}%`;
   $("#histPrev").disabled = histI === 0; $("#histNext").disabled = histI === HIST.length - 1;
   applyYear(); setFollow(false);
-  map.easeTo({center:[s.lon, s.lat], zoom:17.6, pitch:0, bearing:-32, padding:{top:120, bottom:isMobile() ? 230 : 200, left:0, right:0}, duration:900});
+  map.easeTo({center:[s.lon, s.lat], zoom:17.6, pitch:0, bearing:CAMPUS_CFG.brg, padding:{top:120, bottom:isMobile() ? 230 : 200, left:0, right:0}, duration:900});
   showCallout(s.id);
 }
 function openHist(){ setTools(false); $("#map").classList.add("histon"); setBanner("crest", 0, "Viaje en el tiempo", "Del edificio más antiguo al más nuevo"); $("#btnTime").classList.add("on"); map.getSource("rNext").setData(FC()); histGo(histI < 0 ? 0 : histI); }
