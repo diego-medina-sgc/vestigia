@@ -363,23 +363,23 @@ const NORTH = {
 "id": "ndragon",
 "n": "D",
 "name": "Dragon Mural",
-"lon": -58.6875405,
-"lat": -34.4967956,
+"lon": -58.6865938,
+"lat": -34.4970606,
 "year": 2015,
 "mins": 3,
 "sec": ["kinder","prep","college","og"],
 "lens": {adm:1,edi:1,leg:3,ley:2,dep:0},
-"photos": [],
+"photos": [["assets/fotos/north/dragon-mural.webp","El Dragon Mural, junto a la entrada del Sports Hall"],["assets/fotos/north/dragon-ceremonia.webp","La ceremonia de los 25 años de North, en 2015"]],
 "kicker": "2015 · 25 años de North",
 "intro": "Para los 25 años de North, una astilla del campanario de la capilla de Quilmes viajó en posta hasta acá, el 31 de octubre de 2015.",
-"more": "Al llegar se encendió un dragón de plata. El mural es de azulejos firmados por toda la comunidad.",
+"more": "Al llegar se encendió un dragón de plata. El mural está en la pared del Sports Hall, junto a las puertas, y es de azulejos firmados por toda la comunidad.",
 "timeline": [
 [
 2015,
 "Posta Quilmes-North y mural"
 ]
 ],
-"pend": "Ubicación del mural a confirmar; falta foto de frente."
+"pend": "Falta una foto de frente y de cerca."
 },
 {
 "id": "ncovered",

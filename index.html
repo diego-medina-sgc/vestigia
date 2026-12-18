@@ -799,11 +799,11 @@ body.aron #map{visibility:hidden}
 <div class="feat" id="feat" role="dialog" aria-modal="true" data-notr><div class="fc" id="featCard"></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
-<script src="i18n.js?v=11"></script>
+<script src="i18n.js?v=12"></script>
 <script src="i18n-content.js?v=22"></script>
 <script src="perfiles.js?v=6"></script>
 <script src="ampliado.js?v=7"></script>
-<script src="north.js?v=1"></script>
+<script src="north.js?v=2"></script>
 <script>
 // Rama north: el mismo motor con el plano de North. ?campus=quilmes vuelve al de Quilmes (para comparar).
 // North sale del plano CAD 2025 de Matías Videla georreferenciado contra el satélite (herramientas/north/).
@@ -2410,7 +2410,7 @@ function start(){
   if (S.mode === "remote"){
     const lastId = [...S.route].reverse().find(id => S.visited.includes(id));
     const p = lastId ? BY_ID[lastId] : BY_ID.entrada; setMe(...p.door); updateNav();
-    if (!S.visited.length && !SNAP) toast("Estás en la entrada por Guido. Tocá Caminar para empezar el recorrido.");
+    if (!S.visited.length && !SNAP) toast(CAMPUS === "north" ? "Estás en la entrada. Tocá Caminar para empezar el recorrido." : "Estás en la entrada por Guido. Tocá Caminar para empezar el recorrido.");
   } else { askCompass(); startGPS(); updateNav(); }
 }
 

@@ -101,6 +101,7 @@ const DICT_EN = {
   // GPS y avisos
   "Estás en el colegio: te guiamos con tu ubicación.":"You’re at the school: we’ll guide you with your location.",
   "Estás en la entrada por Guido. Tocá Caminar para empezar el recorrido.":"You’re at the Guido gate. Tap Walk to start the tour.",
+  "Estás en la entrada. Tocá Caminar para empezar el recorrido.":"You’re at the entrance. Tap Walk to start the tour.",
   "Todavía no tenemos tu ubicación. Revisá que el GPS esté activado.":"We don’t have your location yet. Check that GPS is on.",
   "Todavía estamos buscando tu ubicación.":"We’re still finding your location.",
   "Tocá Caminar para empezar.":"Tap Walk to start.",
