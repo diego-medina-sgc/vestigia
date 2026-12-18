@@ -817,7 +817,7 @@ document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") re
 const NORTH_AUDIO = new Set(["entrada","nprep","nkinder","nscience","ncollege","ngeorgian","nogfield","nsports","nhockey"]);
 const CAMPUS_CFG = {
   quilmes:{geo:"assets/campus.geojson?v=46", center:null, brg:-32},
-  north:{geo:"assets/campus-north.geojson?v=7", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
+  north:{geo:"assets/campus-north.geojson?v=8", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
 }[CAMPUS];
 startTranslator();
 /* =====================================================================
@@ -2104,14 +2104,37 @@ function buildDetail(fc){
     for (let i = 1; i <= N; i++){ const P = inset(ring, -ov + (inr + ov) * i / (N + 0.6)), a = sarea(P); if (Math.abs(a) < 0.3 || Math.sign(a) !== Math.sign(sarea(ring)) || Math.abs(a) > A0 * 1.6) break;
       add(P, sid, pr.rc || "#A8452D", zb + 0.3 + (i - 1) * rh / N, zb + 0.3 + i * rh / N); }
   });
-  // portones (North): dos pilares de ladrillo, reja de barrotes y travesaño arriba
-  fc.features.filter(f => f.properties.k === "gate").forEach(f => {
+  // portones (North): pilares de ladrillo; el de Mosconi es doble, de chapa lisa gris, con una hoja abierta (Street View, abr. 2025)
+  const gates = fc.features.filter(f => f.properties.k === "gate").map(f => ({pr:f.properties, ab:f.geometry.coordinates.map(toM)}));
+  gates.forEach(({pr, ab:[a, b]}) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), u = [dx / L, dy / L], v = [-u[1], u[0]];
+    const box = (x, y, w, d, z0, z1, col) => add([[-w, -d], [w, -d], [w, d], [-w, d]].map(([p, q]) => [x + u[0] * p + v[0] * q, y + u[1] * p + v[1] * q]), "", col, z0, z1);
+    const at = s => [a[0] + u[0] * s, a[1] + u[1] * s];
+    [a, b].forEach(p => { box(p[0], p[1], 0.4, 0.4, 0, 2.5, "#9C5A45"); box(p[0], p[1], 0.46, 0.46, 2.5, 2.65, "#8E4E3C"); });
+    if (pr.st === "chapa"){
+      const c = at(L / 4); box(c[0], c[1], L / 4 - 0.45, 0.05, 0.1, 2.2, "#4A5056");                 // hoja cerrada
+      [0.2, 1.1, 2.0].forEach(z => box(c[0], c[1], L / 4 - 0.45, 0.07, z, z + 0.08, "#3A3F44"));     // refuerzos
+      const o = at(L * 0.5 + 0.4), w = L / 4 - 0.45;                                                   // hoja abierta, girada hacia adentro
+      add([[0, -0.05], [0, 0.05], [0.1, 0.05], [0.1, -0.05]].map(([p, q]) => [o[0] + u[0] * p + v[0] * q, o[1] + u[1] * p + v[1] * q]), "", "#4A5056", 0.1, 2.2);
+      box(o[0] + v[0] * w, o[1] + v[1] * w, 0.05, w, 0.1, 2.2, "#4A5056");
+      [L / 2 + 0.6, L - 0.9].forEach(s => { const p = at(s); box(p[0] + v[0] * 0.8, p[1] + v[1] * 0.8, 0.12, 0.12, 0, 0.9, "#E8B520"); });   // bolardos amarillos, del lado de adentro
+    } else {
+      const n = Math.round((L - 0.8) / 0.18);
+      for (let i = 1; i < n; i++){ const p = at(0.4 + (L - 0.8) * i / n); box(p[0], p[1], 0.025, 0.025, 0.1, 2.0, "#2F3B33"); }
+      [[0.1, 0.18], [1.92, 2.0]].forEach(([z0, z1]) => box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L / 2 - 0.4, 0.04, z0, z1, "#2F3B33"));
+    }
+  });
+  // muro perimetral (Mosconi): ladrillo de 2 m con pilares cada 3 m y postes de alambrado arriba; se corta en el portón
+  fc.features.filter(f => f.properties.k === "wall").forEach(f => {
     const [a, b] = f.geometry.coordinates.map(toM), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), u = [dx / L, dy / L], v = [-u[1], u[0]];
     const box = (x, y, w, d, z0, z1, col) => add([[-w, -d], [w, -d], [w, d], [-w, d]].map(([p, q]) => [x + u[0] * p + v[0] * q, y + u[1] * p + v[1] * q]), "", col, z0, z1);
-    [a, b].forEach(p => { box(p[0], p[1], 0.35, 0.35, 0, 2.6, "#A4553F"); box(p[0], p[1], 0.42, 0.42, 2.6, 2.8, "#E9E7E1"); });
-    const n = Math.round((L - 0.8) / 0.18);
-    for (let i = 1; i < n; i += 1){ const s = 0.4 + (L - 0.8) * i / n; box(a[0] + u[0] * s, a[1] + u[1] * s, 0.025, 0.025, 0.1, 2.0, "#2F3B33"); }
-    [[0.1, 0.18], [1.92, 2.0]].forEach(([z0, z1]) => box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L / 2 - 0.4, 0.04, z0, z1, "#2F3B33"));
+    const cut = gates.map(({ab}) => ab.map(p => (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]).sort((x, y) => x - y)).filter(([s0, s1]) => s1 > 0 && s0 < L);
+    const free = s => !cut.some(([s0, s1]) => s > s0 - 0.5 && s < s1 + 0.5);
+    for (let s = 0; s < L; s += 3){
+      const m = s + 1.5, p = [a[0] + u[0] * s, a[1] + u[1] * s], q = [a[0] + u[0] * m, a[1] + u[1] * m];
+      if (free(m) && free(s + 0.3) && free(s + 2.7)) box(q[0], q[1], 1.5, 0.1, 0, 2.0, "#A65F48");
+      if (free(s)){ box(p[0], p[1], 0.22, 0.22, 0, 2.2, "#8E4E3C"); box(p[0], p[1], 0.03, 0.03, 2.2, 3.4, "#8A8F96"); }
+    }
   });
   // Covered Way (North): techo de chapa sobre postes blancos, con enredadera en algunos
   fc.features.filter(f => f.properties.k === "path" && f.properties.cw).forEach(f => {
