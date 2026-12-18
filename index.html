@@ -697,7 +697,7 @@ body.aron #map{visibility:hidden}
       <label class="check"><input type="checkbox" name="consent" required><span id="consentTx">Acepto que St George’s College guarde estos datos y me contacte por el recorrido y por admisiones.</span></label></div>
     </form>
   </div></div>
-  <div class="foot"><button class="btn ghost" data-go="intro" style="flex:0 0 auto">Volver</button><button class="btn" id="formNext" disabled>Continuar</button></div>
+  <div class="foot"><button class="btn ghost" id="formBack" style="flex:0 0 auto">Volver</button><button class="btn" id="formNext" disabled>Continuar</button></div>
 </section>
 
 <!-- ============ PASO 2 (familia interesada): NIVELES ============ -->
@@ -1555,6 +1555,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function go(id){
+  if (!id || !document.getElementById(id)) return;   // nunca dejar la app sin pantalla (en blanco)
   $$(".screen").forEach(s => s.classList.toggle("on", s.id === id));
   if (id === "map") initMap();
   if (id === "form") qStart();
@@ -1681,8 +1682,7 @@ F.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName =
   if (e.target.name === "first" && !F.last.value.trim()) { F.last.focus(); return; } qNext(); } });
 F.addEventListener("submit", e => e.preventDefault());
 $("#formNext").addEventListener("click", qNext);
-$("#form .foot .btn.ghost").removeAttribute("data-go");
-$("#form .foot .btn.ghost").addEventListener("click", () => qi > 0 ? qShow(qi - 1) : go("intro"));
+$("#formBack").addEventListener("click", () => qi > 0 ? qShow(qi - 1) : go("intro"));
 
 /* ------------------- FAMILIA INTERESADA: NIVELES ---------------------- */
 function paintLevels(){
@@ -3444,7 +3444,8 @@ function openPassport(){
     `<button class="btn ghost" id="restartBtn" style="opacity:.75">Armar otro recorrido</button>`;
   $("#passport").classList.add("on");
   const sb = $("#shareBtn"); if (sb) sb.onclick = () => track("share") || navigator.share({title:"Vestigia · St George’s Quilmes", text:LG === "en" ? `I did the St George’s Quilmes tour: ${v.length} stops.` : `Hice el recorrido por St George’s Quilmes: ${v.length} paradas.`, url:location.href}).catch(()=>{});
-  $("#restartBtn").onclick = () => { S.visited = []; S.route = []; S.seen = []; save(); $("#passport").classList.remove("on"); reordered = false; go("lenses"); };
+  $("#restartBtn").onclick = () => { S.visited = []; S.route = []; S.seen = []; save(); $("#passport").classList.remove("on"); reordered = false;
+    if (S.prof === "interesada"){ paintLevels(); go("levels"); } else if (S.prof && PERFILES[S.prof]){ go("time"); paintTime(); } else { paintLenses(); go("lenses"); } };
 }
 $("#btnPass").addEventListener("click", openPassport);
 document.addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) $("#"+c.dataset.close).classList.remove("on"); });
