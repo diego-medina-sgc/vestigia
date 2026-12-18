@@ -124,6 +124,7 @@ input,select{font:inherit;font-size:16px}
 .preview{margin-top:14px;display:flex;gap:10px;align-items:center;color:var(--navy);font-size:15px;min-height:24px}
 .preview b{font-weight:700}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modes[hidden]{display:none}
 .mode{border-radius:14px;padding:18px 16px;background:var(--paper);text-align:left;transition:background .2s,color .2s}
 .mode svg{width:28px;height:28px;color:var(--red);margin-bottom:10px;transition:color .2s}
 .mode h3{margin:0 0 4px;font-size:16px}
@@ -363,6 +364,59 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .more.on{grid-template-rows:1fr}
 .more p{font-size:16px;line-height:1.55;color:#4A4870;margin:12px 0 0;white-space:pre-line}
 .link{color:var(--red);font-weight:600;font-size:14px;margin-top:10px;display:inline-flex;align-items:center;gap:6px}
+.link.light{color:var(--sky)}
+/* ---- bienvenida general (antes de elegir campus) ---- */
+#welcome{background:var(--navy);color:#fff;overflow:hidden}
+#welcome .wrap{position:relative;z-index:2;flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(34px + var(--safe-t)) 24px calc(24px + var(--safe-b))}
+#welcome .crest{width:92px;opacity:0;animation:rise .8s var(--ease-out) .05s forwards}
+#welcome h1{font-weight:300;font-size:clamp(46px,12vw,84px);letter-spacing:.02em;margin:12px 0 0;line-height:1;opacity:0;animation:rise .8s var(--ease-out) .15s forwards}
+#welcome .motto{margin-top:10px;color:var(--sky);font-size:12px;opacity:0;animation:rise .8s var(--ease-out) .22s forwards}
+#welcome p.lead{font-size:clamp(16px,4.2vw,19px);font-weight:300;max-width:460px;line-height:1.45;margin:18px 0 18px;opacity:0;animation:rise .8s var(--ease-out) .3s forwards}
+#welcome p.lead b{font-weight:700}
+#welcome ul{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:10px;width:min(460px,100%);text-align:left}
+#welcome li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);opacity:0;animation:rise .7s var(--ease-out) forwards}
+#welcome li .i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+#welcome li .i svg{width:18px;height:18px}
+#welcome li h3{margin:1px 0 2px;font-size:15px}
+#welcome li p{margin:0;font-size:13px;line-height:1.4;color:rgba(255,255,255,.78)}
+#welcome .cta{width:min(460px,100%);opacity:0;animation:rise .8s var(--ease-out) .75s forwards}
+#welcome .cta .btn{width:100%}
+/* ---- elegir campus ---- */
+.here{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:16px;border-radius:16px;background:var(--navy);color:#fff;transition:transform .12s}
+.here:active{transform:scale(.98)}
+.here .i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.here .i svg{width:22px;height:22px}
+.here h3{margin:0 0 3px;font-size:17px}
+.here p{margin:0;font-size:13px;line-height:1.35;color:rgba(255,255,255,.8)}
+.here.busy .i{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.88);opacity:.7}}
+.herest{min-height:20px;font-size:13px;color:var(--grey);margin:8px 2px 0;line-height:1.4}
+.cpks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cpk{border-radius:16px;overflow:hidden;background:var(--paper);text-align:left;transition:transform .12s;display:flex;flex-direction:column}
+.cpk:active{transform:scale(.98)}
+.cpk img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.cpk span{padding:10px 12px 12px}
+.cpk b{display:block;font-size:15px;color:var(--navy)}
+.cpk small{display:block;font-size:12px;color:var(--grey);margin-top:2px;line-height:1.35}
+.cpk.cur{box-shadow:inset 0 0 0 2px var(--red)}
+/* ---- form de a una pregunta, con fundido ---- */
+.qform .q{display:none}
+.qform .q.on{display:block;animation:qin .3s var(--ease-out) both}
+.qform .q.out{display:block;animation:qout .16s ease-in both}
+@keyframes qin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes qout{to{opacity:0;transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.qform .q.on,.qform .q.out{animation:none}}
+.qh{font-size:21px;font-weight:300;margin:2px 0 14px;color:var(--navy);line-height:1.25}
+.qh b{font-weight:700}
+.qs{font-size:13px;color:var(--grey);margin:-6px 0 12px;line-height:1.4}
+.qdone{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;min-height:0}
+.qdone button{font-size:12px;padding:6px 10px;border-radius:999px;background:var(--paper);color:var(--navy);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:qin .3s var(--ease-out) both}
+.qdone button::after{content:" ✎";color:var(--grey)}
+.qwho{display:flex;flex-direction:column;gap:8px}
+.qwho button{text-align:left;padding:13px 16px;border-radius:12px;background:var(--paper);color:var(--navy);font-size:15px;font-weight:500;transition:background .18s,color .18s,transform .12s}
+.qwho button:active{transform:scale(.98)}
+.qwho button.on{background:var(--navy);color:#fff}
+.qhide{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 .link svg{width:14px;height:14px;transition:transform .25s var(--ease-out)}
 .link.on svg{transform:rotate(180deg)}
 .h3{margin:28px 0 10px;font-size:12px;color:var(--navy)}
@@ -570,8 +624,14 @@ body.aron #map{visibility:hidden}
   <div class="lp"><button data-lang="es">Español</button><button data-lang="en">English</button></div>
 </div>
 
-<!-- ============ INTRO ============ -->
-<section id="intro" class="screen on">
+<!-- ============ BIENVENIDA GENERAL (antes de elegir campus) ============ -->
+<section id="welcome" class="screen on" data-notr></section>
+
+<!-- ============ ELEGIR CAMPUS ============ -->
+<section id="campusPick" class="screen step" data-notr></section>
+
+<!-- ============ INTRO DEL CAMPUS ============ -->
+<section id="intro" class="screen">
   <svg class="lines" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path d="M-40 160 C 120 40, 260 260, 160 380 S 120 640, 460 700" fill="none" stroke="#8FC3E8" stroke-opacity=".45" stroke-width="1.2"/>
     <path d="M300 -20 C 420 120, 260 210, 330 300" fill="none" stroke="#8FC3E8" stroke-opacity=".35" stroke-width="1.2"/>
@@ -593,7 +653,7 @@ body.aron #map{visibility:hidden}
       <div class="badge red"><b id="campusHa">22</b>hectáreas</div>
       <div class="badge sky"><b id="nStops">25</b>paradas</div>
     </div>
-    <div class="cta"><button class="btn" data-go="form">Empezar el recorrido</button></div>
+    <div class="cta"><button class="btn" data-go="form">Empezar el recorrido</button><br><button class="link light" id="changeCampus" data-notr></button></div>
   </div>
 </section>
 
@@ -604,15 +664,20 @@ body.aron #map{visibility:hidden}
   <div class="body"><div class="inner">
     <h2 id="formH">Antes de arrancar, <b>presentate</b></h2>
     <p class="sub" id="formSub">Así te guardamos el recorrido y, si querés, te contamos más sobre el colegio.</p>
-    <form id="leadForm" autocomplete="on" novalidate>
+    <div class="qdone" id="qdone" data-notr></div>
+    <form id="leadForm" class="qform" autocomplete="on" novalidate>
+      <div class="q" data-q="name"><h3 class="qh" data-notr></h3>
       <div class="row2">
-        <label class="field"><span>Nombre</span><input name="first" required autocomplete="given-name"></label>
-        <label class="field"><span>Apellido</span><input name="last" required autocomplete="family-name"></label>
-      </div>
-      <label class="field"><span id="emailLbl">Email</span><input name="email" type="email" required autocomplete="email" inputmode="email"></label>
+        <label class="field"><span>Nombre</span><input name="first" required autocomplete="given-name" enterkeyhint="next"></label>
+        <label class="field"><span>Apellido</span><input name="last" required autocomplete="family-name" enterkeyhint="next"></label>
+      </div></div>
+      <div class="q" data-q="email"><h3 class="qh" data-notr></h3>
+      <label class="field"><span id="emailLbl">Email</span><input name="email" type="email" required autocomplete="email" inputmode="email" enterkeyhint="next"></label></div>
       <input name="x_ref" type="text" tabindex="-1" autocomplete="new-password" data-lpignore="true" data-1p-ignore aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <label class="field"><span id="phoneLbl">Teléfono (opcional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
-      <label class="field"><span>Soy</span>
+      <div class="q" data-q="phone"><h3 class="qh" data-notr></h3><p class="qs" data-notr></p>
+      <label class="field"><span id="phoneLbl">Teléfono (opcional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next"></label></div>
+      <div class="q" data-q="who"><h3 class="qh" data-notr></h3><div class="qwho" id="qwho"></div>
+      <label class="field qhide"><span>Soy</span>
         <select name="who" required>
           <option value="">Elegí una opción</option>
           <option value="visitante">Visitante</option>
@@ -622,10 +687,12 @@ body.aron #map{visibility:hidden}
           <option value="og">Exalumno o exalumna (OG)</option>
           <option value="staff">Staff o ex staff</option>
         </select>
-      </label>
+      </label></div>
+      <div class="q" data-q="camada"><h3 class="qh" data-notr></h3>
       <label class="field" id="camadaF" hidden><span>Camada (año de egreso)</span><input name="camada" inputmode="numeric" maxlength="4" placeholder="Ej.: 1998"></label>
-      <label class="field" id="periodoF" hidden><span>Años en el colegio (opcional)</span><input name="periodo" maxlength="20" placeholder="Ej.: 1995-2012"></label>
-      <label class="check"><input type="checkbox" name="consent" required><span id="consentTx">Acepto que St George’s College guarde estos datos y me contacte por el recorrido y por admisiones.</span></label>
+      <label class="field" id="periodoF" hidden><span>Años en el colegio (opcional)</span><input name="periodo" maxlength="20" placeholder="Ej.: 1995-2012"></label></div>
+      <div class="q" data-q="consent"><h3 class="qh" data-notr></h3>
+      <label class="check"><input type="checkbox" name="consent" required><span id="consentTx">Acepto que St George’s College guarde estos datos y me contacte por el recorrido y por admisiones.</span></label></div>
     </form>
   </div></div>
   <div class="foot"><button class="btn ghost" data-go="intro" style="flex:0 0 auto">Volver</button><button class="btn" id="formNext" disabled>Continuar</button></div>
@@ -694,8 +761,9 @@ body.aron #map{visibility:hidden}
     </div>
     <div class="preview" id="preview"></div>
     <button class="link" id="customize" style="margin-top:8px">Cambiar qué querés ver</button>
-    <div class="label cond">¿Dónde estás?</div>
-    <div class="modes">
+    <p class="sub" id="modeNote" hidden data-notr></p>
+    <div class="label cond" id="modesLbl">¿Dónde estás?</div>
+    <div class="modes" id="modes">
       <button class="mode" data-mode="campus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><h3>En el colegio</h3><p>Te guiamos con tu ubicación y la brújula del teléfono.</p></button>
       <button class="mode" data-mode="remote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg><h3>Desde casa</h3><p>Recorrido guiado: avanzás parada por parada.</p></button>
     </div>
@@ -813,9 +881,17 @@ body.aron #map{visibility:hidden}
 <script src="planos.js?v=1"></script>
 <script src="north.js?v=4"></script>
 <script>
-// Rama north: el mismo motor con el plano de North. ?campus=quilmes vuelve al de Quilmes (para comparar).
+// Un motor, dos campus. El campus se fija al cargar: ?campus= en el link, si no el que la persona eligió antes (localStorage).
+// Si no hay ninguno, se muestra la bienvenida general y la elección de campus; elegir otro campus recarga la página con ?campus=.
 // North sale del plano CAD 2025 de Matías Videla georreferenciado contra el satélite (herramientas/north/).
-const CAMPUS = /quilmes/i.test(new URLSearchParams(location.search).get("campus") || "") ? "quilmes" : "north";
+const CAMPUS_KEY = "vestigia.campus";
+const CAMPUS_URL = (new URLSearchParams(location.search).get("campus") || "").toLowerCase();
+const CAMPUS_SAVED = (() => { try { return localStorage.getItem(CAMPUS_KEY) || ""; } catch(e){ return ""; } })();
+const CAMPUS = /north|norte/.test(CAMPUS_URL) ? "north" : /quilmes/.test(CAMPUS_URL) ? "quilmes" : CAMPUS_SAVED === "north" ? "north" : "quilmes";
+const CAMPUS_KNOWN = !!CAMPUS_URL || !!CAMPUS_SAVED;
+if (CAMPUS_URL) try { localStorage.setItem(CAMPUS_KEY, CAMPUS); } catch(e){}
+/* centro de cada campus y radio para darse cuenta de que la persona está ahí (GPS) */
+const CAMPUS_GEO = {quilmes:{lat:-34.7255, lon:-58.2425, r:800}, north:{lat:-34.4967, lon:-58.68695, r:600}};
 document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") return;   // bienvenida de North
   const t = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   t("campusName", "St George’s College | North Campus"); t("campusYear", "1990"); t("campusHa", "7,4");
@@ -1350,9 +1426,14 @@ function leg(a, b){ // a, b: stops -> {pts, px}; sale y entra por la combinació
 }
 
 /* ------------------------------ ESTADO ------------------------------- */
-const KEY = "vestigia:v1";
+// Un estado por campus (paradas, recorrido y sellos son distintos). Quilmes conserva la clave de siempre.
+const KEY = CAMPUS === "north" ? "vestigia:v1:north" : "vestigia:v1";
+const OTHER_KEY = CAMPUS === "north" ? "vestigia:v1" : "vestigia:v1:north";
 let S = Object.assign({lead:null, prof:null, lenses:["adm"], secs:[], boarding:null, dest:null, quiz:{}, minutes:45, mode:null, visited:[], route:[], seen:[]}, JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+// Primera vez en este campus pero ya se registró en el otro: el form viene completo (con id nuevo, así queda una fila por campus).
+if (!S.lead) try { const o = JSON.parse(localStorage.getItem(OTHER_KEY) || "{}");
+  if (o.lead && o.lead.who !== "visitante"){ S.lead = Object.assign({}, o.lead); delete S.lead.id; } } catch(e){}
 
 /* ------------------------------ PERFILES ----------------------------- */
 // Link de la guardia (/visita o ?visita): entra directo como visitante. El link general no ofrece "Visitante".
@@ -1387,7 +1468,7 @@ function track(ev, v){
   if (!LEADS_URL || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !window.TRACK_TEST)) return;   // las pruebas locales no cuentan
   const k = ev + "|" + (v || "");
   if (ev !== "contact" && sentEv.has(k)) return; sentEv.add(k);
-  const body = JSON.stringify({action:"ev", sid:SID, ev, v:v || "", prof:S.prof || "", mode:S.mode || "", lang:LG, visita:VISITA ? 1 : 0});
+  const body = JSON.stringify({action:"ev", sid:SID, ev, v:v || "", prof:S.prof || "", mode:S.mode || "", lang:LG, visita:VISITA ? 1 : 0, campus:CAMPUS});
   try { fetch(LEADS_URL, {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"text/plain;charset=utf-8"}, body}).catch(() => {}); } catch(e){}
 }
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-ev]"); if (a) track("contact", a.dataset.ev); }, true);
@@ -1400,7 +1481,7 @@ function sendLead(){
     id:L.id, first:L.first, last:L.last, email:L.email || "", phone:L.phone || "", who:(PERFILES[L.who] || {}).label || L.who, consent:true,
     camada:L.who === "og" ? (L.camada || "") : L.who === "staff" ? (L.periodo || "") : "", dest:S.prof === "visitante" && BY_ID[S.dest] ? BY_ID[S.dest].name : "",
     lenses:S.lenses.join(","), secs:S.secs.join(","), minutes:S.minutes, mode:S.mode || "",
-    visited:S.visited.join(","), route:S.route.length, hp:L.x_ref || ""
+    visited:S.visited.join(","), route:S.route.length, hp:L.x_ref || "", campus:CAMPUS, lang:LG
   });
   try { fetch(LEADS_URL, {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"text/plain;charset=utf-8"}, body}); } catch(e){}
 }
@@ -1452,6 +1533,9 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 function go(id){
   $$(".screen").forEach(s => s.classList.toggle("on", s.id === id));
   if (id === "map") initMap();
+  if (id === "form") qStart();
+  if (id === "welcome") paintWelcome();
+  if (id === "campusPick") paintPick();
 }
 let toastT;
 let toastHeld = null, toastLast = null;
@@ -1483,8 +1567,8 @@ function paintForm(){
   $("#formProg").innerHTML = '<i class="on"></i>' + "<i></i>".repeat(n - 1);
 }
 F.who.addEventListener("change", paintForm);
-F.addEventListener("input", () => $("#formNext").disabled = !formOk());
-F.addEventListener("change", () => $("#formNext").disabled = !formOk());
+F.addEventListener("input", () => qPaint());
+F.addEventListener("change", () => qPaint());
 if (S.lead){ for (const k in S.lead){ if (F[k]) { if (F[k].type === "checkbox") F[k].checked = !!S.lead[k]; else F[k].value = S.lead[k]; } } $("#formNext").disabled = !formOk(); }
 paintForm();
 if (VISITA){
@@ -1492,7 +1576,7 @@ if (VISITA){
   $("#formH").innerHTML = "Registrá tu <b>visita</b>"; $("#formSub").textContent = "Completá tus datos y te llevamos directo al edificio adonde vas.";
   paintForm(); $("#formNext").disabled = !formOk();
 } else F.who.querySelector('option[value="visitante"]').remove();
-$("#formNext").addEventListener("click", () => {
+function commitForm(){
   const d = Object.fromEntries(new FormData(F)); d.consent = F.consent.checked; d.at = new Date().toISOString();
   // un visitante deja una fila por visita (fecha y hora de cada ingreso); el resto actualiza su fila
   const sameVisit = d.who !== "visitante" || (S.lead && Date.now() - new Date(S.lead.at).getTime() < 2 * 3600e3 && S.lead.who === "visitante");
@@ -1503,7 +1587,78 @@ $("#formNext").addEventListener("click", () => {
   if (d.who === "visitante"){ paintDest(); go("dest"); }
   else if (d.who === "interesada"){ paintLevels(); go("levels"); }
   else { go("time"); paintTime(); }
-});
+}
+
+/* ---- Form de a una pregunta: completás un dato, se desvanece y aparece el siguiente en el mismo lugar ---- */
+const EN_ = () => LG === "en";
+const QTX = {
+  name:  () => EN_() ? "What’s your <b>name</b>?" : "¿Cómo te <b>llamás</b>?",
+  email: () => VISITA ? (EN_() ? "Your <b>email</b> (optional)" : "Tu <b>email</b> (opcional)") : (EN_() ? "What’s your <b>email</b>?" : "¿Cuál es tu <b>email</b>?"),
+  phone: () => VISITA ? (EN_() ? "And your <b>phone</b>?" : "¿Y tu <b>teléfono</b>?") : (EN_() ? "A <b>phone</b> number?" : "¿Un <b>teléfono</b>?"),
+  who:   () => EN_() ? "Who <b>are you</b>?" : "¿Quién <b>sos</b>?",
+  camada:() => F.who.value === "og" ? (EN_() ? "Which <b>year</b> did you leave?" : "¿En qué <b>año</b> egresaste?") : (EN_() ? "When were you at the <b>school</b>?" : "¿Cuándo estuviste en el <b>colegio</b>?"),
+  consent:() => EN_() ? "One <b>last</b> thing" : "Una <b>última</b> cosa"
+};
+const QSUB = {phone: () => VISITA ? (EN_() ? "We need your phone or your email to register the visit." : "Necesitamos tu teléfono o tu email para registrar la visita.") : (EN_() ? "Optional. You can skip it." : "Es opcional: podés saltearlo.")};
+let qi = 0;
+const qList = () => ["name", "email", "phone", VISITA ? null : "who", F.who.value === "og" || F.who.value === "staff" ? "camada" : null, "consent"].filter(Boolean);
+function qValid(k){
+  const d = new FormData(F), who = d.get("who"), mailOk = /\S+@\S+\.\S+/.test(d.get("email")), phoneOk = d.get("phone").replace(/\D/g, "").length >= 6;
+  if (k === "name") return !!(d.get("first").trim() && d.get("last").trim());
+  if (k === "email") return VISITA ? (!d.get("email").trim() || mailOk) : mailOk;
+  if (k === "phone") return VISITA ? (phoneOk || mailOk) : true;
+  if (k === "who") return !!who;
+  if (k === "camada") return who !== "og" || /^(19|20)\d\d$/.test(d.get("camada").trim());
+  if (k === "consent") return F.consent.checked;
+  return true;
+}
+function qLabel(k){
+  const d = new FormData(F);
+  if (k === "name") return (d.get("first") + " " + d.get("last")).trim();
+  if (k === "email") return d.get("email").trim();
+  if (k === "phone") return d.get("phone").trim();
+  if (k === "who") return F.who.selectedOptions[0] ? F.who.selectedOptions[0].textContent : "";
+  if (k === "camada") return (d.get("camada") || d.get("periodo") || "").trim();
+  return "";
+}
+function qPaint(){
+  const L = qList(); qi = Math.min(qi, L.length - 1); const k = L[qi], last = qi === L.length - 1;
+  const b = $("#formNext"); b.disabled = !qValid(k);
+  b.textContent = last ? (EN_() ? "Continue" : "Continuar") : k === "phone" && !VISITA && !F.phone.value.trim() ? (EN_() ? "Skip" : "Saltear") : (EN_() ? "Next" : "Siguiente");
+  $("#qdone").innerHTML = L.slice(0, qi).map((x, j) => { const t = qLabel(x); return t ? `<button type="button" data-j="${j}">${esc(t)}</button>` : ""; }).join("");
+}
+function qShow(i, focus = true){
+  const L = qList(); i = Math.max(0, Math.min(i, L.length - 1));
+  const cur = F.querySelector(".q.on"), next = F.querySelector(`.q[data-q="${L[i]}"]`);
+  qi = i;
+  const h = next.querySelector(".qh"); if (h) h.innerHTML = QTX[L[i]]();
+  const sb = next.querySelector(".qs"); if (sb && QSUB[L[i]]) sb.textContent = QSUB[L[i]]();
+  if (L[i] === "who") paintWho();
+  const enter = () => { next.classList.add("on"); qPaint();
+    const inp = next.querySelector("input:not([type=checkbox]):not([hidden])"); if (focus && inp && !matchMedia("(pointer:coarse)").matches) inp.focus({preventScroll:true}); else if (focus && inp && cur) inp.focus({preventScroll:true}); };
+  if (cur && cur !== next){ cur.classList.remove("on"); cur.classList.add("out"); setTimeout(() => { cur.classList.remove("out"); enter(); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 160); }
+  else enter();
+}
+function qStart(){   // arranca en la primera pregunta sin contestar (si viene todo completo, en la última)
+  const L = qList(); let i = L.findIndex(k => !qValid(k) || (k === "who" && !F.who.value)); if (i < 0) i = L.length - 1;
+  F.querySelectorAll(".q").forEach(q => q.classList.remove("on", "out")); qShow(i, false);
+}
+function qNext(){
+  const L = qList(); if (!qValid(L[qi])) return;
+  if (qi < L.length - 1) qShow(qi + 1); else if (formOk()) commitForm(); else qStart();
+}
+function paintWho(){
+  $("#qwho").innerHTML = [...F.who.options].filter(o => o.value).map(o => `<button type="button" data-v="${o.value}" class="${F.who.value === o.value ? "on" : ""}">${esc(o.textContent)}</button>`).join("");
+}
+$("#qwho").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (!b) return;
+  F.who.value = b.dataset.v; F.who.dispatchEvent(new Event("change", {bubbles:true})); paintWho(); setTimeout(qNext, 220); });
+$("#qdone").addEventListener("click", e => { const b = e.target.closest("button[data-j]"); if (b) qShow(+b.dataset.j); });
+F.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox"){ e.preventDefault();
+  if (e.target.name === "first" && !F.last.value.trim()) { F.last.focus(); return; } qNext(); } });
+F.addEventListener("submit", e => e.preventDefault());
+$("#formNext").addEventListener("click", qNext);
+$("#form .foot .btn.ghost").removeAttribute("data-go");
+$("#form .foot .btn.ghost").addEventListener("click", () => qi > 0 ? qShow(qi - 1) : go("intro"));
 
 /* ------------------- FAMILIA INTERESADA: NIVELES ---------------------- */
 function paintLevels(){
@@ -1621,8 +1776,14 @@ function paintTime(){
   const r = buildRoute(), st = tourStats(r);
   $("#preview").innerHTML = `<span class="spark" style="position:static;width:16px;height:16px"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#C0272D"/></svg></span><span><b>${r.length} paradas</b> · ${(st.m/1000).toLocaleString(LOCALE,{maximumFractionDigits:1})} km · unos ${Math.round(st.mins)} minutos</span>`;
   $$(".mode").forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
+  const known = S.modeSet === "pick" && !!S.mode && !modeOpen, en = LG === "en";
+  $("#modes").hidden = $("#modesLbl").hidden = known; $("#modeNote").hidden = !known;
+  if (known) $("#modeNote").innerHTML = (S.mode === "campus" ? (en ? "You’re at the school: we’ll guide you with your location." : "Estás en el colegio: te guiamos con tu ubicación.")
+    : (en ? "Virtual tour: you move from stop to stop." : "Recorrido virtual: avanzás parada por parada.")) + ` <button class="link" id="modeChange" style="margin:0">${en ? "Change" : "Cambiar"}</button>`;
   $("#startTour").disabled = !S.mode; paintTimeSteps();
 }
+let modeOpen = false;
+$("#modeNote").addEventListener("click", e => { if (e.target.id === "modeChange"){ modeOpen = true; paintTime(); } });
 $("#timeBack").addEventListener("click", () => go(S.prof === "interesada" ? "levels" : S.prof && PERFILES[S.prof] ? "form" : "lenses"));
 $("#customize").addEventListener("click", () => { paintLenses(); go("lenses"); });
 function paintTimeSteps(){ const n = prof().steps || 3; $("#timeStep").textContent = `Paso ${n} de ${n}`; $("#timeProg").innerHTML = '<i class="on"></i>'.repeat(n); }
@@ -2136,6 +2297,8 @@ function buildDetail(fc){
   });
   // portones (North): pilares de ladrillo; el de Mosconi es doble, de chapa lisa gris, con una hoja abierta (Street View, abr. 2025)
   const gates = fc.features.filter(f => f.properties.k === "gate").map(f => ({pr:f.properties, ab:f.geometry.coordinates.map(toM)}));
+  const camp = fc.features.find(f => f.properties.k === "campus"), cring = camp ? camp.geometry.coordinates[0].map(toM) : null;
+  const cc = cring ? [cring.reduce((t, p) => t + p[0], 0) / cring.length, cring.reduce((t, p) => t + p[1], 0) / cring.length] : null;
   gates.forEach(({pr, ab:[a, b]}) => {
     const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), u = [dx / L, dy / L];
     let v = [-u[1], u[0]];                                                    // v apunta hacia adentro del terreno
@@ -2314,8 +2477,6 @@ function buildMarkers(){
     el.innerHTML = `<span class="dot"></span><span class="tag">${esc(s.name)}</span>`;
     el.addEventListener("click", e => { e.stopPropagation(); if (atStop === s.id) return openStop(s.id); showCallout(s.id); });   // al llegar, el pin abre la ficha directo
     markers[s.id] = new maplibregl.Marker({element:el, anchor:"center"}).setLngLat([s.lon, s.lat]).addTo(map);
-  const camp = fc.features.find(f => f.properties.k === "campus"), cring = camp ? camp.geometry.coordinates[0].map(toM) : null;
-  const cc = cring ? [cring.reduce((t, p) => t + p[0], 0) / cring.length, cring.reduce((t, p) => t + p[1], 0) / cring.length] : null;
   });
   meEl = document.createElement("div"); meEl.className = "me"; meEl.innerHTML = '<div class="cone"></div><div class="core"></div>';
   meMarker = new maplibregl.Marker({element:meEl, anchor:"center", rotationAlignment:"map", pitchAlignment:"map"});
@@ -2712,7 +2873,17 @@ document.addEventListener("click", e => { if (!e.target.closest("#layersPop,#btn
 /* Lente Admisiones: el colegio hoy, por edificio (fuente: Información Básica sobre St. George's College y Guía para familias) */
 const TODAY = CAMPUS === "north" ? {} : {"entrada":{"es":[["St George’s hoy","Una fundación sin fines de lucro, creada en 1898 por la comunidad inglesa. Dos sedes, Quilmes y North, bajo el modelo One School, dirigidas por una comisión de ex alumnos que trabaja ad honorem."],["Colegio del Mundo IB","Desde Kinder, una propuesta internacional fusionada con la currícula argentina, centrada en la indagación y el pensamiento crítico, con grupos reducidos y acompañamiento personalizado."],["En números","Unos 865 alumnos de 20 nacionalidades y cerca de 180 ingresos nuevos por año, en Kinder, Prep y College."]],"en":[["St George’s today","A not-for-profit foundation created in 1898 by the English community. Two campuses, Quilmes and North, under the One School model, led by a board of Old Georgians who serve on a voluntary basis."],["An IB World School","From Kindergarten, an international programme blended with the Argentine curriculum, focused on inquiry and critical thinking, with small groups and personalised support."],["In numbers","Around 865 pupils from 20 nationalities, and about 180 new pupils each year, joining in Kindergarten, Prep and College."]]},"kinder":{"es":[["Programa internacional","Desde inicial, el Programa de la Escuela Primaria del IB (PEP)."],["Arte desde chicos","Música, Artes Visuales y Teatro desde Kinder, y talleres multiedad."],["Tecnología","Herramientas digitales en el aula desde Kinder."],["Experiencias","Campamentos desde Sala de 5."],["Dos docentes por sala","En cada sala hay una docente de inglés y una de castellano. Horario: de 8 a 15."]],"en":[["International programme","From the early years, the IB Primary Years Programme (PYP)."],["Arts from the start","Music, Visual Arts and Drama from Kindergarten, plus mixed-age workshops."],["Technology","Digital tools in the classroom from Kindergarten."],["Experiences","Camps from age 5."],["Two teachers per class","Every class has an English-speaking and a Spanish-speaking teacher. Hours: 8 am to 3 pm."]]},"prep":{"es":[["Programa internacional","PEP del IB y, en P6, el PET: el primer examen internacional."],["Tecnología","Programa BYOD (cada alumno con su dispositivo) desde P1. Colegio referente de Google for Education desde 2019."],["Arte","Música, Artes Visuales, Teatro y Danza."],["Viajes","Gira internacional de Prep a Uruguay."],["Crecer piso por piso","Prep va de P1 a P6 (6 a 12 años) y, a medida que crecen, los chicos suben de piso. Tiene biblioteca bilingüe y francés como idioma adicional. Horario: de 8 a 16.30."]],"en":[["International programme","The IB PYP and, in P6, the PET: the first international exam."],["Technology","BYOD programme (Bring Your Own Device) from P1. A Google for Education reference school since 2019."],["Arts","Music, Visual Arts, Drama and Dance."],["Trips","The Prep’s international tour to Uruguay."],["Growing up floor by floor","Prep runs from P1 to P6 (ages 6 to 12), and children move up a floor as they grow. There is a bilingual library and French as an additional language. Hours: 8 am to 4.30 pm."]]},"college":{"es":[["IGCSE","En 3º y 4º año, exámenes IGCSE. Troncales: English First Language, Spanish First Language, Mathematics, Combined Sciences y Geography o History."],["Camino a IB Continuum","Con el MYP, el colegio va camino a ser un colegio IB Continuum: los programas del IB de punta a punta, de Kinder al Diploma. Mientras dure la transición, conviven el IGCSE y el MYP."],["Lenguas en el Diploma IB","Español: Lengua y Literatura A o Literatura A. Inglés: Language & Literature A, Literature A o English B."],["Del IGCSE al MYP","El colegio está reemplazando el IGCSE por el Middle Years Programme (MYP) del IB, con evaluaciones externas."],["Después del colegio","El 95% sigue en universidades argentinas, como la UBA, la UNLP, la Austral o la UCA, y algunos estudian afuera. Lo más elegido: ingenierías, negocios y economía."],["Olimpíadas","Los alumnos compiten en olimpíadas de química, física y matemática con colegios de todo el país."]],"en":[["IGCSE","In C3 and C4, IGCSE exams. Core subjects: English First Language, Spanish First Language, Mathematics, Combined Sciences and Geography or History."],["Towards IB Continuum","With the MYP, the school is on its way to becoming an IB Continuum school: IB programmes from start to finish, from Kindergarten to the Diploma. During the transition, IGCSE and MYP run side by side."],["Languages in the IB Diploma","Spanish: Lengua y Literatura A or Literatura A. English: Language & Literature A, Literature A or English B."],["From IGCSE to MYP","The school is replacing the IGCSE with the IB Middle Years Programme (MYP), with external eAssessments."],["After school","95% go on to Argentine universities such as UBA, UNLP, Austral or UCA, and some study abroad. The most popular choices: engineering, business and economics."],["Olympiads","Pupils compete in chemistry, physics and maths olympiads against schools from across the country."]]},"sixth":{"es":[["Diploma IB","En 5º y 6º año: seis materias (tres en Higher Level y tres en Standard Level), Extended Essay, Theory of Knowledge (TOK) y Creativity, Activity, Service (CAS)."],["Elegir el camino","Los alumnos eligen sus materias del Diploma entre lenguas, humanidades, ciencias, matemáticas y artes."]],"en":[["IB Diploma","In C5 and C6: six subjects (three at Higher Level and three at Standard Level), the Extended Essay, Theory of Knowledge (TOK) and Creativity, Activity, Service (CAS)."],["Choosing the path","Pupils choose their Diploma subjects across languages, humanities, sciences, mathematics and the arts."]]},"maths":{"es":[["Matemáticas hoy","IGCSE Mathematics, en nivel Core o Extended. En el Diploma IB: Applications and Interpretation o Analysis and Approaches."]],"en":[["Mathematics today","IGCSE Mathematics, at Core or Extended level. In the IB Diploma: Applications and Interpretation or Analysis and Approaches."]]},"labs":{"es":[["Ciencias hoy","IGCSE Combined Sciences. En el Diploma IB: Biology, Chemistry, Physics y Sports, Exercise and Health Sciences."]],"en":[["Sciences today","IGCSE Combined Sciences. In the IB Diploma: Biology, Chemistry, Physics and Sports, Exercise and Health Sciences."]]},"humanities":{"es":[["Humanidades hoy","IGCSE Geography o History, y optativas como Business Studies, Global Perspectives y Environmental Management. En el Diploma IB: Economics, Geography, Global Politics, History y Environmental Systems and Societies."]],"en":[["Humanities today","IGCSE Geography or History, plus options such as Business Studies, Global Perspectives and Environmental Management. In the IB Diploma: Economics, Geography, Global Politics, History and Environmental Systems and Societies."]]},"teatro":{"es":[["Artes hoy","Teatro y producción artística en Secundaria. IGCSE: Art & Design, Music y Drama. Diploma IB: Music, Theatre y Visual Arts."],["En escena todo el año","El Centenary tiene producciones durante todo el año, como Grease y Charlie y la fábrica de chocolate. Quien no actúa se suma al equipo técnico."]],"en":[["The arts today","Drama and artistic production in secondary. IGCSE: Art & Design, Music and Drama. IB Diploma: Music, Theatre and Visual Arts."],["On stage all year","The Centenary hosts productions throughout the year, such as Grease and Charlie and the Chocolate Factory. Those who do not act join the technical crew."]]},"boarding":{"es":[["El más antiguo y el único","St George’s tiene el internado más antiguo de Argentina, y hoy es el único colegio del país con boarding."],["Boarding hoy","La residencia es el alma del colegio. Desde P6, tres modalidades: completo (lunes a domingo), semanal (lunes a viernes) y flexi (días específicos)."],["Una tarde en el Boarding","Cada tarde un profesor tutor acompaña a los alumnos, con rutinas que combinan estudio, recreación y descanso en comunidad."],["Cómo se vive","Desde los 12 años, con alas separadas para chicas y chicos y espacios comunes: sala, biblioteca, cocina y gimnasio. Habitaciones de tres o cuatro, con pupilos de todo el país, de Sudamérica y de otros continentes."],["Probar antes de decidir","Los alumnos de día pueden hacer una prueba de boarding semanal."]],"en":[["The oldest, and the only one","St George’s has the oldest boarding school in Argentina, and today it is the only school in the country that offers boarding."],["Boarding today","Boarding is the heart of the school. From P6, three options: full (Monday to Sunday), weekly (Monday to Friday) and flexi (specific days)."],["An afternoon in Boarding","Every afternoon a teacher acts as tutor, with routines that combine study, recreation and rest as a community."],["Boarding life","From age 12, with separate wings for girls and boys and shared spaces: common room, library, kitchen and gym. Rooms for three or four, with boarders from across Argentina, South America and beyond."],["Try it first","Day pupils can try weekly boarding before deciding."]]},"houses":{"es":[["Las Houses hoy","Cada alumno es asignado a una House al empezar primaria y participa en actividades deportivas, académicas y culturales: vínculos, liderazgo y trabajo en equipo."]],"en":[["Houses today","Every pupil joins a House on starting primary and takes part in sporting, academic and cultural activities: friendships, leadership and teamwork."]]},"pileta":{"es":[["Natación hoy","Natación y clavados forman parte del programa deportivo. El campus tiene dos piletas."]],"en":[["Swimming today","Swimming and diving are part of the sports programme. The campus has two pools."]]},"sanjose":{"es":[["Educación física","Un enfoque progresivo desde jardín hasta secundaria, dentro del programa de Multideporte que cambia por temporada."]],"en":[["Physical education","A progressive approach from Kindergarten to secondary, within a Multisport programme that changes each season."]]},"rugby":{"es":[["Deporte hoy","Multideporte que cambia por temporada: natación, fútbol, atletismo, hockey, rugby, handball, básquet, clavados y cross country."],["Giras","Giras deportivas y académicas a Nueva Zelanda y Europa. En 2026, gira deportiva y cultural al Reino Unido para C4 y C5."]],"en":[["Sport today","A Multisport programme that changes each season: swimming, football, athletics, hockey, rugby, handball, basketball, diving and cross country."],["Tours","Sports and academic tours to New Zealand and Europe. In 2026, a sports and cultural tour to the UK for C4 and C5."]]},"hockey":{"es":[["Deporte hoy","Multideporte que cambia por temporada: natación, fútbol, atletismo, hockey, rugby, handball, básquet, clavados y cross country."],["Giras","Giras deportivas y académicas a Nueva Zelanda y Europa. En 2026, gira deportiva y cultural al Reino Unido para C4 y C5."]],"en":[["Sport today","A Multisport programme that changes each season: swimming, football, athletics, hockey, rugby, handball, basketball, diving and cross country."],["Tours","Sports and academic tours to New Zealand and Europe. In 2026, a sports and cultural tour to the UK for C4 and C5."]]},"cricket":{"es":[["Deporte hoy","Multideporte que cambia por temporada, con canchas de rugby, hockey y cricket en un entorno natural."],["Pioneras","St George’s fue de los primeros colegios del país en tener un equipo femenino de cricket."]],"en":[["Sport today","A Multisport programme that changes each season, with rugby, hockey and cricket pitches in a natural setting."],["Pioneers","St George’s was among the first schools in the country to field a girls’ cricket team."]]},"admisiones":{"es":[["Etapa 1 · Contacto","Completar el formulario de contacto en stgeorges.edu.ar/admisiones; alguien de la Oficina de Admisiones se comunica con la familia."],["Etapa 2 · Documentación y visita","Enviar la documentación solicitada y asistir a la entrevista informativa y al recorrido del campus. Para residentes en el exterior, la entrevista es virtual."],["Etapa 3 · Entrevista y nivelación","Los padres tienen una entrevista con el directivo de la sección y los postulantes, un encuentro de nivelación."],["Etapa 4 · Ingreso","Otorgada la vacante, la familia finaliza el proceso administrativo para el ingreso. Contacto: admisiones.quilmes@stgeorges.edu.ar · +54 (11) 5277-8588, int. 146."],["A tener en cuenta","Participar del proceso no garantiza el ingreso: depende de las vacantes disponibles y de una valoración integral del postulante."],["Prioridades de ingreso","Tienen prioridad los hermanos, las familias de exalumnos (OG), los hijos de staff expatriado y quienes aplican al boarding."]],"en":[["Stage 1 · Contact","Fill in the contact form at stgeorges.edu.ar/admisiones; someone from the Admissions Office will get in touch with the family."],["Stage 2 · Documents and visit","Send the requested documents and attend the information interview and campus tour. Families living abroad have the interview online."],["Stage 3 · Interview and placement","Parents have an interview with the head of the section, and applicants attend a placement session."],["Stage 4 · Enrolment","Once a place is offered, the family completes the administrative process for entry. Contact: admisiones.quilmes@stgeorges.edu.ar · +54 (11) 5277-8588, ext. 146."],["Please note","Taking part in the process does not guarantee a place: it depends on availability and on an overall assessment of the applicant."],["Admission priorities","Priority goes to siblings, Old Georgian families, children of expatriate staff and boarding applicants."]]},"sanatorio":{"es":[["El San hoy","Atiende lesiones y enfermedades, y también es un lugar seguro para quien necesita una palabra amable. El colegio tiene un equipo de orientación y apoyo para distintas necesidades de aprendizaje."]],"en":[["The San today","It treats injuries and illness, and is also a safe place for anyone who needs a kind word. The school has a guidance team that supports a wide range of learning needs."]]}};
 document.getElementById("nStops").textContent = STOPS.length;
-const HIST = STOPS.filter(x => x.id !== "entrada" || true).slice().sort((p, q) => p.year - q.year || p.mins - q.mins);
+// Puente entre sedes: North arranca con "antes de 1990" (la historia está en Quilmes); Quilmes suma en 1990 el nacimiento de North.
+const BRIDGE = CAMPUS === "north"
+  ? {bridge:"quilmes", year:1898, mins:-1, label:"1898 – 1989",
+     name:{es:"Antes de North: Quilmes", en:"Before North: Quilmes"},
+     txt:{es:"El colegio nació allá en 1898 y fue un solo campus durante 92 años.", en:"The school was founded there in 1898 and was a single campus for 92 years."},
+     go:{es:"Ver el Quilmes Campus →", en:"See the Quilmes Campus →"}}
+  : {bridge:"north", year:1990, mins:-1, label:"1990",
+     name:{es:"Nace el North Campus", en:"The North Campus opens"},
+     txt:{es:"St George’s abre su segunda sede, en Los Polvorines: el mismo colegio, bajo el modelo One School.", en:"St George’s opens its second campus, in Los Polvorines: the same school, under the One School model."},
+     go:{es:"Ver el North Campus →", en:"See the North Campus →"}};
+const HIST = STOPS.slice().concat([BRIDGE]).sort((p, q) => p.year - q.year || p.mins - q.mins);
 let histI = -1;
 function firstSentence(t){ const m = String(t).match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
 function applyYear(){
@@ -2721,7 +2892,13 @@ function applyYear(){
   paintBld();
 }
 function histGo(i){
-  histI = Math.max(0, Math.min(HIST.length - 1, i)); const s = HIST[histI];
+  histI = Math.max(0, Math.min(HIST.length - 1, i)); const s = HIST[histI], lg = LG === "en" ? "en" : "es";
+  if (s.bridge){   // paso puente: invita a ver la otra sede
+    $("#histYr").textContent = s.label; $("#histName").textContent = s.go[lg]; $("#histTxt").textContent = s.name[lg] + ". " + s.txt[lg];
+    $("#histStep").textContent = `${histI + 1} de ${HIST.length}`; $("#histBar").style.width = `${(histI + 1) / HIST.length * 100}%`;
+    $("#histPrev").disabled = histI === 0; $("#histNext").disabled = histI === HIST.length - 1;
+    applyYear(); setFollow(false); hideCallout(); overview(true); return;
+  }
   $("#histYr").textContent = s.year; $("#histName").textContent = s.name; $("#histTxt").textContent = firstSentence(s.intro);
   $("#histStep").textContent = `${histI + 1} de ${HIST.length}`; $("#histBar").style.width = `${(histI + 1) / HIST.length * 100}%`;
   $("#histPrev").disabled = histI === 0; $("#histNext").disabled = histI === HIST.length - 1;
@@ -2735,7 +2912,7 @@ $("#btnTime").addEventListener("click", () => $("#map").classList.contains("hist
 $("#histPrev").addEventListener("click", () => histGo(histI - 1));
 $("#histNext").addEventListener("click", () => histGo(histI + 1));
 $("#histClose").addEventListener("click", closeHist);
-$("#histName").addEventListener("click", () => openStop(HIST[histI].id));
+$("#histName").addEventListener("click", () => { const s = HIST[histI]; if (s.bridge){ track("campus", "bridge_" + s.bridge); pickCampus(s.bridge, "remote"); } else openStop(s.id); });
 
 /* ------------------------------- FICHA ------------------------------- */
 const lensBy = Object.fromEntries(LENSES.map(l => [l.k,l]));
@@ -2880,7 +3057,10 @@ addEventListener("message", e => {
 addEventListener("blur", () => setTimeout(() => { const f = document.activeElement; if (f && f.tagName === "IFRAME" && f.closest(".rbox")) track("video", f.closest(".rbox").dataset.id); }, 0));
 
 /* ---- Contacto: datos publicos de stgeorges.edu.ar/admisiones ---- */
-const CONTACT = {wa:"5491155778040", mail:"admisiones.quilmes@stgeorges.edu.ar", aluMail:"alumni@stgeorges.edu.ar", aluTel:"+541136552504"};
+// Admisiones es de cada campus (web del colegio, /admisiones: Quilmes, Maria Laura Brosa; North, Lynn Whitney). Alumni es uno solo.
+const CONTACT = Object.assign({aluMail:"alumni@stgeorges.edu.ar", aluTel:"+541136552504"}, CAMPUS === "north"
+  ? {wa:"5491157986594", mail:"admisiones.north@stgeorges.edu.ar"}
+  : {wa:"5491155778040", mail:"admisiones.quilmes@stgeorges.edu.ar"});
 function contactHref(k){
   const en = LG === "en", q = encodeURIComponent;
   if (k === "wa_visit") return "https://wa.me/" + CONTACT.wa + "?text=" + q(en ? "Hello, I took the virtual campus tour and I would like to book a visit to St George’s " + (CAMPUS === "north" ? "North" : "Quilmes") + "." : "Hola, hice el recorrido virtual del campus y quiero agendar una visita a St George’s " + (CAMPUS === "north" ? "North" : "Quilmes") + ".");
@@ -2928,7 +3108,7 @@ function loadAnec(){
 }
 const driveImg = (id, w) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
 function anecHTML(id){
-  const L = (ANEC || []).filter(a => a.s === id), n = L.length;
+  const L = (ANEC || []).filter(a => (a.c || "quilmes") === CAMPUS && a.s === akey(id)), n = L.length;
   const ar = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   const box = n ? `<div class="legend anecl"><div class="lhead"><span class="cond">Anécdotas de la comunidad</span>${n > 1 ? `<span class="lcount">1 de ${n}</span>` : ""}</div>
     <div class="ltrack">${L.map(a => `<div class="lstory"><div class="lscroll"><p class="aq">“${esc(a.t)}”</p></div>
@@ -2944,6 +3124,7 @@ function wireAnec(root, id){
 }
 $("#lightbox").addEventListener("click", () => $("#lightbox").classList.remove("on"));
 let anecPhotos = [], anecStop = null;
+const akey = id => CAMPUS === "north" && id === "entrada" ? "nentrada" : id;   // la entrada es la única parada con el mismo id en los dos campus
 function openAnecForm(id){
   anecStop = id; anecPhotos = []; $("#anecTx").value = ""; $("#anecN").textContent = "0"; paintAnecThumbs();
   $("#anecSub").textContent = BY_ID[id].name;
@@ -2970,7 +3151,7 @@ $("#anecPh").addEventListener("change", async e => {
 });
 $("#anecSend").addEventListener("click", () => {
   const L = S.lead || {}, b = $("#anecSend"); b.disabled = true; b.textContent = "Enviando…";
-  const body = JSON.stringify({action:"anec_add", id:L.id, stop:anecStop, first:L.first, last:L.last, email:L.email, who:(PERFILES[L.who] || {}).label || "", sig:signature(L),
+  const body = JSON.stringify({action:"anec_add", id:L.id, stop:akey(anecStop), campus:CAMPUS, first:L.first, last:L.last, email:L.email, who:(PERFILES[L.who] || {}).label || "", sig:signature(L),
     text:$("#anecTx").value.trim(), photos:anecPhotos, hp:L.x_ref || ""});
   fetch(LEADS_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body}).then(r => r.text()).then(t => {
     if (t.trim() !== "ok") throw 0;
@@ -3396,10 +3577,97 @@ function restoreSnap(){
 if (SNAP){
   const els = [...$("#leadForm").elements]; (SNAP.fields || []).forEach((v, k) => { const i = els[k]; if (!i || i.type === "submit" || i.type === "button") return; if (typeof v === "boolean") i.checked = v; else i.value = v; i.dispatchEvent(new Event(i.tagName === "SELECT" || typeof v === "boolean" ? "change" : "input", {bubbles:true})); });
   if (SNAP.scr === "park") paintPark();
-  if (SNAP.scr && SNAP.scr !== "intro" && SNAP.scr !== "map") go(SNAP.scr);
+  if (SNAP.scr && SNAP.scr !== "map") go(SNAP.scr);
+}
+
+/* ---------------- BIENVENIDA GENERAL Y ELECCIÓN DE CAMPUS ---------------- */
+function paintWelcome(){
+  const en = LG === "en", T = (es, e) => en ? e : es;
+  const items = [
+    ["route", T("Tu recorrido, a medida","Your tour, made for you"), T("Elegís qué te interesa y cuánto tiempo tenés: armamos el camino.","Choose what interests you and how much time you have: we plan the route."), "var(--red)"],
+    ["book", T("Cada edificio tiene su historia","Every building has a story"), T("Fotos, fechas e historias del libro de Derek Pringle.","Photos, dates and stories from Derek Pringle’s book."), "var(--teal)"],
+    ["time", T("Viajá en el tiempo","Travel back in time"), T("Mirá cómo creció el colegio desde 1898.","Watch the school grow from 1898."), "var(--green)"],
+    ["pass", T("Cámara y pasaporte","Camera and passport"), T("Apuntá el teléfono a los edificios y juntá un sello en cada parada.","Point your phone at the buildings and collect a stamp at every stop."), "var(--navy)"]
+  ];
+  $("#welcome").innerHTML = `<div class="langsw"><button data-lang="es" class="${en ? "" : "on"}">ES</button><button data-lang="en" class="${en ? "on" : ""}">EN</button></div>
+    <div class="wrap"><img class="crest" src="assets/logo-white.png" alt="St George’s College"><h1>Vestigia</h1><div class="motto cond">Vestigia nulla retrorsum</div>
+    <p class="lead">${T("El recorrido por <b>St George’s College</b>, armado a tu medida.","The tour of <b>St George’s College</b>, built around you.")}</p>
+    <ul>${items.map(([ic, t, d, c], k) => `<li style="animation-delay:${.38 + k * .08}s"><span class="i" style="--c:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FI[ic]}</svg></span><div><h3>${t}</h3><p>${d}</p></div></li>`).join("")}</ul>
+    <div class="cta"><button class="btn" id="toPick">${T("Elegir campus","Choose a campus")}</button></div></div>`;
+  $("#toPick").onclick = () => go("campusPick");
+  $$("#welcome [data-lang]").forEach(b => b.onclick = () => { if (b.dataset.lang !== LG) setLang(b.dataset.lang); });
+}
+function paintPick(){
+  const en = LG === "en", T = (es, e) => en ? e : es, cur = CAMPUS_KNOWN ? CAMPUS : "";
+  const card = (c, img, name, sub) => `<button class="cpk${cur === c ? " cur" : ""}" data-c="${c}"><img src="${img}" alt=""><span><b>${name}</b><small>${sub}</small></span></button>`;
+  $("#campusPick").innerHTML = `<div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Vestigia</span></div>
+    <div class="body"><div class="inner">
+      <h2>${T("¿Qué <b>campus</b> querés recorrer?","Which <b>campus</b> would you like to tour?")}</h2>
+      <p class="sub">${T("Si estás en el colegio, te ubicamos y te guiamos con el GPS.","If you’re at the school, we’ll find you and guide you by GPS.")}</p>
+      <button class="here" id="pickHere"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FI.route}</svg></span>
+        <span><h3>${T("Estoy en el colegio","I’m at the school")}</h3><p>${T("Usamos tu ubicación para saber en qué campus estás.","We use your location to work out which campus you’re at.")}</p></span></button>
+      <p class="herest" id="hereSt" aria-live="polite"></p>
+      <div class="label cond">${T("O recorrelo desde donde estés","Or tour it from wherever you are")}</div>
+      <div class="cpks">
+        ${card("quilmes", "assets/fotos/aerea-1.webp", "Quilmes Campus", T("Desde 1898 · 22 hectáreas · recorrido virtual","Since 1898 · 22 hectares · virtual tour"))}
+        ${card("north", "assets/fotos/north/aerea-north.webp", "North Campus", T("Desde 1990 · 7,4 hectáreas · recorrido virtual","Since 1990 · 7.4 hectares · virtual tour"))}
+      </div>
+    </div></div>
+    <div class="foot"><button class="btn ghost" id="pickBack" style="flex:0 0 auto">${T("Volver","Back")}</button></div>`;
+  $("#pickBack").onclick = () => go(CAMPUS_KNOWN ? "intro" : "welcome");
+  $$("#campusPick .cpk").forEach(b => b.onclick = () => pickCampus(b.dataset.c, "remote"));
+  $("#pickHere").onclick = () => locateCampus(true);
+  if (navigator.permissions && navigator.geolocation)   // con el permiso ya dado, lo detectamos sin preguntar
+    navigator.permissions.query({name:"geolocation"}).then(r => { if (r.state === "granted") locateCampus(false); }).catch(() => {});
+}
+function nearCampus(lat, lon){
+  for (const c in CAMPUS_GEO){ const g = CAMPUS_GEO[c], dy = (lat - g.lat) * 111320, dx = (lon - g.lon) * 111320 * Math.cos(g.lat * Math.PI / 180);
+    if (Math.hypot(dx, dy) <= g.r) return c; }
+  return null;
+}
+function locateCampus(asked){
+  const en = LG === "en", st = $("#hereSt"), b = $("#pickHere");
+  if (!navigator.geolocation){ if (asked) st.textContent = en ? "This phone can’t share its location. Choose a campus below." : "Este teléfono no comparte su ubicación. Elegí un campus abajo."; return; }
+  b.classList.add("busy"); st.textContent = en ? "Finding you…" : "Buscando dónde estás…";
+  navigator.geolocation.getCurrentPosition(p => {
+    b.classList.remove("busy");
+    const c = nearCampus(p.coords.latitude, p.coords.longitude);
+    if (c){ st.textContent = c === "north" ? (en ? "You’re at the North Campus." : "Estás en el North Campus.") : (en ? "You’re at the Quilmes Campus." : "Estás en el Quilmes Campus."); setTimeout(() => pickCampus(c, "campus"), 600); }
+    else st.textContent = asked ? (en ? "You don’t seem to be at either campus. Choose one below for the virtual tour." : "No parecés estar en ningún campus. Elegí uno abajo para el recorrido virtual.") : "";
+  }, () => { b.classList.remove("busy"); st.textContent = asked ? (en ? "We couldn’t get your location. Choose a campus below." : "No pudimos ver tu ubicación. Elegí un campus abajo.") : ""; },
+  {enableHighAccuracy:true, maximumAge:30000, timeout:12000});
+}
+function pickCampus(c, mode){
+  try { localStorage.setItem(CAMPUS_KEY, c); sessionStorage.setItem("vestigia.pickMode", mode); } catch(e){}
+  track("campus", c + (mode === "campus" ? "_gps" : "_virtual"));
+  if (c === CAMPUS){ applyPickMode(); setCampusURL(); go("intro"); return; }
+  try { sessionStorage.setItem(SNAP_KEY, JSON.stringify({scr:"intro"})); } catch(e){}
+  const u = new URL(location.href); u.searchParams.set("campus", c); location.replace(u.toString());
+}
+function applyPickMode(){   // el modo (en el colegio o virtual) lo decidió la elección de campus: el paso del tiempo no lo vuelve a preguntar
+  let m = null; try { m = sessionStorage.getItem("vestigia.pickMode"); sessionStorage.removeItem("vestigia.pickMode"); } catch(e){}
+  if (m !== "campus" && m !== "remote") return;
+  S.mode = m; S.prefMode = m; S.modeSet = "pick"; save(); if (m === "campus") askCompass();
+}
+function setCampusURL(){ try { const u = new URL(location.href); if (u.searchParams.get("campus") !== CAMPUS){ u.searchParams.set("campus", CAMPUS); history.replaceState(null, "", u.toString()); } } catch(e){} }
+$("#changeCampus").textContent = LG === "en" ? "Change campus" : "Cambiar de campus";
+$("#changeCampus").addEventListener("click", () => go("campusPick"));
+// Volvió con un campus guardado pero está parado en el otro: se lo ofrecemos (sin cortarle nada).
+function checkOtherCampus(){
+  if (VISITA || !navigator.permissions || !navigator.geolocation) return;
+  navigator.permissions.query({name:"geolocation"}).then(r => { if (r.state !== "granted") return;
+    navigator.geolocation.getCurrentPosition(p => { const c = nearCampus(p.coords.latitude, p.coords.longitude); if (!c || c === CAMPUS) return;
+      const en = LG === "en", nm = c === "north" ? "North Campus" : "Quilmes Campus";
+      toast(en ? `You’re at the ${nm}.` : `Estás en el ${nm}.`, en ? "Switch" : "Cambiar", () => pickCampus(c, "campus"), 9000);
+    }, () => {}, {maximumAge:60000, timeout:12000}); }).catch(() => {});
 }
 
 /* ------------------------------ ARRANQUE ----------------------------- */
+// recorridos guardados con paradas que este campus no tiene (pruebas viejas de la rama north) se limpian
+S.route = (S.route || []).filter(id => BY_ID[id]); S.visited = (S.visited || []).filter(id => BY_ID[id]);
+applyPickMode();
+if (CAMPUS_KNOWN || VISITA) setCampusURL();
+if (!(SNAP && SNAP.scr && SNAP.scr !== "map")){ if (CAMPUS_KNOWN || VISITA) go("intro"); else paintWelcome(); }
 // link de visita: cada escaneo del QR es una visita nueva, salvo que la misma persona vuelva a abrir la app durante su visita (2 h)
 if (VISITA && !(S.prof === "visitante" && S.lead && S.lead.who === "visitante" && S.route.length && Date.now() - new Date(S.lead.at).getTime() < 2 * 3600e3)){
   S.prof = "visitante"; S.route = []; S.visited = []; S.dest = null; S.park = null; S.parked = false; save();
@@ -3409,6 +3677,7 @@ if (S.prefMode === "campus" && S.mode === "remote"){ S.mode = "campus"; save(); 
 if (S.lead && S.route.length && S.mode && (!SNAP || SNAP.scr === "map" || SNAP.scr === "intro")) go("map");
 if (S.mode === "remote") checkOnCampus();
 if (VISITA && !S.route.length) go("form");
+checkOtherCampus();
 </script>
 </body>
 </html>
