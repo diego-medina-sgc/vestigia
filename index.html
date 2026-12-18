@@ -1795,18 +1795,18 @@ function initMap(){
   paintAttr();
 }
 function bldColor(){
-  if (histY !== null) return ["case", ["==", ["get","sid"], ""], "#D9D5CC", ["in", ["get","sid"], ["literal", futIds()]], "#E3B98C",
-    ["in", ["get","sid"], ["literal", [...histProt, ...histFresh]]], ["get","c"], "#D3CFC7"];
+  if (histY !== null) return ["case", ["==", SK, ""], "#D9D5CC", ["in", SK, ["literal", futIds()]], "#E3B98C",
+    ["in", SK, ["literal", [...histProt, ...histFresh]]], ["get","c"], "#D3CFC7"];
   const t = (navOn || atStop) ? (atStop || (target() || {}).id) : null;
   return t ? ["case", ["==", ["get","sid"], t], atStop ? "#1E9E5A" : "#E8A33A", ["get","c"]] : ["get","c"];
 }
-function futIds(){ const y = histY === null ? 9999 : histY; return STOPS.filter(s => s.year > y).map(s => s.id); }
+function futIds(){ const y = histY === null ? 9999 : histY; return STOPS.concat(PARTS).filter(s => s.year > y).map(s => s.id); }
 function bldHeight(){
   if (!$("#b3dChk").checked) return 0.6;
   if (histY === null) return ["get","h"];
   // viaje en el tiempo: lo que todavía no existe no se ve, lo que acaba de nacer crece, y lo que no tiene fecha queda como planta
   const ghost = futIds().filter(id => histLit.has(id)), fut = futIds().filter(id => !histLit.has(id));
-  const m = ["match", ["get","sid"], "", histY >= HNOW ? ["get","h"] : 0.6];
+  const m = ["match", SK, "", histY >= HNOW ? ["get","h"] : 0.6];
   if (ghost.length) m.push(ghost, 0.8);
   if (fut.length) m.push(fut, 0);
   Object.entries(histGrow).forEach(([id, k]) => m.push(id, ["*", ["get","h"], +k.toFixed(3)]));
@@ -1824,6 +1824,21 @@ const GATES = [{lon:-58.2437537, lat:-34.7246708, brg:55.7, half:3.0, booth:1, s
                {lon:-58.2402236, lat:-34.7257497, brg:57, half:4.2, booth:1, sign:1}];     // Gate 2 sobre Garay
 // centro de los edificios de cada parada (ponderado por superficie), para la cámara del viaje en el tiempo
 const BLD_C = {};
+/* Año de las partes del plano que no son una parada, para que aparezcan en su año en el viaje en el tiempo.
+   Fuentes: inventario de edificios (Pringle 2023, cap. 13), documento de señalética y cercanía a la parada. Aprobado por Diego el 18/12/2026.
+   School House / School Shop y PE Office 1967 · ala del San 1920 · Arte y Lecture Theatre 2006 · techo de la pileta 2019 · Flagpole Cottage 1924 ·
+   partes de IT Rooms 1917, Sixth Form 1918, College 1919, Library 1920, Maths 1928, Boarding 1929, Centenary 1998 · OG Club 1995 (se suma al campus).
+   Se identifican por el centro del polígono [lon, lat, año]: sobreviven si se vuelve a generar el plano. Las que no figuran aparecen en 2026. */
+const PART_Y = [[-58.2401831,-34.7232658,1924],[-58.2389029,-34.7240592,1995],[-58.2385632,-34.7243209,1995],[-58.2385285,-34.7247124,1995],[-58.2414907,-34.7237686,1920],[-58.2437162,-34.7251243,1929],[-58.2409129,-34.7237502,2006],[-58.2385138,-34.7245552,1995],[-58.2381353,-34.7238666,1995],[-58.2424821,-34.7266663,1967],[-58.2389843,-34.7249619,1995],[-58.2426796,-34.7266998,1967],[-58.2424492,-34.7266579,1967],[-58.2405375,-34.7242024,1919],[-58.2406675,-34.7240858,1919],[-58.2405425,-34.7240329,1919],[-58.2409049,-34.7239844,1928],[-58.2407995,-34.7236810,1917],[-58.2408802,-34.7237078,1917],[-58.2409406,-34.7237796,2006],[-58.2402293,-34.7239569,1918],[-58.2409004,-34.7242803,1998],[-58.2390000,-34.7249685,1995],[-58.2412110,-34.7245585,2019],[-58.2412358,-34.7244360,1920]];
+const PARTS = [...new Set(PART_Y.map(q => q[2]))].map(y => ({id:"y" + y, year:y}));
+function datePartsFC(fc){
+  fc.features.forEach(f => { const pr = f.properties; if (pr.k !== "bld" || pr.sid) return;
+    const g = f.geometry, list = g.type === "Polygon" ? [g.coordinates] : g.coordinates; let x = 0, z = 0, n = 0;
+    list.forEach(pc => pc[0].slice(0, -1).forEach(q => { x += q[0]; z += q[1]; n++; })); x /= n; z /= n;
+    const m = PART_Y.find(q => Math.hypot((q[0] - x) * 91300, (q[1] - z) * 111132) < 1.5); if (m) pr.pid = "y" + m[2]; });
+  return fc;
+}
+const SK = ["coalesce", ["get","pid"], ["get","sid"]];   // clave para el viaje en el tiempo: la parada, o el año de la parte sin parada
 function bldCenters(fc){
   const acc = {};
   fc.features.filter(f => f.properties.k === "bld" && f.properties.sid).forEach(f => {
@@ -1851,7 +1866,7 @@ function buildDetail(fc){
     list.forEach(pc => {
       const ring = pc[0].slice(0, -1).map(toM); if (ring.length < 3) return;
       let A = 0; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; A += p[0] * q[1] - q[0] * p[1]; }); A /= 2;
-      polys.push({pr:f.properties, sid:f.properties.sid || "", h:f.properties.h || 7, ring, A, ccw:A > 0});
+      polys.push({pr:f.properties, sid:f.properties.sid || f.properties.pid || "", h:f.properties.h || 7, ring, A, ccw:A > 0});
     });
   });
   const doorsOf = {};
@@ -2170,7 +2185,7 @@ function addCustom(){
   map.addLayer({id:"c-tree", type:"fill-extrusion", source:"trees", minzoom:15.5,
     paint:{"fill-extrusion-color":night ? "#2E4A35" : "#5B8A52", "fill-extrusion-base":2.6, "fill-extrusion-height":9.5,
       "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],15.5,0.45,17,0.35,18,0]}});   // de cerca desaparecen: no tapan los edificios
-  fetch("assets/campus.geojson?v=48").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  fetch("assets/campus.geojson?v=48").then(r => r.json()).then(fc => { datePartsFC(fc); if (map.getSource("campus")) map.getSource("campus").setData(fc); const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
@@ -2666,11 +2681,11 @@ function histSet(v){
   $("#histThumb").style.left = hpct(v) + "%"; $("#histFill").style.width = hpct(v) + "%";   // la barra avanza continua, sin saltos
   if (y === histY) return;
   const prev = histY; histY = y;
-  if (prev !== null && y > prev) STOPS.filter(s => s.year > prev && s.year <= y).forEach(s => histFresh.add(s.id));
+  if (prev !== null && y > prev) STOPS.concat(PARTS).filter(s => s.year > prev && s.year <= y).forEach(s => histFresh.add(s.id));
   else if (prev !== null && y < prev) histFresh.clear();
   if (prev !== null && y > prev && !matchMedia("(prefers-reduced-motion: reduce)").matches){
     const now = performance.now();
-    STOPS.filter(s => s.year > prev && s.year <= y).forEach(s => { histGrow[s.id] = 0.02; histT0[s.id] = now; });
+    STOPS.concat(PARTS).filter(s => s.year > prev && s.year <= y).forEach(s => { histGrow[s.id] = 0.02; histT0[s.id] = now; });
     if (!growRAF && Object.keys(histGrow).length) growRAF = requestAnimationFrame(growTick);
   } else if (prev !== null && y < prev){ histGrow = {}; histT0 = {}; }
   const era = histEra(y);
@@ -2751,7 +2766,7 @@ function histJump(d){
 }
 function histStepTo(to, after){
   cancelAnimationFrame(histStepRAF); const from = histY; if (to <= from){ histSet(to); if (after) after(0); return; }
-  const sec = STOPS.filter(s => s.year > from && s.year <= to);
+  const sec = STOPS.concat(PARTS).filter(s => s.year > from && s.year <= to);
   histProt = new Set(); clearTimeout(histHoldT); paintBld(); $$(".pin.hlit").forEach(e => e.classList.remove("hlit"));   // en el camino, sin pines del hito anterior
   if (sec.length >= 2 || sec.some(s => s.year < to)) histCam();   // nacen otros edificios en el camino: vista general para verlos aparecer
   const dur = Math.max(900, Math.min(3000, (to - from) * 180)), t0 = performance.now();
