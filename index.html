@@ -812,6 +812,7 @@ document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") re
   const t = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   t("campusName", "St George’s College | North Campus"); t("campusYear", "1990"); t("campusHa", "7,4");
   document.title = document.title.replace("Quilmes", "North"); });
+const NORTH_AUDIO = false;   // North todavía no tiene audioguías: el botón Escuchar se oculta hasta generarlas (assets/audio/north/)
 const CAMPUS_CFG = {
   quilmes:{geo:"assets/campus.geojson?v=46", center:null, brg:-32},
   north:{geo:"assets/campus-north.geojson?v=3", center:[-58.68695, -34.49675], brg:-45}
@@ -2544,7 +2545,7 @@ function openStop(id){
       <div class="kick cond"><span class="num">${routeIdx>0 ? routeIdx : esc(s.n)}</span>${esc(s.kicker)}</div>
       <h2>${esc(s.name)}</h2>
       <div class="ltags">${lt}</div>
-      <button class="audbtn" data-aid="${id}" aria-label="${LG === "en" ? "Listen to this stop" : "Escuchar esta parada"}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>${LG === "en" ? "Listen" : "Escuchar"}</span></button>
+      ${CAMPUS === "north" && !NORTH_AUDIO ? "" : `<button class="audbtn" data-aid="${id}" aria-label="${LG === "en" ? "Listen to this stop" : "Escuchar esta parada"}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>${LG === "en" ? "Listen" : "Escuchar"}</span></button>`}
       ${!S.visited.includes(id) && !first && !arOn() && (S.mode === "campus" ? !!myPx : true) ? `<button class="btn sm gosheet">${S.mode === "campus" ? "Ir hasta acá" : "Caminar hasta acá"}</button>` : ""}
       <p class="intro">${esc(s.intro)}</p>
       ${s.more ? `<div class="more" id="more"><div><p>${esc(s.more)}</p></div></div><button class="link" id="moreBtn">Ver más <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ""}
@@ -2809,7 +2810,7 @@ document.addEventListener("click", e => {
     return;
   }
   stopAudio();
-  audioEl = new Audio("assets/audio/" + id + "-" + (LG === "en" ? "en" : "es") + ".mp3?v=20261214"); audioId = id;
+  audioEl = new Audio("assets/audio/" + (CAMPUS === "north" ? "north/" : "") + id + "-" + (LG === "en" ? "en" : "es") + ".mp3?v=20261214"); audioId = id;
   audSetBtn("pause"); audPlayer(b);
   audioEl.addEventListener("ended", () => { const done = audioId; stopAudio(); offerNext(done); }); audioEl.addEventListener("error", stopAudio);
   audioEl.play().catch(stopAudio); try { track("audio"); } catch(_){}
