@@ -721,6 +721,7 @@ body.aron #map{visibility:hidden}
       <button class="opt" data-base="satelite"><i style="background:linear-gradient(135deg,#3D5A3A,#6E8B5B 45%,#8C8A7A)"></i>Satélite</button>
     </div>
     <label id="b3dRow"><input type="checkbox" id="b3dChk" checked> Edificios en 3D</label>
+    <label id="treeRow"><input type="checkbox" id="treeChk" checked> Árboles</label>
   </div>
   <div class="hist" id="hist" aria-live="polite">
     <div class="hhead"><span class="cond">Viaje en el tiempo</span><span class="hstep" id="histStep"></span><button class="hclose" id="histClose" aria-label="Salir del viaje en el tiempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -816,7 +817,7 @@ document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") re
 const NORTH_AUDIO = new Set(["entrada","nprep","nkinder","nscience","ncollege","ngeorgian","nogfield","nsports","nhockey"]);
 const CAMPUS_CFG = {
   quilmes:{geo:"assets/campus.geojson?v=46", center:null, brg:-32},
-  north:{geo:"assets/campus-north.geojson?v=5", center:[-58.68695, -34.49675], brg:-45}
+  north:{geo:"assets/campus-north.geojson?v=7", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
 }[CAMPUS];
 startTranslator();
 /* =====================================================================
@@ -1750,7 +1751,8 @@ function bldHeight(){
   const fut = futIds();
   return fut.length ? ["case", ["in", ["get","sid"], ["literal", fut]], 0, ["get","h"]] : ["get","h"];
 }
-function paintBld(){ if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none"); map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null); map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
+function paintBld(){ if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn ? "visible" : "none");   // al guiar se esconden para no tapar la línea
+  if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none"); map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null); map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
   if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", 0.96); } }   // al navegar, los edificios dejan ver la ruta
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
    Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
@@ -2102,6 +2104,15 @@ function buildDetail(fc){
     for (let i = 1; i <= N; i++){ const P = inset(ring, -ov + (inr + ov) * i / (N + 0.6)), a = sarea(P); if (Math.abs(a) < 0.3 || Math.sign(a) !== Math.sign(sarea(ring)) || Math.abs(a) > A0 * 1.6) break;
       add(P, sid, pr.rc || "#A8452D", zb + 0.3 + (i - 1) * rh / N, zb + 0.3 + i * rh / N); }
   });
+  // portones (North): dos pilares de ladrillo, reja de barrotes y travesaño arriba
+  fc.features.filter(f => f.properties.k === "gate").forEach(f => {
+    const [a, b] = f.geometry.coordinates.map(toM), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), u = [dx / L, dy / L], v = [-u[1], u[0]];
+    const box = (x, y, w, d, z0, z1, col) => add([[-w, -d], [w, -d], [w, d], [-w, d]].map(([p, q]) => [x + u[0] * p + v[0] * q, y + u[1] * p + v[1] * q]), "", col, z0, z1);
+    [a, b].forEach(p => { box(p[0], p[1], 0.35, 0.35, 0, 2.6, "#A4553F"); box(p[0], p[1], 0.42, 0.42, 2.6, 2.8, "#E9E7E1"); });
+    const n = Math.round((L - 0.8) / 0.18);
+    for (let i = 1; i < n; i += 1){ const s = 0.4 + (L - 0.8) * i / n; box(a[0] + u[0] * s, a[1] + u[1] * s, 0.025, 0.025, 0.1, 2.0, "#2F3B33"); }
+    [[0.1, 0.18], [1.92, 2.0]].forEach(([z0, z1]) => box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, L / 2 - 0.4, 0.04, z0, z1, "#2F3B33"));
+  });
   // Covered Way (North): techo de chapa sobre postes blancos, con enredadera en algunos
   fc.features.filter(f => f.properties.k === "path" && f.properties.cw).forEach(f => {
     const g = f.geometry, list = g.type === "Polygon" ? [g.coordinates] : g.coordinates, top = 2.7, sid = f.properties.sid || "";
@@ -2148,6 +2159,7 @@ function addCustom(){
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
   map.addLayer({id:"c-pool", type:"fill", source:"campus", filter:K("pool"), paint:{"fill-color":CC.pool, "fill-outline-color":"#ffffff"}}, firstSymbol);
   map.addLayer({id:"c-line", type:"line", source:"campus", filter:K("mark"), minzoom:15.5, layout:{"line-cap":"round"}, paint:{"line-color":CC.line, "line-width":["interpolate",["linear"],["zoom"],16,0.7,19,1.8]}}, firstSymbol);
+  map.addLayer({id:"c-park", type:"fill", source:"campus", filter:K("park"), paint:{"fill-color":night ? "#3A3D4A" : "#C4C1B8"}}, firstSymbol);   // estacionamiento (North)
   map.addLayer({id:"c-path", type:"fill", source:"campus", filter:K("path"), paint:{"fill-color":CC.path}}, firstSymbol);
   if (!map.hasImage("ptex")){   // baldosas sutiles para que el pavimento no sea un color liso
     const cv = document.createElement("canvas"); cv.width = cv.height = 32; const cx = cv.getContext("2d");
@@ -2165,8 +2177,16 @@ function addCustom(){
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
+  // copas de los árboles: del plano CAD 2025 (capas de árboles y casuarinas), como masas verdes en 3D; de cerca se desvanecen
+  if (CAMPUS_CFG.trees){
+    map.addSource("trees", {type:"geojson", data:CAMPUS_CFG.trees});
+    map.addLayer({id:"c-tree", type:"fill-extrusion", source:"trees", minzoom:15.5,
+      paint:{"fill-extrusion-color":["match", ["get","kd"], "c", night ? "#22392A" : "#3F6B44", night ? "#2E4A35" : "#5B8A52"],
+        "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"],
+        "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],15.5,0.5,17,0.4,18.6,0.12]}});
+  }
   fetch(CAMPUS_CFG.geo).then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
-  campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
+  campusLayers = ["c-grass","c-court","c-pool","c-line","c-park","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
   baseSymbols = baseSymbols.filter(id => { if (/poi/i.test(id)){ map.setLayoutProperty(id, "visibility", "none"); return false; } return true; });   // sin íconos genéricos sobre el campus
@@ -2562,6 +2582,7 @@ $("#btnTools").addEventListener("click", e => { e.stopPropagation(); clearTimeou
 $("#btnLayers").addEventListener("click", e => { e.stopPropagation(); const on = $("#layersPop").classList.toggle("on"); $("#btnLayers").classList.toggle("on", on); paintLayersPop(); });
 $$(".layers .opt").forEach(o => o.addEventListener("click", () => setBase(o.dataset.base)));
 $("#b3dChk").addEventListener("change", applyBase);
+$("#treeChk").addEventListener("change", applyBase);
 document.addEventListener("click", e => { if (!e.target.closest("#layersPop,#btnLayers")){ $("#layersPop").classList.remove("on"); $("#btnLayers").classList.remove("on"); } });
 
 /* viaje en el tiempo: paso a paso, del edificio más viejo al más nuevo; el mapa te lleva a cada uno */

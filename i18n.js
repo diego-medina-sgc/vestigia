@@ -69,7 +69,7 @@ const DICT_EN = {
   // mapa
   "Herramientas":"Tools","Capas":"Layers","Pasaporte":"Passport","Mirar con la cámara":"Look through the camera","Cámara":"Camera",
   "Viajar en el tiempo":"Travel in time","Viaje en el tiempo":"Time travel","Idioma":"Language",
-  "Mapa":"Map","Satélite":"Satellite","Plano del colegio":"School plan","Edificios en 3D":"3D buildings",
+  "Mapa":"Map","Satélite":"Satellite","Plano del colegio":"School plan","Edificios en 3D":"3D buildings","Árboles":"Trees",
   "Salir del viaje en el tiempo":"Leave time travel","Anterior":"Previous","Siguiente":"Next",
   "Centrar":"Centre","Ver todo el recorrido":"See the whole tour",
   "Próxima parada":"Next stop","Vas a · fuera del orden sugerido":"Heading to · off the suggested order","Tocá el edificio para abrir la ficha":"Tap the building to open its details","Salir":"Exit","Ir hasta acá":"Go here","Caminar hasta acá":"Walk here","Ficha":"Details","Ir":"Go","Abrir":"Open","Caminar":"Walk","Empezar":"Start",
