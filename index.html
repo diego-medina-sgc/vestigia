@@ -173,6 +173,8 @@ input,select{font:inherit;font-size:16px}
 .navb .sub{font-size:13px;color:var(--sky);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .navb.arrived .sub{color:rgba(255,255,255,.85)}
 .navb .crest{width:30px;opacity:.9}
+.navb .arrow.crestbg{background:var(--red)}
+.navb .arrow.crestbg .crest{opacity:1}
 @media (min-width:900px){.navb{left:50%;right:auto;width:520px;transform:translateX(-50%)}}
 .fabs{position:absolute;right:10px;top:calc(98px + var(--safe-t));z-index:9;display:flex;flex-direction:column;gap:10px}
 .fab{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:0 3px 14px rgba(25,22,74,.22);transition:transform .12s,background .2s,color .2s;position:relative}
@@ -277,7 +279,8 @@ input,select{font:inherit;font-size:16px}
 .hcount{display:block;font-size:12px;color:var(--grey)}
 .hjump{width:34px;height:34px;flex:none;border-radius:50%;background:var(--paper);color:var(--navy);display:grid;place-items:center}
 .hjump svg{width:18px;height:18px}.hjump[disabled]{opacity:.3;pointer-events:none}
-.hevs{margin:10px 0 0;max-height:118px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px}
+.hevs{margin:10px 0 0;height:118px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px}
+.hevs.dim{opacity:.35;transition:opacity .2s}
 .hlast{font-size:11px;color:var(--grey);margin:0 0 -2px 2px}
 .hitem{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:8px 10px;border-radius:12px;background:var(--paper);animation:rise .25s var(--ease-out)}
 .hitem i{width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--teal);flex:none}
@@ -1813,7 +1816,22 @@ function paintBld(){ if (map && map.getLayer("c-tree")) map.setLayoutProperty("c
 // portones: centro lon/lat, rumbo paralelo a la calle, medio ancho; booth = garita blanca con franja roja
 const GATES = [{lon:-58.2437537, lat:-34.7246708, brg:55.7, half:3.0, booth:1, sign:1},   // Guido: al final del camino, junto a la garita
                {lon:-58.2402236, lat:-34.7257497, brg:57, half:4.2, booth:1, sign:1}];     // Gate 2 sobre Garay
+// centro de los edificios de cada parada (ponderado por superficie), para la cámara del viaje en el tiempo
+const BLD_C = {};
+function bldCenters(fc){
+  const acc = {};
+  fc.features.filter(f => f.properties.k === "bld" && f.properties.sid).forEach(f => {
+    const g = f.geometry, list = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    list.forEach(pc => { const r = pc[0].slice(0, -1); if (r.length < 3) return;
+      let A = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) A += r[j][0] * r[i][1] - r[i][0] * r[j][1];
+      const w = Math.abs(A), a = acc[f.properties.sid] || (acc[f.properties.sid] = {x:0, y:0, w:0});
+      const cx = r.reduce((t, q) => t + q[0], 0) / r.length, cy = r.reduce((t, q) => t + q[1], 0) / r.length;
+      a.x += cx * w; a.y += cy * w; a.w += w; });
+  });
+  for (const k in acc) if (acc[k].w) BLD_C[k] = [acc[k].x / acc[k].w, acc[k].y / acc[k].w];
+}
 function buildDetail(fc){
+  bldCenters(fc);
   const LON0 = -58.2410, LAT0 = -34.725, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 111132;
   const toM = p => [(p[0] - LON0) * KX, (p[1] - LAT0) * KY];
   const toLL = (x, y) => [+(LON0 + x / KX).toFixed(7), +(LAT0 + y / KY).toFixed(7)];
@@ -2419,6 +2437,7 @@ const PINI = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2
 function setBanner(icon, rot, main, sub, arrived){
   const nb = $("#navb"); nb.classList.toggle("arrived", !!arrived);
   const a = $("#navArrow"); if (a.dataset.icon !== icon){ a.innerHTML = icon === "arrow" ? ARROW : icon === "pin" ? PINI : '<img class="crest" src="assets/logo-white.png" alt="">'; a.dataset.icon = icon; }
+  a.classList.toggle("crestbg", icon === "crest");
   const svg = a.querySelector("svg"); if (svg) svg.style.transform = `rotate(${rot||0}deg)`;
   $("#navMain").textContent = main; $("#navSub").textContent = sub || "";
 }
@@ -2632,8 +2651,9 @@ function histBuild(){
   });
 }
 function histEra(y){ return ERAS.find(e => y >= e.a && y <= e.b) || ERAS[ERAS.length - 1]; }
-function histSet(y){
-  y = Math.max(H0, Math.min(H1, Math.round(y)));
+function histSet(v){
+  v = Math.max(H0, Math.min(H1, v)); const y = Math.round(v);
+  $("#histThumb").style.left = hpct(v) + "%"; $("#histFill").style.width = hpct(v) + "%";   // la barra avanza continua, sin saltos
   if (y === histY) return;
   const prev = histY; histY = y;
   if (prev !== null && y > prev && !matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -2645,10 +2665,17 @@ function histSet(y){
   $("#histYr").textContent = y; $("#histEra").textContent = era.name;
   const n = STOPS.filter(s => s.year <= y).length;
   $("#histCount").textContent = HEN ? `${n} of ${STOPS.length} places` : `${n} de ${STOPS.length} lugares`;
-  $("#histThumb").style.left = hpct(y) + "%"; $("#histFill").style.width = hpct(y) + "%";
   $$("#histScrub .hband").forEach(b => b.classList.toggle("on", ERAS[+b.dataset.i] === era));
   const sc = $("#histScrub"); sc.setAttribute("aria-valuemin", H0); sc.setAttribute("aria-valuemax", H1); sc.setAttribute("aria-valuenow", y); sc.setAttribute("aria-valuetext", `${y}, ${era.name}`);
   $("#histPrev").disabled = !HYEARS.some(v => v < y); $("#histNext").disabled = !HYEARS.some(v => v > y);
+  $("#map").style.setProperty("--sep", ((H1 - y) / (H1 - H0) * 0.6).toFixed(3));   // cuanto más atrás, más sepia
+  applyYear();
+  // con Play, mientras avanza entre paradas no se muestran los hitos del camino: aparecían y desaparecían como una falla
+  $("#histEvs").classList.toggle("dim", histMoving);
+  if (!histMoving) histNarr();
+}
+function histNarr(){
+  const y = histY;
   // hitos: los del año, o los del último año con hitos
   const fy = [...HYEARS].reverse().find(v => v <= y), evs = HEV.filter(e => e.y === fy);
   const box = $("#histEvs");
@@ -2664,17 +2691,29 @@ function histSet(y){
   STOPS.forEach(s => { const el = markers[s.id] && markers[s.id].getElement(); if (el) el.classList.toggle("hlit", lit.has(s.id)); });
   // con Play, flechas o un año tocado en la ficha, la cámara va hacia los edificios del hito; arrastrando la barra queda quieta
   histLit = lit; if (!histDrag && !histMoving) histPan();
-  $("#map").style.setProperty("--sep", ((H1 - y) / (H1 - H0) * 0.6).toFixed(3));   // cuanto más atrás, más sepia
-  applyYear();
 }
 function histPan(){
   if (!histLit.size) return; const o = hcamOpts(), L = [...histLit].map(id => BY_ID[id]);
-  if (L.length > 1){   // varios hitos: que entren todos, sin acercarse más que el encuadre normal
+  // la cámara se para frente a la entrada de un edificio: el que nace ese año, si no el primero con puerta en los planos; los demás hitos quedan en la lista
+  const born = new Set(HEV.filter(e => e.y === histY && e.born).map(e => e.id));
+  const pick = L.filter(s => born.has(s.id)).concat(L.filter(s => !born.has(s.id))).find(s => histFront(s, o));
+  if (pick) return map.easeTo(Object.assign(o, {duration:1400}));
+  if (L.length > 1){   // sin puertas: que entren todos, sin alejarse de más
     const b = new maplibregl.LngLatBounds(); L.forEach(s => b.extend([s.lon, s.lat]));
-    const c = map.cameraForBounds(b, {padding:{top:110, bottom:isMobile() ? 360 : 290, left:50, right:50}, bearing:o.bearing});
-    if (c) o.zoom = Math.min(o.zoom, c.zoom - 0.25);   // un poco más lejos: la cámara está inclinada
+    const c = map.cameraForBounds(b, {padding:{top:110, bottom:isMobile() ? 360 : 290, left:50, right:50}, bearing:o.bearing, pitch:0});
+    if (c) o.zoom = Math.max(15.8, Math.min(o.zoom, c.zoom - 0.25));
   }
   map.easeTo(Object.assign(o, {center:[L.reduce((a, s) => a + s.lon, 0) / L.length, L.reduce((a, s) => a + s.lat, 0) / L.length], duration:1000}));
+}
+// un solo edificio: la cámara se para frente a su entrada principal (la primera puerta de los planos) y mira hacia adentro
+function histFront(s, o){
+  const c = BLD_C[s.id]; if (!c || !NET.D[s.id]) return false;
+  const d = ll(s.doors[0]), k = Math.cos(c[1] * Math.PI / 180);
+  const dx = (c[0] - d[0]) * k, dy = c[1] - d[1]; if (Math.hypot(dx, dy) * 111320 < 3) return false;
+  o.bearing = Math.atan2(dx, dy) * 180 / Math.PI;
+  o.center = [d[0] + (c[0] - d[0]) * 0.55, d[1] + (c[1] - d[1]) * 0.55];
+  o.zoom = isMobile() ? 18.2 : 18.6; o.pitch = 60;
+  return true;
 }
 function growTick(now){
   for (const id in histGrow){ const p = Math.min(1, (now - histT0[id]) / 900); histGrow[id] = 1 - Math.pow(1 - p, 3); if (p >= 1){ delete histGrow[id]; delete histT0[id]; } }
@@ -2687,7 +2726,8 @@ function applyYear(){
 function histJump(d){ const v = d > 0 ? HYEARS.find(y => y > histY) : [...HYEARS].reverse().find(y => y < histY); if (v !== undefined){ histPlay(false); histSet(v); } }
 // Play: recorre los años en que nace un edificio o cambia la época; los años del medio pasan rápido
 function histPlay(on){
-  clearTimeout(histPlayT); histPlayT = null; cancelAnimationFrame(histPlay.raf); histMoving = false;
+  clearTimeout(histPlayT); histPlayT = null; cancelAnimationFrame(histPlay.raf);
+  if (histMoving){ histMoving = false; $("#histEvs").classList.remove("dim"); if (histY !== null) histNarr(); }
   $("#histPlay").classList.toggle("on", !!on); $("#histPlay").classList.remove("hint"); $("#histPlay").setAttribute("aria-label", on ? (HEN ? "Pause" : "Pausa") : (HEN ? "Play" : "Reproducir"));
   if (!on) return;
   if (histY >= H1) histSet(H0);
@@ -2696,7 +2736,7 @@ function histPlay(on){
     const from = histY, dur = Math.max(900, Math.min(3000, (to - from) * 180)), t0 = performance.now();
     histMoving = true;
     const run = now => { const p = Math.min(1, (now - t0) / dur); histSet(from + (to - from) * p);
-      if (p < 1) histPlay.raf = requestAnimationFrame(run); else { histMoving = false; histPan(); histPlayT = setTimeout(step, 4000); } };
+      if (p < 1) histPlay.raf = requestAnimationFrame(run); else { histMoving = false; $("#histEvs").classList.remove("dim"); histNarr(); histPlayT = setTimeout(step, 4500); } };
     histPlay.raf = requestAnimationFrame(run);
   };
   histPlayT = setTimeout(step, 500);
