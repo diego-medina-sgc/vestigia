@@ -281,6 +281,7 @@ input,select{font:inherit;font-size:16px}
 .hjump svg{width:18px;height:18px}.hjump[disabled]{opacity:.3;pointer-events:none}
 .hevs{margin:10px 0 0;height:118px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px}
 .hevs.dim{opacity:.35;transition:opacity .2s}
+.hitem .hpre{display:block;font-size:11px;color:#B07A3C;margin-top:2px}
 .hlast{font-size:11px;color:var(--grey);margin:0 0 -2px 2px}
 .hitem{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:8px 10px;border-radius:12px;background:var(--paper);animation:rise .25s var(--ease-out)}
 .hitem i{width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--teal);flex:none}
@@ -1794,7 +1795,8 @@ function initMap(){
   paintAttr();
 }
 function bldColor(){
-  if (histY !== null) return ["case", ["==", ["get","sid"], ""], "#DAD6CC", ["in", ["get","sid"], ["literal", Object.keys(histGrow)]], "#E8A33A", ["get","c"]];
+  if (histY !== null) return ["case", ["==", ["get","sid"], ""], histY >= HNOW ? ["get","c"] : "#DAD6CC", ["in", ["get","sid"], ["literal", Object.keys(histGrow)]], "#E8A33A",
+    ["in", ["get","sid"], ["literal", futIds()]], "#E3B98C", ["get","c"]];
   const t = (navOn || atStop) ? (atStop || (target() || {}).id) : null;
   return t ? ["case", ["==", ["get","sid"], t], atStop ? "#1E9E5A" : "#E8A33A", ["get","c"]] : ["get","c"];
 }
@@ -1803,13 +1805,15 @@ function bldHeight(){
   if (!$("#b3dChk").checked) return 0.6;
   if (histY === null) return ["get","h"];
   // viaje en el tiempo: lo que todavía no existe no se ve, lo que acaba de nacer crece, y lo que no tiene fecha queda como planta
-  const m = ["match", ["get","sid"], "", 0.6], fut = futIds();
+  const ghost = futIds().filter(id => histLit.has(id)), fut = futIds().filter(id => !histLit.has(id));
+  const m = ["match", ["get","sid"], "", histY >= HNOW ? ["get","h"] : 0.6];
+  if (ghost.length) m.push(ghost, 0.8);
   if (fut.length) m.push(fut, 0);
   Object.entries(histGrow).forEach(([id, k]) => m.push(id, ["*", ["get","h"], +k.toFixed(3)]));
   m.push(["get","h"]); return m;
 }
 function paintBld(){ if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn ? "visible" : "none");   // al guiar se esconden para no tapar la línea
-  if (map && map.getLayer("c-det")){ const fut = histY === null ? futIds() : futIds().concat(Object.keys(histGrow), [""]); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none"); map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null); map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
+  if (map && map.getLayer("c-det")){ const fut = histY === null ? futIds() : futIds().concat(Object.keys(histGrow), histY >= HNOW ? [] : [""]); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none"); map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null); map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
   if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", 0.96); } }   // al navegar, los edificios dejan ver la ruta
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
    Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
@@ -2621,7 +2625,8 @@ const HEV = (() => {
   const out = [], seen = new Set();
   const add = e => { const k = e.y + "|" + e.t; if (!seen.has(k)){ seen.add(k); out.push(e); } };
   STOPS.forEach(s => {
-    (s.timeline || []).forEach(([y, t]) => add({y:+y, t, id:s.id, born:+y === s.year}));
+    (s.timeline || []).forEach(([y, t]) => { if (s.id === "reddragon" && +y === 1898) return;   // repite la fundación (ya está en la entrada); sigue en la ficha del Red Dragon
+      add({y:+y, t, id:s.id, born:+y === s.year}); });
     if (!(s.timeline || []).some(([y]) => +y === s.year)) add({y:s.year, t:HEN ? "New on the campus" : "Aparece en el campus", id:s.id, born:true});
   });
   HGEN.forEach(([y, es, en]) => add({y, t:HEN ? en : es, id:null, gen:true}));
@@ -2630,6 +2635,8 @@ const HEV = (() => {
 const H0 = Math.min(1898, HEV[0].y), H1 = Math.max(2026, HEV[HEV.length - 1].y);
 const HYEARS = [...new Set(HEV.map(e => e.y))];
 const HKEY = [...new Set(HEV.filter(e => e.born || e.gen).map(e => e.y).concat(ERAS.map(e => e.a)))].sort((a, b) => a - b);   // paradas del Play
+const HSTART = 1898, HNOW = 2026;   // HNOW: desde acá las partes del plano sin fecha se ven en 3D (el campus de hoy)
+   // el viaje arranca con la fundación, en la entrada por Guido (no en 1897 con el Cricket Club)
 const hpct = y => ((y - H0) / (H1 - H0) * 100).toFixed(2);
 function firstSentence(t){ const m = String(t).match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
 function histBuild(){
@@ -2682,7 +2689,7 @@ function histNarr(){
   if (box.dataset.y !== String(fy)){
     box.dataset.y = String(fy);
     box.innerHTML = (fy !== y && fy !== undefined ? `<p class="hlast">${HEN ? "Latest milestone" : "Último hito"}: ${fy}</p>` : "")
-      + evs.map(e => e.id ? `<button class="hitem ${e.born ? "born" : ""}" data-id="${e.id}"><i></i><div><b>${esc(BY_ID[e.id].name)}</b><span>${esc(e.t)}</span></div></button>`
+      + evs.map(e => e.id ? `<button class="hitem ${e.born ? "born" : ""}" data-id="${e.id}"><i></i><div><b>${esc(BY_ID[e.id].name)}</b><span>${esc(e.t)}</span>${e.y < BY_ID[e.id].year ? `<small class="hpre">${HEN ? "Before the building of" : "Antes del edificio de"} ${BY_ID[e.id].year}</small>` : ""}</div></button>`
                           : `<div class="hitem gen"><i></i><div><b>St George’s</b><span>${esc(e.t)}</span></div></div>`).join("");
     $$("#histEvs .hitem[data-id]").forEach(b => b.addEventListener("click", () => { histPlay(false); openStop(b.dataset.id); }));
     box.scrollTop = 0;
@@ -2690,12 +2697,13 @@ function histNarr(){
   const lit = new Set(fy === y ? evs.filter(e => e.id).map(e => e.id) : []);
   STOPS.forEach(s => { const el = markers[s.id] && markers[s.id].getElement(); if (el) el.classList.toggle("hlit", lit.has(s.id)); });
   // con Play, flechas o un año tocado en la ficha, la cámara va hacia los edificios del hito; arrastrando la barra queda quieta
-  histLit = lit; if (!histDrag && !histMoving) histPan();
+  histLit = lit; paintBld(); if (!histDrag && !histMoving) histPan();
 }
 function histPan(){
   if (!histLit.size) return; const o = hcamOpts(), L = [...histLit].map(id => BY_ID[id]);
   // la cámara se para frente a la entrada de un edificio: el que nace ese año, si no el primero con puerta en los planos; los demás hitos quedan en la lista
   const born = new Set(HEV.filter(e => e.y === histY && e.born).map(e => e.id));
+  if (histLit.has("entrada")){ const e = BY_ID.entrada; return map.easeTo(Object.assign(o, {center:[e.lon, e.lat], zoom:isMobile() ? 17.6 : 18, duration:1200})); }   // el año de la entrada, la cámara va a la entrada
   const pick = L.filter(s => born.has(s.id)).concat(L.filter(s => !born.has(s.id))).find(s => histFront(s, o));
   if (pick) return map.easeTo(Object.assign(o, {duration:1400}));
   if (L.length > 1){   // sin puertas: que entren todos, sin alejarse de más
@@ -2730,7 +2738,7 @@ function histPlay(on){
   if (histMoving){ histMoving = false; $("#histEvs").classList.remove("dim"); if (histY !== null) histNarr(); }
   $("#histPlay").classList.toggle("on", !!on); $("#histPlay").classList.remove("hint"); $("#histPlay").setAttribute("aria-label", on ? (HEN ? "Pause" : "Pausa") : (HEN ? "Play" : "Reproducir"));
   if (!on) return;
-  if (histY >= H1) histSet(H0);
+  if (histY >= H1) histSet(HSTART);
   const step = () => {
     const to = HKEY.find(y => y > histY); if (to === undefined){ histPlay(false); return; }
     const from = histY, dur = Math.max(900, Math.min(3000, (to - from) * 180)), t0 = performance.now();
@@ -2754,8 +2762,8 @@ function openHist(y){
     setTools(false); $("#map").classList.add("histon"); setBanner("crest", 0, HEN ? "Time travel" : "Viaje en el tiempo", HEN ? "Watch the campus grow" : "Mirá cómo crece el campus");
     $("#btnTime").classList.add("on"); map.getSource("rNext").setData(FC()); setFollow(false); histCam();
   }
-  histSet(y === undefined ? (histY === null ? H0 : histY) : y);
-  if (y === undefined && histY === H0){ const b = $("#histPlay"); b.classList.remove("hint"); void b.offsetWidth; b.classList.add("hint"); }   // no arranca solo: el botón invita a tocarlo
+  histSet(y === undefined ? (histY === null ? HSTART : histY) : y);
+  if (y === undefined && histY === HSTART){ const b = $("#histPlay"); b.classList.remove("hint"); void b.offsetWidth; b.classList.add("hint"); }   // no arranca solo: el botón invita a tocarlo
 }
 function closeHist(){ histPlay(false); $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histY = null; histGrow = {}; histT0 = {}; $("#map").style.removeProperty("--sep"); applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
 $("#btnTime").addEventListener("click", () => $("#map").classList.contains("histon") ? closeHist() : openHist());
