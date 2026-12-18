@@ -15,7 +15,7 @@ const NORTH = {
 "lens": {adm:3,edi:1,leg:2,ley:0,dep:0},
 "photos": [],
 "kicker": "1990 · El punto de partida",
-"intro": "Bienvenido a St George’s North. Estas tierras fueron un haras: el de Félix de Álzaga Unzué, presidente del Jockey Club, que compró 108 hectáreas en 1936.",
+"intro": "Bienvenido a St George’s College, North Campus. Estas tierras fueron un haras: el de Félix de Álzaga Unzué, presidente del Jockey Club, que compró 108 hectáreas en 1936.",
 "more": "En 1988 Alto Palermo compró el haras para hacer un barrio cerrado, San Jorge Village, y donó 8 hectáreas para el colegio. Fue el primer colegio dentro de un country en la Argentina, una idea que después copiaron muchos.",
 "bullets": [
 [
@@ -42,7 +42,7 @@ const NORTH = {
 ],
 [
 1990,
-"Abre St George’s North"
+"Abre el North Campus"
 ]
 ],
 "fact": "El primer día de clases, a fines de febrero de 1990, llegaron unos 200 alumnos."

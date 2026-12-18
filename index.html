@@ -803,14 +803,14 @@ body.aron #map{visibility:hidden}
 <script src="i18n-content.js?v=22"></script>
 <script src="perfiles.js?v=6"></script>
 <script src="ampliado.js?v=7"></script>
-<script src="north.js?v=2"></script>
+<script src="north.js?v=3"></script>
 <script>
 // Rama north: el mismo motor con el plano de North. ?campus=quilmes vuelve al de Quilmes (para comparar).
 // North sale del plano CAD 2025 de Matías Videla georreferenciado contra el satélite (herramientas/north/).
 const CAMPUS = /quilmes/i.test(new URLSearchParams(location.search).get("campus") || "") ? "quilmes" : "north";
 document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") return;   // bienvenida de North
   const t = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-  t("campusName", "St George’s North"); t("campusYear", "1990"); t("campusHa", "7,4");
+  t("campusName", "St George’s College | North Campus"); t("campusYear", "1990"); t("campusHa", "7,4");
   document.title = document.title.replace("Quilmes", "North"); });
 const CAMPUS_CFG = {
   quilmes:{geo:"assets/campus.geojson?v=46", center:null, brg:-32},
@@ -2679,7 +2679,7 @@ function ctaHTML(s, td){
   let out = "";
   if (og && OG_STOPS.includes(s.id)){ const C = OG_CTA[en ? "en" : "es"]; out += admCard(C.t, C.p); }
   else if (!["og","alumno","staff","actual"].includes(S.prof) && (s.cta || S.prof === "interesada" || (S.prof === "visitante" && td)))
-    out += admCard(en ? "Would you like to see the school in person?" : "¿Querés conocer el colegio en persona?", en ? "Admissions team, Quilmes campus." : "Equipo de Admisiones, sede Quilmes.");
+    out += admCard(en ? "Would you like to see the school in person?" : "¿Querés conocer el colegio en persona?", CAMPUS === "north" ? (en ? "Admissions team, North Campus." : "Equipo de Admisiones, North Campus.") : (en ? "Admissions team, Quilmes campus." : "Equipo de Admisiones, sede Quilmes."));
   if (og && (OG_STOPS.includes(s.id) || s.id === "capilla")) out += aluCard();
   return out;
 }
