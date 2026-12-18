@@ -174,6 +174,8 @@ input,select{font:inherit;font-size:16px}
 .navb .sub{font-size:13px;color:var(--sky);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .navb.arrived .sub{color:rgba(255,255,255,.85)}
 .navb .crest{width:30px;opacity:.9}
+.navb .arrow.crestbg{background:var(--red)}
+.navb .arrow.crestbg .crest{opacity:1}
 @media (min-width:900px){.navb{left:50%;right:auto;width:520px;transform:translateX(-50%)}}
 .fabs{position:absolute;right:10px;top:calc(98px + var(--safe-t));z-index:9;display:flex;flex-direction:column;gap:10px}
 .fab{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:0 3px 14px rgba(25,22,74,.22);transition:transform .12s,background .2s,color .2s;position:relative}
@@ -253,27 +255,59 @@ input,select{font:inherit;font-size:16px}
 .callout .plus{width:36px;height:36px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
 .callout .plus{padding:0;line-height:0}
 .callout .plus svg{width:18px;height:18px;display:block}
-/* viaje en el tiempo */
-.hist{position:absolute;left:10px;right:10px;bottom:calc(10px + var(--safe-b));z-index:12;background:#fff;border-radius:22px;padding:12px 12px 14px;box-shadow:0 -6px 30px rgba(25,22,74,.2);display:none}
+/* viaje en el tiempo: barra de 1898 a hoy; el campus crece al moverla */
+.hist{position:absolute;left:10px;right:10px;bottom:calc(10px + var(--safe-b));z-index:12;background:#fff;border-radius:22px;padding:12px 14px 12px;box-shadow:0 -6px 30px rgba(25,22,74,.2);display:none}
 #map.histon .hist{display:block;animation:rise .22s var(--ease-out)}
 #map.histon .tray{display:none}
-@media (min-width:900px){.hist{left:50%;right:auto;width:540px;transform:translateX(-50%)}}
-.hhead{display:flex;align-items:center;gap:10px;padding:0 4px 6px}
+@media (min-width:900px){.hist{left:50%;right:auto;width:560px;transform:translateX(-50%)}}
+#map.histon .maplibregl-canvas{filter:sepia(var(--sep,0)) saturate(calc(1 - var(--sep,0) * .45));transition:filter .35s}
+.hhead{display:flex;align-items:center;gap:10px;padding:0 0 2px}
 .hhead .cond{font-size:11px;color:var(--teal)}
-.hstep{font-size:12px;color:var(--grey);font-variant-numeric:tabular-nums}
 .hclose{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--paper);color:var(--navy);display:grid;place-items:center}
 .hclose svg{width:16px;height:16px}
-.hrow{display:flex;align-items:center;gap:8px}
-.hbtn{width:46px;height:46px;flex:none;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;transition:transform .12s,opacity .2s}
-.hbtn:active{transform:scale(.94)}
-.hbtn[disabled]{opacity:.25;pointer-events:none}
-.hbtn svg{width:22px;height:22px}
-.htx{flex:1;min-width:0;text-align:center}
-.hy{font-size:34px;font-weight:700;color:var(--red);line-height:1;font-variant-numeric:tabular-nums}
-.hn{font-size:16px;font-weight:600;color:var(--navy);margin-top:4px;text-decoration:underline;text-decoration-color:rgba(192,39,45,.45);text-underline-offset:3px}
-.htx p{margin:4px 0 0;font-size:13px;line-height:1.4;color:#4A4870;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.hbar{height:3px;border-radius:2px;background:#ECECF2;margin:12px 6px 0;overflow:hidden}
-.hbar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s var(--ease-out)}
+.hnow{display:flex;align-items:center;gap:12px}
+.hplay{width:44px;height:44px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;transition:transform .12s}
+.hplay:active{transform:scale(.94)}
+.hplay.hint::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--red);animation:pulse 1.6s var(--ease-out) 3}
+.hplay{position:relative}
+@media (prefers-reduced-motion: reduce){.hplay.hint::after{animation:none}}
+.hplay svg{width:20px;height:20px}
+.hplay .i-pause{display:none}.hplay.on .i-pause{display:block}.hplay.on .i-play{display:none}
+.hy{font-size:40px;font-weight:700;color:var(--navy);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hmeta{min-width:0;flex:1}
+.hera{display:block;font-size:14px;font-weight:600;line-height:1.2;color:var(--red)}
+@media (max-width:420px){.hy{font-size:34px}.hera{font-size:13px}.hnow{gap:9px}}
+.hcount{display:block;font-size:12px;color:var(--grey)}
+.hjump{width:34px;height:34px;flex:none;border-radius:50%;background:var(--paper);color:var(--navy);display:grid;place-items:center}
+.hjump svg{width:18px;height:18px}.hjump[disabled]{opacity:.3;pointer-events:none}
+.hevs{margin:10px 0 0;height:118px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px}
+.hevs.dim{opacity:.35;transition:opacity .2s}
+.hitem .hpre{display:block;font-size:11px;color:#B07A3C;margin-top:2px}
+.hlast{font-size:11px;color:var(--grey);margin:0 0 -2px 2px}
+.hitem{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:8px 10px;border-radius:12px;background:var(--paper);animation:rise .25s var(--ease-out)}
+.hitem i{width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--teal);flex:none}
+.hitem.born i{background:var(--red)}.hitem.gen i{background:var(--navy)}
+.hitem b{display:block;font-size:13px;color:var(--navy)}
+.hitem span{display:block;font-size:13px;line-height:1.35;color:#4A4870}
+button.hitem b{text-decoration:underline;text-decoration-color:rgba(192,39,45,.4);text-underline-offset:2px}
+.hscrub{position:relative;margin:12px 4px 0;height:46px;touch-action:none;cursor:pointer;outline:none}
+.htrack{position:absolute;left:0;right:0;top:8px;height:22px;border-radius:6px;background:#F1F0F5;overflow:hidden}
+.hband{position:absolute;top:0;bottom:0;background:rgba(14,12,44,.045)}
+.hband.alt{background:rgba(14,12,44,.09)}
+.hband.on{background:rgba(192,39,45,.12)}
+.htick{position:absolute;bottom:3px;width:2px;margin-left:-1px;border-radius:1px;background:rgba(16,154,169,.55)}
+.htick.born{background:var(--red)}
+.hfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(16,154,169,.10),rgba(16,154,169,.22));pointer-events:none}
+.hthumb{position:absolute;top:2px;width:4px;height:34px;margin-left:-2px;border-radius:2px;background:var(--navy);box-shadow:0 0 0 3px #fff,0 2px 8px rgba(0,0,0,.25);pointer-events:none}
+.hscrub:focus-visible .hthumb{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--sky)}
+.hlabs{position:absolute;left:0;right:0;top:33px;height:12px;font-size:10px;color:var(--grey);font-variant-numeric:tabular-nums}
+.hlabs span{position:absolute;transform:translateX(-50%)}
+.pin.hlit .tag{opacity:1!important}
+#map.histon .pin.hlit{opacity:1!important;pointer-events:auto}
+#map.histon .dpin,#map.histon .spin{display:none}
+#map.histon .pin:not(.hlit){opacity:0!important;pointer-events:none}
+.pin.hlit::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--red);animation:pulse 1.6s var(--ease-out) infinite}
+@media (prefers-reduced-motion: reduce){.pin.hlit::before{animation:none}.hitem{animation:none}#map.histon .maplibregl-canvas{transition:none}}
 /* menú del recorrido al final de la ficha */
 .routebox{margin-top:28px;padding-top:18px;border-top:1px solid #ECECF2}
 .routebox .h3{margin:0 0 10px}
@@ -436,6 +470,14 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .tl li{list-style:none;position:relative;padding:0 0 14px}
 .tl li::before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:#fff;border:2.5px solid var(--teal)}
 .tl b{color:var(--red);font-size:15px;margin-right:8px;font-variant-numeric:tabular-nums}
+.tl .tly{color:var(--red);font-size:15px;font-weight:700;margin-right:8px;font-variant-numeric:tabular-nums;padding:0;text-decoration:underline dotted rgba(192,39,45,.5);text-underline-offset:3px}
+.tlr{position:relative;margin:4px 0 16px;height:34px}
+.tlr-t{position:absolute;left:0;right:0;top:6px;height:8px;border-radius:4px;background:#ECECF2}
+.tlr-life{position:absolute;top:0;bottom:0;right:0;border-radius:4px;background:linear-gradient(90deg,var(--sky),var(--teal))}
+.tlr-d{position:absolute;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;border:2.5px solid var(--red);box-sizing:border-box}
+.tlr-l{position:absolute;left:0;right:0;top:20px;font-size:11px;color:var(--grey);font-variant-numeric:tabular-nums}
+.tlr-l span{position:absolute;transform:translateX(-50%)}.tlr-l .b{color:var(--teal);font-weight:700}
+.tlgo{margin:-4px 0 0}
 .tl span{font-size:15px;color:#3A3862;line-height:1.45}
 .fact{margin-top:24px;border-radius:16px;background:var(--paper);padding:18px 18px 18px 18px;position:relative;overflow:hidden}
 .fact .cond{color:var(--teal);font-size:11px;display:block;margin-bottom:6px}
@@ -799,14 +841,17 @@ body.aron #map{visibility:hidden}
     <label id="treeRow"><input type="checkbox" id="treeChk" checked> Árboles</label>
     <label id="dropRow"><input type="checkbox" id="dropChk"> Dónde dejar a los chicos</label>
   </div>
-  <div class="hist" id="hist" aria-live="polite">
-    <div class="hhead"><span class="cond">Viaje en el tiempo</span><span class="hstep" id="histStep"></span><button class="hclose" id="histClose" aria-label="Salir del viaje en el tiempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="hrow">
-      <button class="hbtn" id="histPrev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
-      <div class="htx"><div class="hy" id="histYr"></div><button class="hn" id="histName"></button><p id="histTxt"></p></div>
-      <button class="hbtn" id="histNext" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  <div class="hist" id="hist">
+    <div class="hhead"><span class="cond">Viaje en el tiempo</span><button class="hclose" id="histClose" aria-label="Salir del viaje en el tiempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="hnow">
+      <button class="hplay" id="histPlay" aria-label="Reproducir"><svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <div class="hy" id="histYr" aria-live="polite"></div>
+      <div class="hmeta"><span class="hera" id="histEra"></span><span class="hcount" id="histCount"></span></div>
+      <button class="hjump" id="histPrev" aria-label="Hito anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button class="hjump" id="histNext" aria-label="Hito siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
     </div>
-    <div class="hbar"><i id="histBar"></i></div>
+    <div class="hevs" id="histEvs"></div>
+    <div class="hscrub" id="histScrub" role="slider" tabindex="0" aria-label="Año"></div>
   </div>
   <div class="tray">
     <div class="trayrow">
@@ -1845,7 +1890,7 @@ function featList(){
       ? ["route", T("Te guiamos con el GPS","We guide you by GPS"), T("Tocá “Ir” y seguí la línea roja hasta la próxima parada. Te avisamos cuando llegás.","Tap “Go” and follow the red line to the next stop. We’ll tell you when you arrive."), "var(--red)"]
       : ["route", T("Tu recorrido, parada por parada","Your tour, stop by stop"), T("Tocá “Caminar” y recorré el colegio desde donde estés, en el orden sugerido.","Tap “Walk” and tour the school from wherever you are, in the suggested order."), "var(--red)"],
     book:["book", T("Cada edificio tiene su historia","Every building has a story"), T("Tocá un edificio o “Ficha”: fotos, fechas e historias del libro de Derek Pringle.","Tap a building or “Details”: photos, dates and stories from Derek Pringle’s book."), "var(--navy)"],
-    time:["time", T("Viajá en el tiempo","Travel back in time"), T("Con el botón del reloj ves cómo creció el campus desde 1898, año por año.","Use the clock button to watch the campus grow from 1898, year by year."), "var(--teal)"],
+    time:["time", T("Viajá en el tiempo","Travel back in time"), (CAMPUS === "north" ? T("Con el botón del reloj ves cómo creció el campus desde 1988, año por año.","Use the clock button to watch the campus grow from 1988, year by year.") : T("Con el botón del reloj ves cómo creció el campus desde 1898, año por año.","Use the clock button to watch the campus grow from 1898, year by year.")), "var(--teal)"],
     cam:["cam", T("Mirá con la cámara","Look through the camera"), T("Apuntá el teléfono a los edificios y aparecen las paradas en su dirección real.","Point your phone at the buildings and the stops appear in their real direction."), "var(--teal)"],
     pass:["pass", T("Tu pasaporte","Your passport"), T("Cada parada que visitás suma un sello. Al final, tenés tu pasaporte completo.","Every stop you visit adds a stamp. By the end, your passport is complete."), "var(--green)"],
     today:["today", T("El colegio hoy","The school today"), T("En cada ficha, “Hoy en el colegio” cuenta cómo funcionan los niveles, el boarding y el día a día. En Admisiones están los pasos para inscribirse.","In each card, “The school today” explains the sections, boarding and daily life. Admissions has the steps to apply."), "var(--red)"],
@@ -1957,26 +2002,66 @@ function initMap(){
   paintAttr();
 }
 function bldColor(){
+  if (histY !== null) return ["case", ["==", SK, ""], "#D9D5CC", ["in", SK, ["literal", futIds()]], "#E3B98C",
+    ["in", SK, ["literal", [...histProt, ...histFresh]]], ["get","c"], "#D3CFC7"];
   const t = (navOn || atStop) ? (atStop || (target() || {}).id) : null;
   return t ? ["case", ["==", ["get","sid"], t], atStop ? "#1E9E5A" : "#E8A33A", ["get","c"]] : ["get","c"];
 }
-function futIds(){ const y = typeof histI !== "undefined" && histI >= 0 ? HIST[histI].year : 9999; return STOPS.filter(s => !s.nohist && s.year > y).map(s => s.id); }
+function futIds(){ const y = histY === null ? 9999 : histY; return HSTOPS.concat(PARTS).filter(s => s.year > y).map(s => s.id); }
 // Paradas sin hito histórico (Admissions en North): no entran al viaje en el tiempo y muestran "Hoy" en vez del año
 function yrTxt(s){ return s.nohist ? (LG === "en" ? "Today" : "Hoy") : String(s.year); }
 function bldHeight(){
   if (!$("#b3dChk").checked) return 0.6;
-  const fut = futIds();
-  return fut.length ? ["case", ["in", ["get","sid"], ["literal", fut]], 0, ["get","h"]] : ["get","h"];
+  if (histY === null) return ["get","h"];
+  // viaje en el tiempo: lo que todavía no existe no se ve, lo que acaba de nacer crece, y lo que no tiene fecha queda como planta
+  const ghost = futIds().filter(id => histLit.has(id)), fut = futIds().filter(id => !histLit.has(id));
+  const m = ["match", SK, "", histY >= HNOW ? ["get","h"] : 0.6];
+  if (ghost.length) m.push(ghost, 0.8);
+  if (fut.length) m.push(fut, 0);
+  Object.entries(histGrow).forEach(([id, k]) => m.push(id, ["*", ["get","h"], +k.toFixed(3)]));
+  m.push(["get","h"]); return m;
 }
 function paintBld(){ if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn ? "visible" : "none");   // al guiar se esconden para no tapar la línea
-  if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none"); map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null); map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
+  if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none");
+    if (histY === null) map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null);
+    else { const show = [...histProt, ...histFresh].filter(id => !fut.includes(id) && !(id in histGrow)); map.setFilter("c-det", ["in", ["get","sid"], ["literal", show.length ? show : ["-"]]]); } map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
   if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", 0.96); } }   // al navegar, los edificios dejan ver la ruta
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
    Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
 // portones: centro lon/lat, rumbo paralelo a la calle, medio ancho; booth = garita blanca con franja roja
 const GATES = CAMPUS === "north" ? [] : [{lon:-58.2437537, lat:-34.7246708, brg:55.7, half:3.0, booth:1, sign:1},   // Guido: al final del camino, junto a la garita
                {lon:-58.2402236, lat:-34.7257497, brg:57, half:4.2, booth:1, sign:1}];     // Gate 2 sobre Garay
+// centro de los edificios de cada parada (ponderado por superficie), para la cámara del viaje en el tiempo
+const BLD_C = {};
+/* Año de las partes del plano que no son una parada, para que aparezcan en su año en el viaje en el tiempo.
+   Fuentes: inventario de edificios (Pringle 2023, cap. 13), documento de señalética y cercanía a la parada. Aprobado por Diego el 18/12/2026.
+   School House / School Shop y PE Office 1967 · ala del San 1920 · Arte y Lecture Theatre 2006 · techo de la pileta 2019 · Flagpole Cottage 1924 ·
+   partes de IT Rooms 1917, Sixth Form 1918, College 1919, Library 1920, Maths 1928, Boarding 1929, Centenary 1998 · OG Club 1995 (se suma al campus).
+   Se identifican por el centro del polígono [lon, lat, año]: sobreviven si se vuelve a generar el plano. Las que no figuran aparecen en 2026. */
+const PART_Y = CAMPUS === "north" ? [] : [[-58.2401831,-34.7232658,1924],[-58.2389029,-34.7240592,1995],[-58.2385632,-34.7243209,1995],[-58.2385285,-34.7247124,1995],[-58.2414907,-34.7237686,1920],[-58.2437162,-34.7251243,1929],[-58.2409129,-34.7237502,2006],[-58.2385138,-34.7245552,1995],[-58.2381353,-34.7238666,1995],[-58.2424821,-34.7266663,1967],[-58.2389843,-34.7249619,1995],[-58.2426796,-34.7266998,1967],[-58.2424492,-34.7266579,1967],[-58.2405375,-34.7242024,1919],[-58.2406675,-34.7240858,1919],[-58.2405425,-34.7240329,1919],[-58.2409049,-34.7239844,1928],[-58.2407995,-34.7236810,1917],[-58.2408802,-34.7237078,1917],[-58.2409406,-34.7237796,2006],[-58.2402293,-34.7239569,1918],[-58.2409004,-34.7242803,1998],[-58.2390000,-34.7249685,1995],[-58.2412110,-34.7245585,2019],[-58.2412358,-34.7244360,1920]];
+const PARTS = [...new Set(PART_Y.map(q => q[2]))].map(y => ({id:"y" + y, year:y}));
+function datePartsFC(fc){
+  fc.features.forEach(f => { const pr = f.properties; if (pr.k !== "bld" || pr.sid) return;
+    const g = f.geometry, list = g.type === "Polygon" ? [g.coordinates] : g.coordinates; let x = 0, z = 0, n = 0;
+    list.forEach(pc => pc[0].slice(0, -1).forEach(q => { x += q[0]; z += q[1]; n++; })); x /= n; z /= n;
+    const m = PART_Y.find(q => Math.hypot((q[0] - x) * 91300, (q[1] - z) * 111132) < 1.5); if (m) pr.pid = "y" + m[2]; });
+  return fc;
+}
+const SK = ["coalesce", ["get","pid"], ["get","sid"]];   // clave para el viaje en el tiempo: la parada, o el año de la parte sin parada
+function bldCenters(fc){
+  const acc = {};
+  fc.features.filter(f => f.properties.k === "bld" && f.properties.sid).forEach(f => {
+    const g = f.geometry, list = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    list.forEach(pc => { const r = pc[0].slice(0, -1); if (r.length < 3) return;
+      let A = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) A += r[j][0] * r[i][1] - r[i][0] * r[j][1];
+      const w = Math.abs(A), a = acc[f.properties.sid] || (acc[f.properties.sid] = {x:0, y:0, w:0});
+      const cx = r.reduce((t, q) => t + q[0], 0) / r.length, cy = r.reduce((t, q) => t + q[1], 0) / r.length;
+      a.x += cx * w; a.y += cy * w; a.w += w; });
+  });
+  for (const k in acc) if (acc[k].w) BLD_C[k] = [acc[k].x / acc[k].w, acc[k].y / acc[k].w];
+}
 function buildDetail(fc){
+  bldCenters(fc);
   const LON0 = -58.2410, LAT0 = -34.725, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 111132;
   const toM = p => [(p[0] - LON0) * KX, (p[1] - LAT0) * KY];
   const toLL = (x, y) => [+(LON0 + x / KX).toFixed(7), +(LAT0 + y / KY).toFixed(7)];
@@ -1990,7 +2075,7 @@ function buildDetail(fc){
     list.forEach(pc => {
       const ring = pc[0].slice(0, -1).map(toM); if (ring.length < 3) return;
       let A = 0; ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; A += p[0] * q[1] - q[0] * p[1]; }); A /= 2;
-      polys.push({pr:f.properties, sid:f.properties.sid || "", h:f.properties.h || 7, ring, A, ccw:A > 0});
+      polys.push({pr:f.properties, sid:f.properties.sid || f.properties.pid || "", h:f.properties.h || 7, ring, A, ccw:A > 0});
     });
   });
   const doorsOf = {};
@@ -2486,7 +2571,7 @@ function addCustom(){
          "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],15.5,0.5,17,0.4,18.6,0.12]}
       : {"fill-extrusion-color":night ? "#2E4A35" : "#5B8A52", "fill-extrusion-base":2.6, "fill-extrusion-height":9.5,
          "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],15.5,0.45,17,0.35,18,0]}});
-  fetch(CAMPUS_CFG.geo).then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  fetch(CAMPUS_CFG.geo).then(r => r.json()).then(fc => { datePartsFC(fc); if (map.getSource("campus")) map.getSource("campus").setData(fc); const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-park","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
@@ -2768,6 +2853,7 @@ const PINI = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2
 function setBanner(icon, rot, main, sub, arrived){
   const nb = $("#navb"); nb.classList.toggle("arrived", !!arrived);
   const a = $("#navArrow"); if (a.dataset.icon !== icon){ a.innerHTML = icon === "arrow" ? ARROW : icon === "pin" ? PINI : '<img class="crest" src="assets/logo-white.png" alt="">'; a.dataset.icon = icon; }
+  a.classList.toggle("crestbg", icon === "crest");
   const svg = a.querySelector("svg"); if (svg) svg.style.transform = `rotate(${rot||0}deg)`;
   $("#navMain").textContent = main; $("#navSub").textContent = sub || "";
 }
@@ -2935,46 +3021,211 @@ document.addEventListener("click", e => { if (!e.target.closest("#layersPop,#btn
 /* Lente Admisiones: el colegio hoy, por edificio (fuente: Información Básica sobre St. George's College y Guía para familias) */
 const TODAY = CAMPUS === "north" ? (typeof NORTH_X !== "undefined" ? NORTH_X.today : {}) : {"entrada":{"es":[["St George’s hoy","Una fundación sin fines de lucro, creada en 1898 por la comunidad inglesa. Dos sedes, Quilmes y North, bajo el modelo One School, dirigidas por una comisión de ex alumnos que trabaja ad honorem."],["Colegio del Mundo IB","Desde Kinder, una propuesta internacional fusionada con la currícula argentina, centrada en la indagación y el pensamiento crítico, con grupos reducidos y acompañamiento personalizado."],["En números","Unos 865 alumnos de 20 nacionalidades y cerca de 180 ingresos nuevos por año, en Kinder, Prep y College."]],"en":[["St George’s today","A not-for-profit foundation created in 1898 by the English community. Two campuses, Quilmes and North, under the One School model, led by a board of Old Georgians who serve on a voluntary basis."],["An IB World School","From Kindergarten, an international programme blended with the Argentine curriculum, focused on inquiry and critical thinking, with small groups and personalised support."],["In numbers","Around 865 pupils from 20 nationalities, and about 180 new pupils each year, joining in Kindergarten, Prep and College."]]},"kinder":{"es":[["Programa internacional","Desde inicial, el Programa de la Escuela Primaria del IB (PEP)."],["Arte desde chicos","Música, Artes Visuales y Teatro desde Kinder, y talleres multiedad."],["Tecnología","Herramientas digitales en el aula desde Kinder."],["Experiencias","Campamentos desde Sala de 5."],["Dos docentes por sala","En cada sala hay una docente de inglés y una de castellano. Horario: de 8 a 15."]],"en":[["International programme","From the early years, the IB Primary Years Programme (PYP)."],["Arts from the start","Music, Visual Arts and Drama from Kindergarten, plus mixed-age workshops."],["Technology","Digital tools in the classroom from Kindergarten."],["Experiences","Camps from age 5."],["Two teachers per class","Every class has an English-speaking and a Spanish-speaking teacher. Hours: 8 am to 3 pm."]]},"prep":{"es":[["Programa internacional","PEP del IB y, en P6, el PET: el primer examen internacional."],["Tecnología","Programa BYOD (cada alumno con su dispositivo) desde P1. Colegio referente de Google for Education desde 2019."],["Arte","Música, Artes Visuales, Teatro y Danza."],["Viajes","Gira internacional de Prep a Uruguay."],["Crecer piso por piso","Prep va de P1 a P6 (6 a 12 años) y, a medida que crecen, los chicos suben de piso. Tiene biblioteca bilingüe y francés como idioma adicional. Horario: de 8 a 16.30."]],"en":[["International programme","The IB PYP and, in P6, the PET: the first international exam."],["Technology","BYOD programme (Bring Your Own Device) from P1. A Google for Education reference school since 2019."],["Arts","Music, Visual Arts, Drama and Dance."],["Trips","The Prep’s international tour to Uruguay."],["Growing up floor by floor","Prep runs from P1 to P6 (ages 6 to 12), and children move up a floor as they grow. There is a bilingual library and French as an additional language. Hours: 8 am to 4.30 pm."]]},"college":{"es":[["IGCSE","En 3º y 4º año, exámenes IGCSE. Troncales: English First Language, Spanish First Language, Mathematics, Combined Sciences y Geography o History."],["Camino a IB Continuum","Con el MYP, el colegio va camino a ser un colegio IB Continuum: los programas del IB de punta a punta, de Kinder al Diploma. Mientras dure la transición, conviven el IGCSE y el MYP."],["Lenguas en el Diploma IB","Español: Lengua y Literatura A o Literatura A. Inglés: Language & Literature A, Literature A o English B."],["Del IGCSE al MYP","El colegio está reemplazando el IGCSE por el Middle Years Programme (MYP) del IB, con evaluaciones externas."],["Después del colegio","El 95% sigue en universidades argentinas, como la UBA, la UNLP, la Austral o la UCA, y algunos estudian afuera. Lo más elegido: ingenierías, negocios y economía."],["Olimpíadas","Los alumnos compiten en olimpíadas de química, física y matemática con colegios de todo el país."]],"en":[["IGCSE","In C3 and C4, IGCSE exams. Core subjects: English First Language, Spanish First Language, Mathematics, Combined Sciences and Geography or History."],["Towards IB Continuum","With the MYP, the school is on its way to becoming an IB Continuum school: IB programmes from start to finish, from Kindergarten to the Diploma. During the transition, IGCSE and MYP run side by side."],["Languages in the IB Diploma","Spanish: Lengua y Literatura A or Literatura A. English: Language & Literature A, Literature A or English B."],["From IGCSE to MYP","The school is replacing the IGCSE with the IB Middle Years Programme (MYP), with external eAssessments."],["After school","95% go on to Argentine universities such as UBA, UNLP, Austral or UCA, and some study abroad. The most popular choices: engineering, business and economics."],["Olympiads","Pupils compete in chemistry, physics and maths olympiads against schools from across the country."]]},"sixth":{"es":[["Diploma IB","En 5º y 6º año: seis materias (tres en Higher Level y tres en Standard Level), Extended Essay, Theory of Knowledge (TOK) y Creativity, Activity, Service (CAS)."],["Elegir el camino","Los alumnos eligen sus materias del Diploma entre lenguas, humanidades, ciencias, matemáticas y artes."]],"en":[["IB Diploma","In C5 and C6: six subjects (three at Higher Level and three at Standard Level), the Extended Essay, Theory of Knowledge (TOK) and Creativity, Activity, Service (CAS)."],["Choosing the path","Pupils choose their Diploma subjects across languages, humanities, sciences, mathematics and the arts."]]},"maths":{"es":[["Matemáticas hoy","IGCSE Mathematics, en nivel Core o Extended. En el Diploma IB: Applications and Interpretation o Analysis and Approaches."]],"en":[["Mathematics today","IGCSE Mathematics, at Core or Extended level. In the IB Diploma: Applications and Interpretation or Analysis and Approaches."]]},"labs":{"es":[["Ciencias hoy","IGCSE Combined Sciences. En el Diploma IB: Biology, Chemistry, Physics y Sports, Exercise and Health Sciences."]],"en":[["Sciences today","IGCSE Combined Sciences. In the IB Diploma: Biology, Chemistry, Physics and Sports, Exercise and Health Sciences."]]},"humanities":{"es":[["Humanidades hoy","IGCSE Geography o History, y optativas como Business Studies, Global Perspectives y Environmental Management. En el Diploma IB: Economics, Geography, Global Politics, History y Environmental Systems and Societies."]],"en":[["Humanities today","IGCSE Geography or History, plus options such as Business Studies, Global Perspectives and Environmental Management. In the IB Diploma: Economics, Geography, Global Politics, History and Environmental Systems and Societies."]]},"teatro":{"es":[["Artes hoy","Teatro y producción artística en Secundaria. IGCSE: Art & Design, Music y Drama. Diploma IB: Music, Theatre y Visual Arts."],["En escena todo el año","El Centenary tiene producciones durante todo el año, como Grease y Charlie y la fábrica de chocolate. Quien no actúa se suma al equipo técnico."]],"en":[["The arts today","Drama and artistic production in secondary. IGCSE: Art & Design, Music and Drama. IB Diploma: Music, Theatre and Visual Arts."],["On stage all year","The Centenary hosts productions throughout the year, such as Grease and Charlie and the Chocolate Factory. Those who do not act join the technical crew."]]},"boarding":{"es":[["El más antiguo y el único","St George’s tiene el internado más antiguo de Argentina, y hoy es el único colegio del país con boarding."],["Boarding hoy","La residencia es el alma del colegio. Desde P6, tres modalidades: completo (lunes a domingo), semanal (lunes a viernes) y flexi (días específicos)."],["Una tarde en el Boarding","Cada tarde un profesor tutor acompaña a los alumnos, con rutinas que combinan estudio, recreación y descanso en comunidad."],["Cómo se vive","Desde los 12 años, con alas separadas para chicas y chicos y espacios comunes: sala, biblioteca, cocina y gimnasio. Habitaciones de tres o cuatro, con pupilos de todo el país, de Sudamérica y de otros continentes."],["Probar antes de decidir","Los alumnos de día pueden hacer una prueba de boarding semanal."]],"en":[["The oldest, and the only one","St George’s has the oldest boarding school in Argentina, and today it is the only school in the country that offers boarding."],["Boarding today","Boarding is the heart of the school. From P6, three options: full (Monday to Sunday), weekly (Monday to Friday) and flexi (specific days)."],["An afternoon in Boarding","Every afternoon a teacher acts as tutor, with routines that combine study, recreation and rest as a community."],["Boarding life","From age 12, with separate wings for girls and boys and shared spaces: common room, library, kitchen and gym. Rooms for three or four, with boarders from across Argentina, South America and beyond."],["Try it first","Day pupils can try weekly boarding before deciding."]]},"houses":{"es":[["Las Houses hoy","Cada alumno es asignado a una House al empezar primaria y participa en actividades deportivas, académicas y culturales: vínculos, liderazgo y trabajo en equipo."]],"en":[["Houses today","Every pupil joins a House on starting primary and takes part in sporting, academic and cultural activities: friendships, leadership and teamwork."]]},"pileta":{"es":[["Natación hoy","Natación y clavados forman parte del programa deportivo. El campus tiene dos piletas."]],"en":[["Swimming today","Swimming and diving are part of the sports programme. The campus has two pools."]]},"sanjose":{"es":[["Educación física","Un enfoque progresivo desde jardín hasta secundaria, dentro del programa de Multideporte que cambia por temporada."]],"en":[["Physical education","A progressive approach from Kindergarten to secondary, within a Multisport programme that changes each season."]]},"rugby":{"es":[["Deporte hoy","Multideporte que cambia por temporada: natación, fútbol, atletismo, hockey, rugby, handball, básquet, clavados y cross country."],["Giras","Giras deportivas y académicas a Nueva Zelanda y Europa. En 2026, gira deportiva y cultural al Reino Unido para C4 y C5."]],"en":[["Sport today","A Multisport programme that changes each season: swimming, football, athletics, hockey, rugby, handball, basketball, diving and cross country."],["Tours","Sports and academic tours to New Zealand and Europe. In 2026, a sports and cultural tour to the UK for C4 and C5."]]},"hockey":{"es":[["Deporte hoy","Multideporte que cambia por temporada: natación, fútbol, atletismo, hockey, rugby, handball, básquet, clavados y cross country."],["Giras","Giras deportivas y académicas a Nueva Zelanda y Europa. En 2026, gira deportiva y cultural al Reino Unido para C4 y C5."]],"en":[["Sport today","A Multisport programme that changes each season: swimming, football, athletics, hockey, rugby, handball, basketball, diving and cross country."],["Tours","Sports and academic tours to New Zealand and Europe. In 2026, a sports and cultural tour to the UK for C4 and C5."]]},"cricket":{"es":[["Deporte hoy","Multideporte que cambia por temporada, con canchas de rugby, hockey y cricket en un entorno natural."],["Pioneras","St George’s fue de los primeros colegios del país en tener un equipo femenino de cricket."]],"en":[["Sport today","A Multisport programme that changes each season, with rugby, hockey and cricket pitches in a natural setting."],["Pioneers","St George’s was among the first schools in the country to field a girls’ cricket team."]]},"admisiones":{"es":[["Etapa 1 · Contacto","Completar el formulario de contacto en stgeorges.edu.ar/admisiones; alguien de la Oficina de Admisiones se comunica con la familia."],["Etapa 2 · Documentación y visita","Enviar la documentación solicitada y asistir a la entrevista informativa y al recorrido del campus. Para residentes en el exterior, la entrevista es virtual."],["Etapa 3 · Entrevista y nivelación","Los padres tienen una entrevista con el directivo de la sección y los postulantes, un encuentro de nivelación."],["Etapa 4 · Ingreso","Otorgada la vacante, la familia finaliza el proceso administrativo para el ingreso. Contacto: admisiones.quilmes@stgeorges.edu.ar · +54 (11) 5277-8588, int. 146."],["A tener en cuenta","Participar del proceso no garantiza el ingreso: depende de las vacantes disponibles y de una valoración integral del postulante."],["Prioridades de ingreso","Tienen prioridad los hermanos, las familias de exalumnos (OG), los hijos de staff expatriado y quienes aplican al boarding."]],"en":[["Stage 1 · Contact","Fill in the contact form at stgeorges.edu.ar/admisiones; someone from the Admissions Office will get in touch with the family."],["Stage 2 · Documents and visit","Send the requested documents and attend the information interview and campus tour. Families living abroad have the interview online."],["Stage 3 · Interview and placement","Parents have an interview with the head of the section, and applicants attend a placement session."],["Stage 4 · Enrolment","Once a place is offered, the family completes the administrative process for entry. Contact: admisiones.quilmes@stgeorges.edu.ar · +54 (11) 5277-8588, ext. 146."],["Please note","Taking part in the process does not guarantee a place: it depends on availability and on an overall assessment of the applicant."],["Admission priorities","Priority goes to siblings, Old Georgian families, children of expatriate staff and boarding applicants."]]},"sanatorio":{"es":[["El San hoy","Atiende lesiones y enfermedades, y también es un lugar seguro para quien necesita una palabra amable. El colegio tiene un equipo de orientación y apoyo para distintas necesidades de aprendizaje."]],"en":[["The San today","It treats injuries and illness, and is also a safe place for anyone who needs a kind word. The school has a guidance team that supports a wide range of learning needs."]]}};
 document.getElementById("nStops").textContent = STOPS.length;
-// Puente entre sedes: North arranca con "antes de 1990" (la historia está en Quilmes); Quilmes suma en 1990 el nacimiento de North.
-const BRIDGE = CAMPUS === "north"
-  ? {bridge:"quilmes", year:1898, mins:-1, label:"1898 – 1989",
-     name:{es:"Antes de North: Quilmes", en:"Before North: Quilmes"},
-     txt:{es:"El colegio nació allá en 1898 y fue un solo campus durante 92 años.", en:"The school was founded there in 1898 and was a single campus for 92 years."},
-     go:{es:"Ver el Quilmes Campus →", en:"See the Quilmes Campus →"}}
-  : {bridge:"north", year:1990, mins:-1, label:"1990",
-     name:{es:"Nace el North Campus", en:"The North Campus opens"},
-     txt:{es:"St George’s abre su segunda sede, en Los Polvorines: el mismo colegio, bajo el modelo One School.", en:"St George’s opens its second campus, in Los Polvorines: the same school, under the One School model."},
-     go:{es:"Ver el North Campus →", en:"See the North Campus →"}};
-const HIST = STOPS.filter(s => !s.nohist).concat([BRIDGE]).sort((p, q) => p.year - q.year || p.mins - q.mins);
-let histI = -1;
+/* ---- Viaje en el tiempo: una barra de 1898 a hoy. Al moverla el campus crece: cada edificio aparece en su año
+   y los hitos de las líneas de tiempo de cada parada se encienden sobre su edificio. Fuente: Pringle (2023). ---- */
+var histY = null;   // var: futIds() lo lee desde el pintado del mapa
+let histGrow = {}, histT0 = {}, growRAF = null, histPlayT = null, histBuilt = false, histDrag = false, histMoving = false, histLit = new Set(),
+    histProt = new Set(), histFresh = new Set(), histHoldT = null, histStepRAF = null;   // protagonista del hito y edificios recién nacidos (en color un momento)
+const HEN = LG === "en";
+const ERAS = (CAMPUS === "north"
+  ? [[1988,1989,"Los orígenes","The beginnings"],[1990,1999,"Los primeros años","The early years"],[2000,2014,"Crece North","North grows"],[2015,2100,"El colegio de hoy","Today’s school"]]
+  : [[1898,1913,"Los comienzos","The early years"],[1914,1939,"Crece el campus","The campus grows"],[1940,1961,"Los años del Canon Jackson","The Canon Jackson years"],
+  [1962,1974,"Tiempos de cambio","Changing times"],[1975,1989,"Un colegio mixto","A co-educational school"],[1990,2014,"Dos sedes","Two campuses"],[2015,2100,"El colegio de hoy","Today’s school"]])
+  .map(([a, b, es, en]) => ({a, b, name:HEN ? en : es}));
+// hitos del colegio que no son de un edificio (notas del libro de Pringle)
+const HGEN = CAMPUS === "north"
+  ? [[1988,"St George’s nació en Quilmes en 1898; acá empieza su segunda sede","St George’s was founded in Quilmes in 1898; its second campus starts here"]]
+  : [[1946,"El colegio entra a la Headmasters’ Conference (HMC), uno de los poquísimos de fuera del Reino Unido","The school joins the Headmasters’ Conference (HMC), one of very few outside the UK"],
+  [1990,"Abre St George’s North, en Los Polvorines","St George’s North opens in Los Polvorines"],
+  [1991,"Por primera vez hay más externos que pupilos, y se terminan las clases de los sábados","For the first time day pupils outnumber boarders, and Saturday lessons end"]];
+const HSTOPS = STOPS.filter(s => !s.nohist);   // paradas que entran al viaje en el tiempo
+const HSTART = CAMPUS === "north" ? 1988 : 1898, HNOW = 2026;   // HNOW: desde acá las partes del plano sin fecha se ven en 3D (el campus de hoy)
+const HEV = (() => {
+  const out = [], seen = new Set();
+  const add = e => { const k = e.y + "|" + e.t; if (!seen.has(k)){ seen.add(k); out.push(e); } };
+  HSTOPS.forEach(s => {
+    (s.timeline || []).forEach(([y, t]) => { if (s.id === "reddragon" && +y === 1898) return; if (+y < HSTART) return;   // lo anterior queda en la ficha   // repite la fundación (ya está en la entrada); sigue en la ficha del Red Dragon
+      add({y:+y, t, id:s.id, born:+y === s.year}); });
+    if (!(s.timeline || []).some(([y]) => +y === s.year)) add({y:s.year, t:HEN ? "New on the campus" : "Aparece en el campus", id:s.id, born:true});
+  });
+  HGEN.forEach(([y, es, en]) => add({y, t:HEN ? en : es, id:null, gen:true}));
+  return out.sort((a, b) => a.y - b.y || (b.born - a.born));
+})();
+const H0 = Math.min(HSTART, HEV[0].y), H1 = Math.max(2026, HEV[HEV.length - 1].y);
+const HYEARS = [...new Set(HEV.map(e => e.y))];
+const HKEY = [...new Set(HEV.filter(e => e.born || e.gen).map(e => e.y).concat(ERAS.map(e => e.a)))].sort((a, b) => a - b);   // paradas del Play
+   // el viaje arranca con la fundación, en la entrada por Guido (no en 1897 con el Cricket Club)
+const hpct = y => ((y - H0) / (H1 - H0) * 100).toFixed(2);
 function firstSentence(t){ const m = String(t).match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
+function histBuild(){
+  if (histBuilt) return; histBuilt = true;
+  const cnt = {}; HEV.forEach(e => { const c = cnt[e.y] || (cnt[e.y] = {n:0, born:false}); c.n++; if (e.born) c.born = true; });
+  $("#histScrub").innerHTML = `<div class="htrack">${ERAS.map((e, i) => `<i class="hband${i % 2 ? " alt" : ""}" data-i="${i}" style="left:${hpct(e.a)}%;width:${(hpct(Math.min(e.b + 1, H1)) - hpct(e.a)).toFixed(2)}%"></i>`).join("")}`
+    + `<i class="hfill" id="histFill"></i>`
+    + HYEARS.map(y => `<i class="htick ${cnt[y].born ? "born" : ""}" style="left:${hpct(y)}%;height:${Math.min(16, 5 + cnt[y].n * 3)}px"></i>`).join("")
+    + `</div><div class="hthumb" id="histThumb"></div><div class="hlabs">${(CAMPUS === "north" ? [1990,2000,2010,2020] : [1900,1925,1950,1975,2000,2025]).map(y => `<span style="left:${hpct(y)}%">${y}</span>`).join("")}</div>`;
+  const sc = $("#histScrub"); let drag = false;
+  const yAt = x => { const r = sc.getBoundingClientRect(); return Math.round(H0 + Math.max(0, Math.min(1, (x - r.left) / r.width)) * (H1 - H0)); };
+  sc.addEventListener("pointerdown", e => { drag = histDrag = true; sc.setPointerCapture(e.pointerId); histPlay(false); histSet(yAt(e.clientX)); });
+  sc.addEventListener("pointermove", e => { if (drag) histSet(yAt(e.clientX)); });
+  const up = () => { drag = histDrag = false; }; sc.addEventListener("pointerup", up); sc.addEventListener("pointercancel", up);
+  sc.addEventListener("keydown", e => {
+    const d = {ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1}[e.key];
+    if (d){ e.preventDefault(); histPlay(false); histSet(histY + d); }
+    else if (e.key === "Home" || e.key === "End"){ e.preventDefault(); histPlay(false); histSet(e.key === "Home" ? H0 : H1); }
+  });
+}
+function histEra(y){ return ERAS.find(e => y >= e.a && y <= e.b) || ERAS[ERAS.length - 1]; }
+function histSet(v){
+  v = Math.max(H0, Math.min(H1, v)); const y = Math.round(v);
+  $("#histThumb").style.left = hpct(v) + "%"; $("#histFill").style.width = hpct(v) + "%";   // la barra avanza continua, sin saltos
+  if (y === histY) return;
+  const prev = histY; histY = y;
+  if (prev !== null && y > prev) HSTOPS.concat(PARTS).filter(s => s.year > prev && s.year <= y).forEach(s => histFresh.add(s.id));
+  else if (prev !== null && y < prev) histFresh.clear();
+  if (prev !== null && y > prev && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const now = performance.now();
+    HSTOPS.concat(PARTS).filter(s => s.year > prev && s.year <= y).forEach(s => { histGrow[s.id] = 0.02; histT0[s.id] = now; });
+    if (!growRAF && Object.keys(histGrow).length) growRAF = requestAnimationFrame(growTick);
+  } else if (prev !== null && y < prev){ histGrow = {}; histT0 = {}; }
+  const era = histEra(y);
+  $("#histYr").textContent = y; $("#histEra").textContent = era.name;
+  const n = HSTOPS.filter(s => s.year <= y).length;
+  $("#histCount").textContent = HEN ? `${n} of ${HSTOPS.length} places` : `${n} de ${HSTOPS.length} lugares`;
+  $$("#histScrub .hband").forEach(b => b.classList.toggle("on", ERAS[+b.dataset.i] === era));
+  const sc = $("#histScrub"); sc.setAttribute("aria-valuemin", H0); sc.setAttribute("aria-valuemax", H1); sc.setAttribute("aria-valuenow", y); sc.setAttribute("aria-valuetext", `${y}, ${era.name}`);
+  $("#histPrev").disabled = !HYEARS.some(v => v < y); $("#histNext").disabled = !HYEARS.some(v => v > y);
+  $("#map").style.setProperty("--sep", ((H1 - y) / (H1 - H0) * 0.6).toFixed(3));   // cuanto más atrás, más sepia
+  applyYear();
+  // con Play, mientras avanza entre paradas no se muestran los hitos del camino: aparecían y desaparecían como una falla
+  $("#histEvs").classList.toggle("dim", histMoving);
+  if (!histMoving) histNarr();
+}
+function histNarr(){
+  const y = histY;
+  // hitos: los del año, o los del último año con hitos
+  const fy = [...HYEARS].reverse().find(v => v <= y), evs = HEV.filter(e => e.y === fy);
+  const box = $("#histEvs");
+  if (box.dataset.y !== String(fy)){
+    box.dataset.y = String(fy);
+    box.innerHTML = (fy !== y && fy !== undefined ? `<p class="hlast">${HEN ? "Latest milestone" : "Último hito"}: ${fy}</p>` : "")
+      + evs.map(e => e.id ? `<button class="hitem ${e.born ? "born" : ""}" data-id="${e.id}"><i></i><div><b>${esc(BY_ID[e.id].name)}</b><span>${esc(e.t)}</span>${e.y < BY_ID[e.id].year ? `<small class="hpre">${HEN ? "Before the building of" : "Antes del edificio de"} ${BY_ID[e.id].year}</small>` : ""}</div></button>`
+                          : `<div class="hitem gen"><i></i><div><b>St George’s</b><span>${esc(e.t)}</span></div></div>`).join("");
+    $$("#histEvs .hitem[data-id]").forEach(b => b.addEventListener("click", () => { histPlay(false); openStop(b.dataset.id); }));
+    box.scrollTop = 0;
+  }
+  const lit = new Set(evs.filter(e => e.id).map(e => e.id));
+  STOPS.forEach(s => { const el = markers[s.id] && markers[s.id].getElement(); if (el) el.classList.toggle("hlit", lit.has(s.id)); });
+  // con Play, flechas o un año tocado en la ficha, la cámara va hacia los edificios del hito; arrastrando la barra queda quieta
+  histLit = lit;
+  // protagonista en color; los que nacieron en el camino siguen en color un momento ("se crean") y después pasan a gris
+  const r = histPick(); histProt = r ? r.ids : new Set();
+  const others = [...histFresh].filter(id => !histProt.has(id));
+  clearTimeout(histHoldT);
+  const go = () => { histFresh.clear(); paintBld(); if (r && !histDrag) map.easeTo(r.o); };
+  paintBld();
+  if (others.length){ histHoldT = setTimeout(go, 1600); return 1600; }
+  go(); return 0;
+}
+function histPick(){
+  if (!histLit.size) return null; const o = hcamOpts(), L = [...histLit].map(id => BY_ID[id]);
+  // protagonista: la entrada en su año; si no, el edificio que nace ese año o el primero con puerta en los planos, visto de frente
+  if (histLit.has("entrada") && histY === HSTART){ const e = BY_ID.entrada; return {ids:new Set(["entrada"]), o:Object.assign(o, {center:[e.lon, e.lat], zoom:isMobile() ? 17.6 : 18, duration:1200})}; }
+  const born = new Set(HEV.filter(e => e.y === histY && e.born).map(e => e.id));
+  const order = L.filter(s => born.has(s.id)).concat(L.filter(s => !born.has(s.id)));
+  const pick = order.find(s => histFront(s, o)) || (CAMPUS === "north" ? order.find(s => histFront(s, o, true)) : null);
+  if (pick) return {ids:new Set([pick.id]), o:Object.assign(o, {duration:1400})};
+  if (L.length > 1){   // sin puertas: que entren todos, sin alejarse de más
+    const b = new maplibregl.LngLatBounds(); L.forEach(s => b.extend([s.lon, s.lat]));
+    const c = map.cameraForBounds(b, {padding:{top:110, bottom:isMobile() ? 360 : 290, left:50, right:50}, bearing:o.bearing, pitch:0});
+    if (c) o.zoom = Math.max(15.8, Math.min(o.zoom, c.zoom - 0.25));
+  }
+  return {ids:new Set(histLit), o:Object.assign(o, {center:[L.reduce((a, s) => a + s.lon, 0) / L.length, L.reduce((a, s) => a + s.lat, 0) / L.length], duration:1000})};
+}
+function histPan(){ const r = histPick(); if (r) map.easeTo(r.o); }
+// un solo edificio: la cámara se para frente a su entrada principal (la primera puerta de los planos) y mira hacia adentro
+function histFront(s, o, loose){
+  const c = BLD_C[s.id]; if (CAMPUS === "north" && !(NET.D || {})[s.id]) return histFrontPin(s, o, c, loose);
+  if (!c || !NET.D[s.id]) return false;
+  const d = ll(s.doors[0]), k = Math.cos(c[1] * Math.PI / 180);
+  const dx = (c[0] - d[0]) * k, dy = c[1] - d[1]; if (Math.hypot(dx, dy) * 111320 < 3) return false;
+  o.bearing = Math.atan2(dx, dy) * 180 / Math.PI;
+  o.center = [d[0] + (c[0] - d[0]) * 0.55, d[1] + (c[1] - d[1]) * 0.55];
+  o.zoom = isMobile() ? 18.2 : 18.6; o.pitch = 60;
+  return true;
+}
+// North no tiene puertas en los planos: mira el edificio desde el pin de la parada (está frente a la entrada);
+// si la parada no tiene edificio propio (canchas, estacionamiento), la encuadra con la orientación del campus
+function histFrontPin(s, o, c, loose){
+  if (!c && !loose) return false;
+  o.pitch = 60;
+  if (!c){ o.center = [s.lon, s.lat]; o.bearing = CAMPUS_CFG.brg; o.zoom = isMobile() ? 17.4 : 17.8; return true; }
+  const k = Math.cos(c[1] * Math.PI / 180), dx = (c[0] - s.lon) * k, dy = c[1] - s.lat, m = Math.hypot(dx, dy) * 111320;
+  o.bearing = m > 4 && m < 80 ? Math.atan2(dx, dy) * 180 / Math.PI : CAMPUS_CFG.brg;
+  o.center = m < 80 ? [s.lon + (c[0] - s.lon) * 0.55, s.lat + (c[1] - s.lat) * 0.55] : c;
+  o.zoom = isMobile() ? 18 : 18.4;
+  return true;
+}
+function growTick(now){
+  for (const id in histGrow){ const p = Math.min(1, (now - histT0[id]) / 900); histGrow[id] = 1 - Math.pow(1 - p, 3); if (p >= 1){ delete histGrow[id]; delete histT0[id]; } }
+  paintBld(); growRAF = Object.keys(histGrow).length ? requestAnimationFrame(growTick) : null;
+}
 function applyYear(){
-  const y = histI >= 0 ? HIST[histI].year : 9999;
-  STOPS.forEach(s => { const el = markers[s.id] && markers[s.id].getElement(); if (el) el.classList.toggle("future", !s.nohist && s.year > y); });
+  STOPS.forEach(s => { const el = markers[s.id] && markers[s.id].getElement(); if (el){ el.classList.toggle("future", histY !== null && !s.nohist && s.year > histY); if (histY === null) el.classList.remove("hlit"); } });
   paintBld();
 }
-function histGo(i){
-  histI = Math.max(0, Math.min(HIST.length - 1, i)); const s = HIST[histI], lg = LG === "en" ? "en" : "es";
-  if (s.bridge){   // paso puente: invita a ver la otra sede
-    $("#histYr").textContent = s.label; $("#histName").textContent = s.go[lg]; $("#histTxt").textContent = s.name[lg] + ". " + s.txt[lg];
-    $("#histStep").textContent = `${histI + 1} de ${HIST.length}`; $("#histBar").style.width = `${(histI + 1) / HIST.length * 100}%`;
-    $("#histPrev").disabled = histI === 0; $("#histNext").disabled = histI === HIST.length - 1;
-    applyYear(); setFollow(false); hideCallout(); overview(true); return;
-  }
-  $("#histYr").textContent = s.year; $("#histName").textContent = s.name; $("#histTxt").textContent = firstSentence(s.intro);
-  $("#histStep").textContent = `${histI + 1} de ${HIST.length}`; $("#histBar").style.width = `${(histI + 1) / HIST.length * 100}%`;
-  $("#histPrev").disabled = histI === 0; $("#histNext").disabled = histI === HIST.length - 1;
-  applyYear(); setFollow(false);
-  map.easeTo({center:[s.lon, s.lat], zoom:17.6, pitch:0, bearing:CAMPUS_CFG.brg, padding:{top:120, bottom:isMobile() ? 230 : 200, left:0, right:0}, duration:900});
-  showCallout(s.id);
+function histJump(d){
+  const v = d > 0 ? HYEARS.find(y => y > histY) : [...HYEARS].reverse().find(y => y < histY); if (v === undefined) return;
+  histPlay(false); if (d > 0) histStepTo(v); else histSet(v);
 }
-function openHist(){ setTools(false); $("#map").classList.add("histon"); setBanner("crest", 0, "Viaje en el tiempo", "Del edificio más antiguo al más nuevo"); $("#btnTime").classList.add("on"); map.getSource("rNext").setData(FC()); histGo(histI < 0 ? 0 : histI); }
-function closeHist(){ $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histI = -1; applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
+function histStepTo(to, after){
+  cancelAnimationFrame(histStepRAF); const from = histY; if (to <= from){ histSet(to); if (after) after(0); return; }
+  const sec = HSTOPS.concat(PARTS).filter(s => s.year > from && s.year <= to);
+  histProt = new Set(); clearTimeout(histHoldT); paintBld(); $$(".pin.hlit").forEach(e => e.classList.remove("hlit"));   // en el camino, sin pines del hito anterior
+  if (sec.length >= 2 || sec.some(s => s.year < to)) histCam();   // nacen otros edificios en el camino: vista general para verlos aparecer
+  const dur = Math.max(900, Math.min(3000, (to - from) * 180)), t0 = performance.now();
+  histMoving = true; $("#histEvs").classList.add("dim");
+  const run = now => { const p = Math.min(1, (now - t0) / dur); histSet(from + (to - from) * p);
+    if (p < 1){ histStepRAF = requestAnimationFrame(run); return; }
+    histStepRAF = null; histMoving = false; $("#histEvs").classList.remove("dim"); const hold = histNarr(); if (after) after(hold); };
+  histStepRAF = requestAnimationFrame(run);
+}
+// Play: recorre los años en que nace un edificio o cambia la época
+function histPlay(on){
+  clearTimeout(histPlayT); histPlayT = null;
+  if (histStepRAF){ cancelAnimationFrame(histStepRAF); histStepRAF = null; }
+  if (histMoving){ histMoving = false; $("#histEvs").classList.remove("dim"); if (histY !== null) histNarr(); }
+  $("#histPlay").classList.toggle("on", !!on); $("#histPlay").classList.remove("hint"); $("#histPlay").setAttribute("aria-label", on ? (HEN ? "Pause" : "Pausa") : (HEN ? "Play" : "Reproducir"));
+  if (!on) return;
+  if (histY >= H1) histSet(HSTART);
+  const step = () => {
+    const to = HKEY.find(y => y > histY); if (to === undefined){ histPlay(false); return; }
+    histStepTo(to, hold => { histPlayT = setTimeout(step, 4500 + hold); });
+  };
+  histPlayT = setTimeout(step, 500);
+}
+function histCam(){
+  // encuadre del núcleo de edificios (mediana de las paradas), de cerca y en 3D para ver cómo crecen
+  const med = k => { const v = STOPS.map(s => s[k]).sort((a, b) => a - b); return v[v.length >> 1]; };
+  map.easeTo(Object.assign(hcamOpts(), {center:[med("lon"), med("lat")], duration:1100}));
+}
+function hcamOpts(){ return {zoom:isMobile() ? 16.7 : 17.1, bearing:CAMPUS_CFG.brg, pitch:58, padding:{top:90, bottom:isMobile() ? 330 : 250, left:0, right:0}}; }
+function openHist(y){
+  if (!mapReady) return;
+  histBuild(); hideCallout();
+  if (!$("#map").classList.contains("histon")){
+    setTools(false); $("#map").classList.add("histon"); setBanner("crest", 0, HEN ? "Time travel" : "Viaje en el tiempo", HEN ? "Watch the campus grow" : "Mirá cómo crece el campus");
+    $("#btnTime").classList.add("on"); map.getSource("rNext").setData(FC()); setFollow(false); histCam();
+  }
+  histSet(y === undefined ? (histY === null ? HSTART : histY) : y);
+  if (y === undefined && histY === HSTART){ const b = $("#histPlay"); b.classList.remove("hint"); void b.offsetWidth; b.classList.add("hint"); }   // no arranca solo: el botón invita a tocarlo
+}
+function closeHist(){ histPlay(false); $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histY = null; histGrow = {}; histT0 = {}; histProt = new Set(); histFresh = new Set(); clearTimeout(histHoldT); $("#map").style.removeProperty("--sep"); applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
 $("#btnTime").addEventListener("click", () => $("#map").classList.contains("histon") ? closeHist() : openHist());
-$("#histPrev").addEventListener("click", () => histGo(histI - 1));
-$("#histNext").addEventListener("click", () => histGo(histI + 1));
+$("#histPrev").addEventListener("click", () => histJump(-1));
+$("#histNext").addEventListener("click", () => histJump(1));
+$("#histPlay").addEventListener("click", () => histPlay(!$("#histPlay").classList.contains("on")));
 $("#histClose").addEventListener("click", closeHist);
-$("#histName").addEventListener("click", () => { const s = HIST[histI]; if (s.bridge){ track("campus", "bridge_" + s.bridge); pickCampus(s.bridge, "remote"); } else openStop(s.id); });
 
 /* ------------------------------- FICHA ------------------------------- */
 const lensBy = Object.fromEntries(LENSES.map(l => [l.k,l]));
@@ -2989,6 +3240,16 @@ function stampSVG(s, idx){
     <text x="50" y="62" text-anchor="middle" font-family="Asap Condensed" font-weight="600" font-size="7" letter-spacing=".8" fill="currentColor">${esc(yrTxt(s))}</text></svg>`;
 }
 let sheetId = null;
+function tlHTML(s){
+  if (!s.timeline || !s.timeline.length) return "";
+  const en = LG === "en", P = y => hpct(Math.max(H0, Math.min(H1, y)));
+  const mid = s.year - H0 > 10 && H1 - s.year > 10;
+  return `<div class="h3 cond">${en ? "Timeline" : "Línea de tiempo"}</div>
+    <div class="tlr" aria-hidden="true"><div class="tlr-t"><i class="tlr-life" style="left:${P(s.year)}%"></i>${s.timeline.map(([y]) => `<i class="tlr-d" style="left:${P(y)}%"></i>`).join("")}</div>
+    <div class="tlr-l"><span style="left:0;transform:none">${H0}</span>${mid ? `<span class="b" style="left:${P(s.year)}%">${s.year}</span>` : ""}<span style="left:auto;right:0;transform:none">${H1}</span></div></div>
+    <ul class="tl">${s.timeline.map(([y,t]) => `<li><button class="tly" data-y="${y}" aria-label="${en ? "See the campus in" : "Ver el campus en"} ${y}">${y}</button><span>${esc(t)}</span></li>`).join("")}</ul>
+    <button class="link tlgo" data-y="${s.year}">${en ? "See the campus in" : "Ver el campus en"} ${s.year} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>`;
+}
 function openStop(id){
   const s = BY_ID[id]; if (!s) return; sheetId = id; stopAudio();
   const near = !!(myPx && Math.min(dist(myPx, [s.x, s.y]), doorDist(myPx, s)) * M_PER_PX < 40);
@@ -3023,7 +3284,7 @@ function openStop(id){
       ${showLegend && S.lenses.includes("ley") && s.stories.length ? legendHTML(s) : ""}
       ${prof().anec ? `<div id="anecBox">${anecHTML(id)}</div>` : ""}
       ${acc ? `<div class="h3 cond">Para saber más</div><div>${acc}</div>` : ""}
-      ${s.timeline ? `<div class="h3 cond">Línea de tiempo</div><ul class="tl">${s.timeline.map(([y,t]) => `<li><b>${y}</b><span>${esc(t)}</span></li>`).join("")}</ul>` : ""}
+      ${tlHTML(s)}
       ${s.quote ? `<blockquote class="quote"><p>“${esc(s.quote[0])}”</p><cite>${esc(s.quote[1])}</cite></blockquote>` : ""}
       ${s.fact ? `<div class="fact"><span class="spark"><svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12 16 13 13 16 12 23 11 16 8 13 1 12 8 11 11 8 12 1Z" fill="#C0272D"/></svg></span><span class="cond">¿Sabías que…?</span><p>${esc(s.fact)}</p></div>` : ""}
       ${s.stories.length && !S.lenses.includes("ley") ? legendHTML(s) : ""}
@@ -3036,6 +3297,7 @@ function openStop(id){
   if (tr) tr.addEventListener("scroll", () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); dots.forEach((d,j) => d.classList.toggle("on", i===j)); }, {passive:true});
   const mb = $("#moreBtn"); if (mb) mb.addEventListener("click", () => { const on = $("#more").classList.toggle("on"); mb.classList.toggle("on", on); mb.firstChild.textContent = on ? "Ver menos " : "Ver más "; });
   $$("#sheetScroll .acc > button").forEach(b => b.addEventListener("click", () => b.parentElement.classList.toggle("on")));
+  $$("#sheetScroll .tly, #sheetScroll .tlgo").forEach(b => b.addEventListener("click", () => { closeSheet(); setTimeout(() => openHist(+b.dataset.y), 280); }));
   linkGloss($("#sheetScroll .sbody"));
   wireLegend($("#sheetScroll"));
   wireQuiz($("#sheetScroll"));
