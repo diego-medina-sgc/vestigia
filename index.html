@@ -334,6 +334,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .today{margin:18px 0 6px;padding:4px 14px 10px;border-left:3px solid var(--navy);background:rgba(25,22,74,.045);border-radius:0 12px 12px 0}
 .today .h3{margin-top:10px}
 .today .titem{margin:8px 0}
+.dims{margin:2px 0 8px;font-size:13px;color:var(--navy);opacity:.75;letter-spacing:.02em}
 .today .titem b{display:block;font-size:14px;color:var(--navy)}
 .today .titem p{margin:2px 0 0;font-size:14px;line-height:1.45}
 .today .tsrc{margin:10px 0 2px;font-size:11px;color:#A3A3B5}
@@ -439,6 +440,10 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 #parkList i{border-radius:8px;background:#2B5BA8;font-size:15px}
 #parkList .sug{box-shadow:inset 0 0 0 2px var(--red)}
 #parkList .sug small{color:var(--red);font-weight:600}
+.dpin{display:flex;flex-direction:column;align-items:center;padding:3px 8px;border-radius:8px;background:#fff;border:2px solid #C0272D;box-shadow:0 2px 8px rgba(0,0,0,.3);font:600 11px/1.15 Asap,sans-serif;color:#19164A;pointer-events:none;white-space:nowrap}
+.dpin.combi{border-color:#1E9E5A}
+.dpin b{font:700 10px "Asap Condensed",Asap,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#C0272D}
+.dpin.combi b{color:#1E9E5A}
 .ppin{width:30px;height:30px;border-radius:8px;background:#2B5BA8;color:#fff;border:2px solid #fff;display:grid;place-items:center;font:700 16px Asap,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
 .ppin.done{opacity:.7;transform:scale(.85)}
 .quiz{margin-top:22px;border-radius:16px;border:1.5px solid #DADBE5;padding:16px}
@@ -721,6 +726,8 @@ body.aron #map{visibility:hidden}
       <button class="opt" data-base="satelite"><i style="background:linear-gradient(135deg,#3D5A3A,#6E8B5B 45%,#8C8A7A)"></i>Satélite</button>
     </div>
     <label id="b3dRow"><input type="checkbox" id="b3dChk" checked> Edificios en 3D</label>
+    <label id="treeRow"><input type="checkbox" id="treeChk" checked> Árboles</label>
+    <label id="dropRow"><input type="checkbox" id="dropChk"> Dónde dejar a los chicos</label>
   </div>
   <div class="hist" id="hist" aria-live="polite">
     <div class="hhead"><span class="cond">Viaje en el tiempo</span><span class="hstep" id="histStep"></span><button class="hclose" id="histClose" aria-label="Salir del viaje en el tiempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -799,10 +806,11 @@ body.aron #map{visibility:hidden}
 <div class="feat" id="feat" role="dialog" aria-modal="true" data-notr><div class="fc" id="featCard"></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
-<script src="i18n.js?v=11"></script>
+<script src="i18n.js?v=12"></script>
 <script src="i18n-content.js?v=22"></script>
 <script src="perfiles.js?v=6"></script>
 <script src="ampliado.js?v=7"></script>
+<script src="planos.js?v=1"></script>
 <script>
 startTranslator();
 /* =====================================================================
@@ -1261,6 +1269,18 @@ if (typeof AMPLIADO !== "undefined") STOPS.forEach(s => {
   if (a.stories) s.stories = (s.stories || []).concat(a.stories);
   if (a.timeline) s.timeline = (s.timeline || []).concat(a.timeline).sort((x, y) => x[0] - y[0]);
 });
+// datos de los planos de Mantenimiento (planos.js): fechas y puntos nuevos
+if (typeof PLANOS !== "undefined") STOPS.forEach(s => {
+  const a = PLANOS.add[s.id] && PLANOS.add[s.id][LG === "en" ? "en" : "es"]; if (!a) return;
+  if (a.bullets) s.bullets = (s.bullets || []).concat(a.bullets);
+  if (a.timeline) s.timeline = (s.timeline || []).concat(a.timeline).sort((x, y) => x[0] - y[0]);
+});
+function dimsHTML(id){
+  const d = typeof PLANOS !== "undefined" && PLANOS.dims[id]; if (!d) return "";
+  const en = LG === "en", n = v => v.toLocaleString(en ? "en-GB" : "es-AR");
+  const fl = en ? (d[1] === 1 ? "1 floor" : d[1] + " floors") : (d[1] === 1 ? "1 planta" : d[1] + " plantas");
+  return `<div class="dims cond">${n(d[0])} m²${d[1] > 1 ? (en ? " per floor" : " por planta") : ""} · ${fl}</div>`;
+}
 
 /* ------------------------- RED DE CAMINOS ---------------------------- */
 /* Red generada desde los caminos blancos del plano (herramientas/red_caminos.py): sigue los senderos;
@@ -1271,6 +1291,13 @@ const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
 const ADJ = NODES.map(() => []);
 for (const [a,b] of EDGES){ const d = dist(NODES[a],NODES[b]); ADJ[a].push([b,d]); ADJ[b].push([a,d]); }
 const ADJ_CAR = ADJ.map(a => a.slice());   // para ir en auto al estacionamiento: sin los atajos por el pasto
+// Red vial para autos (plano "Circulación vehicular Quilmes 2023", vigente): calles internas con su mano.
+// E: [a, b, modo]; modo 1 = solo de a hacia b, 0 = doble mano. P: nodo de cada estacionamiento. G: portones de entrada.
+const VEH = {"N":[[708.0,200.0],[712.0,267.0],[712.0,324.0],[711.0,391.0],[700.0,453.0],[710.0,510.0],[238.0,510.0],[300.0,514.0],[401.0,524.0],[519.0,523.0],[621.0,506.0],[809.0,511.0],[901.0,512.0],[991.0,512.0],[1092.0,510.0],[1178.0,519.0],[1762.0,202.0],[1794.0,222.0],[1827.0,250.0],[1831.0,313.0],[1836.0,411.0],[1833.0,469.0],[1797.0,504.0],[1709.0,509.0],[1602.0,511.0],[1502.0,514.0],[1404.0,520.0],[1294.0,519.0],[1178.0,602.0],[1169.0,691.0],[1174.0,777.0],[1176.0,845.0],[716.0,565.0],[713.0,631.0],[714.0,712.0],[692.0,748.0],[660.0,757.0],[591.0,760.0],[536.0,756.0],[518.0,730.0],[517.0,659.0],[517.0,581.0],[518.0,515.0],[200.0,530.0],[153.0,518.0],[685.0,570.0],[658.0,570.0],[1152.0,500.0],[1150.0,440.0],[1165.0,395.0],[1187.0,370.0],[1184.0,540.0],[1184.0,522.0],[1478.0,544.0]],"E":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[6,7,1],[7,8,1],[8,9,1],[9,10,1],[10,5,1],[5,11,1],[11,12,1],[12,13,1],[13,14,1],[14,15,1],[16,17,1],[17,18,1],[18,19,1],[19,20,1],[20,21,1],[21,22,1],[22,23,1],[23,24,1],[24,25,1],[25,26,1],[26,27,1],[27,15,1],[15,28,1],[28,29,1],[29,30,1],[30,31,1],[5,32,0],[32,33,0],[33,34,0],[34,35,1],[35,36,1],[36,37,1],[37,38,1],[38,39,1],[39,40,1],[40,41,1],[41,42,1],[6,43,0],[43,44,0],[32,45,0],[45,46,0],[15,47,0],[47,48,0],[48,49,0],[49,50,0],[15,51,0],[51,52,0],[25,53,0]],"P":{"p-kinder":44,"p-admisiones":46,"p-pavilion":50,"p-sanjose":52,"p-sixth":53},"G":{"guido":0,"mozart":16}};
+const VN = VEH.N, ADJ_V = VN.map(() => []), ADJ_VU = VN.map(() => []);
+for (const [a,b,m] of VEH.E){ const d = Math.hypot(VN[a][0]-VN[b][0], VN[a][1]-VN[b][1]); ADJ_V[a].push([b,d]); if (!m) ADJ_V[b].push([a,d]); ADJ_VU[a].push([b,d]); ADJ_VU[b].push([a,d]); }
+function vReach(from){ const seen = new Set([from]), st = [from]; while (st.length){ const u = st.pop(); for (const [v] of ADJ_V[u]) if (!seen.has(v)){ seen.add(v); st.push(v); } } return seen; }
+const V_LEGAL = vReach(VEH.G.guido);   // a qué estacionamientos se llega respetando la mano entrando por Guido
 for (const [a,b,w] of (NET.X || [])){ ADJ[a].push([b,w]); ADJ[b].push([a,w]); }   // atajos a campo traviesa (herramientas/red_atajos.js)
 function nearestNode(p){ let best=0, bd=1e9; NODES.forEach((q,i) => { const d = dist(p,q); if (d<bd){bd=d;best=i;} }); return best; }
 // puerta de cada edificio (planos AutoCAD); sin puerta, el pin
@@ -1282,7 +1309,7 @@ STOPS.forEach(s => {
 });
 const doorDist = (p, s) => Math.min(...s.doors.map(d => dist(p, d)));
 function shortest(from, to, adj = ADJ){ // Dijkstra con heap binario
-  const n = NODES.length, D = new Float64Array(n).fill(Infinity), P = new Int32Array(n).fill(-1), h = [[0,from]];
+  const n = adj.length, D = new Float64Array(n).fill(Infinity), P = new Int32Array(n).fill(-1), h = [[0,from]];
   D[from] = 0;
   const push = it => { h.push(it); let i = h.length-1; while (i){ const j = (i-1)>>1; if (h[j][0] <= h[i][0]) break; [h[i],h[j]] = [h[j],h[i]]; i = j; } };
   const pop = () => { const top = h[0], last = h.pop(); if (h.length){ h[0] = last; let i = 0; for(;;){ const l = 2*i+1, r = l+1; let m = i;
@@ -1494,15 +1521,16 @@ const PARKS = [
   {id:"p-pavilion", near:"pavilion", lon:-58.2413405, lat:-34.7241891},
   {id:"p-sanjose", near:"sanjose", lon:-58.2409669, lat:-34.7246987},
   {id:"p-sixth", near:"sixth", lon:-58.239735, lat:-34.7241292}
-].map(p => { const g = geoToPx(p.lat, p.lon); p.x = g.x; p.y = g.y; p.doors = [[g.x, g.y]]; p.nodes = [nearestNode([g.x, g.y])];
+].map(p => { const g = geoToPx(p.lat, p.lon); p.x = g.x; p.y = g.y; p.doors = [[g.x, g.y]]; p.nodes = [nearestNode([g.x, g.y])]; p.vnode = VEH.P[p.id];
   p.name = `Estacionamiento junto a ${BY_ID[p.near].name}`; return p; });
 const parkOf = id => PARKS.find(p => p.id === id);
 const parkPhase = () => S.prof === "visitante" && !S.parked && !!parkOf(S.park);
 function paintPark(){
   const d = BY_ID[S.dest]; if (!d) return;
   $("#parkSub").textContent = `Si el personal de la guardia te indica dónde estacionar, seguí su indicación y elegí ese lugar. Si no, te sugerimos el más cercano a ${d.name}.`;
-  const list = PARKS.map(p => ({p, m:plen(pathFrom([p.x, p.y], d)) * M_PER_PX})).sort((a, b) => a.m - b.m);
-  $("#parkList").innerHTML = list.map(({p, m}, i) => `<button data-id="${p.id}"${i ? "" : ' class="sug"'}><i>P</i><span>${esc(p.name)}<small>${i ? "" : "Sugerido · "}${fmtM(m)} a pie hasta el edificio</small></span></button>`).join("");
+  // primero los que se alcanzan respetando la mano de circulación desde la guardia de Guido; después, por distancia a pie
+  const list = PARKS.map(p => ({p, m:plen(pathFrom([p.x, p.y], d)) * M_PER_PX, ok:V_LEGAL.has(p.vnode)})).sort((a, b) => (b.ok - a.ok) || (a.m - b.m));
+  $("#parkList").innerHTML = list.map(({p, m, ok}, i) => `<button data-id="${p.id}"${i ? "" : ' class="sug"'}><i>P</i><span>${esc(p.name)}<small>${i ? "" : "Sugerido · "}${fmtM(m)} a pie hasta el edificio${ok ? "" : " · se llega por otra entrada"}</small></span></button>`).join("");
 }
 function startVisit(pid){
   S.park = pid || null; S.parked = !pid;
@@ -1711,7 +1739,7 @@ function initMap(){
   // a los 7 s seguimos con un fondo liso y el plano propio del campus, que se sirve desde acá.
   setTimeout(() => { if (!mapReady){ styleKey = "local"; map.setStyle(localStyle(), {diff:false}); paintAttr(); } }, 7000);
   map.on("style.load", () => {
-    addCustom(); gateSigns();
+    addCustom(); gateSigns(); drawDrops();
     if (!mapReady){ mapReady = true; buildMarkers(); refresh(); overview(false); start(); restoreSnap(); } else { refresh(); paintAcc(); }
   });
   map.on("dragstart", () => setFollow(false));
@@ -1731,7 +1759,8 @@ function bldHeight(){
   const fut = futIds();
   return fut.length ? ["case", ["in", ["get","sid"], ["literal", fut]], 0, ["get","h"]] : ["get","h"];
 }
-function paintBld(){ if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none"); map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null); map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
+function paintBld(){ if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn ? "visible" : "none");   // al guiar se esconden para no tapar la línea
+  if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none"); map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null); map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
   if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", 0.96); } }   // al navegar, los edificios dejan ver la ruta
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
    Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
@@ -2041,7 +2070,7 @@ function addCustom(){
   const night = nightMode();
   const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
                    : {grass:"#8FC4A0", path:"#EEEBE2", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=46"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=47"});
   const K = k => ["==", ["get","k"], k];
   map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
@@ -2064,7 +2093,11 @@ function addCustom(){
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  fetch("assets/campus.geojson?v=46").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  // copas de los árboles: contornos del plano AutoCAD (General Implantation, nov. 2025), como masas verdes en 3D
+  map.addSource("trees", {type:"geojson", data:"assets/arboles.geojson?v=1"});
+  map.addLayer({id:"c-tree", type:"fill-extrusion", source:"trees", minzoom:15.5,
+    paint:{"fill-extrusion-color":night ? "#2E4A35" : "#5B8A52", "fill-extrusion-base":2.6, "fill-extrusion-height":9.5, "fill-extrusion-opacity":0.5}});
+  fetch("assets/campus.geojson?v=47").then(r => r.json()).then(fc => { const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
@@ -2147,7 +2180,7 @@ function focusStop(id, zoom){
   map.easeTo({center:[s.lon, s.lat], zoom:zoom || Math.max(map.getZoom(), 17.8), pitch:Math.min(map.getPitch(), 35), padding:padNav(), duration:650});
   showCallout(id); map.once("moveend", fitCallout);
 }
-function refresh(){ if (!mapReady) return; drawPins(); drawPark(); drawRoute(); drawTray(); updateNav(); }
+function refresh(){ if (!mapReady) return; drawPins(); drawPark(); drawDrops(); drawRoute(); drawTray(); updateNav(); }
 function nextStop(){ return S.route.map(id => BY_ID[id]).find(s => !S.visited.includes(s.id)); }
 /* Destino: el que eligió con "Ir" (aunque no sea el sugerido) o, si no, el próximo del orden sugerido */
 let navOn = false, navTarget = null, atStop = null; const freshArrive = new Set();
@@ -2286,6 +2319,17 @@ function projOnSeg(p, a, b){
 }
 function pathFrom(p, stop, car){
   const near = stop.doors.find(d => dist(p, d) * M_PER_PX < 25); if (near) return [p, near];
+  if (car && stop.vnode !== undefined){   // en auto: por las calles internas y respetando la mano
+    let vb = null;
+    for (const [a,b,m] of VEH.E){ const q = projOnSeg(p, VN[a], VN[b]); const d = dist(p, q); if (!vb || d < vb.d) vb = {a, b, m, q, d}; }
+    let sp = null, s0 = -1;
+    for (const adj of [ADJ_V, ADJ_VU]){   // si respetando la mano no hay camino (otra entrada), el más corto por las calles
+      for (const e of (adj === ADJ_V && vb.m ? [vb.b] : [vb.a, vb.b])){ const r = shortest(e, stop.vnode, adj);
+        if (isFinite(r.d) && (!sp || dist(vb.q, VN[e]) + r.d < dist(vb.q, VN[s0]) + sp.d)){ sp = r; s0 = e; } }
+      if (sp) break;
+    }
+    if (sp){ let pts = [p, vb.q, ...sp.path.map(k => VN[k]), stop.doors[0]]; return pts.filter((q,i) => i === 0 || dist(q, pts[i-1]) > 3); }
+  }
   let best = null;
   for (const [a,b] of EDGES){ const q = projOnSeg(p, NODES[a], NODES[b]); const d = dist(p, q); if (!best || d < best.d) best = {a, b, q, d}; }
   let pick = null;
@@ -2461,6 +2505,32 @@ $("#btnTools").addEventListener("click", e => { e.stopPropagation(); clearTimeou
 $("#btnLayers").addEventListener("click", e => { e.stopPropagation(); const on = $("#layersPop").classList.toggle("on"); $("#btnLayers").classList.toggle("on", on); paintLayersPop(); });
 $$(".layers .opt").forEach(o => o.addEventListener("click", () => setBase(o.dataset.base)));
 $("#b3dChk").addEventListener("change", applyBase);
+$("#treeChk").addEventListener("change", applyBase);
+$("#dropChk").addEventListener("change", () => { dropUser = true; drawDrops(); });
+/* Zonas de descarga (plano "Circulación vehicular Quilmes 2023"): dónde se deja a los chicos, en auto o en combi.
+   Se prenden solas para las familias (actual o interesada); cualquiera las puede prender desde Capas. */
+const DROPS = [
+  {sec:"Kindergarten", kind:"auto", ll:[-58.2450808, -34.72692]},
+  {sec:"Kindergarten", kind:"combi", ll:[-58.2446118, -34.7265326]},
+  {sec:"Prep", kind:"auto", ll:[-58.2427192, -34.7260242]},
+  {sec:"Prep", kind:"combi", ll:[-58.2432383, -34.7266988]},
+  {sec:"College", kind:"auto", ll:[-58.2404807, -34.7242685]},
+  {sec:"College", kind:"combi", ll:[-58.2409726, -34.7248109]}
+];
+let dropMks = [], dropUser = false;
+function drawDrops(){
+  if (!map) return;
+  if (!dropUser) $("#dropChk").checked = S.prof === "actual" || S.prof === "interesada";
+  const on = $("#dropChk").checked;
+  if (!on){ dropMks.forEach(m => m.remove()); dropMks = []; return; }
+  if (dropMks.length && dropMks.lg === LG) return;
+  dropMks.forEach(m => m.remove());
+  const en = LG === "en";
+  dropMks = DROPS.map(d => { const el = document.createElement("div"); el.className = "dpin " + d.kind;
+    el.innerHTML = `<b>${d.kind === "auto" ? (en ? "Car" : "Autos") : (en ? "School bus" : "Combis")}</b><span>${en ? "Drop-off" : "Descarga"} ${d.sec}</span>`;
+    return new maplibregl.Marker({element:el, anchor:"center"}).setLngLat(d.ll).addTo(map); });
+  dropMks.lg = LG;
+}
 document.addEventListener("click", e => { if (!e.target.closest("#layersPop,#btnLayers")){ $("#layersPop").classList.remove("on"); $("#btnLayers").classList.remove("on"); } });
 
 /* viaje en el tiempo: paso a paso, del edificio más viejo al más nuevo; el mapa te lleva a cada uno */
@@ -2527,6 +2597,7 @@ function openStop(id){
       <div class="kick cond"><span class="num">${routeIdx>0 ? routeIdx : esc(s.n)}</span>${esc(s.kicker)}</div>
       <h2>${esc(s.name)}</h2>
       <div class="ltags">${lt}</div>
+      ${dimsHTML(id)}
       <button class="audbtn" data-aid="${id}" aria-label="${LG === "en" ? "Listen to this stop" : "Escuchar esta parada"}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>${LG === "en" ? "Listen" : "Escuchar"}</span></button>
       ${!S.visited.includes(id) && !first && !arOn() && (S.mode === "campus" ? !!myPx : true) ? `<button class="btn sm gosheet">${S.mode === "campus" ? "Ir hasta acá" : "Caminar hasta acá"}</button>` : ""}
       <p class="intro">${esc(s.intro)}</p>

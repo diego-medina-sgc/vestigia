@@ -69,7 +69,7 @@ const DICT_EN = {
   // mapa
   "Herramientas":"Tools","Capas":"Layers","Pasaporte":"Passport","Mirar con la cámara":"Look through the camera","Cámara":"Camera",
   "Viajar en el tiempo":"Travel in time","Viaje en el tiempo":"Time travel","Idioma":"Language",
-  "Mapa":"Map","Satélite":"Satellite","Plano del colegio":"School plan","Edificios en 3D":"3D buildings",
+  "Mapa":"Map","Satélite":"Satellite","Plano del colegio":"School plan","Edificios en 3D":"3D buildings","Árboles":"Trees","Dónde dejar a los chicos":"School drop-off points",
   "Salir del viaje en el tiempo":"Leave time travel","Anterior":"Previous","Siguiente":"Next",
   "Centrar":"Centre","Ver todo el recorrido":"See the whole tour",
   "Próxima parada":"Next stop","Vas a · fuera del orden sugerido":"Heading to · off the suggested order","Tocá el edificio para abrir la ficha":"Tap the building to open its details","Salir":"Exit","Ir hasta acá":"Go here","Caminar hasta acá":"Walk here","Ficha":"Details","Ir":"Go","Abrir":"Open","Caminar":"Walk","Empezar":"Start",
@@ -125,6 +125,7 @@ const PATTERNS_EN = [
   [/^(\d+) de (\d+)$/, (m, a, b) => `${a} of ${b}`],
   [/^Llegaste a (.+)$/, (m, a) => `You’ve arrived at ${a}`],
   [/^Estacionamiento junto a (.+)$/, (m, a) => `Car park by ${a}`],
+  [/^(.+) a pie hasta el edificio · se llega por otra entrada$/, (m, a) => `${a} walk to the building · reached through another gate`],
   [/^Sugerido · (.+) a pie hasta el edificio$/, (m, a) => `Suggested · ${a} walk to the building`],
   [/^(.+) a pie hasta el edificio$/, (m, a) => `${a} walk to the building`],
   [/^Si el personal de la guardia te indica dónde estacionar, seguí su indicación y elegí ese lugar\. Si no, te sugerimos el más cercano a (.+)\.$/, (m, a) => `If the gate staff tell you where to park, follow their directions and choose that spot. Otherwise, we suggest the one closest to ${a}.`],
