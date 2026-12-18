@@ -265,6 +265,9 @@ input,select{font:inherit;font-size:16px}
 .hnow{display:flex;align-items:center;gap:12px}
 .hplay{width:44px;height:44px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;transition:transform .12s}
 .hplay:active{transform:scale(.94)}
+.hplay.hint::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--red);animation:pulse 1.6s var(--ease-out) 3}
+.hplay{position:relative}
+@media (prefers-reduced-motion: reduce){.hplay.hint::after{animation:none}}
 .hplay svg{width:20px;height:20px}
 .hplay .i-pause{display:none}.hplay.on .i-pause{display:block}.hplay.on .i-play{display:none}
 .hy{font-size:40px;font-weight:700;color:var(--navy);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
@@ -2685,15 +2688,15 @@ function histJump(d){ const v = d > 0 ? HYEARS.find(y => y > histY) : [...HYEARS
 // Play: recorre los años en que nace un edificio o cambia la época; los años del medio pasan rápido
 function histPlay(on){
   clearTimeout(histPlayT); histPlayT = null; cancelAnimationFrame(histPlay.raf); histMoving = false;
-  $("#histPlay").classList.toggle("on", !!on); $("#histPlay").setAttribute("aria-label", on ? (HEN ? "Pause" : "Pausa") : (HEN ? "Play" : "Reproducir"));
+  $("#histPlay").classList.toggle("on", !!on); $("#histPlay").classList.remove("hint"); $("#histPlay").setAttribute("aria-label", on ? (HEN ? "Pause" : "Pausa") : (HEN ? "Play" : "Reproducir"));
   if (!on) return;
   if (histY >= H1) histSet(H0);
   const step = () => {
     const to = HKEY.find(y => y > histY); if (to === undefined){ histPlay(false); return; }
-    const from = histY, dur = Math.min(1400, (to - from) * 70), t0 = performance.now();
+    const from = histY, dur = Math.max(900, Math.min(3000, (to - from) * 180)), t0 = performance.now();
     histMoving = true;
     const run = now => { const p = Math.min(1, (now - t0) / dur); histSet(from + (to - from) * p);
-      if (p < 1) histPlay.raf = requestAnimationFrame(run); else { histMoving = false; histPan(); histPlayT = setTimeout(step, 2200); } };
+      if (p < 1) histPlay.raf = requestAnimationFrame(run); else { histMoving = false; histPan(); histPlayT = setTimeout(step, 4000); } };
     histPlay.raf = requestAnimationFrame(run);
   };
   histPlayT = setTimeout(step, 500);
@@ -2712,7 +2715,7 @@ function openHist(y){
     $("#btnTime").classList.add("on"); map.getSource("rNext").setData(FC()); setFollow(false); histCam();
   }
   histSet(y === undefined ? (histY === null ? H0 : histY) : y);
-  if (y === undefined && histY === H0) histPlay(true);
+  if (y === undefined && histY === H0){ const b = $("#histPlay"); b.classList.remove("hint"); void b.offsetWidth; b.classList.add("hint"); }   // no arranca solo: el botón invita a tocarlo
 }
 function closeHist(){ histPlay(false); $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histY = null; histGrow = {}; histT0 = {}; $("#map").style.removeProperty("--sep"); applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
 $("#btnTime").addEventListener("click", () => $("#map").classList.contains("histon") ? closeHist() : openHist());
