@@ -1836,7 +1836,7 @@ const FI = {
   sport:'<circle cx="12" cy="12" r="9"/><path d="M3.5 9c4 1 13 1 17 0M3.5 15c4-1 13-1 17 0M12 3v18"/>'
 };
 function featList(){
-  const en = LG === "en", campus = S.mode === "campus", p = S.prof;
+  const en = LG === "en", campus = S.mode === "campus", p = S.prof, north = CAMPUS === "north";
   const T = (es, e) => en ? e : es;
   const F = {
     route: campus
@@ -1847,26 +1847,28 @@ function featList(){
     cam:["cam", T("Mirá con la cámara","Look through the camera"), T("Apuntá el teléfono a los edificios y aparecen las paradas en su dirección real.","Point your phone at the buildings and the stops appear in their real direction."), "var(--teal)"],
     pass:["pass", T("Tu pasaporte","Your passport"), T("Cada parada que visitás suma un sello. Al final, tenés tu pasaporte completo.","Every stop you visit adds a stamp. By the end, your passport is complete."), "var(--green)"],
     today:["today", T("El colegio hoy","The school today"), T("En cada ficha, “Hoy en el colegio” cuenta cómo funcionan los niveles, el boarding y el día a día. En Admisiones están los pasos para inscribirse.","In each card, “The school today” explains the sections, boarding and daily life. Admissions has the steps to apply."), "var(--red)"],
-    ghost:["ghost", T("Historias y leyendas","Stories and legends"), T("Fantasmas, misterios y anécdotas increíbles, pero ciertas, en cada parada.","Ghosts, mysteries and incredible but true stories at every stop."), "var(--navy)"],
-    sport:["sport", T("Deporte y tradición","Sport and tradition"), T("Rugby, hockey, cricket y la historia de las Houses que se juegan hasta hoy.","Rugby, hockey, cricket and the history of the Houses that still compete today."), "var(--green)"],
+    ghost:["ghost", T("Historias y leyendas","Stories and legends"), north ? T("Misterios y anécdotas increíbles, pero ciertas, de la historia del campus.","Mysteries and incredible but true stories from the campus’s history.") : T("Fantasmas, misterios y anécdotas increíbles, pero ciertas, en cada parada.","Ghosts, mysteries and incredible but true stories at every stop."), "var(--navy)"],
+    sport:["sport", T("Deporte y tradición","Sport and tradition"), north ? T("Rugby, hockey y atletismo, y los torneos de Houses con Quilmes.","Rugby, hockey and athletics, and the House competitions with Quilmes.") : T("Rugby, hockey, cricket y la historia de las Houses que se juegan hasta hoy.","Rugby, hockey, cricket and the history of the Houses that still compete today."), "var(--green)"],
+    drop:["route", T("Dónde dejar a los chicos","Where to drop off the children"), T("En el mapa están las zonas de descarga de cada sección, en auto y en combi.","The map shows the drop-off points for each section, by car and by school bus."), "var(--teal)"],
+    adm:["today", T("Hablá con Admisiones","Talk to Admissions"), T("En cada ficha está el contacto del equipo de Admisiones del North Campus para coordinar una visita.","Every card has the North Campus Admissions team’s contact details to book a visit."), "var(--teal)"],
     quiz:["quiz", T("El Desafío","The Challenge"), T("Una pregunta por parada sobre lo que acabás de leer. Tu puntaje queda en el pasaporte.","One question per stop about what you’ve just read. Your score goes into your passport."), "var(--red)"],
     pen:["pen", T("Contá tu anécdota","Share your story"), T("En cada ficha podés dejar un recuerdo con hasta 3 fotos. Se publica después de una revisión, con tu firma.","In each card you can leave a memory with up to 3 photos. It is published after review, with your name."), "var(--red)"],
-    legacy:["heart", T("Tu legado","Your legacy"), T("Un recorrido pensado para volver: la capilla, las Houses y los lugares que marcaron a cada camada.","A tour designed for coming back: the chapel, the Houses and the places that shaped every year group."), "var(--navy)"],
-    kids:["today", T("Que tus hijos vivan lo que viviste","Let your children live what you lived"), T("En Kinder, Prep, College y Boarding te contamos cómo es hoy, por si pensás en la próxima generación.","At Kinder, Prep, College and Boarding we show what it’s like today, in case you’re thinking of the next generation."), "var(--teal)"],
+    legacy:["heart", T("Tu legado","Your legacy"), north ? T("Un recorrido pensado para volver: el Georgian Hall, el Old Georgian Field y los lugares que marcaron a cada camada.","A tour designed for coming back: the Georgian Hall, the Old Georgian Field and the places that shaped every year group.") : T("Un recorrido pensado para volver: la capilla, las Houses y los lugares que marcaron a cada camada.","A tour designed for coming back: the chapel, the Houses and the places that shaped every year group."), "var(--navy)"],
+    kids:["today", T("Que tus hijos vivan lo que viviste","Let your children live what you lived"), north ? T("En Kinder, Prep y College te contamos cómo es hoy, por si pensás en la próxima generación.","At Kinder, Prep and College we show what it’s like today, in case you’re thinking of the next generation.") : T("En Kinder, Prep, College y Boarding te contamos cómo es hoy, por si pensás en la próxima generación.","At Kinder, Prep, College and Boarding we show what it’s like today, in case you’re thinking of the next generation."), "var(--teal)"],
     teach:["teach", T("La mirada docente","Through teachers’ eyes"), T("Quiénes enseñaron en cada edificio y qué dejaron: profesores, housemasters y directores.","Who taught in each building and what they left behind: teachers, housemasters and heads."), "var(--teal)"],
     dest:["route", T("Directo a tu destino","Straight to where you’re going"), T("La línea roja te lleva desde la entrada hasta la puerta del edificio.","The red line takes you from the gate to the door of the building."), "var(--red)"],
     park:["route", T("Primero, el estacionamiento","First, the car park"), T("La línea roja te lleva hasta el estacionamiento. Si el personal de la guardia te indica otro lugar, seguí su indicación.","The red line takes you to the car park. If the gate staff direct you elsewhere, follow their directions."), "var(--red)"],
     walk:["route", T("Después, a pie hasta el edificio","Then, on foot to the building"), T("Cuando estaciones, tocá “Ya estacioné” y te llevamos hasta la puerta del edificio.","Once you’ve parked, tap “I’ve parked” and we’ll take you to the door of the building."), "var(--navy)"],
     arrive:["pass", T("Te avisamos al llegar","We’ll tell you when you arrive"), T("Cuando estás en la puerta, el teléfono vibra y el edificio se pone verde.","When you reach the door, your phone vibrates and the building turns green."), "var(--green)"]
   };
-  const extra = campus ? "cam" : "time";
   const by = {
     visitante:S.park ? ["park","walk","arrive","book"] : campus ? ["dest","route","arrive","book"] : ["dest","route","book","time"],
-    interesada:["route","today","book",extra,"pass"],
-    actual:["route","book","ghost","sport",extra],
-    alumno:["route","quiz","ghost","pass",extra],
-    og:["legacy","pen","kids","route",extra],
-    staff:["route","teach","pen","ghost",extra]
+    // lo general (historias del libro, viaje en el tiempo, cámara y pasaporte) ya se cuenta en la bienvenida: acá va cómo se usa y lo propio de cada perfil
+    interesada:["route","today", north ? "adm" : "drop"],
+    actual:["route","ghost","sport"],
+    alumno:["route","quiz","ghost"],
+    og:["route","legacy","pen","kids"],
+    staff:["route","teach","pen","ghost"]
   }[p] || ["route","book","time","pass"];
   return by.map(k => F[k]);
 }
