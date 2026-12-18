@@ -69,7 +69,7 @@ const DICT_EN = {
   // mapa
   "Herramientas":"Tools","Capas":"Layers","Pasaporte":"Passport","Mirar con la cámara":"Look through the camera","Cámara":"Camera",
   "Viajar en el tiempo":"Travel in time","Viaje en el tiempo":"Time travel","Idioma":"Language",
-  "Mapa":"Map","Satélite":"Satellite","Plano del colegio":"School plan","Edificios en 3D":"3D buildings","Árboles":"Trees",
+  "Mapa":"Map","Satélite":"Satellite","Plano del colegio":"School plan","Edificios en 3D":"3D buildings","Árboles":"Trees","Dónde dejar a los chicos":"School drop-off points",
   "Salir del viaje en el tiempo":"Leave time travel","Anterior":"Previous","Siguiente":"Next",
   "Centrar":"Centre","Ver todo el recorrido":"See the whole tour",
   "Próxima parada":"Next stop","Vas a · fuera del orden sugerido":"Heading to · off the suggested order","Tocá el edificio para abrir la ficha":"Tap the building to open its details","Salir":"Exit","Ir hasta acá":"Go here","Caminar hasta acá":"Walk here","Ficha":"Details","Ir":"Go","Abrir":"Open","Caminar":"Walk","Empezar":"Start",
@@ -101,7 +101,6 @@ const DICT_EN = {
   // GPS y avisos
   "Estás en el colegio: te guiamos con tu ubicación.":"You’re at the school: we’ll guide you with your location.",
   "Estás en la entrada por Guido. Tocá Caminar para empezar el recorrido.":"You’re at the Guido gate. Tap Walk to start the tour.",
-  "Estás en la entrada. Tocá Caminar para empezar el recorrido.":"You’re at the entrance. Tap Walk to start the tour.",
   "Todavía no tenemos tu ubicación. Revisá que el GPS esté activado.":"We don’t have your location yet. Check that GPS is on.",
   "Todavía estamos buscando tu ubicación.":"We’re still finding your location.",
   "Tocá Caminar para empezar.":"Tap Walk to start.",
@@ -126,6 +125,7 @@ const PATTERNS_EN = [
   [/^(\d+) de (\d+)$/, (m, a, b) => `${a} of ${b}`],
   [/^Llegaste a (.+)$/, (m, a) => `You’ve arrived at ${a}`],
   [/^Estacionamiento junto a (.+)$/, (m, a) => `Car park by ${a}`],
+  [/^(.+) a pie hasta el edificio · se llega por otra entrada$/, (m, a) => `${a} walk to the building · reached through another gate`],
   [/^Sugerido · (.+) a pie hasta el edificio$/, (m, a) => `Suggested · ${a} walk to the building`],
   [/^(.+) a pie hasta el edificio$/, (m, a) => `${a} walk to the building`],
   [/^Si el personal de la guardia te indica dónde estacionar, seguí su indicación y elegí ese lugar\. Si no, te sugerimos el más cercano a (.+)\.$/, (m, a) => `If the gate staff tell you where to park, follow their directions and choose that spot. Otherwise, we suggest the one closest to ${a}.`],
