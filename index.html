@@ -809,7 +809,7 @@ body.aron #map{visibility:hidden}
 const CAMPUS = /quilmes/i.test(new URLSearchParams(location.search).get("campus") || "") ? "quilmes" : "north";
 const CAMPUS_CFG = {
   quilmes:{geo:"assets/campus.geojson?v=46", center:null, brg:-32},
-  north:{geo:"assets/campus-north.geojson?v=2", center:[-58.68695, -34.49675], brg:-45}
+  north:{geo:"assets/campus-north.geojson?v=3", center:[-58.68695, -34.49675], brg:-45}
 }[CAMPUS];
 startTranslator();
 /* =====================================================================
