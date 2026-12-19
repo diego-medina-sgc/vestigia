@@ -926,8 +926,8 @@ body.aron #map{visibility:hidden}
 <script src="perfiles.js?v=6"></script>
 <script src="ampliado.js?v=7"></script>
 <script src="planos.js?v=1"></script>
-<script src="quilmes.js?v=2"></script>
-<script src="north.js?v=9"></script>
+<script src="quilmes.js?v=3"></script>
+<script src="north.js?v=10"></script>
 <script src="north-extra.js?v=3"></script>
 <script>
 // Un motor, dos campus. El campus se fija al cargar: ?campus= en el link, si no el que la persona eligió antes (localStorage).
@@ -1685,8 +1685,7 @@ function buildDetail(fc){
   const doorsOf = {};
   // North: puertas marcadas por Diego (19/12) sobre la lámina; donde el Covered Way llega a cada edificio, el porche del Prep sobre el patio de la bandera
   // y la puerta del Sports Hall junto al Dragon Mural
-  const DETAIL_DOORS = CAMPUS === "north" ? {nprep:[[-58.6880781,-34.4967547],[-58.6878531,-34.4966385]], ncollege:[[-58.6873208,-34.497078]],
-    nscience:[[-58.6869942,-34.4968294]], nkinder:[[-58.6875042,-34.4961527]], ngeorgian:[[-58.6867371,-34.4965353]], nsports:[[-58.6865857,-34.4968991]]} : {comedor:[[-58.243306,-34.7254444],[-58.2431453,-34.7256393]]};   // porticos en los frentes retraidos (fotos Buildings 2026)
+  const DETAIL_DOORS = CAMPUS_DATA.DOORS;   // puertas del 3D, marcadas a mano (lon, lat)
   STOPS.forEach(s => { doorsOf[s.id] = DETAIL_DOORS[s.id] ? DETAIL_DOORS[s.id].map(toM) : (s.doors || []).map(d => toM(ll(d))); });
   const best = {};   // la puerta va en la pared más cercana de entre los edificios de la parada
   polys.forEach((P, pi) => {

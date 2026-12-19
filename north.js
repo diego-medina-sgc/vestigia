@@ -440,6 +440,9 @@ const NORTH = {
  // configuración del mapa, parada que no puede faltar, inicio del viaje en el tiempo y contacto de Admisiones
  CFG: {geo:"assets/campus-north.geojson?v=15", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45,
        must:"ngeorgian", hstart:1988, contact:{wa:"5491157986594", mail:"admisiones.north@stgeorges.edu.ar"}},
+ // puertas del 3D, marcadas a mano por Diego (lon, lat)
+ DOORS: {nprep:[[-58.6880781,-34.4967547],[-58.6878531,-34.4966385]], ncollege:[[-58.6873208,-34.497078]],
+        nscience:[[-58.6869942,-34.4968294]], nkinder:[[-58.6875042,-34.4961527]], ngeorgian:[[-58.6867371,-34.4965353]], nsports:[[-58.6865857,-34.4968991]]},
  // audioguías (assets/audio/north/{id}-es.mp3, solo castellano por ahora)
  AUDIO: ["entrada","nprep","nkinder","nscience","ncollege","ngeorgian","nogfield","nsports","nhockey","ndragon","ncovered","nparking","nroble","npavilion","nadmin","nadmissions"],
  // etapas del viaje en el tiempo y hitos que no son de un edificio

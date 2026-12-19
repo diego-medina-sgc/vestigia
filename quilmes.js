@@ -439,5 +439,6 @@ const DEST_ALIAS = {teatro:"teatro auditorio", comedor:"comedor dining", pileta:
 const OG_STOPS = ["kinder","prep","college","boarding","admisiones","sixth"];
 const CFG = {geo:"assets/campus.geojson?v=48", trees:"assets/arboles.geojson?v=1", center:null, brg:-32,
   must:"capilla", hstart:1898, contact:{wa:"5491155778040", mail:"admisiones.quilmes@stgeorges.edu.ar"}};
-return {CFG, PH, SECTIONS, STOPS, STORIES, EXTRA, NET, VEH, PARKS, GATES, PART_Y, DROPS, TODAY, ERAS, HGEN, REELS, DEST_ALIAS, OG_STOPS};
+const DOORS = {comedor:[[-58.243306,-34.7254444],[-58.2431453,-34.7256393]]};   // porticos en los frentes retraidos (fotos Buildings 2026)
+return {CFG, DOORS, PH, SECTIONS, STOPS, STORIES, EXTRA, NET, VEH, PARKS, GATES, PART_Y, DROPS, TODAY, ERAS, HGEN, REELS, DEST_ALIAS, OG_STOPS};
 })();
