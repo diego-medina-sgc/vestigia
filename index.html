@@ -3543,7 +3543,7 @@ document.addEventListener("click", e => {
     return;
   }
   stopAudio();
-  audioEl = new Audio("assets/audio/" + (CAMPUS === "north" ? "north/" : "") + id + "-" + (LG === "en" ? "en" : "es") + ".mp3?v=" + (CAMPUS === "north" ? "20261219" : "20261214")); audioId = id;
+  audioEl = new Audio("assets/audio/" + (CAMPUS === "north" ? "north/" : "") + id + "-" + (LG === "en" ? "en" : "es") + ".mp3?v=" + (CAMPUS === "north" ? "20261220" : "20261214")); audioId = id;
   audSetBtn("pause"); audPlayer(b);
   audioEl.addEventListener("ended", () => { const done = audioId; stopAudio(); offerNext(done); }); audioEl.addEventListener("error", stopAudio);
   audioEl.play().catch(stopAudio); try { track("audio"); } catch(_){}
