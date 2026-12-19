@@ -448,6 +448,15 @@ const NORTH = {
  // etapas del viaje en el tiempo y hitos que no son de un edificio
  ERAS: [[1988,1989,"Los orígenes","The beginnings"],[1990,1999,"Los primeros años","The early years"],[2000,2014,"Crece North","North grows"],[2015,2100,"El colegio de hoy","Today’s school"]],
  HGEN: [[1988,"St George’s nació en Quilmes en 1898; acá empieza su segunda sede","St George’s was founded in Quilmes in 1898; its second campus starts here"]],
+ // red de autos (19/12, calcada del satelital y del plano CAD): nodos [lon, lat]; tramos [a, b, m] con m=1 mano única de a a b, m=0 doble mano.
+ // Portón principal de Mosconi y acceso alternativo de 25 de Mayo, los dos sobre Don Bosco. Rivadavia está cerrado. Todo de doble mano hasta que se confirme la mano.
+ VEH: {main:"mosconi",
+   N:[[-58.6885089,-34.4970827],[-58.6884069,-34.4970208],[-58.6882058,-34.497065],[-58.6881387,-34.4971866],[-58.6880395,-34.4973458],
+      [-58.6885411,-34.4969213],[-58.6886349,-34.4967445],[-58.6886027,-34.4965455],[-58.6886483,-34.4963621],[-58.6887959,-34.4962692],
+      [-58.68893,-34.4963134],[-58.6889434,-34.4964461],[-58.6890158,-34.4964461],[-58.6887959,-34.4965721]],
+   // 0 portón Mosconi · 1 curva junto al portón · 2-3 entrada y pasillo de la playa · 4 playa · 5-6 curva hacia la rotonda · 7-13 rotonda (8 = arco este) · 12 portón 25 de Mayo
+   E:[[0,1,0],[1,2,0],[2,3,0],[3,4,0],[1,5,0],[5,6,0],[6,7,0],[7,8,0],[8,9,0],[9,10,0],[10,11,0],[11,12,0],[11,13,0],[13,7,0]],
+   P:{"p-norte":4, "p-rotonda":8}, G:{mosconi:0, "25demayo":12}},
  PARKS: [{id:"p-norte", near:"nparking", name:"Playa de estacionamiento", lon:-58.6880395, lat:-34.4973458},
          {id:"p-rotonda", near:"nadmissions", name:"Estacionamiento de la rotonda", lon:-58.6886483, lat:-34.4963621}],
  SECTIONS: [["kinder","Kinder"],["prep","Prep"],["college","College"],["og","OG Club"]],
