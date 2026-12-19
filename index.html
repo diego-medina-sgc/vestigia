@@ -921,13 +921,13 @@ body.aron #map{visibility:hidden}
 <div class="feat" id="feat" role="dialog" aria-modal="true" data-notr><div class="fc" id="featCard"></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
-<script src="i18n.js?v=12"></script>
+<script src="i18n.js?v=13"></script>
 <script src="i18n-content.js?v=23"></script>
 <script src="perfiles.js?v=6"></script>
 <script src="ampliado.js?v=7"></script>
 <script src="planos.js?v=1"></script>
 <script src="quilmes.js?v=1"></script>
-<script src="north.js?v=7"></script>
+<script src="north.js?v=8"></script>
 <script src="north-extra.js?v=3"></script>
 <script>
 // Un motor, dos campus. El campus se fija al cargar: ?campus= en el link, si no el que la persona eligió antes (localStorage).
@@ -949,7 +949,7 @@ document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") re
 const NORTH_AUDIO = new Set(["entrada","nprep","nkinder","nscience","ncollege","ngeorgian","nogfield","nsports","nhockey","ndragon","ncovered","nparking","nroble","npavilion","nadmin","nadmissions"]);
 const CAMPUS_CFG = {
   quilmes:{geo:"assets/campus.geojson?v=48", trees:"assets/arboles.geojson?v=1", center:null, brg:-32},
-  north:{geo:"assets/campus-north.geojson?v=14", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
+  north:{geo:"assets/campus-north.geojson?v=15", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
 }[CAMPUS];
 if (CAMPUS === "north") document.getElementById("dropRow").hidden = true;   // zonas de descarga: solo Quilmes por ahora
 startTranslator();
@@ -1372,15 +1372,16 @@ $("#destList").addEventListener("click", e => { const b = e.target.closest("butt
 /* --------------------- VISITANTE: ESTACIONAMIENTO --------------------- */
 // Primero lo llevamos al estacionamiento (el que indica la guardia o el más cercano al edificio); cuando estaciona, a pie hasta la puerta.
 // Ubicación: centro de las rayas de estacionamiento del plano CAD (assets/campus.geojson, k:"pmark").
-const PARKS = CAMPUS === "north" ? NORTH.PARKS : QUILMES.PARKS.map(p => { const g = geoToPx(p.lat, p.lon); p.x = g.x; p.y = g.y; p.doors = [[g.x, g.y]]; p.nodes = [nearestNode([g.x, g.y])]; p.vnode = VEH.P[p.id];
-  p.name = `Estacionamiento junto a ${BY_ID[p.near].name}`; return p; });
+const PARKS = (CAMPUS === "north" ? NORTH.PARKS : QUILMES.PARKS).map(p => { const g = geoToPx(p.lat, p.lon); p.x = g.x; p.y = g.y; p.doors = [[g.x, g.y]]; p.nodes = [nearestNode([g.x, g.y])];
+  p.vnode = CAMPUS === "north" ? undefined : VEH.P[p.id];   // North todavía no tiene red de autos
+  p.name = p.name || `Estacionamiento junto a ${BY_ID[p.near].name}`; return p; });
 const parkOf = id => PARKS.find(p => p.id === id);
 const parkPhase = () => S.prof === "visitante" && !S.parked && !!parkOf(S.park);
 function paintPark(){
   const d = BY_ID[S.dest]; if (!d) return;
   $("#parkSub").textContent = `Si el personal de la guardia te indica dónde estacionar, seguí su indicación y elegí ese lugar. Si no, te sugerimos el más cercano a ${d.name}.`;
   // primero los que se alcanzan respetando la mano de circulación desde la guardia de Guido; después, por distancia a pie
-  const list = PARKS.map(p => ({p, m:plen(pathFrom([p.x, p.y], d)) * M_PER_PX, ok:V_LEGAL.has(p.vnode)})).sort((a, b) => (b.ok - a.ok) || (a.m - b.m));
+  const list = PARKS.map(p => ({p, m:plen(pathFrom([p.x, p.y], d)) * M_PER_PX, ok:p.vnode === undefined || V_LEGAL.has(p.vnode)})).sort((a, b) => (b.ok - a.ok) || (a.m - b.m));
   $("#parkList").innerHTML = list.map(({p, m, ok}, i) => `<button data-id="${p.id}"${i ? "" : ' class="sug"'}><i>P</i><span>${esc(p.name)}<small>${i ? "" : "Sugerido · "}${fmtM(m)} a pie hasta el edificio${ok ? "" : " · se llega por otra entrada"}</small></span></button>`).join("");
 }
 function startVisit(pid){
@@ -2422,6 +2423,8 @@ function pathFrom(p, stop, car){
   let best = null;
   for (const [a,b] of EDGES){ const q = projOnSeg(p, NODES[a], NODES[b]); const d = dist(p, q); if (!best || d < best.d) best = {a, b, q, d}; }
   let pick = null;
+  // lejos de todo camino (más de 25 m, p. ej. la rotonda de North): se sale por el nodo transitable más cercano
+  if (best.d * M_PER_PX > 25){ const n0 = nearestNode(p); best = {a:n0, b:n0, q:NODES[n0], d:dist(p, NODES[n0])}; }
   stop.nodes.forEach((n, i) => { for (const e of [best.a, best.b]){ const sp = shortest(e, n, car ? ADJ_CAR : ADJ); const c = dist(best.q, NODES[e]) + sp.d; if (!pick || c < pick.c) pick = {c, sp, i}; } });
   let pts = [p, best.q, ...pick.sp.path.map(k => NODES[k]), stop.doors[pick.i]];
   pts = pts.filter((q,i) => i === 0 || dist(q, pts[i-1]) > 3);
