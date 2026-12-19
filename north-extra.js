@@ -20,6 +20,10 @@ const NORTH_X = {
     [
      "35 años, 35 cámaras",
      "Para los 35 años, en 2025, 35 personas de la comunidad hicieron cámaras estenopeicas (cámaras sin lente, de una lata con un agujerito) con material reciclado y las dejaron meses en el campus. Las fotos muestran el sol cruzando el cielo día tras día."
+    ],
+    [
+     "La arboleda de Thays",
+     "Cuando esto era el haras de Álzaga Unzué, el campo se parquizó con diseño de Thays, el paisajista de los grandes parques de Buenos Aires. Esa arboleda sigue en pie alrededor del colegio, y la casa de veraneo de la familia es hoy el Club House del San Jorge Village."
     ]
    ]
   },
@@ -1009,6 +1013,10 @@ const NORTH_X = {
     [
      "35 years, 35 cameras",
      "For the 35th anniversary, in 2025, 35 members of the community made pinhole cameras (lens-less cameras, a can with a tiny hole) from recycled materials and left them on campus for months. The images show the sun crossing the sky day after day."
+    ],
+    [
+     "The Thays woodland",
+     "When this was the Álzaga Unzué stud farm, the grounds were landscaped to a design by Thays, the landscape architect behind Buenos Aires’s great parks. Those trees still surround the school, and the family’s summer house is now the San Jorge Village Club House."
     ]
    ],
    "timeline": [
