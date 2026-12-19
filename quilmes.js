@@ -437,5 +437,7 @@ const REELS = {
 };
 const DEST_ALIAS = {teatro:"teatro auditorio", comedor:"comedor dining", pileta:"pileta natacion piscina", biblioteca:"biblioteca museo", sanatorio:"enfermeria medico", hmhouse:"casa del headmaster rector", labs:"laboratorio ciencias", maths:"matematica", humanities:"humanidades", admin:"administracion tesoreria", sanjose:"gimnasio", guesthouse:"casa de huespedes", houses:"informatica computacion", reddragon:"restaurante og club", cricket:"cricket", sanford:"quincho pileta", hockeypav:"hockey pavilion vestuario"};
 const OG_STOPS = ["kinder","prep","college","boarding","admisiones","sixth"];
-return {PH, SECTIONS, STOPS, STORIES, EXTRA, NET, VEH, PARKS, GATES, PART_Y, DROPS, TODAY, ERAS, HGEN, REELS, DEST_ALIAS, OG_STOPS};
+const CFG = {geo:"assets/campus.geojson?v=48", trees:"assets/arboles.geojson?v=1", center:null, brg:-32,
+  must:"capilla", hstart:1898, contact:{wa:"5491155778040", mail:"admisiones.quilmes@stgeorges.edu.ar"}};
+return {CFG, PH, SECTIONS, STOPS, STORIES, EXTRA, NET, VEH, PARKS, GATES, PART_Y, DROPS, TODAY, ERAS, HGEN, REELS, DEST_ALIAS, OG_STOPS};
 })();

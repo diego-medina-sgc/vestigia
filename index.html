@@ -926,8 +926,8 @@ body.aron #map{visibility:hidden}
 <script src="perfiles.js?v=6"></script>
 <script src="ampliado.js?v=7"></script>
 <script src="planos.js?v=1"></script>
-<script src="quilmes.js?v=1"></script>
-<script src="north.js?v=8"></script>
+<script src="quilmes.js?v=2"></script>
+<script src="north.js?v=9"></script>
 <script src="north-extra.js?v=3"></script>
 <script>
 // Un motor, dos campus. El campus se fija al cargar: ?campus= en el link, si no el que la persona eligió antes (localStorage).
@@ -945,12 +945,9 @@ document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") re
   const t = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   t("campusName", "St George’s College | North Campus"); t("campusYear", "1990"); t("campusHa", "7,4");
   document.title = document.title.replace("Quilmes", "North"); });
-// Audioguías de North (assets/audio/north/{id}-es.mp3, solo castellano por ahora): Escuchar aparece solo en estas paradas
-const NORTH_AUDIO = new Set(["entrada","nprep","nkinder","nscience","ncollege","ngeorgian","nogfield","nsports","nhockey","ndragon","ncovered","nparking","nroble","npavilion","nadmin","nadmissions"]);
-const CAMPUS_CFG = {
-  quilmes:{geo:"assets/campus.geojson?v=48", trees:"assets/arboles.geojson?v=1", center:null, brg:-32},
-  north:{geo:"assets/campus-north.geojson?v=15", trees:"assets/arboles-north.geojson?v=1", center:[-58.68695, -34.49675], brg:-45}
-}[CAMPUS];
+const NORTH_AUDIO = new Set(NORTH.AUDIO);   // audioguías de North: Escuchar aparece solo en estas paradas
+const CAMPUS_DATA = CAMPUS === "north" ? NORTH : QUILMES;   // datos de la sede (north.js o quilmes.js)
+const CAMPUS_CFG = CAMPUS_DATA.CFG;
 if (CAMPUS === "north") document.getElementById("dropRow").hidden = true;   // zonas de descarga: solo Quilmes por ahora
 startTranslator();
 /* =====================================================================
@@ -1122,7 +1119,7 @@ if (!S.lead) try { const o = JSON.parse(localStorage.getItem(OTHER_KEY) || "{}")
 const VISITA = /\/visita\/?$/.test(location.pathname) || new URLSearchParams(location.search).has("visita");
 // Cada perfil define qué lentes arma el recorrido y con qué peso. w.doc suma las paradas con "mirada docente".
 // anec: puede leer y dejar anécdotas (exalumnos y staff; lo define el "Soy", decisión de Diego 04/12/2026).
-const MUST = CAMPUS === "north" ? "ngeorgian" : "capilla";   // la parada que no puede faltar
+const MUST = CAMPUS_CFG.must;   // la parada que no puede faltar
 const PERFILES = {
   visitante:{label:"Visitante", steps:3},
   interesada:{label:"Familia interesada en el colegio", lenses:["adm"], steps:3, adm:true},
@@ -2629,16 +2626,11 @@ var histY = null;   // var: futIds() lo lee desde el pintado del mapa
 let histGrow = {}, histT0 = {}, growRAF = null, histPlayT = null, histBuilt = false, histDrag = false, histMoving = false, histLit = new Set(),
     histProt = new Set(), histFresh = new Set(), histHoldT = null, histStepRAF = null;   // protagonista del hito y edificios recién nacidos (en color un momento)
 const HEN = LG === "en";
-const ERAS = (CAMPUS === "north"
-  ? [[1988,1989,"Los orígenes","The beginnings"],[1990,1999,"Los primeros años","The early years"],[2000,2014,"Crece North","North grows"],[2015,2100,"El colegio de hoy","Today’s school"]]
-  : QUILMES.ERAS)
-  .map(([a, b, es, en]) => ({a, b, name:HEN ? en : es}));
+const ERAS = CAMPUS_DATA.ERAS.map(([a, b, es, en]) => ({a, b, name:HEN ? en : es}));
 // hitos del colegio que no son de un edificio (notas del libro de Pringle)
-const HGEN = CAMPUS === "north"
-  ? [[1988,"St George’s nació en Quilmes en 1898; acá empieza su segunda sede","St George’s was founded in Quilmes in 1898; its second campus starts here"]]
-  : QUILMES.HGEN;
+const HGEN = CAMPUS_DATA.HGEN;
 const HSTOPS = STOPS.filter(s => !s.nohist);   // paradas que entran al viaje en el tiempo
-const HSTART = CAMPUS === "north" ? 1988 : 1898, HNOW = 2026;   // HNOW: desde acá las partes del plano sin fecha se ven en 3D (el campus de hoy)
+const HSTART = CAMPUS_CFG.hstart, HNOW = 2026;   // HNOW: desde acá las partes del plano sin fecha se ven en 3D (el campus de hoy)
 const HEV = (() => {
   const out = [], seen = new Set();
   const add = e => { const k = e.y + "|" + e.t; if (!seen.has(k)){ seen.add(k); out.push(e); } };
@@ -2971,9 +2963,7 @@ addEventListener("blur", () => setTimeout(() => { const f = document.activeEleme
 
 /* ---- Contacto: datos publicos de stgeorges.edu.ar/admisiones ---- */
 // Admisiones es de cada campus (web del colegio, /admisiones: Quilmes, Maria Laura Brosa; North, Lynn Whitney). Alumni es uno solo.
-const CONTACT = Object.assign({aluMail:"alumni@stgeorges.edu.ar", aluTel:"+541136552504"}, CAMPUS === "north"
-  ? {wa:"5491157986594", mail:"admisiones.north@stgeorges.edu.ar"}
-  : {wa:"5491155778040", mail:"admisiones.quilmes@stgeorges.edu.ar"});
+const CONTACT = Object.assign({aluMail:"alumni@stgeorges.edu.ar", aluTel:"+541136552504"}, CAMPUS_CFG.contact);   // Alumni es uno solo para las dos sedes
 function contactHref(k){
   const en = LG === "en", q = encodeURIComponent;
   if (k === "wa_visit") return "https://wa.me/" + CONTACT.wa + "?text=" + q(en ? "Hello, I took the virtual campus tour and I would like to book a visit to St George’s " + (CAMPUS === "north" ? "North" : "Quilmes") + "." : "Hola, hice el recorrido virtual del campus y quiero agendar una visita a St George’s " + (CAMPUS === "north" ? "North" : "Quilmes") + ".");
