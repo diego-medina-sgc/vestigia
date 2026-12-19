@@ -1406,6 +1406,9 @@ for (const [id, x] of Object.entries(CAMPUS === "north" ? {} : EXTRA)){
 if (CAMPUS === "north"){ for (const k in EXTRA) delete EXTRA[k]; applyNorthX(); } else applyContentLang(STOPS, LENSES);
 // North: suma lo de north-extra.js y, en inglés, reemplaza el texto de cada parada
 function applyNorthX(){
+  const NL = NORTH.LENSES && NORTH.LENSES[LG === "en" ? "en" : "es"];
+  if (NL) for (const l of LENSES) if (NL[l.k]) l.d = NL[l.k];
+  if (LG === "en" && typeof I18N_CONTENT !== "undefined") for (const l of LENSES){ const t = I18N_CONTENT.lenses[l.k]; if (t) l.name = t.name; }
   const X = typeof NORTH_X !== "undefined" ? NORTH_X : null; if (!X) return;
   const byT = (a, b) => a[0] - b[0];
   STOPS.forEach(s => {
@@ -1421,8 +1424,6 @@ function applyNorthX(){
     if (e.timeline) s.timeline = e.timeline.slice().sort(byT);
     if (e.photoCaptions && s.photos) s.photos.forEach((p, k) => { if (e.photoCaptions[k]) p[1] = e.photoCaptions[k]; });
   });
-  const C = typeof I18N_CONTENT !== "undefined" ? I18N_CONTENT : null;
-  if (LG === "en" && C) for (const l of LENSES){ const t = C.lenses[l.k]; if (t){ l.name = t.name; l.d = t.d; } }
 }
 // contenido ampliado desde el libro (ampliado.js): suma un párrafo a "Ver más", puntos, historias y fechas
 if (typeof AMPLIADO !== "undefined") STOPS.forEach(s => {
