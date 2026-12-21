@@ -421,7 +421,7 @@ const NORTH = {
 {
 "id": "nrotonda",
 "n": "T",
-"name": "La tipa de la rotonda",
+"name": "El árbol de la rotonda",
 "lon": -58.6888202,
 "lat": -34.4964297,
 "year": 1990,
@@ -429,8 +429,8 @@ const NORTH = {
 "sec": ["kinder","prep","college","og"],
 "lens": {adm:1,edi:1,leg:2,ley:3,dep:0},
 "kicker": "Los primeros años · Una de tres",
-"intro": "En el centro de la rotonda hay una sola tipa, un árbol nativo de flores amarillas. Iban a ser tres.",
-"more": "Charlie Hampton, de la comisión directiva, las compró en un vivero de San Pedro. A la vuelta, en un peaje, se olvidó de la barrera de altura y dos se partieron. La que sobrevivió sigue acá.",
+"intro": "En el centro de la rotonda hay un solo árbol: una tipa, una especie nativa de flores amarillas. Iban a ser tres.",
+"more": "Charlie Hampton, de la comisión directiva, compró los tres árboles en un vivero de San Pedro. A la vuelta, en un peaje, se olvidó de la barrera de altura y dos se partieron. El que sobrevivió sigue acá.",
 "bullets": [
 [
 "La llegada a Primaria",

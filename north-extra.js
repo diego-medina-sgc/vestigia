@@ -818,14 +818,14 @@ const NORTH_X = {
   },
   "nrotonda": {
    "es": {
-    "q": "¿Cuántas tipas se iban a plantar en esta rotonda?",
+    "q": "¿Cuántos árboles se iban a plantar en esta rotonda?",
     "o": [
      "Una",
      "Tres",
      "Cinco"
     ],
     "a": 1,
-    "x": "Tres. En el viaje desde el vivero, dos se partieron contra la barrera de altura de un peaje."
+    "x": "Tres tipas, un árbol nativo. En el viaje desde el vivero, dos se partieron contra la barrera de altura de un peaje."
    },
    "en": {
     "q": "How many tipa trees were meant to be planted on this roundabout?",
@@ -2064,9 +2064,9 @@ const NORTH_X = {
    "more": "The team guides each family every step of the way: the visit, the interviews and the offer of a place."
   },
   "nrotonda": {
-   "name": "The Roundabout Tipa",
+   "name": "The Roundabout Tree",
    "kicker": "The early years · One of three",
-   "intro": "In the middle of the roundabout stands a single tipa, a native tree with yellow flowers. There were meant to be three.",
+   "intro": "In the middle of the roundabout stands a single tree: a tipa, a native species with yellow flowers. There were meant to be three.",
    "more": "Charlie Hampton, a governor, bought them at a nursery in San Pedro. On the way back, at a motorway toll, he forgot about the height barrier and two of them snapped. The one that survived is still here.",
    "bullets": [
     [
