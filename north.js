@@ -471,7 +471,7 @@ const NORTH = {
  DOORS: {nprep:[[-58.6880781,-34.4967547],[-58.6878531,-34.4966385]], ncollege:[[-58.6873208,-34.497078]],
         nscience:[[-58.6869942,-34.4968294]], nkinder:[[-58.6875042,-34.4961527]], ngeorgian:[[-58.6867371,-34.4965353]], nsports:[[-58.6865857,-34.4968991]]},
  // audioguías (assets/audio/north/{id}-es.mp3, solo castellano por ahora)
- AUDIO: ["entrada","nprep","nkinder","nscience","ncollege","ngeorgian","nogfield","nsports","nhockey","ndragon","ncovered","nparking","nroble","npavilion","nadmin","nadmissions"],
+ AUDIO: ["entrada","nprep","nkinder","nscience","ncollege","ngeorgian","nogfield","nsports","nhockey","ndragon","ncovered","nparking","nroble","npavilion","nadmin","nadmissions","nrotonda"],
  // etapas del viaje en el tiempo y hitos que no son de un edificio
  ERAS: [[1988,1989,"Los orígenes","The beginnings"],[1990,1999,"Los primeros años","The early years"],[2000,2014,"Crece North","North grows"],[2015,2100,"El colegio de hoy","Today’s school"]],
  HGEN: [[1988,"St George’s nació en Quilmes en 1898; acá empieza su segunda sede","St George’s was founded in Quilmes in 1898; its second campus starts here"]],
