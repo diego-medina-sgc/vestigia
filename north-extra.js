@@ -24,6 +24,26 @@ const NORTH_X = {
     [
      "La arboleda de Thays",
      "Cuando esto era el haras de Álzaga Unzué, el campo se parquizó con diseño de Thays, el paisajista de los grandes parques de Buenos Aires. Esa arboleda sigue en pie alrededor del colegio, y la casa de veraneo de la familia es hoy el Club House del San Jorge Village."
+    ],
+    [
+     "Calles con nombre de haras",
+     "El haras criaba caballos de carrera. Por eso muchas calles del Village llevan la palabra Haras en el nombre."
+    ],
+    [
+     "Un plan de 1987",
+     "En 1987 Graham Sims, entonces Headmaster de Quilmes, escribió “The School we want”, el plan del nuevo colegio. Según Bob Taylor, presidente del Board, se siguió al pie de la letra. Los edificios alrededor de patios se inspiraron en los quadrangles, los patios cerrados de los colleges ingleses, que se ven en la película Carros de fuego."
+    ],
+    [
+     "Familias de 36 colegios",
+     "Antes de abrir, con el Prep todavía en obra, Graham Sims y Gladys Bassa se reunieron varias veces con familias interesadas. Casi todas inscribieron a sus hijos, que llegaron de 36 colegios distintos."
+    ],
+    [
+     "En bici al colegio",
+     "En 1990 había apenas cinco casas en el Village. Los chicos que vivían acá iban al colegio en bici y volvían a almorzar a casa. Una ex alumna lo resume así: “lo mejor de un internado, sin lo peor”."
+    ],
+    [
+     "Como ir a otro país",
+     "En 1990 la Panamericana tenía dos carriles por mano y cruces a nivel, y se ensanchó recién entre 1995 y 1997. Casi todos los alumnos y docentes llegaban desde Capital en los micros del colegio. Para Julio Colombo, profesor de Matemática, venir a Polvorines era “como ir a otro país”."
     ]
    ]
   },
@@ -40,6 +60,18 @@ const NORTH_X = {
     [
      "Único en el país",
      "Desde 1990, en cada aula de Primaria una docente de castellano y una de inglés dan clase al mismo tiempo. Entonces era algo único en la Argentina."
+    ],
+    [
+     "Un árbol en el hall",
+     "El hall del Prep tenía un árbol adentro, una palmera según Gaby Biet, y alrededor funcionaba la biblioteca. Con los años se fue secando, y un día, al volver de vacaciones, ya no estaba. Su lugar lo ocuparon computadoras."
+    ],
+    [
+     "Doce computadoras en 1990",
+     "Desde el primer año el Prep tuvo sala de computación, con 12 PC: casi ninguna Primaria de Buenos Aires tenía una. Bobby Mandrelle enseñaba ahí, entre otras cosas, a escribir a máquina sin mirar el teclado."
+    ],
+    [
+     "El comedor de arriba",
+     "En 1990 había un solo curso por año. El comedor estaba en el primer piso, en lo que hoy es un aula de P3, y la comida se cocinaba en el Club House del Village y llegaba en camioneta."
     ]
    ],
    "timeline": [
@@ -54,6 +86,10 @@ const NORTH_X = {
     [
      1990,
      "Inauguración oficial, 30 de marzo"
+    ],
+    [
+     1995,
+     "Arranca el PYP, el programa IB de Primaria"
     ]
    ]
   },
@@ -61,20 +97,36 @@ const NORTH_X = {
    "bullets": [
     [
      "Un terreno pelado",
-     "Cuando abrió Primaria, en 1990, el edificio estaba en un terreno sin árboles ni plantas. Por suerte, el desarrollador del barrio plantó un bosquecito de árboles nativos en el borde del patio de adelante. Lo recordaba Charlie Hampton, padre y miembro de la comisión directiva."
+     "Cuando abrió Primaria, en 1990, el edificio estaba en un terreno sin árboles ni plantas. Por suerte, el desarrollador del barrio plantó un bosquecito de árboles nativos (jacarandás, lapachos y quebrachos) en el borde del patio de adelante. Lo recordaba Charlie Hampton, padre y miembro de la comisión directiva."
+    ],
+    [
+     "Plantado por chicos de Quilmes",
+     "Llegó como retoño y lo plantaron alumnos de Quilmes en marzo de 1990. Hoy los chicos de Primaria se sientan a leer a su sombra."
     ]
+   ],
+   "quote": [
+    "Lo he visto ahí desde que era pequeño, una promesa.",
+    "Alejandra Feu, docente de North desde 1990"
    ]
   },
   "nscience": {
    "bullets": [
     [
-     "Un aro sin tablero",
-     "El básquet de North arrancó acá enfrente, con un aro viejo, sin tablero y a una altura que no era la reglamentaria. Lo impulsó Julio Colombo, profesor de Matemática y ex jugador de la selección."
+     "Un macetero como aro",
+     "El básquet de North arrancó acá afuera, con un macetero de hierro como aro y una pelota de tenis. Lo impulsó Julio Colombo, profesor de Matemática y ex jugador de la selección."
     ],
     [
      "Un estreno con nota",
      "Esos 8 primeros alumnos rindieron 7 u 8 materias cada uno, con menos de un año de preparación, y aprobaron el 98%."
+    ],
+    [
+     "Pensado para las Ciencias",
+     "North se planeó como un centro de excelencia en Ciencias, con una gran inversión en equipamiento de laboratorio; parte de ese material se sigue usando. Con los años, terminó destacándose también en Música."
     ]
+   ],
+   "quote": [
+    "Hoy estamos haciendo historia.",
+    "Noel Anthony, a los primeros alumnos de Secundaria, en su primer día"
    ]
   },
   "ncollege": {
@@ -86,6 +138,22 @@ const NORTH_X = {
     [
      "1993, el año de las primeras veces",
      "Primer año en el edificio nuevo, primera promoción (nueve alumnos), primeros exámenes IB y primeros House Captains, los capitanes de las cuatro Houses: Stevenson, Roberts, Jackson y Haxell."
+    ],
+    [
+     "Un animal por House",
+     "Los animales de las Houses fueron idea del Headmaster John Taylor: cada housemaster eligió uno. Hasta 1998 la Secundaria usó los nombres de Primaria, y en 1999 pasó a los de Quilmes: Roberts pasó a Agar (el oso), Haxell a Cutts (el león), Jackson a Lockwood (el gallo) y Stevenson a Farran (el zorro)."
+    ],
+    [
+     "El azul de North",
+     "Al principio las dos sedes tenían exactamente los mismos colores. Después North eligió el azul para distinguirse del rojo de Quilmes: los dos son colores de St George’s."
+    ],
+    [
+     "Tutores dos veces por día",
+     "Cada promoción se divide en cuatro grupos, uno por House, de 11 o 12 chicos, que se juntan con su tutor dos veces por día. La asistencia se tomaba dos veces porque los chicos del Village iban a almorzar a su casa."
+    ],
+    [
+     "45 de 45",
+     "En 1996 Luciano Castagnola sacó 45 puntos en el Diploma IB, el máximo posible, algo que en Sudamérica casi nadie había logrado. Después fue al MIT."
     ]
    ],
    "timeline": [
@@ -117,6 +185,14 @@ const NORTH_X = {
     [
      "Lo que hay adentro",
      "Cuadros de cada promoción, los Honours Boards con los mejores puntajes del IB, la bandera de la House que ganó el Village Shield (queda al frente todo el año siguiente) y, desde 2015, el dragón de plata con la llama."
+    ],
+    [
+     "Gala desde 1992",
+     "En 1992 hubo un concierto de gala de una hora en el que tocó o cantó casi toda la Secundaria. Ayudó a conseguir fondos para Música, y se sigue haciendo todos los años."
+    ],
+    [
+     "La primera cena en el campus",
+     "Con el Georgian Hall terminado se hizo la primera cena de los Old Georgians en el campus de North. El orador fue Brian Dyson, OG y ex CEO de Coca-Cola."
     ]
    ],
    "timeline": [
@@ -135,6 +211,10 @@ const NORTH_X = {
     [
      1998,
      "Baile del Centenario del colegio"
+    ],
+    [
+     1997,
+     "Les Misérables, primer musical de Secundaria"
     ]
    ],
    "quote": [
@@ -155,6 +235,14 @@ const NORTH_X = {
     [
      "Un estudio de grabación",
      "Adentro hay un estudio: en 2017 los chicos de Kinder grabaron ahí sus canciones. Y en la arboleda de alrededor se hace el Spring Concert de C1."
+    ],
+    [
+     "El ombú",
+     "Al lado del pabellón hay un ombú. Antes de que existiera el Sports Hall, era el lugar de juego de los chicos."
+    ],
+    [
+     "La cocina del comedor",
+     "En 1993 la comida del colegio se cocinaba acá y se llevaba al comedor del Science Building."
     ]
    ]
   },
@@ -179,6 +267,18 @@ const NORTH_X = {
     [
      "Polo, otra vez",
      "En 1993 el equipo combinado Quilmes-North ganó la Copa Intercolegial Santa Paula de la Asociación Argentina de Polo: la primera vez para St George’s, en un campus que había sido de canchas de polo."
+    ],
+    [
+     "La comisión, cortadora en mano",
+     "En los primeros años, miembros de la comisión directiva que vivían en el Village cortaban ellos mismos el pasto de las canchas."
+    ],
+    [
+     "Más fútbol que rugby",
+     "Los primeros alumnos venían de colegios sin rugby, y una de esas promociones salió campeona de fútbol de la ADE tres años seguidos. Eran tan pocos que los partidos entre Houses se jugaban de 6 o 7 por lado."
+    ],
+    [
+     "Cricket en North",
+     "Entre 1995 y 2000 se hizo una cancha de cricket para todo clima, con entrenadores que habían jugado para Oxford o Cambridge, y nació el Old Dragons Cricket Club."
     ]
    ],
    "timeline": [
@@ -227,6 +327,10 @@ const NORTH_X = {
     [
      2008,
      "Finalista en un concurso nacional de arquitectura"
+    ],
+    [
+     2013,
+     "Los OGs, campeones de básquet"
     ]
    ]
   },
@@ -265,6 +369,14 @@ const NORTH_X = {
     [
      "La canción del Dome",
      "Cada mañana, el Kinder hacía en el Dome la ceremonia de la bandera, siempre con la misma canción."
+    ],
+    [
+     "Mudanza de domingo",
+     "El Kinder se armó en su edificio nuevo un domingo a la tarde. Padres, docentes y miembros de la comisión cargaron sillitas y mesas, el marido de una docente colgó los pizarrones con su taladro y las madres decoraron las salas."
+    ],
+    [
+     "De K a C6 en North",
+     "La promoción que egresó en 2004 fue la primera en hacer todo el colegio en North, desde el Kinder en 1990: 40 alumnos."
     ]
    ]
   },
@@ -287,6 +399,34 @@ const NORTH_X = {
      "Se anunció en 2024 para liberar aulas y sumar una sala de profesores pensada para el trabajo en equipo."
     ]
    ]
+  },
+  "nparking": {
+   "quote": [
+    "Probablemente el colegio no habría crecido hasta ser lo que es sin la Carpa.",
+    "Axel Petersen, docente de North desde 1996"
+   ],
+   "bullets": [
+    [
+     "La bola de Hampton",
+     "Así le decían a la carpa. La consiguieron Charlie Hampton, de la comisión directiva, y Graham Hortis, el primer encargado del campus. Adentro había mesas grandes, bancos largos de madera y un mostrador; la comida se cocinaba al lado, en dos casillas que había dejado la constructora."
+    ],
+    [
+     "Donde estaba la carpa",
+     "Hoy ocupan su lugar el estacionamiento y el Headmaster’s Lawn, el césped del director, copiado del que tiene Quilmes."
+    ]
+   ]
+  },
+  "ncovered": {
+   "quote": [
+    "Nunca más nos íbamos a mojar.",
+    "Gaby Biet, Head of Kindergarten, cuando se construyó la galería"
+   ],
+   "bullets": [
+    [
+     "Un dique de asfalto",
+     "Antes había un camino elevado de asfalto, sin techo, que unía los edificios. Los bajos y las lomas del terreno delataban que era anegadizo, y en cada cambio de hora alguien pateaba los charcos."
+    ]
+   ]
   }
  },
  "stories": {
@@ -294,6 +434,14 @@ const NORTH_X = {
    [
     "Perseguidos por un incendio",
     "Charlie Hampton, padre de North y miembro de la comisión directiva, decía que construir el colegio era como escapar de un incendio de pastizales: la matrícula crecía tan rápido que siempre había que ir un edificio adelante."
+   ],
+   [
+    "Obreros en el sótano",
+    "En febrero de 1991 llevaron a los docentes nuevos a conocer el edificio, y no tenía techo ni marcos en las ventanas. Los obreros trabajaban turnos de casi 24 horas y dormían en el sótano. Igual estuvo listo para el primer día."
+   ],
+   [
+    "La tarea a los tiros",
+    "Los viernes, Julio Colombo tenía un aro chico detrás del escritorio. Los cinco chicos de la primera fila tiraban una vez cada uno y él tiraba cinco veces: el resultado decidía cuánta tarea había para el fin de semana. Siempre había algo, pero se recibía contento."
    ]
   ],
   "ngeorgian": [
@@ -308,6 +456,14 @@ const NORTH_X = {
    [
     "El baile del Centenario",
     "En 1998 el colegio cumplió 100 años y North organizó el baile. El cóctel fue acá, con un cuarteto de cuerdas; la cena, en una carpa blanca sobre la cancha principal, con todos los edificios iluminados."
+   ],
+   [
+    "Descalzos en la inauguración",
+    "El día que se inauguró, el piso todavía no estaba plastificado, así que los constructores pidieron que todos entraran descalzos."
+   ],
+   [
+    "Túnicas de un baúl",
+    "En 1993 o 1994, el coro de North fue invitado a cantar en el Founders’ Day de Quilmes, que no tenía coro desde los años 70. En un baúl de la capilla aparecieron las viejas túnicas rojas y blancas. Julián Cohen, un rugbier grandote, no entraba en ninguna y cantó con una túnica de cura."
    ]
   ],
   "entrada": [
@@ -320,24 +476,52 @@ const NORTH_X = {
    [
     "La piedra que llegó tarde",
     "El 11 de noviembre de 1989, al bendecir la piedra fundamental, el cura contó que era la primera vez que bendecía una con el edificio ya construido. En su parroquia habían puesto una para una escuela cinco años antes, y la obra todavía no estaba terminada."
+   ],
+   [
+    "Himno a capela",
+    "En la ceremonia de apertura todavía no había ningún instrumento. Raúl Pittavino, el profesor de Música, dio la nota y todos cantaron el Himno Nacional a capela."
+   ],
+   [
+    "Un escalón en dos horas",
+    "El primer día se entraba por un escalón de barro, y un padre se ensució los zapatos. Mientras las familias esperaban afuera, en dos horas lo terminaron con piedras cuadradas, que siguen ahí. Horacio Buceta, de la comisión, lo tomó con humor: a Quilmes le llevó casi cien años construirse, ¿qué importaban dos o tres días más?"
+   ],
+   [
+    "No pisar pez muerto",
+    "Durante la visita de acreditación del PYP apareció muerto el pececito del aula de 1.º. Los chicos lo enterraron frente a la ventana, con un cartel que decía que no había que pisarlo. Alguien desarmó la tumba, y la clase volvió en fila a arreglarla. Lo contó Laurie Henderson, Head of Primary."
+   ],
+   [
+    "El tero de la cancha",
+    "Un tero hizo su nido en plena cancha de Primaria, y una pelota cayó justo al lado. La Head of Primary la sacó muy despacio mientras todos los chicos miraban en silencio. “Un poco de respeto por la naturaleza y por los demás rinde mucho”, escribió."
    ]
   ],
   "nkinder": [
    [
     "Papá Noel llega en carro",
     "En 1993 Papá Noel llegó al Kinder en un carro tirado por caballos, tocando villancicos con un saxo. En 1994 vino con un ayudante de acento muy británico que tocaba la trompeta. La revista le agradeció a Santa Claus, “identidad desconocida”."
+   ],
+   [
+    "Amigos en las hamacas",
+    "En 1996 un chico de 4 años, que viajaba en combi desde Capital, les preguntó a otros en el arenero si quería ser su amigo, y le dijeron que no. Lo intentó de nuevo en las hamacas, y ahí le dijeron que sí. Esa amistad duró 18 años."
    ]
   ],
   "ncollege": [
    [
     "Taladros de la comisión",
     "La noche antes de abrir el College, en febrero de 1993, dos miembros de la comisión directiva, Charlie Hampton y Charlie Dickinson, estaban con sus taladros colgando los carteles del edificio."
+   ],
+   [
+    "Los discursos en blanco",
+    "Noel Anthony, el jefe de Pastoral, era famoso por sus discursos largos. En sus últimos años se reía de sí mismo: subía al atril con una pila enorme de hojas... casi todas en blanco."
    ]
   ],
   "nogfield": [
    [
     "Mellizos de camiseta",
     "En 1990 la Prep de Quilmes jugó al rugby contra North por primera vez. Desde Quilmes contaron lo raro que fue ver a los rivales vestidos exactamente igual que ellos. Dos años después, las dos sedes tenían a propósito uniformes y banderas idénticos."
+   ],
+   [
+    "Las mismas medias",
+    "Un equipo de hockey de Primaria bajó del micro en Quilmes y una nena le dijo, horrorizada, a su maestra: “Miss Gaby, this is terrible, they are wearing the same socks as us!”."
    ]
   ],
   "nsports": [
@@ -350,6 +534,20 @@ const NORTH_X = {
    [
     "La llama que viajó 25 años",
     "La astilla salió de una viga del campanario de Quilmes. Alumnos, docentes, padres y OGs la llevaron en posta hasta North, donde entró detrás de las gaitas del OG Brian Gibson. La llama se encendió justo cuando se iba la última luz del día. Nunca hubo tanta gente junta en el campus."
+   ]
+  ],
+  "nparking": [
+   [
+    "Una carpa que no fuera de Boca",
+    "Había una carpa usada que se conseguía enseguida, pero era azul y amarilla, y según Charlie Hampton “habría molestado a los que no son de Boca”. Se encargó una nueva, hecha a medida con los colores del colegio."
+   ],
+   [
+    "Premios con chispas",
+    "Una tarde de lluvia, la entrega de premios deportivos se hizo adentro de la carpa. Mientras Noel Anthony leía los nombres, el agua que entraba hacía chisporrotear el micrófono."
+   ],
+   [
+    "El auto isla",
+    "El primer estacionamiento era chico, de cascote y rodeado de un terraplén de tierra. Cuando llovía fuerte sonaba la alarma y todos corrían a sacar los autos. Una vez uno quedó como una isla, con el agua hasta la mitad de la puerta."
    ]
   ]
  },
@@ -617,6 +815,28 @@ const NORTH_X = {
     "a": 1,
     "x": "Since 2001, when the Covered Way was built. Before that you had to cross the field."
    }
+  },
+  "nrotonda": {
+   "es": {
+    "q": "¿Cuántas tipas se iban a plantar en esta rotonda?",
+    "o": [
+     "Una",
+     "Tres",
+     "Cinco"
+    ],
+    "a": 1,
+    "x": "Tres. En el viaje desde el vivero, dos se partieron contra la barrera de altura de un peaje."
+   },
+   "en": {
+    "q": "How many tipa trees were meant to be planted on this roundabout?",
+    "o": [
+     "One",
+     "Three",
+     "Five"
+    ],
+    "a": 1,
+    "x": "Three. On the way back from the nursery, two snapped against the height barrier at a toll."
+   }
   }
  },
  "docentes": {
@@ -625,12 +845,20 @@ const NORTH_X = {
     [
      "Los fundadores",
      "Graham Sims, Director General, fundó North con Gladys Bassa al frente de Primaria. En 1991 se sumó Nigel Green para abrir la Secundaria."
+    ],
+    [
+     "Tres días en Quilmes",
+     "Antes de abrir, los docentes fundadores hicieron tres días de capacitación en Quilmes, en el viejo internado de chicas. Se juntaban en Retiro para viajar y se reconocían por la cara de desconcierto. Ahí empezaron amistades de más de 30 años, como la de Alejandra Feu y Susan Perkins, que compartieron cuarto."
     ]
    ],
    "en": [
     [
      "The founders",
      "Graham Sims, the Director General, founded North with Gladys Bassa as Head of Primary. Nigel Green joined in 1991 to open the secondary school."
+    ],
+    [
+     "Three days at Quilmes",
+     "Before opening, the founding staff spent three days training at Quilmes, in the old girls’ boarding house. They met at Retiro station to travel down and recognised each other by their puzzled faces. Friendships of more than 30 years began there, such as that of Alejandra Feu and Susan Perkins, who shared a room."
     ]
    ]
   },
@@ -647,6 +875,14 @@ const NORTH_X = {
     [
      "Desde el primer día",
      "Alejandra Feu y Susan Perkins recibieron a los primeros alumnos en 1990, y en 2015 cumplieron 25 años en North."
+    ],
+    [
+     "Jorge Acevedo",
+     "Abría y cerraba el colegio y les resolvía todo a los docentes. Gladys Bassa, la primera directora de Primaria, lo recordaba antes que a nadie."
+    ],
+    [
+     "Gaby Benvenuti (Head of Primary, 1993-2003)",
+     "Llevó el PYP a North. Cuando se fue dijo que dejar el colegio era “como dar a un hijo en adopción”."
     ]
    ],
    "en": [
@@ -661,6 +897,14 @@ const NORTH_X = {
     [
      "From day one",
      "Alejandra Feu and Susan Perkins welcomed the first pupils in 1990, and in 2015 they celebrated 25 years at North."
+    ],
+    [
+     "Jorge Acevedo",
+     "He opened and locked up the school every day and sorted out whatever the staff needed. Gladys Bassa, the first Head of Primary, remembered him before anyone else."
+    ],
+    [
+     "Gaby Benvenuti (Head of Primary, 1993-2003)",
+     "She brought the PYP to North. When she left she said that leaving the school felt “like giving a child up for adoption”."
     ]
    ]
   },
@@ -727,12 +971,20 @@ const NORTH_X = {
     [
      "Bienvenido, Mr Hurrell",
      "En 1993, al profesor Graham Hurrell, recién llegado de Inglaterra, sus colegas lo recibieron con un horario falso que incluía “Agricultura para el personal de mantenimiento”."
+    ],
+    [
+     "Steve Hield",
+     "El primer Director of Studies (el responsable de lo académico) y profesor de Matemática. Escribía el boletín semanal “The Old Dragon” y fundó con los alumnos The Top Button Blues Band: sin corbata, con el botón de arriba abrochado y anteojos de sol. La banda sigue cerrando el Gala Concert."
     ]
    ],
    "en": [
     [
      "Welcome, Mr Hurrell",
      "In 1993 Graham Hurrell, newly arrived from England, was welcomed by his colleagues with a fake timetable that included “Agriculture for the maintenance staff”."
+    ],
+    [
+     "Steve Hield",
+     "The first Director of Studies and a Maths teacher. He wrote the weekly bulletin “The Old Dragon” and founded The Top Button Blues Band with his pupils: no tie, top button done up and sunglasses on. The band still closes the Gala Concert."
     ]
    ]
   }
@@ -1017,6 +1269,26 @@ const NORTH_X = {
     [
      "The Thays woodland",
      "When this was the Álzaga Unzué stud farm, the grounds were landscaped to a design by Thays, the landscape architect behind Buenos Aires’s great parks. Those trees still surround the school, and the family’s summer house is now the San Jorge Village Club House."
+    ],
+    [
+     "Streets named after the stud",
+     "The estate bred racehorses, which is why so many streets in the Village have the word Haras (stud farm) in their names."
+    ],
+    [
+     "A plan from 1987",
+     "In 1987 Graham Sims, then Headmaster at Quilmes, wrote “The School we want”, the blueprint for the new school. According to Bob Taylor, Chairman of the Board, it was followed to the letter. The buildings set around open spaces were inspired by the college quadrangles seen in the film Chariots of Fire."
+    ],
+    [
+     "Families from 36 schools",
+     "Before opening, with the Prep still a building site, Graham Sims and Gladys Bassa held several meetings with interested families. Almost all of them enrolled their children, who came from 36 different schools."
+    ],
+    [
+     "Cycling to school",
+     "In 1990 there were only five houses in the Village. Children who lived here cycled to school and went home for lunch. As one former pupil put it: “the best of a boarding school, without the worst”."
+    ],
+    [
+     "Like going abroad",
+     "In 1990 the Panamericana motorway had two lanes each way and level crossings; it was only widened between 1995 and 1997. Almost all pupils and staff came out from the city on the school coaches. For Julio Colombo, a Maths teacher, coming out to Polvorines was “like going to another country”."
     ]
    ],
    "timeline": [
@@ -1057,7 +1329,35 @@ const NORTH_X = {
    "kicker": "1992-1996 · The Tent",
    "intro": "Today staff and families park here, and the school minibuses pull in. Between 1992 and 1996 a green marquee of about 200 m² stood here: The Tent.",
    "more": "The Tent was the dining room and the place for assemblies until the Georgian Hall was built. It was cold in winter and hot in summer, and on stormy days its sides flapped like sails. In 1996 it was taken down and sold to the CUBA club.",
-   "fact": "Those who remember it say it looked like a giant loaf of bread."
+   "fact": "Those who remember it say it looked like a giant loaf of bread.",
+   "quote": [
+    "The school would probably not have grown into what it is without the Tent.",
+    "Axel Petersen, North teacher from 1996"
+   ],
+   "bullets": [
+    [
+     "Hampton’s Bubble",
+     "That was the Tent’s nickname. It was organised by Charlie Hampton, a governor, and Graham Hortis, the first site manager. Inside there were large tables, long wooden benches and a counter; the food was cooked next door, in two huts left behind by the builders."
+    ],
+    [
+     "Where the Tent stood",
+     "Its place is now taken by the car park and the Headmaster’s Lawn, modelled on the one at Quilmes."
+    ]
+   ],
+   "stories": [
+    [
+     "Not in Boca colours",
+     "There was a second-hand tent available straight away, but it was blue and yellow, the colours of Boca Juniors, and according to Charlie Hampton it “would have upset anyone who doesn’t support Boca”. A new one was made to measure in the school colours."
+    ],
+    [
+     "Prizes with sparks",
+     "One rainy afternoon the sports prize-giving was held inside the Tent. As Noel Anthony read out the names, the rain getting in made the microphone crackle and spark."
+    ],
+    [
+     "The island car",
+     "The first car park was small, laid with rubble and surrounded by an earth bank. When it rained hard an alarm went off and everyone ran out to move their cars. Once, one car was left stranded like an island, with water halfway up the doors."
+    ]
+   ]
   },
   "nprep": {
    "name": "Prep (Primary)",
@@ -1084,6 +1384,18 @@ const NORTH_X = {
     [
      "A first for Argentina",
      "Since 1990, every Primary classroom has had a Spanish teacher and an English teacher teaching at the same time. Back then it was unique in Argentina."
+    ],
+    [
+     "A tree in the hall",
+     "The Prep hall had a tree growing inside it, a palm according to Gaby Biet, with the library around it. Over the years it began to wither, and one day, back from the holidays, it was gone. Computers took its place."
+    ],
+    [
+     "Twelve computers in 1990",
+     "From its first year the Prep had a computer room with 12 PCs, something almost no primary school in Buenos Aires had. Bobby Mandrelle taught there, among other things, how to touch-type."
+    ],
+    [
+     "The dining room upstairs",
+     "In 1990 there was a single class in each year. The dining room was on the first floor, in what is now a P3 classroom, and the food was cooked at the Village Club House and brought over by van."
     ]
    ],
    "timeline": [
@@ -1106,6 +1418,10 @@ const NORTH_X = {
     [
      2004,
      "First exchange with Quilmes"
+    ],
+    [
+     1995,
+     "The IB Primary Years Programme begins"
     ]
    ],
    "stories": [
@@ -1116,6 +1432,22 @@ const NORTH_X = {
     [
      "The stone that came late",
      "On 11 November 1989, blessing the foundation stone, the priest said it was the first time he had blessed one with the building already finished. In his parish, a stone had been laid for a school five years earlier, and it still was not built."
+    ],
+    [
+     "Anthem a cappella",
+     "At the opening ceremony there was not a single instrument yet. Raúl Pittavino, the Music teacher, gave the note and everyone sang the National Anthem a cappella."
+    ],
+    [
+     "A step in two hours",
+     "On the first day the way in was a muddy step, and one father got his shoes dirty. While the families waited outside, it was finished within two hours with square stones that are still there. Horacio Buceta, a governor, took it in good humour: Quilmes took almost a hundred years to build, so what did two or three more days matter?"
+    ],
+    [
+     "Do not step on dead fish",
+     "During the PYP accreditation visit, the Year 1 class goldfish was found dead. The children buried it outside the classroom window with a sign asking people not to step on it. Someone disturbed the grave, and the class filed out to repair it. Laurie Henderson, Head of Primary, told the story."
+    ],
+    [
+     "The lapwing on the pitch",
+     "A southern lapwing nested right in the middle of the Primary pitch, and a ball landed next to the nest. The Head of Primary retrieved it very slowly while the children watched in silence. “A little respect for nature and for others goes a long way”, she wrote."
     ]
    ],
    "photoCaptions": [
@@ -1133,10 +1465,18 @@ const NORTH_X = {
    "bullets": [
     [
      "Bare ground",
-     "When the Primary opened in 1990, the building stood on bare land with no trees or plants. Fortunately, the developer planted a small copse of native trees along the edge of the front courtyard. So recalled Charlie Hampton, a parent and Board member."
+     "When the Primary opened in 1990, the building stood on bare land with no trees or plants. Fortunately, the developer planted a small copse of native trees (jacarandas, lapachos and quebrachos) along the edge of the front courtyard. So recalled Charlie Hampton, a parent and Board member."
+    ],
+    [
+     "Planted by Quilmes pupils",
+     "It arrived as a sapling and was planted by Quilmes pupils in March 1990. Today Primary children sit and read in its shade."
     ]
    ],
-   "fact": "It is a pin oak: that is how it appears in the campus tree survey."
+   "fact": "It is a pin oak: that is how it appears in the campus tree survey.",
+   "quote": [
+    "I have watched it there since it was small, a promise.",
+    "Alejandra Feu, North teacher since 1990"
+   ]
   },
   "nkinder": {
    "name": "Kinder",
@@ -1151,6 +1491,14 @@ const NORTH_X = {
     [
      "The song in the Dome",
      "Every morning Kinder held its flag ceremony in the Dome, always with the same song."
+    ],
+    [
+     "A Sunday move",
+     "Kinder was set up in its new building on a Sunday afternoon. Parents, staff and governors carried in the little chairs and tables, a teacher’s husband put up the boards with his drill and the mothers decorated the classrooms."
+    ],
+    [
+     "From K to C6 at North",
+     "The year group that left in 2004 was the first to go through the whole school at North, from Kinder in 1990: 40 pupils."
     ]
    ],
    "timeline": [
@@ -1175,6 +1523,10 @@ const NORTH_X = {
     [
      "Father Christmas arrives by cart",
      "In 1993 Father Christmas reached Kinder in a horse-drawn cart, playing carols on a saxophone. In 1994 he brought a helper with a very British accent who played the trumpet. The magazine thanked Santa Claus, “identity unknown”."
+    ],
+    [
+     "Friends on the swings",
+     "In 1996 a four-year-old who travelled in by minibus from the city asked some children in the sandpit if they would be his friends, and they said no. He tried again on the swings, and this time they said yes. That friendship lasted 18 years."
     ]
    ]
   },
@@ -1185,12 +1537,16 @@ const NORTH_X = {
    "more": "At the end of 1991, the first 8 pupils sat their IGCSEs after just one year at North. Today it houses the labs, Science, Maths and Drama, and the Inquiry Centre.",
    "bullets": [
     [
-     "A hoop with no backboard",
-     "Basketball at North began right in front of this building, with an old hoop, no backboard and not quite at regulation height. It was started by Julio Colombo, a Maths teacher and former national team player."
+     "A plant pot for a hoop",
+     "Basketball at North began right outside here, with an iron plant pot for a hoop and a tennis ball. It was the idea of Julio Colombo, a Maths teacher and former national team player."
     ],
     [
      "A debut with top marks",
      "Those first 8 pupils sat 7 or 8 subjects each, with less than a year’s preparation, and passed 98% of them."
+    ],
+    [
+     "Built for science",
+     "North was planned as a centre of excellence in science, with heavy investment in laboratory equipment, some of which is still in use. Over the years it also became known for its music."
     ]
    ],
    "timeline": [
@@ -1207,10 +1563,22 @@ const NORTH_X = {
     [
      "Chased by a bush fire",
      "Charlie Hampton, a North parent and Board member, said building the school was like being chased by a bush fire: numbers grew so fast that you always had to stay one building ahead."
+    ],
+    [
+     "Builders in the basement",
+     "In February 1991 the new staff were shown round the building, and it had no roof and no window frames. The builders worked shifts of almost 24 hours and slept in the basement. Even so, it was ready for the first day."
+    ],
+    [
+     "Homework by the hoop",
+     "On Fridays Julio Colombo had a little hoop behind his desk. The five pupils in the front row took one shot each and he took five: the score decided how much homework there would be for the weekend. There was always some, but it was received cheerfully."
     ]
    ],
    "photoCaptions": [
     "The Science Building just after it opened, in 1991"
+   ],
+   "quote": [
+    "We’re making history today, people.",
+    "Noel Anthony, to the first secondary pupils on their first day"
    ]
   },
   "ncollege": {
@@ -1226,6 +1594,22 @@ const NORTH_X = {
     [
      "1993, a year of firsts",
      "The first year in the new building, the first leavers (nine pupils), the first IB exams and the first House Captains, for the four Houses: Stevenson, Roberts, Jackson and Haxell."
+    ],
+    [
+     "An animal for each House",
+     "The House animals were the idea of the Headmaster, John Taylor: each housemaster chose one. Until 1998 the secondary school used the Primary House names, and in 1999 it adopted those of Quilmes: Roberts became Agar (the bear), Haxell became Cutts (the lion), Jackson became Lockwood (the cockerel) and Stevenson became Farran (the fox)."
+    ],
+    [
+     "North blue",
+     "At first both campuses had exactly the same colours. Later North chose blue to set itself apart from Quilmes red: both are St George’s colours."
+    ],
+    [
+     "Tutor groups twice a day",
+     "Each year group is split into four tutor groups, one per House, of 11 or 12 pupils, who meet their tutor twice a day. Registers were taken twice because Village pupils went home for lunch."
+    ],
+    [
+     "45 out of 45",
+     "In 1996 Luciano Castagnola scored 45 points in the IB Diploma, the maximum possible, something almost no one in South America had achieved before. He went on to MIT."
     ]
    ],
    "timeline": [
@@ -1258,6 +1642,10 @@ const NORTH_X = {
     [
      "Board members with drills",
      "The night before the College opened, in February 1993, two Board members, Charlie Hampton and Charlie Dickinson, were up with their drills hanging the building’s signs."
+    ],
+    [
+     "The blank speeches",
+     "Noel Anthony, Head of Pastoral Care, was famous for his long speeches. In his last years he laughed at himself, stepping up to the lectern with an enormous pile of pages... almost all of them blank."
     ]
    ],
    "photoCaptions": [
@@ -1291,6 +1679,14 @@ const NORTH_X = {
     [
      "What hangs inside",
      "Pictures of every year group, the Honours Boards with the best IB results, the flag of the House that won the Village Shield (it hangs at the front all the following year) and, since 2015, the silver dragon with its flame."
+    ],
+    [
+     "A Gala since 1992",
+     "In 1992 there was an hour-long gala concert in which almost the entire secondary school played or sang. It helped raise funds for the Music department, and it is still held every year."
+    ],
+    [
+     "The first dinner on campus",
+     "Once the Georgian Hall was finished, the first Old Georgians’ dinner was held on the North campus. The speaker was Brian Dyson, an OG and former CEO of Coca-Cola."
     ]
    ],
    "timeline": [
@@ -1317,6 +1713,10 @@ const NORTH_X = {
     [
      2016,
      "The Lion King"
+    ],
+    [
+     1997,
+     "Les Misérables, the first secondary musical"
     ]
    ],
    "quote": [
@@ -1339,6 +1739,14 @@ const NORTH_X = {
     [
      "The Centenary Ball",
      "In 1998 the school turned 100 and North hosted the ball. Drinks were served here, with a string quartet; dinner was in a white marquee on the main pitch, with every building lit up."
+    ],
+    [
+     "Barefoot at the opening",
+     "On opening day the floor had not yet been sealed, so the builders asked everyone to come in barefoot."
+    ],
+    [
+     "Robes from a trunk",
+     "In 1993 or 1994 the North choir was invited to sing at the Quilmes Founders’ Day, where there had been no choir since the 1970s. The old red and white robes turned up in a trunk in the chapel. Julián Cohen, a large rugby player, could not fit into any of them and sang in a priest’s cassock."
     ]
    ],
    "photoCaptions": [
@@ -1364,6 +1772,14 @@ const NORTH_X = {
     [
      "A recording studio",
      "There is a studio inside: in 2017 the Kinder children recorded their songs there. And the Spring Concert of C1 is held in the grove around it."
+    ],
+    [
+     "The ombú",
+     "Next to the pavilion stands an ombú tree. Before the Sports Hall was built, it was where the children played."
+    ],
+    [
+     "The school kitchen",
+     "In 1993 the school meals were cooked here and carried over to the dining room in the Science Building."
     ]
    ],
    "timeline": [
@@ -1406,6 +1822,18 @@ const NORTH_X = {
     [
      "Polo again",
      "In 1993 the combined Quilmes-North team won the Santa Paula Inter-Schools Cup of the Argentine Polo Association, a first for St George’s, on a campus that had once been polo fields."
+    ],
+    [
+     "Governors on mowers",
+     "In the early years, governors who lived in the Village mowed the pitches themselves."
+    ],
+    [
+     "More football than rugby",
+     "The first pupils came from schools without rugby, and one of those year groups won the ADE schools football league three years running. There were so few of them that House matches were played six or seven a side."
+    ],
+    [
+     "Cricket at North",
+     "Between 1995 and 2000 an all-weather cricket strip was laid, with coaches who had won Blues at Oxford or Cambridge, and the Old Dragons Cricket Club was born."
     ]
    ],
    "timeline": [
@@ -1450,6 +1878,10 @@ const NORTH_X = {
     [
      "Twins in the same shirt",
      "In 1990 the Quilmes Prep played rugby against North for the first time. Quilmes reported how strange it was to face opponents dressed exactly like them. Two years later, both campuses had identical kit and flags on purpose."
+    ],
+    [
+     "The same socks",
+     "A Primary hockey team got off the coach at Quilmes and one girl turned to her teacher in horror: “Miss Gaby, this is terrible, they are wearing the same socks as us!”"
     ]
    ],
    "photoCaptions": [
@@ -1488,6 +1920,10 @@ const NORTH_X = {
     [
      2008,
      "Finalist in a national architecture competition"
+    ],
+    [
+     2013,
+     "OG basketball team are champions"
     ]
    ],
    "fact": "During construction, P6 pupils interviewed the architect.",
@@ -1593,6 +2029,16 @@ const NORTH_X = {
    "photoCaptions": [
     "The covered walkway, wrapped in ivy, in 2008",
     "The buildings and their walkway seen from the field, in 2003"
+   ],
+   "quote": [
+    "We were never going to get wet again.",
+    "Gaby Biet, Head of Kindergarten, when the walkway was built"
+   ],
+   "bullets": [
+    [
+     "An asphalt causeway",
+     "Before it, the buildings were linked by a raised asphalt path with no roof. The dips and rises in the ground showed how easily it flooded, and at every change of lesson someone would kick through the puddles."
+    ]
    ]
   },
   "nadmin": {
@@ -1616,6 +2062,24 @@ const NORTH_X = {
    "kicker": "Admissions · Your first step",
    "intro": "This is home to Admissions: the place to ask for an interview, book a visit or begin the application process.",
    "more": "The team guides each family every step of the way: the visit, the interviews and the offer of a place."
+  },
+  "nrotonda": {
+   "name": "The Roundabout Tipa",
+   "kicker": "The early years · One of three",
+   "intro": "In the middle of the roundabout stands a single tipa, a native tree with yellow flowers. There were meant to be three.",
+   "more": "Charlie Hampton, a governor, bought them at a nursery in San Pedro. On the way back, at a motorway toll, he forgot about the height barrier and two of them snapped. The one that survived is still here.",
+   "bullets": [
+    [
+     "Arriving at Primary",
+     "The roundabout is where families arrive at the Prep and at Admissions."
+    ]
+   ],
+   "timeline": [
+    [
+     1990,
+     "The campus is landscaped"
+    ]
+   ]
   }
  }
 };

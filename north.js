@@ -419,6 +419,33 @@ const NORTH = {
 "pend": "Falta contenido."
 },
 {
+"id": "nrotonda",
+"n": "T",
+"name": "La tipa de la rotonda",
+"lon": -58.6888202,
+"lat": -34.4964297,
+"year": 1990,
+"mins": 1,
+"sec": ["kinder","prep","college","og"],
+"lens": {adm:1,edi:1,leg:2,ley:3,dep:0},
+"kicker": "Los primeros años · Una de tres",
+"intro": "En el centro de la rotonda hay una sola tipa, un árbol nativo de flores amarillas. Iban a ser tres.",
+"more": "Charlie Hampton, de la comisión directiva, las compró en un vivero de San Pedro. A la vuelta, en un peaje, se olvidó de la barrera de altura y dos se partieron. La que sobrevivió sigue acá.",
+"bullets": [
+[
+"La llegada a Primaria",
+"La rotonda es la llegada de las familias al Prep y a Admisiones."
+]
+],
+"timeline": [
+[
+1990,
+"Se parquiza el campus"
+]
+],
+"pend": "Confirmar con Diego que la tipa es el árbol del centro de la rotonda (copa de 204 m² en el inventario). Falta foto."
+},
+{
 "id": "nadmissions",
 "n": "A",
 "name": "Admissions",
