@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba 3D · Boarding House</title>
+<style>
+body{margin:0;background:#0f1724;color:#eef2f6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:0 0 6px}p{margin:0 0 14px;opacity:.85;line-height:1.45}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 6px}
+@media(max-width:700px){.par{grid-template-columns:1fr}}
+figure{margin:0}img{width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:cover}
+figcaption{font-size:13px;opacity:.75;margin-top:4px}
+a.btn{display:inline-block;background:#C8102E;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;margin:6px 0 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Boarding House · prueba 3D</h1>
+<p>Modelo armado por código a partir del plano de planta baja y de las fotos, y renderizado en Blender. Es una prueba en una rama aparte: la app no cambia.</p>
+<a class="btn" href="boarding.html">Abrir el modelo para recorrerlo</a>
+<div class="par"><figure><img src="renders/boarding-frente.webp" alt="Render del frente"><figcaption>Render: frente, 10:30</figcaption></figure>
+<figure><img src="../assets/fotos/boarding-b2.webp" alt="Foto real del frente"><figcaption>Foto real</figcaption></figure></div>
+<div class="par"><figure><img src="renders/boarding-dron.webp" alt="Render desde el aire"><figcaption>Render: desde el aire, 11:00</figcaption></figure>
+<figure><img src="../assets/fotos/boarding-1.webp" alt="Foto real de dron"><figcaption>Foto real (dron)</figcaption></figure></div>
+<div class="par"><figure><img src="renders/boarding-lejos.webp" alt="Render desde la cancha"><figcaption>Render: desde la cancha, 17:50</figcaption></figure>
+<figure><img src="../assets/fotos/boarding-b18.webp" alt="Foto real desde la cancha"><figcaption>Foto real</figcaption></figure></div>
+<div class="par"><figure><img src="renders/boarding-noche.webp" alt="Render de noche"><figcaption>Render: de noche, 21:30</figcaption></figure></div>
+</main>
+</body>
+</html>
