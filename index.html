@@ -927,8 +927,8 @@ body.aron #map{visibility:hidden}
 <script src="ampliado.js?v=7"></script>
 <script src="planos.js?v=1"></script>
 <script src="quilmes.js?v=4"></script>
-<script src="north.js?v=16"></script>
-<script src="north-extra.js?v=5"></script>
+<script src="north.js?v=17"></script>
+<script src="north-extra.js?v=6"></script>
 <script>
 // Un motor, dos campus. El campus se fija al cargar: ?campus= en el link, si no el que la persona eligió antes (localStorage).
 // Si no hay ninguno, se muestra la bienvenida general y la elección de campus; elegir otro campus recarga la página con ?campus=.
@@ -943,7 +943,7 @@ if (CAMPUS_URL) try { localStorage.setItem(CAMPUS_KEY, CAMPUS); } catch(e){}
 const CAMPUS_GEO = {quilmes:{lat:-34.7255, lon:-58.2425, r:800}, north:{lat:-34.4967, lon:-58.68695, r:600}};
 document.addEventListener("DOMContentLoaded", () => { if (CAMPUS !== "north") return;   // bienvenida de North
   const t = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-  t("campusName", "St George’s College | North Campus"); t("campusYear", "1990"); t("campusHa", "7,4");
+  t("campusName", "St George’s College | North Campus"); t("campusYear", "1990"); t("campusHa", "8");
   document.title = document.title.replace("Quilmes", "North"); });
 const NORTH_AUDIO = new Set(NORTH.AUDIO);   // audioguías de North: Escuchar aparece solo en estas paradas
 const CAMPUS_DATA = CAMPUS === "north" ? NORTH : QUILMES;   // datos de la sede (north.js o quilmes.js)
@@ -3514,7 +3514,7 @@ function paintPick(){
       <div class="label cond">${T("O recorrelo desde donde estés","Or tour it from wherever you are")}</div>
       <div class="cpks">
         ${card("quilmes", "assets/fotos/aerea-1.webp", "Quilmes Campus", T("Desde 1898 · 22 hectáreas · recorrido virtual","Since 1898 · 22 hectares · virtual tour"))}
-        ${card("north", "assets/fotos/north/aerea-north.webp", "North Campus", T("Desde 1990 · 7,4 hectáreas · recorrido virtual","Since 1990 · 7.4 hectares · virtual tour"))}
+        ${card("north", "assets/fotos/north/aerea-north.webp", "North Campus", T("Desde 1990 · 8 hectáreas · recorrido virtual","Since 1990 · 8 hectares · virtual tour"))}
       </div>
     </div></div>
     <div class="foot"><button class="btn ghost" id="pickBack" style="flex:0 0 auto">${T("Volver","Back")}</button></div>`;

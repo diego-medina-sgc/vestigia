@@ -45,7 +45,7 @@ const NORTH = {
 "Abre el North Campus"
 ]
 ],
-"fact": "El primer día de clases, a fines de febrero de 1990, llegaron unos 220 alumnos."
+"fact": "El primer día de clases, a comienzos de 1990, llegaron unos 200 alumnos."
 },
 {
 "id": "nparking",
@@ -58,9 +58,9 @@ const NORTH = {
 "sec": ["kinder","prep","college","og"],
 "lens": {adm:1,edi:2,leg:2,ley:2,dep:0},
 "photos": [],
-"kicker": "1992-1996 · The Tent",
-"intro": "Hoy estacionan acá docentes y familias, y llegan las combis. Entre 1992 y 1996 hubo una carpa verde de unos 200 m²: The Tent.",
-"more": "The Tent fue el comedor y el lugar de las assemblies (las reuniones de todo el colegio) hasta que se construyó el Georgian Hall. Era fría en invierno y caliente en verano, y los días de tormenta los costados golpeaban como velas. En 1996 se desarmó y se vendió al club CUBA.",
+"kicker": "Años 90 · The Tent",
+"intro": "Hoy estacionan acá docentes y familias, y llegan las combis. En los años 90, hasta que se construyó el Georgian Hall, hubo una carpa verde de unos 200 m²: The Tent.",
+"more": "The Tent fue el comedor y el lugar de las assemblies (las reuniones de todo el colegio) hasta que se construyó el Georgian Hall. Era fría en invierno y caliente en verano, y los días de tormenta los costados golpeaban como velas. Cuando se terminó el Georgian Hall, se desarmó y se vendió al club CUBA.",
 "fact": "Los que la conocieron dicen que parecía un pan gigante.",
 "pend": "Falta foto de The Tent."
 },
@@ -76,7 +76,7 @@ const NORTH = {
 "lens": {adm:3,edi:3,leg:3,ley:1,dep:0},
 "photos": [["assets/fotos/north/prep-fachada.webp", "La entrada del Prep, con su patio de la bandera"], ["assets/fotos/north/prep-contrafrente.webp", "El contrafrente del Prep hoy"], ["assets/fotos/north/prep-contrafrente-90s.webp", "El mismo contrafrente en los años 90, con el centro todavía gris"], ["assets/fotos/north/prep-desde-cancha-90s.webp", "El Prep visto desde la cancha, en los primeros años"]],
 "kicker": "1990 · El primer edificio",
-"intro": "El primer edificio de North. La piedra fundamental se puso el 11 de noviembre de 1989 y abajo quedó enterrada una copia del proyecto del colegio.",
+"intro": "El primer edificio de North. La piedra fundamental la puso el Ministro de Educación el 24 de junio de 1989, y abajo quedó enterrada una copia del proyecto del colegio. El 11 de noviembre, con el edificio ya levantado, se bendijo.",
 "more": "Lo diseñó el estudio Manteola, Sánchez Gómez, Santos y Solsona, el mismo de la Goethe Schule. Está pensado sin pasillos: las aulas dan a espacios abiertos, para que no haya rincones donde pueda pasar el bullying. En 1990 funcionaba todo acá: también Kinder, el comedor, arte y música.",
 "bullets": [
 [
@@ -210,7 +210,7 @@ const NORTH = {
 ],
 "legend": [
 "Vecinos hasta las 3 de la mañana",
-"La noche anterior a la inauguración faltaba terminar la mudanza. Nigel Green, el primer jefe de Secundaria, sumó a los vecinos del Village, que trabajaron hasta las 3 de la mañana. Uno era Charlie Dickinson, OG de 1960, con su taladro."
+"La noche anterior a la inauguración faltaba terminar la mudanza. Nigel Green, que había abierto la Secundaria y ya era Director General, sumó a los vecinos del Village, que trabajaron hasta las 3 de la mañana. Uno era Charlie Dickinson, OG de 1960, con su taladro."
 ],
 "pend": "Falta foto actual de frente y del Learners’ Space."
 },
@@ -451,7 +451,7 @@ const NORTH = {
 "name": "Admissions",
 "lon": -58.688627,
 "lat": -34.4962305,
-"year": 2026,
+"year": 2019,
 "nohist": true,
 "mins": 3,
 "sec": ["kinder","prep","college","og"],

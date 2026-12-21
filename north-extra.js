@@ -153,7 +153,7 @@ const NORTH_X = {
     ],
     [
      "45 de 45",
-     "En 1996 Luciano Castagnola sacó 45 puntos en el Diploma IB, el máximo posible, algo que en Sudamérica casi nadie había logrado. Después fue al MIT."
+     "En 1996 Luciano Castagnola sacó 45 puntos en el Diploma IB, el máximo posible: fue el segundo alumno de Sudamérica en lograrlo, y nadie de Quilmes ni de North lo igualó. Después fue al MIT."
     ]
    ],
    "timeline": [
@@ -250,7 +250,7 @@ const NORTH_X = {
    "bullets": [
     [
      "Rugby: North 18, Quilmes 5",
-     "En 1995 el primer XV de North (el equipo principal de rugby, de quince jugadores) le ganó al de Quilmes. En 1997 los juniors fueron el primer equipo del colegio en ganar el seven de la ADE, la liga de rugby de los colegios."
+     "En 1994 el equipo de Julián Cohen ganó el seven de la ADE, la liga de rugby de los colegios. En 1995 el primer XV de North (el equipo principal de rugby, de quince jugadores) le ganó al de Quilmes, y en 1997 los juniors también ganaron el seven."
     ],
     [
      "Giras",
@@ -425,6 +425,14 @@ const NORTH_X = {
     [
      "Un dique de asfalto",
      "Antes había un camino elevado de asfalto, sin techo, que unía los edificios. Los bajos y las lomas del terreno delataban que era anegadizo, y en cada cambio de hora alguien pateaba los charcos."
+    ]
+   ]
+  },
+  "nadmissions": {
+   "bullets": [
+    [
+     "Antes, dentro del College",
+     "Hasta 2019, Admisiones funcionaba en una oficina cerrada dentro del edificio de la Secundaria. La nueva quedó cerca de los más chicos, con espacio y luz."
     ]
    ]
   }
@@ -1309,7 +1317,7 @@ const NORTH_X = {
      "The North Campus opens"
     ]
    ],
-   "fact": "On the first day of school, in late February 1990, around 220 pupils arrived.",
+   "fact": "On the first day of school, at the start of 1990, around 200 pupils arrived.",
    "quote": [
     "A place where teachers encourage us to define ourselves as we choose, where musicians, writers, sports players, painters, chess players, scientists and actors are all given a space to do what they are best at.",
     "Josefina Troccoli, Head Girl, at the 2011 graduation"
@@ -1326,9 +1334,9 @@ const NORTH_X = {
   },
   "nparking": {
    "name": "Car Park and The Tent",
-   "kicker": "1992-1996 · The Tent",
-   "intro": "Today staff and families park here, and the school minibuses pull in. Between 1992 and 1996 a green marquee of about 200 m² stood here: The Tent.",
-   "more": "The Tent was the dining room and the place for assemblies until the Georgian Hall was built. It was cold in winter and hot in summer, and on stormy days its sides flapped like sails. In 1996 it was taken down and sold to the CUBA club.",
+   "kicker": "The 1990s · The Tent",
+   "intro": "Today staff and families park here, and the school minibuses pull in. In the 1990s, until the Georgian Hall was built, a green marquee of about 200 m² stood here: The Tent.",
+   "more": "The Tent was the dining room and the place for assemblies until the Georgian Hall was built. It was cold in winter and hot in summer, and on stormy days its sides flapped like sails. Once the Georgian Hall was finished, it was taken down and sold to the CUBA club.",
    "fact": "Those who remember it say it looked like a giant loaf of bread.",
    "quote": [
     "The school would probably not have grown into what it is without the Tent.",
@@ -1362,7 +1370,7 @@ const NORTH_X = {
   "nprep": {
    "name": "Prep (Primary)",
    "kicker": "1990 · The first building",
-   "intro": "North’s first building. The foundation stone was laid on 11 November 1989, with a copy of the school’s design brief buried beneath it.",
+   "intro": "North’s first building. The foundation stone was laid by the Minister of Education on 24 June 1989, with a copy of the school’s design brief buried beneath it. On 11 November, with the building already up, it was blessed.",
    "more": "It was designed by the practice of Manteola, Sánchez Gómez, Santos and Solsona, who also designed the Goethe Schule. It has no corridors: the classrooms open onto shared spaces, leaving no hidden corners for bullying. In 1990 everything happened here, including Kinder, the dining room, art and music.",
    "bullets": [
     [
@@ -1609,7 +1617,7 @@ const NORTH_X = {
     ],
     [
      "45 out of 45",
-     "In 1996 Luciano Castagnola scored 45 points in the IB Diploma, the maximum possible, something almost no one in South America had achieved before. He went on to MIT."
+     "In 1996 Luciano Castagnola scored 45 points in the IB Diploma, the maximum possible: he was only the second pupil in South America to do so, and no one at Quilmes or North has matched it. He went on to MIT."
     ]
    ],
    "timeline": [
@@ -1637,7 +1645,7 @@ const NORTH_X = {
    "stories": [
     [
      "Neighbours until 3 a.m.",
-     "The night before the opening, the move was still unfinished. Nigel Green, the first Head of Secondary, called on the Village neighbours, who worked until 3 in the morning. One of them was Charlie Dickinson, OG 1960, with his drill."
+     "The night before the opening, the move was still unfinished. Nigel Green, who had opened the secondary school and was by then Director General, called on the Village neighbours, who worked until 3 in the morning. One of them was Charlie Dickinson, OG 1960, with his drill."
     ],
     [
      "Board members with drills",
@@ -1805,7 +1813,7 @@ const NORTH_X = {
    "bullets": [
     [
      "Rugby: North 18, Quilmes 5",
-     "In 1995 North’s 1st XV (the senior rugby team, fifteen players) beat Quilmes. In 1997 the juniors became the first team in the school to win the ADE sevens, the schools’ rugby league."
+     "In 1994 Julián Cohen’s team won the ADE sevens, the schools’ rugby league. In 1995 North’s 1st XV (the senior rugby team, fifteen players) beat Quilmes, and in 1997 the juniors won the sevens too."
     ],
     [
      "Tours",
@@ -2061,7 +2069,13 @@ const NORTH_X = {
    "name": "Admissions",
    "kicker": "Admissions · Your first step",
    "intro": "This is home to Admissions: the place to ask for an interview, book a visit or begin the application process.",
-   "more": "The team guides each family every step of the way: the visit, the interviews and the offer of a place."
+   "more": "The team guides each family every step of the way: the visit, the interviews and the offer of a place.",
+   "bullets": [
+    [
+     "Once inside the College",
+     "Until 2019, Admissions worked from a closed office inside the secondary building. The new one sits close to the youngest children, with space and light."
+    ]
+   ]
   },
   "nrotonda": {
    "name": "The Roundabout Tree",
