@@ -94,7 +94,7 @@ export default function ({ K, THREE, scene }) {
   K.plano(scene, K.TX.asphalt, 60, 22, 0, 11, 0.02, 'asfalto');
   for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(3.2, 0.01, 0.45), M.white, -10, 0.035, 4 + i * 0.9);
   for (const x of [-6, -3, 0, 3, 6]) add(new THREE.ConeGeometry(0.17, 0.7, 10), new THREE.MeshStandardMaterial({ color: 0xF26A1B, roughness: .6, name: 'cono' }), x, 0.35, 2.5);
-  K.cedro(scene, 27, -4, 16, 5); K.arbol(scene, -24, -12, 14, 7); K.cedro(scene, -30, -14, 12, 4);
+  K.arbol(scene, -24, -12, 14, 7); K.cedro(scene, -30, -14, 12, 4);
 
   return {
     titulo: 'Comedor', edificio,

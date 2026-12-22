@@ -60,6 +60,18 @@ export default function ({ K, THREE, scene }) {
     for (const u of K.spaced(1.2, w.L - 1.2, 3.0)) { win(w, u, 1.1, 1.0, 1.85, { ...op }); win(w, u, 5.4, 1.0, 1.85, { ...op }); }
   }
 
+  // ---- entrada de atrás (plano: el PASO atraviesa el edificio; atrás hay un vestíbulo de ~3 × 1 m enfrentado al pórtico) ----
+  const bkM = wall(main[1], main[2], main[0], main[2], 0, -1), VB = [fx(13.2), fx(16.2), main[2] - 1.1, main[2]];
+  { const vf = wall(VB[1], VB[2], VB[0], VB[2], 0, -1);
+    puerta(vf, 1.5, 1.3, 2.5, 0.15, { key: 'frame', reveal: 'brick', depth: 0.2 }); arco(vf, 1.5, 2.65, 1.3, 0.06);
+    for (const [w, u] of [[wall(VB[0], VB[2], VB[0], VB[3], -1, 0), 0.55], [wall(VB[1], VB[3], VB[1], VB[2], 1, 0), 0.55]]) win(w, u, 1.2, 0.5, 1.3, { ...op, grid: [1, 3] });
+    K.hueco(bkM, main[1] - VB[1], main[1] - VB[0], 0, 2.9);   // el vestíbulo se abre al pasillo
+    cuerpo('brick', VB[0], VB[1], 0, 3.0, VB[2], VB[3], { sinFrente: true });
+    gable(VB[0] - 0.1, VB[1] + 0.1, VB[2], VB[3], 3.0, 1.5, { eje: 'z', key: 'tejaPortico', wall: 'stucco', ov: 0.3, sinFrente: true, canaleta: false });
+    box('stone', VB[0] - 0.3, VB[1] + 0.3, 0, 0.15, VB[2] - 1.0, VB[2]);
+  }
+  for (const u of [1.4, 3.6, 13.4, 15.7, 17.9, 20.1]) { const x = main[1] - (U(1) + u); if (x > alaN[1] + 0.8 && x < alaS[0] - 0.8 && (x < VB[0] - 0.6 || x > VB[1] + 0.6)) { win(bkM, main[1] - x, 1.1, 1.0, 1.85, { ...op }); } }
+  for (const x of [fx(9.4), fx(11.6), fx(14.7), fx(17.4)]) if (x > alaN[1] + 0.8 && x < alaS[0] - 0.8) win(bkM, main[1] - x, 5.4, 1.0, 1.85, { ...op });
   // ---- paredes ----
   cuerpo('stucco', main[0], main[1], 0, EAVE, main[2], main[3]);
   cuerpo('stucco', alaN[0], alaN[1], 0, EAVE, alaN[2], alaN[3], { sinFrente: true });
@@ -131,7 +143,7 @@ export default function ({ K, THREE, scene }) {
       frente: { nombre: 'Frente', p: [1.5, 1.6, 22], t: [1.5, 6.2, 0], fov: 50, foto: 'college-b36' },
       entrada: { nombre: 'La entrada', p: [-17, 1.7, 22], t: [2, 4.8, 3], fov: 50, foto: 'college-1' },
       dron: { nombre: 'Dron', p: [20, 30, 38], t: [0, 4, -3], fov: 40 },
-      atras: { nombre: 'Atrás', p: [-18, 12, -40], t: [0, 5, -3], fov: 40 },
+      atras: { nombre: 'Atrás', p: [-6, 3, -34], t: [-1, 4, -4], fov: 45 },
     },
   };
 }
