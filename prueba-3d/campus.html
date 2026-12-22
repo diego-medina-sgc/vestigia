@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba 3D · Campus Quilmes</title>
+<!-- Rama prueba-3d. Mapa aparte del de la app: los 12 edificios del nivel 1 (las mismas recetas que ver.html)
+     ubicados sobre su contorno real de assets/campus.geojson, y el resto del campus como volúmenes simples. -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.card{position:fixed;left:12px;top:12px;max-width:360px;background:rgba(10,20,35,.72);color:#fff;border-radius:12px;padding:10px 12px;backdrop-filter:blur(6px)}
+.card h1{font-size:15px;margin:0 0 3px}.card p{margin:0;font-size:12px;opacity:.82;line-height:1.35}
+#prog{margin-top:6px;font-size:12px;opacity:.9}
+.bar{position:fixed;left:10px;right:10px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+button,select{border:0;border-radius:999px;padding:9px 14px;background:rgba(10,20,35,.8);color:#fff;font-size:13px;cursor:pointer}
+button.on{background:#C8102E}
+.hora{background:rgba(10,20,35,.8);color:#fff;border-radius:999px;padding:6px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+input[type=range]{width:min(40vw,220px);accent-color:#C8102E}
+#etq{position:fixed;inset:0;pointer-events:none}
+#etq span{position:absolute;transform:translate(-50%,-100%);background:rgba(10,20,35,.78);color:#fff;font-size:11px;padding:3px 7px;border-radius:8px;white-space:nowrap;pointer-events:auto;cursor:pointer}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="etq"></div>
+<div class="card"><h1>Campus Quilmes · prueba 3D</h1><p>Los 12 edificios históricos armados por código, cada uno sobre su contorno real. El resto del campus, en volúmenes simples. Es un mapa aparte: la app no cambia.</p><div id="prog">Cargando…</div></div>
+<div class="bar">
+ <button id="bgen" class="on">Vista general</button>
+ <select id="sel"><option value="">Ir a un edificio…</option></select>
+ <button id="bsat" class="on">Satélite</button>
+ <button id="bctx" class="on">Resto del campus</button>
+ <label class="hora">Hora <input id="hora" type="range" min="6" max="23.5" step="0.1" value="11"><span id="hl">11:00</span></label>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Sky } from 'three/addons/objects/Sky.js';
+import * as K from './kit.js';
+
+// Los 12 del nivel 1. sid = el contorno en campus.geojson (el College no tiene sid: se ubica con su contorno sin nombre más parecido).
+const NIVEL1 = [
+  ['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
+  ['sanatorio', 'Sanatorium'], ['teatro', 'Centenary Theatre'], ['admisiones', 'Jackson House'], ['pavilion', 'Pavilion'],
+  ['hmhouse', 'Headmaster’s House'], ['houses', 'Las Houses'], ['guesthouse', 'Guest House']];
+// Ubicación de cada receta sobre el mapa: centro (x, z en metros), giro (radianes). Calculada con ?alinear=1 y revisada contra el satélite.
+const UBIC = await fetch('ubicaciones.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const ALINEAR = new URLSearchParams(location.search).has('alinear');
+
+const canvas = document.getElementById('c'), prog = document.getElementById('prog');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xcfd9e6, 500, 2600);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 30000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 4; controls.maxDistance = 1400;
+
+/* ---------- geografía: metros locales (x al este, z al sur) ---------- */
+const geo = await fetch('../assets/campus.geojson').then(r => r.json());
+const campus = geo.features.find(f => f.properties.k === 'campus');
+const anillo = g => g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0][0];
+let lon0 = 0, lat0 = 0; { const r = anillo(campus.geometry); r.forEach(([a, b]) => { lon0 += a; lat0 += b; }); lon0 /= r.length; lat0 /= r.length; }
+const MX = 111320 * Math.cos(lat0 * Math.PI / 180), MZ = 110574;
+const P = ([lon, lat]) => [(lon - lon0) * MX, -(lat - lat0) * MZ];
+// puerta principal de cada edificio (la misma de la app: planos AutoCAD + correcciones de Diego), en px del plano -> metros
+const PUERTA = { capilla: [1304, 222], prep: [612, 669], hmhouse: [1452, 391], sanatorio: [1248, 318], pavilion: [1167, 343], biblioteca: [1192, 386], houses: [1333, 305], teatro: [1227, 396], comedor: [684, 433], college: [1307, 409], guesthouse: [1470, 266], admisiones: [627, 562] };
+const GEO = { cx: [0.0885328, 0.0557589, 91.357927], cy: [0.1443157, -0.2187291, -42.1581005] };
+const px2ll = (x, y) => { const px = x / 2175 * 100 - GEO.cx[2], py = y / 883 * 100 - GEO.cy[2], a = GEO.cx[0], b = GEO.cx[1], c = GEO.cy[0], d = GEO.cy[1], det = a * d - b * c;
+  return [((d * px - b * py) / det) / 91470 - 58.24, ((-c * px + a * py) / det) / 111000 - 34.72]; };
+const blds = geo.features.filter(f => f.properties.k === 'bld').map(f => ({ pr: f.properties, ring: anillo(f.geometry).map(P) }));
+
+/* ---------- suelo: foto satelital (la misma capa de la app) o pasto ---------- */
+const pasto = K.plano(scene, K.TX.grass, 4000, 4000, 0, 0, -0.05, 'pasto');
+let sat = null;
+async function satelite() {
+  const Z = 18, t2l = (x, y) => { const n = Math.PI - 2 * Math.PI * y / 2 ** Z; return [x / 2 ** Z * 360 - 180, 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)))]; };
+  const l2t = (lon, lat) => [(lon + 180) / 360 * 2 ** Z, (1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * 2 ** Z];
+  let mn = [1e9, 1e9], mx = [-1e9, -1e9]; anillo(campus.geometry).forEach(([a, b]) => { mn = [Math.min(mn[0], a), Math.min(mn[1], b)]; mx = [Math.max(mx[0], a), Math.max(mx[1], b)]; });
+  const m = 0.0015, [x0, y0] = l2t(mn[0] - m, mx[1] + m).map(Math.floor), [x1, y1] = l2t(mx[0] + m, mn[1] - m).map(Math.floor);
+  const W = (x1 - x0 + 1) * 256, H = (y1 - y0 + 1) * 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+  const tareas = [];
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) tareas.push(new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { cx.drawImage(im, (x - x0) * 256, (y - y0) * 256); res(); }; im.onerror = res; im.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${Z}/${y}/${x}`; }));
+  await Promise.all(tareas);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const [a, b] = P(t2l(x0, y0)), [c, d] = P(t2l(x1 + 1, y1 + 1));
+  sat = new THREE.Mesh(new THREE.PlaneGeometry(c - a, d - b), new THREE.MeshStandardMaterial({ map: tex, roughness: 1, name: 'satelite' }));
+  sat.rotation.x = -Math.PI / 2; sat.position.set((a + c) / 2, 0, (b + d) / 2); sat.receiveShadow = true; scene.add(sat);
+}
+satelite().catch(e => console.warn('sin satélite', e));
+
+/* ---------- el resto del campus: volúmenes simples desde el mapa ---------- */
+const ctx = new THREE.Group(); scene.add(ctx);
+const ids1 = new Set(NIVEL1.map(n => n[0]).concat(['maths-college']));
+
+/* ---------- los 12: misma receta que el visor, sin su entorno ---------- */
+// el kit comparte materiales: se guarda su estado de fábrica y se restaura antes de cada receta;
+// después cada edificio se queda con copias propias, así la receta siguiente no le cambia los colores.
+const fabrica = {}; for (const k in K.M) fabrica[k] = { m: K.M[k], map: K.M[k].map, color: K.M[k].color && K.M[k].color.clone(), ud: { ...K.M[k].userData } };
+function restaurar() {
+  for (const k of Object.keys(K.M)) if (!fabrica[k]) delete K.M[k];
+  for (const k in fabrica) { const f = fabrica[k]; K.M[k] = f.m; f.m.map = f.map; if (f.color) f.m.color.copy(f.color); f.m.userData = { ...f.ud }; f.m.needsUpdate = true; }
+}
+const propios = g => g.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });
+
+// huella del modelo: puntos de pared cerca del suelo
+function huella(g) {
+  const pts = new Map(), v = new THREE.Vector3(); g.updateMatrixWorld(true);
+  g.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position) return; const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.y > 0.2 && v.y < 2.2) pts.set(Math.round(v.x * 2) + ',' + Math.round(v.z * 2), [v.x, v.z]); } });
+  return [...pts.values()];
+}
+const dentro = (pt, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, zi] = r[i], [xj, zj] = r[j]; if ((zi > pt[1]) !== (zj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - zi) / (zj - zi) + xi) c = !c; } return c; };
+const dSeg = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz); };
+const dBorde = (p, rings) => Math.min(...rings.map(r => Math.min(...r.map((a, i) => dSeg(p, a, r[(i + 1) % r.length])))));
+function angulo(rings) { const h = new Array(90).fill(0); rings.forEach(r => r.forEach((a, i) => { const b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let g = Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI); g = ((g % 90) + 90) % 90; h[g] += L; h[(g + 1) % 90] += L * .5; h[(g + 89) % 90] += L * .5; })); return h.indexOf(Math.max(...h)) * Math.PI / 180; }
+function alinear(pts, rings, frente, puerta) {
+  const tc = [0, 0]; let n = 0; rings.forEach(r => r.forEach(p => { tc[0] += p[0]; tc[1] += p[1]; n++; })); tc[0] /= n; tc[1] /= n;
+  const borde = []; rings.forEach(r => r.forEach((a, i) => { const b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 1) borde.push([a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L]); }));
+  const th = angulo(rings), mc = [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+  const muestra = pts.filter((_, i) => i % Math.max(1, Math.floor(pts.length / 400)) === 0);
+  const res = [];
+  for (let k = 0; k < 4; k++) {
+    const a = -th + k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+    // giro de three.js sobre y: (x, z) -> (x cos + z sin, -x sin + z cos)
+    const rot = muestra.map(([x, z]) => [(x - mc[0]) * c + (z - mc[1]) * s, -(x - mc[0]) * s + (z - mc[1]) * c]);
+    let mejor = null;
+    for (let dx = -6; dx <= 6; dx += 0.75) for (let dz = -6; dz <= 6; dz += 0.75) {
+      const q = rot.map(([x, z]) => [x + tc[0] + dx, z + tc[1] + dz]);
+      const s1 = q.filter(p => rings.some(r => dentro(p, r)) || dBorde(p, rings) < 1.2).length / q.length;
+      if (mejor && s1 < mejor.s1 - 0.15) continue;
+      const qs = q.filter((_, i) => i % 3 === 0), s2 = borde.filter(b => qs.some(p => Math.hypot(p[0] - b[0], p[1] - b[1]) < 1.6)).length / borde.length;
+      const sc = 2 * s1 * s2 / (s1 + s2 || 1); if (!mejor || sc > mejor.sc) mejor = { sc, s1, s2, x: tc[0] + dx, z: tc[1] + dz };
+    }
+    // hacia dónde queda el frente de la receta (su cámara "frente") con este giro, comparado con la puerta de la app
+    let dot = 0;
+    if (frente && puerta) { let fx = frente[0] - mc[0], fz = frente[2] - mc[1]; const L = Math.hypot(fx, fz) || 1; fx /= L; fz /= L;
+      const wx = fx * c + fz * s, wz = -fx * s + fz * c, px = puerta[0] - mejor.x, pz = puerta[1] - mejor.z, M2 = Math.hypot(px, pz) || 1; dot = (wx * px + wz * pz) / M2; }
+    res.push({ k, giro: a, ...mejor, mc, dot });
+  }
+  res.sort((p, q) => q.sc - p.sc);
+  // entre los que calzan casi igual (empates por simetría), gana el que pone el frente hacia la puerta
+  const ok = res.filter(r => r.sc >= res[0].sc - 0.12);
+  ok.sort((p, q) => q.dot - p.dot); return [...ok, ...res.filter(r => !ok.includes(r))];
+}
+
+const lugares = {}, etq = document.getElementById('etq'), sel = document.getElementById('sel');
+const nulo = new THREE.Group();
+const salida = {};
+for (const [id, nombre] of NIVEL1) {
+  prog.textContent = `Cargando ${nombre}…`;
+  try {
+    restaurar();
+    const receta = (await import(`./edificios/${id}.js`)).default;
+    const info = receta({ K, THREE, scene: nulo });
+    const g = info.edificio; propios(g); nulo.clear();
+    const pts = huella(g);
+    let u = UBIC[id];
+    if (!u || ALINEAR) {
+      let rings = blds.filter(b => b.pr.sid === id).map(b => b.ring);
+      if (id === 'college') {   // sin sid: el contorno sin nombre que mejor calza, cerca de la parada del College
+        const st = P(px2ll(1368, 440)), cen = r => r.reduce((s, q) => [s[0] + q[0] / r.length, s[1] + q[1] / r.length], [0, 0]);
+        const cand = blds.filter(b => !b.pr.sid && b.ring.length > 4).sort((p, q) => Math.hypot(...cen(p.ring).map((v, i) => v - st[i])) - Math.hypot(...cen(q.ring).map((v, i) => v - st[i]))).slice(0, 3);
+        let best = null; for (const b of cand) { const r = alinear(pts, [b.ring])[0]; if (!best || r.sc > best.r.sc) best = { b, r }; }
+        rings = [best.b.ring];
+      }
+      const pu = PUERTA[id] && P(px2ll(...PUERTA[id])), fr = info.cams && info.cams.frente && info.cams.frente.p;
+      const r = alinear(pts, rings, fr, pu); salida[id] = r.slice(0, 4).map(o => ({ giro: +o.giro.toFixed(4), x: +o.x.toFixed(2), z: +o.z.toFixed(2), mc: o.mc.map(v => +v.toFixed(2)), sc: +o.sc.toFixed(3), dot: +o.dot.toFixed(2) }));
+      u = u || salida[id][0];
+    }
+    // la receta tiene su origen propio: se centra la huella (mc), se gira y se lleva al contorno
+    const piv = new THREE.Group(); g.position.set(-u.mc[0], 0, -u.mc[1]); piv.add(g); piv.rotation.y = u.giro; piv.position.set(u.x, 0, u.z); scene.add(piv);
+    piv.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+    const bb = new THREE.Box3().setFromObject(piv);
+    lugares[id] = { nombre, piv, g, c: bb.getCenter(new THREE.Vector3()), r: bb.getSize(new THREE.Vector3()).length() / 2, top: bb.max.y };
+    const o = document.createElement('option'); o.value = id; o.textContent = nombre; sel.appendChild(o);
+    const s = document.createElement('span'); s.textContent = nombre; s.onclick = () => ir(id); etq.appendChild(s); lugares[id].el = s;
+  } catch (e) { console.error(id, e); }
+}
+if (ALINEAR) { window.__alineacion = salida; console.log(JSON.stringify(salida)); }
+
+// contexto: todo lo demás, en volumen simple (sin los contornos que ya ocupa un edificio del nivel 1)
+const ocupado = Object.values(lugares).map(l => l.c);
+for (const b of blds) {
+  if (b.pr.sid && ids1.has(b.pr.sid)) continue;
+  const c = b.ring.reduce((s, p) => [s[0] + p[0] / b.ring.length, s[1] + p[1] / b.ring.length], [0, 0]);
+  if (!b.pr.sid && ocupado.some(o => Math.hypot(o.x - c[0], o.z - c[1]) < 6)) continue;
+  const sh = new THREE.Shape(b.ring.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const h = b.pr.h || 4, m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: new THREE.Color(b.pr.c || '#d8d2c4').lerp(new THREE.Color('#ffffff'), .25), roughness: .9 }));
+  m.rotation.x = -Math.PI / 2; m.castShadow = m.receiveShadow = true; ctx.add(m);
+}
+
+/* ---------- cielo y sol ---------- */
+const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x4a5a3a, 0.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -320, right: 320, top: 320, bottom: -320, near: 1, far: 1200 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.3;
+scene.add(sun, sun.target);
+const sky = new Sky(); sky.scale.setScalar(20000); scene.add(sky);
+const U = sky.material.uniforms; U.turbidity.value = 5; U.rayleigh.value = 1.3; U.mieCoefficient.value = 0.004; U.mieDirectionalG.value = 0.8;
+const skyEnv = new THREE.Scene(); const sky2 = new Sky(); sky2.material = sky.material; sky2.scale.setScalar(20000); skyEnv.add(sky2);
+const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null;
+const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
+function setHour(h, env) {
+  const t = clamp((h - 6) / 14, 0, 1), el = Math.sin(t * Math.PI) * 60 - (h > 20 ? (h - 20) * 7 : 0), az = lerp(-110, 110, t);
+  const dir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - el), THREE.MathUtils.degToRad(az));
+  U.sunPosition.value.copy(dir); sun.position.copy(dir).multiplyScalar(600);
+  const day = clamp(el / 12, 0, 1), warm = clamp(el / 30, 0, 1), night = 1 - clamp((el + 4) / 10, 0, 1);
+  sun.intensity = 3.0 * day; sun.color.setHSL(0.08, 0.85, lerp(0.6, 0.96, warm)); hemi.intensity = 0.08 + 0.5 * day;
+  renderer.toneMappingExposure = lerp(0.55, 0.4, day) + 0.1 * night;
+  scene.fog.color.setRGB(lerp(0.05, 0.8, day), lerp(0.07, 0.85, day), lerp(0.13, 0.9, day));
+  if (env) { envRT && envRT.dispose(); envRT = pmrem.fromScene(skyEnv); scene.environment = envRT.texture; }
+  const hh = Math.floor(h), mm = Math.round((h - hh) * 60); document.getElementById('hl').textContent = `${hh}:${String(mm).padStart(2, '0')}`;
+}
+const hora = document.getElementById('hora');
+hora.oninput = () => setHour(+hora.value, false); hora.onchange = () => setHour(+hora.value, true); setHour(+hora.value, true);
+
+/* ---------- navegación ---------- */
+let anim = null;
+const centro = new THREE.Vector3(); Object.values(lugares).forEach(l => centro.add(l.c)); centro.divideScalar(Object.keys(lugares).length || 1); centro.y = 0;
+const general = () => ({ p: centro.clone().add(new THREE.Vector3(60, 330, 360)), t: centro.clone() });
+function volar(p1, t1) { anim = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, s: performance.now() }; }
+function ir(id) { const l = lugares[id]; if (!l) return; const d = Math.max(l.r * 2.4, 30); volar(l.c.clone().add(new THREE.Vector3(d * .55, d * .45, d * .8)), l.c.clone()); sel.value = id; document.getElementById('bgen').classList.remove('on'); }
+document.getElementById('bgen').onclick = e => { const g = general(); volar(g.p, g.t); sel.value = ''; e.target.classList.add('on'); };
+sel.onchange = () => sel.value && ir(sel.value);
+document.getElementById('bsat').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); if (sat) sat.visible = on; };
+document.getElementById('bctx').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); ctx.visible = on; };
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 60 : 42; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+{ const g = general(); camera.position.copy(g.p); controls.target.copy(g.t); controls.update(); }
+prog.textContent = `${Object.keys(lugares).length} de ${NIVEL1.length} edificios cargados.`;
+const v = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  if (anim) { const k = clamp((performance.now() - anim.s) / 1400, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e); if (k === 1) anim = null; }
+  controls.update(); sun.target.position.copy(controls.target); sun.position.copy(U.sunPosition.value).multiplyScalar(600).add(controls.target);
+  renderer.render(scene, camera);
+  for (const id in lugares) { const l = lugares[id]; v.set(l.c.x, l.top + 3, l.c.z).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; l.el.style.display = vis ? '' : 'none'; if (vis) { l.el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; l.el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; } }
+});
+window.__scene = scene; window.__lugares = lugares; window.__cam = camera; window.__ctl = controls; window.__listo = true;
+</script>
+</body>
+</html>
