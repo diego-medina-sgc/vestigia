@@ -1,18 +1,18 @@
-// Sanatorio (enfermería del colegio). Casa de una planta.
-// Fuentes:
-//  - DWG de Matías fuentes/planos/dwg/sanatorio.dwg: FACHADA, CORTE 1-1 y planta "PROYECTO 2021". Alturas de la fachada:
-//    cornisa ~4,2 m, zócalo ~1,4 m, piso elevado ~0,5 m (escalones), hastial con tablas en el medio (no en la esquina),
-//    ala derecha a cuatro aguas con punta ~7,9 m, ventanas de ~1,8 m de alto. "Terraza inacc. cubierta asfáltica" en las
-//    partes planas y "tejas francesas" en los techos. La planta 2021 tiene el acceso y la sala de al lado adelantados.
-//  - Foto sanatorio-b27 (manda en lo que se ve): frente plano adelantado con parapeto alto de almenas anchas, el hastial
-//    atrás asomando sobre el parapeto (revoque blanco con tres tablas oscuras), alerito bajo de tejas con postes oscuros,
-//    puerta vidriada, escalera corta de ladrillo con laterales, cruz oscura sobre el alerito, dos ventanas angostas a la
-//    izquierda con dintel de ladrillo casi recto, zócalo verde oliva alto con moldura, chimenea blanca en la esquina y, a la
-//    derecha, un tramo retirado con techito de tejas, puerta blanca y pilar de ladrillo.
-//  - Del plano solo se usan fachada, corte y contorno (no el interior ni las instalaciones).
-// Ejes: x a lo largo de la fachada, z hacia el frente.
+// Sanatorio (enfermería del colegio, 1910). Casa de una planta.
+// Fuentes (revisadas todas; ficha en scratchpad/fichas/sanatorio.md):
+//  - DWG de Matías fuentes/planos/dwg/sanatorio.dwg: FACHADA, CORTE 1-1, PLANTA DE TECHOS y planta (solo contorno).
+//    Escala en metros: cornisa ~4,4 m, zócalo ~1,6 m, escalones al acceso, hastial con tablas encima de la entrada
+//    (x -128,5..-122,3 del dwg), chimenea en la esquina del bloque (x -122,7). El bloque del sanatorio va de x -139,3 a -122,4;
+//    sigue un tramo bajo de unión (-122,4..-113,6) con tejas y terraza plana atrás. Lo que sigue a la derecha en el dwg es
+//    la casa del personal (Staff Accom. en la implantación): NO se modela (regla de seguridad); el contorno del mapa
+//    (campus.geojson, ~25 m) termina justo antes.
+//  - Fotos: sanatorio-b27 y Buildings-27 (frente 2026, blanco), DSC_8153 (esquina izq.-frente, 2020, crema), DSC_8159
+//    (desde el camino, 2020: costado izquierdo liso), DSC_8151 (hastial de tablas al este, con ventana de arco y postigos,
+//    galería de pilares de ladrillo a la izquierda). En lo que se ve, mandan las fotos.
+//  - Del plano solo se usan fachada, corte, techos y contorno (nada de interiores ni instalaciones).
+// Ejes: x a lo largo de la fachada (x = x_dwg + 125,6), z hacia el frente.
 export default function ({ K, THREE, scene }) {
-  const { M, V, wall, lbox, box, cuerpo, hip, gable, win, puerta, add, tubo } = K;
+  const { M, V, wall, lbox, box, cuerpo, gable, win, puerta, add, tubo, face } = K;
   K.tono('stucco', { revoque: '#F2F0EA', blender: {} });
   K.M.stucco.userData = { c1: '#E8E5DD', c2: '#F5F3EE' };
   // tejas viejas, marrón grisáceo con musgo (foto)
@@ -20,116 +20,159 @@ export default function ({ K, THREE, scene }) {
   const verde = new THREE.MeshStandardMaterial({ color: 0x5F7850, roughness: .85, name: 'zocalo', side: THREE.DoubleSide }); K.M.zocalo = verde;
   K.M.cartel = new THREE.MeshStandardMaterial({ color: 0xB8312F, roughness: .6, name: 'cartel', side: THREE.DoubleSide });
 
-  const EAVE = 4.2, PL = 1.4, PISO = 0.54;             // cornisa, zócalo verde y piso elevado (3 escalones)
-  const F = [-12, 2.0, -1.5, 3.6];                     // frente plano adelantado, con almenas (foto)
-  const R = [2.0, 4.0, -1.5, 1.6];                     // tramo retirado con techito de tejas y puerta blanca (foto)
-  const C = [4.0, 12.0, -6.5, 3.6];                    // ala a cuatro aguas (plano)
-  const Dm = [-12, 4.0, -6.5, -1.5];                   // cuerpo del medio, plano
-  const Dd = [-12, 12, -10, -6.5];                     // fondo, plano
-  const G = [-3.8, 0.8, -8, 1.4];                      // hastial con tablas, retirado detrás del parapeto
+  const EAVE = 4.2, PL = 1.5, PISO = 0.54;             // cornisa, zócalo verde y piso elevado (3 escalones)
+  const F = [-12.2, 3.2, -1.5, 3.6];                   // bloque del frente con parapeto almenado (fotos: ~10 m a la izq. de la puerta, 5,4 a la der.)
+  const R = [3.2, 11.6, -6.5, 0.6];                    // ala baja de la derecha: pared retirada, galería de pilares de ladrillo adelante
+  const GAL = 2.6;                                     // borde de la galería (pilares y alero)
+  const YR = 3.4, RR = 2.8;                            // alero y subida del techo de tejas del ala (fotos b27 / DSC_8153 / DSC_8151)
+  const Dm = [-12.2, 3.2, -6.5, -1.5];                 // cuerpo del medio, techo plano
+  const Dd = [-12.2, 3.2, -10, -6.5];                  // fondo, techo plano (terraza inaccesible)
+  const Dr = [3.2, 11.6, -10, -6.5];                   // fondo del ala derecha, terraza más baja (planta de techos)
+  const G = [-3.8, 2.0, -8, 1.4];                      // hastial con tablas, retirado detrás del parapeto
   const PUERTA = -2.2;                                 // eje de la entrada (x)
-  // arco rebajado de ladrillo (ventanas del plano)
+  // dintel de ladrillo casi recto (ventanas del frente, foto): ancho, con el centro apenas levantado
+  const dintel = (w, u, top, ancho) => { const a = u - ancho / 2 - 0.12, b = u + ancho / 2 + 0.12;
+    lbox('brick', w, a, b, top, top + 0.3, 0, 0.04); lbox('brick', w, a + 0.25, b - 0.25, top + 0.3, top + 0.36, 0, 0.04); };
+  // arco rebajado de ladrillo (ventana del hastial este, DSC_8151)
   const arco = (w, u, top, ancho) => { for (let i = 0; i < 9; i++) {
     const a0 = -0.85 + 1.7 * i / 9, a1 = -0.85 + 1.7 * (i + 1) / 9, r = ancho * 0.65, cy = top - r * Math.cos(0.85) + 0.02;
     const u0 = u + r * Math.sin(a0), u1 = u + r * Math.sin(a1), y0 = cy + r * Math.cos(a0), y1 = cy + r * Math.cos(a1);
     lbox('brick', w, Math.min(u0, u1), Math.max(u0, u1) + 0.01, Math.min(y0, y1), Math.max(y0, y1) + 0.26, 0, 0.04); } };
-  // dintel de ladrillo casi recto (ventanas del frente, foto): ancho, con el centro apenas levantado
-  const dintel = (w, u, top, ancho) => { const a = u - ancho / 2 - 0.12, b = u + ancho / 2 + 0.12;
-    lbox('brick', w, a, b, top, top + 0.3, 0, 0.04); lbox('brick', w, a + 0.25, b - 0.25, top + 0.3, top + 0.36, 0, 0.04); };
-  const HV = 1.8;
-  const ventana = (w, u, ancho = 1.5, plano = false) => {
-    win(w, u, PL, ancho, HV, { frame: 'frame', grid: [ancho > 1.1 ? 2 : 1, 3], sash: false, reveal: 'stucco', sill: true, sillKey: plano ? 'zocalo' : 'brick', glass: K.rnd() < .3 ? 'glass' : 'glassOff' });
-    if (plano) dintel(w, u, PL + HV, ancho); else arco(w, u, PL + HV, ancho); };
+  const HV = 2.05;
+  const ventana = (w, u, ancho = 1.5) => {
+    win(w, u, PL, ancho, HV, { frame: 'frame', grid: [ancho > 1.3 ? 2 : 1, 3], sash: false, reveal: 'stucco', sill: true, sillKey: 'zocalo', glass: K.rnd() < .3 ? 'glass' : 'glassOff' });
+    dintel(w, u, PL + HV, ancho); };
+  // ventana del ala derecha: jambas de ladrillo a los lados y postigos oscuros abiertos (DSC_8153 / DSC_8151)
+  const ventanaAla = (w, u, ancho = 1.1, sill = 1.3, alto = 1.75, conArco = false) => {
+    win(w, u, sill, ancho, alto, { frame: 'frame', grid: [2, 3], sash: false, reveal: 'stucco', sill: true, sillKey: 'brick', glass: 'glassOff' });
+    const a = u - ancho / 2, b = u + ancho / 2;
+    lbox('brick', w, a - 0.2, a, sill, sill + alto, 0, 0.05); lbox('brick', w, b, b + 0.2, sill, sill + alto, 0, 0.05);
+    if (conArco) arco(w, u, sill + alto, ancho + 0.3); else lbox('brick', w, a - 0.2, b + 0.2, sill + alto, sill + alto + 0.28, 0, 0.05);
+    for (const s of [-1, 1]) { const c = s < 0 ? a - 0.2 : b + 0.2; lbox('shutter', w, s < 0 ? c - ancho / 2 : c, s < 0 ? c : c + ancho / 2, sill, sill + alto, 0.02, 0.06);
+      for (let k = 1; k < 8; k++) lbox('dark', w, s < 0 ? c - ancho / 2 + 0.04 : c + 0.04, s < 0 ? c - 0.04 : c + ancho / 2 - 0.04, sill + alto * k / 8 - 0.015, sill + alto * k / 8 + 0.015, 0.06, 0.07); }
+  };
 
-  // ---- frente plano (foto): tres ventanas y la puerta vidriada a la izquierda, pared lisa con cartel a la derecha ----
+  // ---- frente almenado (fotos): angosta, angosta y doble a la izquierda de la puerta; pared lisa con cartel a la derecha ----
   const frF = wall(F[0], F[3], F[1], F[3], 0, 1), uF = x => x - F[0];
-  ventana(frF, uF(-9.8), 1.0, true); ventana(frF, uF(-7.1), 1.0, true); ventana(frF, uF(-5.4), 0.8, true); ventana(frF, uF(-3.8), 1.2, true);
+  ventana(frF, uF(-10.2), 0.9); ventana(frF, uF(-7.2), 0.9); ventana(frF, uF(-4.7), 1.8);
   puerta(frF, uF(PUERTA), 1.0, 2.35, PISO, { key: 'frame', reveal: 'stucco', depth: 0.2, vidrio: false });
   lbox('glassOff', frF, uF(PUERTA) - 0.38, uF(PUERTA) + 0.38, PISO + 0.25, PISO + 2.2, -0.2, -0.185);   // puerta vidriada alta
-  lbox('white', frF, uF(PUERTA) - 0.1, uF(PUERTA) + 0.1, PISO + 0.5, PISO + 1.9, -0.185, -0.175);       // cartel vertical tras el vidrio
-  box('white', 0.25, 0.75, 2.25, 2.55, F[3], F[3] + 0.03); box('cartel', 0.25, 0.37, 2.25, 2.55, F[3] + 0.03, F[3] + 0.035);   // cartel "Sanatorium"
-  ventana(wall(F[0], F[2], F[0], F[3], -1, 0), 2.6, 1.2, true);
-  // tramo retirado (foto): puerta blanca sobre tres escalones, pilar de ladrillo a la derecha
-  const frR = wall(R[0], R[3], R[1], R[3], 0, 1);
-  puerta(frR, 0.8, 0.9, 2.1, PISO, { key: 'white', reveal: 'stucco', depth: 0.15, vidrio: false });
-  // ala a cuatro aguas, costados y fondo (plano)
-  const frC = wall(C[0], C[3], C[1], C[3], 0, 1);
-  ventana(frC, 1.6, 1.1); ventana(frC, 4.0); ventana(frC, 6.9);
-  for (const [w, us] of [[wall(C[1], C[3], C[1], C[2], 1, 0), [2.5, 6.5]], [wall(Dm[0], Dm[2], Dm[0], Dm[3], -1, 0), [2.5]], [wall(Dd[0], Dd[2], Dd[0], Dd[3], -1, 0), [1.8]], [wall(Dd[1], Dd[2], Dd[0], Dd[2], 0, -1), [3, 8, 13, 18, 21]]]) for (const u of us) ventana(w, u);
+  lbox('white', frF, uF(PUERTA) - 0.1, uF(PUERTA) + 0.1, PISO + 0.5, PISO + 1.9, -0.185, -0.175);       // letras "SAN..." tras el vidrio
+  box('white', 2.0, 2.75, 2.0, 2.3, F[3], F[3] + 0.03); box('cartel', 2.0, 2.35, 2.0, 2.3, F[3] + 0.03, F[3] + 0.035);   // cartel "Sanatorium"
+  // costado izquierdo liso (DSC_8159); solo atrás, en el fondo, una ventana del plano
+  ventana(wall(Dd[0], Dd[2], Dd[0], Dd[3], -1, 0), 1.8, 1.1);
+  // ---- ala derecha: pared retirada con la puerta blanca (antes ventana con postigos, rampa de 2021) y dos ventanas ----
+  const frR = wall(R[0], R[3], R[1], R[3], 0, 1), uR = x => x - R[0];
+  puerta(frR, uR(4.4), 0.95, 2.15, PISO, { key: 'white', reveal: 'stucco', depth: 0.15, vidrio: false });
+  ventanaAla(frR, uR(7.15)); ventanaAla(frR, uR(9.95));
+  // hastial este (DSC_8151): ventana con arco de ladrillo y postigos, abajo del triángulo con tablas
+  const esR = wall(R[1], R[3], R[1], R[2], 1, 0);
+  ventanaAla(esR, R[3] + 2.4, 1.2, 1.3, 1.75, true);
+  ventanaAla(esR, R[3] + 5.6, 1.0);
+  // fondo (plano): ventanas sobre el patio de atrás
+  for (const [w, us] of [[wall(Dd[1], Dd[2], Dd[0], Dd[2], 0, -1), [2.5, 6.5, 10.5, 14]], [wall(Dr[1], Dr[2], Dr[0], Dr[2], 0, -1), [2.5, 6]]]) for (const u of us) ventana(w, u, 1.2);
 
   cuerpo('stucco', F[0], F[1], 0, EAVE, F[2], F[3], { sinFondo: true });
-  cuerpo('stucco', R[0], R[1], 0, 3.1, R[2], R[3], { sinOeste: true, sinEste: true, sinFondo: true });
-  cuerpo('stucco', C[0], C[1], 0, EAVE, C[2], C[3]);
-  cuerpo('stucco', Dm[0], Dm[1], 0, EAVE, Dm[2], Dm[3], { sinFrente: true, sinFondo: true, sinEste: true });
-  cuerpo('stucco', Dd[0], Dd[1], 0, EAVE, Dd[2], Dd[3], { sinFrente: true });
-  // zócalo verde oliva alto con moldura saliente arriba (foto)
-  for (const b of [F, R, C, Dm, Dd]) {
+  cuerpo('stucco', R[0], R[1], 0, YR, R[2], R[3], { sinOeste: true, sinFondo: true });
+  box('stucco', R[0], R[1], YR, 4.55, R[3] - 0.15, R[3]);                                           // pared alta bajo el techo de la galería
+  cuerpo('stucco', Dm[0], Dm[1], 0, EAVE, Dm[2], Dm[3], { sinFrente: true, sinFondo: true });
+  cuerpo('stucco', Dd[0], Dd[1], 0, EAVE, Dd[2], Dd[3], { sinFrente: true, sinEste: true });
+  cuerpo('stucco', Dr[0], Dr[1], 0, 3.1, Dr[2], Dr[3], { sinFrente: true, sinOeste: true });
+  // zócalo verde oliva alto con moldura saliente arriba (fotos)
+  for (const b of [F, R, Dm, Dd, Dr]) {
     box('zocalo', b[0] - 0.04, b[1] + 0.04, 0, PL, b[2] - 0.04, b[3] + 0.04);
     box('zocalo', b[0] - 0.09, b[1] + 0.09, PL - 0.02, PL + 0.07, b[2] - 0.09, b[3] + 0.09);
   }
   // techos planos (terraza inaccesible) del medio y del fondo
   K.flatTop(Dd[0], Dd[1], Dd[2], Dd[3], EAVE, { parapeto: 0.35, wall: 'stucco', coping: 'stucco' });
   K.flatTop(Dm[0], Dm[1], Dm[2], Dm[3], EAVE, { parapeto: 0, coping: 'stucco' });
-  // frente plano: parapeto alto con almenas anchas y muescas angostas (foto); atrás se corta donde pasa el techo del hastial
-  { const PA = 0.55, MA = 0.22, p = 0.25, y = EAVE;
+  K.flatTop(Dr[0], Dr[1], Dr[2], Dr[3], 3.1, { parapeto: 0.2, wall: 'stucco', coping: 'stucco' });
+  // bloque del frente: parapeto alto con almenas anchas y muescas angostas (fotos); atrás se corta donde pasa el techo del hastial
+  { const PA = 0.5, MA = 0.26, p = 0.25, y = EAVE;
     K.flatTop(F[0], F[1], F[2], F[3], y, { parapeto: 0, coping: 'stucco' });
     box('stucco', F[0] - 0.03, F[1] + 0.03, y - 0.12, y, F[3], F[3] + 0.06);                       // cornisa
+    box('stucco', F[0] - 0.06, F[0], y - 0.12, y, F[2], F[3] + 0.06);                              // cornisa del costado
     const tramo = (x0, x1, z0, z1) => box('stucco', x0, x1, y, y + PA, z0, z1);
     tramo(F[0], F[1], F[3] - p, F[3]); tramo(F[0], F[0] + p, F[2], F[3]); tramo(F[1] - p, F[1], F[2], F[3]);
     tramo(F[0], G[0] - 0.5, F[2], F[2] + p); tramo(G[1] + 0.5, F[1], F[2], F[2] + p);
     // almenas: bloques de ~1,3 m con muescas de 0,25 m
-    const muesca = 0.25, ancho = 1.3;
+    const muesca = 0.3, ancho = 1.25;
     for (let x = F[0]; x < F[1] - 0.2; x += ancho + muesca) box('stucco', x, Math.min(x + ancho, F[1]), y + PA, y + PA + MA, F[3] - p, F[3]);
     for (let z = F[2]; z < F[3] - 0.2; z += ancho + muesca) for (const x of [F[0], F[1] - p]) box('stucco', x, x + p, y + PA, y + PA + MA, z, Math.min(z + ancho, F[3]));
   }
-  // hastial retirado (foto): revoque blanco con tres tablas oscuras y bordes oscuros finos; techo de tejas hacia atrás
+  // tablas oscuras de un hastial: verticales, viga de base y cantoneras (bargeboards)
+  const tablas = (eje, c, mid, half, y0, rise, ov, offs, lado) => {
+    const B = (a0, a1, b0, b1, d0, d1) => eje === 'z' ? box('frame', a0, a1, b0, b1, c + d0 * lado, c + d1 * lado) : box('frame', c + d0 * lado, c + d1 * lado, b0, b1, a0, a1);
+    for (const s of offs) { const h = rise * (1 - (Math.abs(s) + 0.1) / half) - 0.15; B(mid + s - 0.1, mid + s + 0.1, y0 + 0.3, y0 + h, 0, 0.04); }
+    B(mid - half, mid + half, y0, y0 + 0.18, 0, 0.05);
+    for (const s of [-1, 1]) { const len = Math.hypot(half + ov, rise * (half + ov) / half), yc = y0 + rise - rise * (half + ov) / half / 2;
+      if (eje === 'z') { const b = add(new THREE.BoxGeometry(len, 0.18, 0.05), M.frame, mid + s * (half + ov) / 2, yc, c + lado * (ov + 0.01)); b.rotation.z = -s * Math.atan2(rise, half); }
+      else { const b = add(new THREE.BoxGeometry(0.05, 0.18, len), M.frame, c + lado * (ov + 0.01), yc, mid + s * (half + ov) / 2); b.rotation.x = s * Math.atan2(rise, half); } }
+  };
+  // hastial retirado (fotos): revoque blanco con tres tablas oscuras y bordes oscuros; techo de tejas hacia atrás
   const rG = 3.2;
   gable(G[0], G[1], G[2], G[3], EAVE, rG, { eje: 'z', wall: 'stucco', ov: 0.3, ovGable: 0.3 });
-  { const xc = (G[0] + G[1]) / 2, half = (G[1] - G[0]) / 2, z = G[3];
-    for (const s of [-0.55, 0, 0.55]) { const h = rG * (1 - (Math.abs(s) + 0.1) / half) - 0.15; box('frame', xc + s - 0.1, xc + s + 0.1, EAVE + 0.3, EAVE + h, z, z + 0.04); }
-    for (const s of [-1, 1]) { const len = Math.hypot(half + 0.3, rG * (half + 0.3) / half), b = add(new THREE.BoxGeometry(len, 0.16, 0.05), M.frame, xc + s * (half + 0.3) / 2, EAVE + rG - rG * (half + 0.3) / half / 2, z + 0.31); b.rotation.z = -s * Math.atan2(rG, half); }
+  tablas('z', G[3], (G[0] + G[1]) / 2, (G[1] - G[0]) / 2, EAVE, rG, 0.3, [-0.55, 0, 0.55], 1);
+  // techo del ala derecha: a dos aguas, faldón hacia la galería; limatón (hip) contra el bloque almenado y hastial con tablas al este
+  { const z0 = R[2], z1 = GAL, zc = (z0 + z1) / 2, half = (z1 - z0) / 2, ov = 0.45, yr = YR + RR, yo = YR - ov * RR / half;
+    const Z0 = z0 - ov, Z1 = z1 + ov, X0 = R[0], X1 = R[1] + 0.4, a = R[0] + half * 0.8;
+    face('roof', [V(X0, yo, Z1), V(X1, yo, Z1), V(X1, yr, zc), V(a, yr, zc)]);
+    face('roof', [V(X1, yo, Z0), V(X0, yo, Z0), V(a, yr, zc), V(X1, yr, zc)]);
+    face('roof', [V(X0, yo, Z0), V(X0, yo, Z1), V(a, yr, zc)]);
+    K.cumbrera(V(a, yr, zc), V(X1, yr, zc)); K.cumbrera(V(X0, yo, Z1), V(a, yr, zc)); K.cumbrera(V(X0, yo, Z0), V(a, yr, zc));
+    for (const Z of [Z0, Z1]) tubo(V(X0, yo - 0.08, Z), V(X1, yo - 0.08, Z), 0.09, M.dark);
+    K.hastial('stucco', wall(R[1], z1, R[1], z0, 1, 0), YR, RR);
+    tablas('x', R[1], zc, half, YR, RR, 0.4, [-1.2, -0.4, 0.4, 1.2], 1);
+    face('white', [V(R[0], YR - 0.05, R[3]), V(R[1], YR - 0.05, R[3]), V(R[1], YR - 0.05, GAL), V(R[0], YR - 0.05, GAL)]);   // cielorraso de la galería
   }
-  hip(C[0], C[1], C[2], C[3], EAVE, 3.8, 0.5);
-  // techito de tejas del tramo retirado, bajo (foto)
-  hip(R[0], R[1] + 0.3, R[2], R[3], 3.1, 1.7, 0.45, { canaleta: false });
-  box('brick', R[1] - 0.4, R[1], 0, 3.1, R[3], R[3] + 0.3);                                         // pilar de ladrillo
-  for (let i = 0; i < 3; i++) box('brick', R[0] + 0.2, R[0] + 1.4, 0, PISO * (3 - i) / 3, R[3] + i * 0.3, R[3] + 0.3 + i * 0.3);
-  // alerito de la entrada: bajo, de pendiente suave, sobre dos postes oscuros (foto)
-  { const xc = PUERTA, z = F[3], fondo = 1.75;
-    const t = add(new THREE.BoxGeometry(3.4, 0.12, fondo), M.roof, xc, 2.92, z + fondo / 2); t.rotation.x = 0.16;
-    box('frame', xc - 1.72, xc + 1.72, 2.68, 2.8, z + fondo - 0.08, z + fondo + 0.02);                 // tabla del borde
-    for (const s of [-1.55, 1.55]) box('frame', xc + s - 0.07, xc + s + 0.07, 0, 2.72, z + fondo - 0.2, z + fondo - 0.06);
-    // escalera corta de ladrillo con laterales
+  // galería: piso, pilares de ladrillo y viga del alero (b27: pilar junto a la puerta; DSC_8153 / DSC_8151: más pilares)
+  box('stone', R[0], R[1], 0, PISO, R[3], GAL);
+  for (const [x0, x1] of [[4.95, 5.4], [8.35, 8.8], [R[1] - 0.5, R[1]]]) box('brick', x0, x1, 0, YR, GAL - 0.45, GAL);
+  box('white', R[0], R[1], YR - 0.25, YR, GAL - 0.2, GAL + 0.02);
+  // escalones de ladrillo frente a la puerta del ala y rampa de 2021 hacia la derecha, con murete blanco
+  for (let i = 0; i < 3; i++) box('brick', 3.6, 5.2, 0, PISO * (3 - i) / 3, GAL + i * 0.3, GAL + 0.3 + i * 0.3);
+  { const L = 5.2, ang = Math.atan2(PISO, L), r = add(new THREE.BoxGeometry(L, 0.12, 1.1), M.stone, 6.0 + L / 2, PISO / 2, GAL + 0.6); r.rotation.z = -ang;
+    box('stucco', 6.0, 6.0 + L, 0, 0.9, GAL + 1.15, GAL + 1.3); }
+  // alerito de la entrada: bajo, de pendiente suave, sobre dos postes oscuros (fotos)
+  { const xc = PUERTA, z = F[3], fondo = 2.0, xa = xc + 0.1, an = 6.0;                              // alero ancho: de la ventana doble hasta casi el cartel (b27)
+    const t = add(new THREE.BoxGeometry(an, 0.12, fondo + 0.1), M.roof, xa, 2.85, z + fondo / 2); t.rotation.x = 0.36;
+    box('frame', xa - an / 2, xa + an / 2, 2.36, 2.5, z + fondo - 0.04, z + fondo + 0.04);           // tabla del borde
+    for (const s of [-2.5, 2.0]) box('frame', xc + s - 0.07, xc + s + 0.07, 0, 2.45, z + fondo - 0.2, z + fondo - 0.06);
+    // escalera corta de ladrillo con laterales verdes
     for (let i = 0; i < 3; i++) box('brick', xc - 0.55, xc + 0.55, 0, PISO * (3 - i) / 3, z + i * 0.3, z + 0.3 + i * 0.3);
     for (const s of [-1, 1]) box('zocalo', xc + s * 0.55 - 0.12, xc + s * 0.55 + 0.12, 0, PISO + 0.25, z, z + 0.9);
-    // cruz oscura sobre el alerito
-    const xk = xc + 0.6; box('frame', xk - 0.06, xk + 0.06, 3.15, 3.85, z, z + 0.08); box('frame', xk - 0.22, xk + 0.22, 3.55, 3.66, z, z + 0.08);
+    // cruz oscura sobre el alerito, corrida a la derecha de la puerta (b27)
+    const xk = xc + 1.85; box('frame', xk - 0.06, xk + 0.06, 3.15, 3.85, z, z + 0.08); box('frame', xk - 0.22, xk + 0.22, 3.55, 3.66, z, z + 0.08);
   }
-  // chimeneas blancas (la de la esquina del frente se ve en la foto)
-  for (const [x, z, h] of [[1.3, 2.7, 6.9], [-10.5, -4, 6.0], [8.0, -1, 8.4]]) {
-    box('stucco', x - 0.4, x + 0.4, EAVE, h, z - 0.4, z + 0.4); box('stucco', x - 0.5, x + 0.5, h, h + 0.12, z - 0.5, z + 0.5);
+  // chimeneas blancas: la de la esquina del frente (fotos) y la del lado izquierdo (fachada del plano)
+  for (const [x, z, h] of [[2.75, 3.0, 6.8], [-10.1, -3.5, 6.3]]) {
+    box('stucco', x - 0.42, x + 0.42, EAVE, h, z - 0.42, z + 0.42); box('stucco', x - 0.52, x + 0.52, h, h + 0.12, z - 0.52, z + 0.52);
     box('dark', x - 0.15, x + 0.15, h + 0.12, h + 0.4, z - 0.15, z + 0.15);
   }
-  tubo(V(C[1] - 0.3, 0.1, C[3] + 0.1), V(C[1] - 0.3, EAVE - 0.05, C[3] + 0.1), 0.05, M.dark);
+  tubo(V(F[1] - 0.15, 0.1, F[3] + 0.1), V(F[1] - 0.15, EAVE - 0.05, F[3] + 0.1), 0.05, M.dark);
+  tubo(V(F[0] + 0.15, 0.1, -1.2), V(F[0] - 0.1, EAVE - 0.05, -1.2), 0.05, M.dark);                  // bajada del costado (DSC_8159)
 
   const edificio = K.armar(scene);
 
-  // ---- entorno: jardín con plantas, camino de lajas, palmera, árboles grandes ----
+  // ---- entorno: jardín con plantas, camino de lajas, cica, árboles grandes ----
   K.plano(scene, K.TX.grass, 1000, 1000, 0, 0, 0, 'pasto');
-  K.camino(scene, -16, 7.2, 16, 7.2, 1.2, K.TX.concrete, 'losa');
-  K.camino(scene, PUERTA, F[3] + 1, PUERTA, 7.2, 1.6, K.TX.concrete, 'losa');
-  K.camino(scene, R[0] + 0.8, R[3] + 0.9, R[0] + 0.8, 7.2, 1.2, K.TX.concrete, 'losa');
-  for (const [x, z, r] of [[-9.5, 4.8, .9], [-6.3, 4.6, 1.2], [-4.6, 4.4, .6], [0.6, 4.3, .5], [5.5, 4.6, .6], [8.5, 4.7, .7], [11, 4.8, .6], [-13.5, 2, .9]]) K.arbusto(scene, x, z, r);
-  K.palmera(scene, -15, 3, 6); K.arbol(scene, 17, 4, 16, 7); K.arbol(scene, -18, -8, 18, 9); K.arbol(scene, 2, -18, 16, 9);
-  { const b = add(new THREE.BoxGeometry(1.4, 0.08, 0.45), M.brick, 6.5, 0.45, 6.2); for (const s of [-.6, .6]) add(new THREE.BoxGeometry(0.08, 0.45, 0.4), M.dark, 6.5 + s, 0.22, 6.2); }
+  K.camino(scene, -18, 6.2, PUERTA, 6.2, 1.0, K.TX.concrete, 'losa');
+  K.camino(scene, PUERTA, F[3] + 2.0, PUERTA, 6.7, 1.6, K.TX.concrete, 'losa');
+  K.plano(scene, K.TX.concrete, 7.2, 1.9, 1.6, F[3] + 2.4, 0.025, 'losa');                         // solado del alerito a la puerta del ala
+  for (const [x, z, r] of [[-11.0, 4.8, 1.1], [-8.4, 4.6, 1.3], [-6.4, 4.4, 0.7], [-5.0, 4.3, 0.6], [0.9, 4.3, .45], [6.2, 5.0, .5], [8.4, 4.9, .7], [10.4, 4.9, .8], [-13.4, 2, .9]]) K.arbusto(scene, x, z, r);
+  K.palmera(scene, -13.8, 4.6, 2.4);                                                                 // cica baja a la izquierda (b27)
+  K.arbol(scene, 13.5, 7.5, 16, 7); K.arbol(scene, -20, 5, 17, 8); K.arbol(scene, -19, -7, 18, 9); K.arbol(scene, 4, -18, 16, 9);
+  { add(new THREE.BoxGeometry(1.4, 0.08, 0.45), M.cartel, 4.1, 0.45, 5.6); for (const s of [-.6, .6]) add(new THREE.BoxGeometry(0.08, 0.45, 0.4), M.dark, 4.1 + s, 0.22, 5.6); }   // banco naranja (b27)
 
   return {
     titulo: 'Sanatorio', edificio,
-    sub: 'Armado por código desde la fachada, el corte y la planta 2021 del plano de Matías y la foto. Prueba aparte: la app no cambia.',
+    sub: 'Armado por código desde la fachada, el corte y la planta de techos del plano de Matías y las fotos (2020 y 2026). Prueba aparte: la app no cambia.',
     cams: {
-      frente: { nombre: 'Frente', p: [-3, 1.6, 20], t: [-2.5, 3.8, 0], fov: 55, foto: 'sanatorio-b27' },
-      plano: { nombre: 'Como el plano', p: [0, 3, 40], t: [0, 3.5, 0], fov: 40 },
-      dron: { nombre: 'Dron', p: [18, 22, 26], t: [0, 2, -2], fov: 45 },
+      frente: { nombre: 'Frente', p: [-1.2, 1.6, 21.5], t: [-1.2, 3.7, 0], fov: 52, foto: 'sanatorio-b27' },
+      izquierda: { nombre: 'Esquina izq. (2020)', p: [-24, 1.6, 17], t: [-2, 3.2, 0], fov: 55 },
+      derecha: { nombre: 'Costado este', p: [24, 1.7, 9], t: [7, 3.4, -2], fov: 55 },
+      dron: { nombre: 'Dron', p: [-20, 20, 26], t: [0, 2, -2], fov: 45 },
+      techo: { nombre: 'Techo', p: [0, 38, 2], t: [0, 0, -2], fov: 50 },
       atras: { nombre: 'Atrás', p: [-14, 7, -30], t: [0, 3, -4], fov: 45 },
     },
   };
