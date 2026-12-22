@@ -50,7 +50,8 @@ const NIVEL1 = [
 const NIVEL2 = [
   ['kinder', 'Kinder'], ['labs', 'Labs'], ['maths', 'Maths Block'], ['sixth', 'Sixth Form'], ['humanities', 'Humanities'],
   ['sanford', 'Sanford'], ['sanjose', 'San José'], ['hockeypav', 'Hockey Pavilion'], ['reddragon', 'Red Dragon'], ['pileta', 'La pileta']];
-const EDIFICIOS = NIVEL1.concat(NIVEL2);
+const NIVEL3 = [['boarding','Boarding House'],['cricket','Cricket Pavilion'],['admin','Administración']];
+const EDIFICIOS = NIVEL1.concat(NIVEL2, NIVEL3);
 // Ubicación de cada receta sobre el mapa: centro (x, z en metros), giro (radianes). Calculada con ?alinear=1 y revisada contra el satélite.
 const UBIC = await fetch('ubicaciones.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 const ALINEAR = new URLSearchParams(location.search).has('alinear');
@@ -81,7 +82,7 @@ const PUERTA = { capilla: [1304, 222], prep: [612, 669], hmhouse: [1452, 391], s
 // frente en la punta norte vidriada (foto b29), que mira al noroeste (~325°).
 const RUMBO = { prep: 63, admisiones: 55, biblioteca: 58, houses: 325,
   // nivel 2: hacia dónde mira el +z de cada receta, según las fotos y el comentario de ejes de cada una
-  kinder: 32, labs: 125, maths: 45, sixth: 225, humanities: 325, sanford: 0, sanjose: 270, hockeypav: 238,   /* hockeypav: Diego eligió la opción D el 22/12 */ reddragon: 45, pileta: 238 };
+  kinder: 32, labs: 125, maths: 45, sixth: 225, humanities: 325, sanford: 0, sanjose: 270, hockeypav: 238,   /* hockeypav: Diego eligió la opción D el 22/12 */ reddragon: 45, pileta: 238, boarding: 32.5, cricket: 348.5, admin: 180 };
 const GEO = { cx: [0.0885328, 0.0557589, 91.357927], cy: [0.1443157, -0.2187291, -42.1581005] };
 const px2ll = (x, y) => { const px = x / 2175 * 100 - GEO.cx[2], py = y / 883 * 100 - GEO.cy[2], a = GEO.cx[0], b = GEO.cx[1], c = GEO.cy[0], d = GEO.cy[1], det = a * d - b * c;
   return [((d * px - b * py) / det) / 91470 - 58.24, ((-c * px + a * py) / det) / 111000 - 34.72]; };
