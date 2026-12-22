@@ -40,13 +40,15 @@ export default function ({ K, THREE, scene }) {
   const fr = wall(main[0], main[3], main[1], main[3], 0, 1), U = f => fx(f) - main[0];
   const op = { frame: 'white', grid: [3, 4], sash: true, reveal: 'stucco', blinds: false, glass: 'glassOff' };
   // guillotina alta y angosta, marco verde, arco de ladrillo encima (sin persianas, como en b36)
-  const ventana = (f, sill, w, h) => {
-    const u = U(f), a = u - w / 2, b = u + w / 2;
-    win(fr, u, sill, w, h, { ...op, glass: Math.random() < .3 ? 'glass' : 'glassOff' });
-    lbox('shutter', fr, a, a + 0.07, sill, sill + h, -0.1, 0.01); lbox('shutter', fr, b - 0.07, b, sill, sill + h, -0.1, 0.01);
-    lbox('shutter', fr, a, b, sill + h - 0.07, sill + h, -0.1, 0.01);
-    arco(fr, u, sill + h - 0.06, w, 0.04, 0.12);
+  // (Diego: atrás y a los costados, el mismo estilo que el frente; por eso la ventana sirve para cualquier pared)
+  const ventanaW = (w, u, sill, ww, h) => {
+    const a = u - ww / 2, b = u + ww / 2;
+    win(w, u, sill, ww, h, { ...op, glass: Math.random() < .3 ? 'glass' : 'glassOff' });
+    lbox('shutter', w, a, a + 0.07, sill, sill + h, -0.1, 0.01); lbox('shutter', w, b - 0.07, b, sill, sill + h, -0.1, 0.01);
+    lbox('shutter', w, a, b, sill + h - 0.07, sill + h, -0.1, 0.01);
+    arco(w, u, sill + h - 0.06, ww, 0.04, 0.12);
   };
+  const ventana = (f, sill, w, h) => ventanaW(fr, U(f), sill, w, h);
   for (const f of [3.36, 5.25, 8.68, 10.74, 18.71, 20.9, 22.73, 26.39, 28.63]) { ventana(f, 1.1, 1.0, 1.85); ventana(f, 5.4, 1.0, 1.85); }
   ventana(14.88, 5.0, 1.6, 2.2);                              // la ventana ancha de arriba del pórtico
   const pc = fx(14.7), pz = main[3], PW = 2.0, PD = 2.8, PH = 2.5;
@@ -57,21 +59,21 @@ export default function ({ K, THREE, scene }) {
   for (const [w, pisos] of [[wall(main[1], main[3], main[1], main[2], 1, 0), 2], [wall(alaN[0], alaN[2], alaN[0], alaN[3], -1, 0), 2],
     [wall(alaN[1], alaN[2], alaN[0], alaN[2], 0, -1), 2], [wall(alaS[1], alaS[2], alaS[0], alaS[2], 0, -1), 2], [wall(main[1], main[2], alaS[1], main[2], 1, 0), 0]]) {
     if (!pisos) continue;
-    for (const u of K.spaced(1.2, w.L - 1.2, 3.0)) { win(w, u, 1.1, 1.0, 1.85, { ...op }); win(w, u, 5.4, 1.0, 1.85, { ...op }); }
+    for (const u of K.spaced(1.2, w.L - 1.2, 3.0)) { ventanaW(w, u, 1.1, 1.0, 1.85); ventanaW(w, u, 5.4, 1.0, 1.85); }
   }
 
   // ---- entrada de atrás (plano: el PASO atraviesa el edificio; atrás hay un vestíbulo de ~3 × 1 m enfrentado al pórtico) ----
   const bkM = wall(main[1], main[2], main[0], main[2], 0, -1), VB = [fx(13.2), fx(16.2), main[2] - 1.1, main[2]];
   { const vf = wall(VB[1], VB[2], VB[0], VB[2], 0, -1);
     puerta(vf, 1.5, 1.3, 2.5, 0.15, { key: 'frame', reveal: 'brick', depth: 0.2 }); arco(vf, 1.5, 2.65, 1.3, 0.06);
-    for (const [w, u] of [[wall(VB[0], VB[2], VB[0], VB[3], -1, 0), 0.55], [wall(VB[1], VB[3], VB[1], VB[2], 1, 0), 0.55]]) win(w, u, 1.2, 0.5, 1.3, { ...op, grid: [1, 3] });
+    for (const [w, u] of [[wall(VB[0], VB[2], VB[0], VB[3], -1, 0), 0.55], [wall(VB[1], VB[3], VB[1], VB[2], 1, 0), 0.55]]) win(w, u, 1.2, 0.5, 1.3, { ...op, grid: [1, 3], frame: 'shutter' });
     K.hueco(bkM, main[1] - VB[1], main[1] - VB[0], 0, 2.9);   // el vestíbulo se abre al pasillo
     cuerpo('brick', VB[0], VB[1], 0, 3.0, VB[2], VB[3], { sinFrente: true });
     gable(VB[0] - 0.1, VB[1] + 0.1, VB[2], VB[3], 3.0, 1.5, { eje: 'z', key: 'tejaPortico', wall: 'stucco', ov: 0.3, sinFrente: true, canaleta: false });
     box('stone', VB[0] - 0.3, VB[1] + 0.3, 0, 0.15, VB[2] - 1.0, VB[2]);
   }
-  for (const u of [1.4, 3.6, 13.4, 15.7, 17.9, 20.1]) { const x = main[1] - (U(1) + u); if (x > alaN[1] + 0.8 && x < alaS[0] - 0.8 && (x < VB[0] - 0.6 || x > VB[1] + 0.6)) { win(bkM, main[1] - x, 1.1, 1.0, 1.85, { ...op }); } }
-  for (const x of [fx(9.4), fx(11.6), fx(14.7), fx(17.4)]) if (x > alaN[1] + 0.8 && x < alaS[0] - 0.8) win(bkM, main[1] - x, 5.4, 1.0, 1.85, { ...op });
+  for (const u of [1.4, 3.6, 13.4, 15.7, 17.9, 20.1]) { const x = main[1] - (U(1) + u); if (x > alaN[1] + 0.8 && x < alaS[0] - 0.8 && (x < VB[0] - 0.6 || x > VB[1] + 0.6)) { ventanaW(bkM, main[1] - x, 1.1, 1.0, 1.85); } }
+  for (const x of [fx(9.4), fx(11.6), fx(14.7), fx(17.4)]) if (x > alaN[1] + 0.8 && x < alaS[0] - 0.8) ventanaW(bkM, main[1] - x, 5.4, 1.0, 1.85);
   // ---- paredes ----
   cuerpo('stucco', main[0], main[1], 0, EAVE, main[2], main[3]);
   cuerpo('stucco', alaN[0], alaN[1], 0, EAVE, alaN[2], alaN[3], { sinFrente: true });
@@ -97,19 +99,23 @@ export default function ({ K, THREE, scene }) {
   gable(gS[0], gS[1], alaS[2], main[3], EAVE, rS, { eje: 'z', wall: 'stucco', ov: 0.3, ovGable: 0.35 });
   hip(alaS[0], alaS[1], alaS[2], main[2], EAVE, 2.6, 0.45);
   // entramado: tablas oscuras sobre el revoque de los hastiales (como en las fotos)
-  const entramado = (x0, x1, z, rise, y0 = EAVE) => {
+  const entramado = (x0, x1, z, rise, y0 = EAVE, sd = 1) => {
     const xc = (x0 + x1) / 2, half = (x1 - x0) / 2;
+    const box = (k, a, b, c, d, e, f) => K.box(k, a, b, c, d, sd > 0 ? e : 2 * z - f, sd > 0 ? f : 2 * z - e);   // espejado hacia atrás
     box('frame', x0, x1, y0 - 0.05, y0 + 0.2, z, z + 0.06);
-    box('frame', x0 + 0.3, x1 - 0.3, y0 + rise * 0.42, y0 + rise * 0.42 + 0.18, z, z + 0.06);
+    box('frame', xc - half * 0.52, xc + half * 0.52, y0 + rise * 0.42, y0 + rise * 0.42 + 0.18, z, z + 0.06);
     for (let x = x0 + 0.55; x < x1 - 0.4; x += 0.62) { const h = rise * (1 - Math.abs(x - xc) / half) - 0.1; if (h > 0.3) box('frame', x - 0.07, x + 0.07, y0 + 0.2, y0 + h, z, z + 0.06); }
     for (const s of [-1, 1]) {   // tablas del borde del techo
-      const len = Math.hypot(half + 0.4, rise + 0.3), b = add(new THREE.BoxGeometry(len, 0.3, 0.07), M.frame, xc + s * (half + 0.4) / 2, y0 + rise / 2 + 0.05, z + 0.38);
+      const len = Math.hypot(half + 0.4, rise + 0.3), b = add(new THREE.BoxGeometry(len, 0.3, 0.07), M.frame, xc + s * (half + 0.4) / 2, y0 + rise / 2 + 0.05, z + sd * 0.38);
       b.rotation.z = -s * Math.atan2(rise + 0.3, half + 0.4);
     }
     // ménsulas de madera abajo del hastial
     for (const x of [x0 + 0.15, x1 - 0.15]) box('frame', x - 0.1, x + 0.1, y0 - 0.6, y0, z, z + 0.4);
   };
   entramado(alaN[0], alaN[1], main[3], rN); entramado(gS[0], gS[1], main[3], rS);
+  entramado(alaN[0], alaN[1], alaN[2], rN, EAVE, -1); entramado(gS[0], gS[1], alaS[2], rS, EAVE, -1);   // hastiales de atrás, iguales a los del frente
+  // esquinas de atrás: pilares de ladrillo hasta el alero, como las masas del frente
+  for (const [cx, cz] of [[alaN[0], alaN[2]], [alaN[1], alaN[2]], [alaS[0], alaS[2]], [alaS[1], alaS[2]], [main[1], main[2]]]) K.box('brick', cx - 0.45, cx + 0.45, 0, EAVE, cz - 0.45, cz + 0.45);
 
   // ---- pórtico: techo de tejas oscuras, madera oscura, pilares de ladrillo con base ----
   for (const sx of [-1, 1]) for (const zz of [pz + 0.3, pz + PD - 0.3]) {
@@ -143,7 +149,7 @@ export default function ({ K, THREE, scene }) {
       frente: { nombre: 'Frente', p: [1.5, 1.6, 22], t: [1.5, 6.2, 0], fov: 50, foto: 'college-b36' },
       entrada: { nombre: 'La entrada', p: [-17, 1.7, 22], t: [2, 4.8, 3], fov: 50, foto: 'college-1' },
       dron: { nombre: 'Dron', p: [20, 30, 38], t: [0, 4, -3], fov: 40 },
-      atras: { nombre: 'Atrás', p: [-6, 3, -34], t: [-1, 4, -4], fov: 45 },
+      atras: { nombre: 'Atrás', p: [-3, 3, -38], t: [-3, 5, -6], fov: 50 },
     },
   };
 }
