@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba 3D</title>
+<!-- Rama prueba-3d. Visor de un edificio: ver.html?e=<id> carga edificios/<id>.js (la receta) y el kit compartido. -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;left:12px;top:12px;right:12px;display:flex;gap:8px;pointer-events:none}
+.card{pointer-events:auto;background:rgba(10,20,35,.72);color:#fff;border-radius:12px;padding:10px 12px;backdrop-filter:blur(6px);max-width:360px}
+.card h1{font-size:15px;margin:0 0 3px}.card p{margin:0;font-size:12px;opacity:.82;line-height:1.35}
+.bar{position:fixed;left:10px;right:10px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+button{border:0;border-radius:999px;padding:9px 14px;background:rgba(10,20,35,.8);color:#fff;font-size:13px;cursor:pointer}
+button.on{background:#C8102E}
+.hora{background:rgba(10,20,35,.8);color:#fff;border-radius:999px;padding:6px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+input[type=range]{width:min(46vw,260px);accent-color:#C8102E}
+#foto{position:fixed;right:12px;top:12px;width:min(44vw,440px);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.5);display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><div class="card"><h1 id="tit">…</h1><p id="sub">Armado por código a partir de los planos y las fotos. Es una prueba aparte: la app no cambia.</p></div></div>
+<img id="foto" alt="Foto real">
+<div class="bar" id="bar">
+ <button id="bfoto">Comparar con la foto</button>
+ <label class="hora">Hora <input id="hora" type="range" min="6" max="23.5" step="0.1" value="10.5"><span id="hl">10:30</span></label>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Sky } from 'three/addons/objects/Sky.js';
+import * as K from './kit.js';
+
+const id = (new URLSearchParams(location.search).get('e') || 'capilla').replace(/[^a-z0-9-]/g, '');
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xcfd9e6, 160, 900);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.3, 20000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 3; controls.maxDistance = 260;
+
+// la receta arma el edificio y su entorno, y devuelve título, cámaras (como las fotos) y fotos para comparar
+const receta = (await import(`./edificios/${id}.js`)).default;
+const info = receta({ K, THREE, scene });
+document.title = `Prueba 3D · ${info.titulo}`;
+document.getElementById('tit').textContent = `${info.titulo} · prueba 3D`;
+if (info.sub) document.getElementById('sub').textContent = info.sub;
+
+/* ---------- cielo, sol, luna y estrellas ---------- */
+const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x4a5a3a, 0.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 50, bottom: -50, near: 1, far: 420 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+scene.add(sun, sun.target);
+const moon = new THREE.DirectionalLight(0x9db4ff, 0); moon.position.set(-80, 90, 60); scene.add(moon);
+const sky = new Sky(); sky.scale.setScalar(15000); scene.add(sky);
+const U = sky.material.uniforms; U.turbidity.value = 5; U.rayleigh.value = 1.3; U.mieCoefficient.value = 0.004; U.mieDirectionalG.value = 0.8;
+const skyEnv = new THREE.Scene(); const sky2 = new Sky(); sky2.material = sky.material; sky2.scale.setScalar(15000); skyEnv.add(sky2);
+const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null;
+const sg = new THREE.BufferGeometry(), sp = [];
+for (let i = 0; i < 1500; i++) { const v = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * .95 + .05, Math.random() * 2 - 1).normalize().multiplyScalar(6000); sp.push(v.x, v.y, v.z); }
+sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false })); scene.add(stars);
+const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
+function setHour(h, env) {
+  const t = clamp((h - 6) / 14, 0, 1);
+  const el = Math.sin(t * Math.PI) * 60 - (h > 20 ? (h - 20) * 7 : 0) - (h < 6.6 ? 2 : 0);
+  const az = lerp(-110, 110, t);
+  const dir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - el), THREE.MathUtils.degToRad(az));
+  U.sunPosition.value.copy(dir); sun.position.copy(dir).multiplyScalar(160); sun.target.position.set(0, 0, 0);
+  const day = clamp(el / 12, 0, 1), warm = clamp(el / 30, 0, 1), night = 1 - clamp((el + 4) / 10, 0, 1);
+  sun.intensity = 3.0 * day; sun.color.setHSL(0.08, 0.85, lerp(0.6, 0.96, warm));
+  hemi.intensity = 0.06 + 0.5 * day; moon.intensity = 0.45 * night;
+  renderer.toneMappingExposure = lerp(0.55, 0.4, day) + 0.1 * night;
+  K.M.glass.emissiveIntensity = 1.8 * night; K.M.vitral.emissiveIntensity = 1.2 * night;
+  (info.luces || []).forEach(l => l.intensity = (l.userData.max || 40) * night);
+  (info.faroles || []).forEach(m => m.emissiveIntensity = 5 * night);
+  stars.material.opacity = night;
+  scene.fog.color.setRGB(lerp(0.05, 0.8, day), lerp(0.07, 0.85, day), lerp(0.13, 0.9, day));
+  if (env) { envRT && envRT.dispose(); envRT = pmrem.fromScene(skyEnv); scene.environment = envRT.texture; }
+  const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+  document.getElementById('hl').textContent = `${hh}:${String(mm).padStart(2, '0')}`;
+}
+const hora = document.getElementById('hora');
+hora.addEventListener('input', () => setHour(+hora.value, false));
+hora.addEventListener('change', () => setHour(+hora.value, true));
+setHour(+hora.value, true);
+
+/* ---------- cámaras de la receta (botones) y comparación con la foto ---------- */
+const bar = document.getElementById('bar'), foto = document.getElementById('foto'), bfoto = document.getElementById('bfoto');
+let anim = null, actual = null;
+function irA(k, inst) {
+  const c = info.cams[k], p1 = new THREE.Vector3(...c.p), t1 = new THREE.Vector3(...c.t); actual = k;
+  document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('on', b.dataset.cam === k));
+  if (c.foto) foto.src = `../assets/fotos/${c.foto}.webp`;
+  bfoto.style.display = c.foto ? '' : 'none'; if (!c.foto) { foto.style.display = 'none'; bfoto.classList.remove('on'); }
+  camera.fov = c.fov || 40; resize();
+  if (inst) { camera.position.copy(p1); controls.target.copy(t1); controls.update(); return; }
+  anim = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1, s: performance.now() };
+}
+for (const k of Object.keys(info.cams).reverse()) { const b = document.createElement('button'); b.dataset.cam = k; b.textContent = info.cams[k].nombre || k; b.onclick = () => irA(k); bar.prepend(b); }
+bfoto.onclick = () => { const on = foto.style.display !== 'block'; foto.style.display = on ? 'block' : 'none'; bfoto.classList.toggle('on', on); };
+
+/* ---------- oclusión ambiental ---------- */
+let composer = null;
+try {
+  const [{ EffectComposer }, { RenderPass }, { GTAOPass }, { OutputPass }] = await Promise.all([
+    import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),
+    import('three/addons/postprocessing/GTAOPass.js'), import('three/addons/postprocessing/OutputPass.js')]);
+  composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+  const ao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+  ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1.2, samples: 16 }); ao.blendIntensity = 0.85;
+  composer.addPass(ao); composer.addPass(new OutputPass());
+} catch (e) { console.warn('sin oclusión ambiental', e); composer = null; }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer && composer.setSize(w, h); camera.aspect = w / h; if (w < h) camera.fov = Math.max(camera.fov, 58); camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+irA(Object.keys(info.cams)[0], true);
+renderer.setAnimationLoop(() => {
+  if (anim) { const k = clamp((performance.now() - anim.s) / 1100, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e); if (k === 1) anim = null; }
+  controls.update(); composer ? composer.render() : renderer.render(scene, camera);
+});
+window.__scene = scene; window.__info = info; window.__listo = true;
+</script>
+</body>
+</html>

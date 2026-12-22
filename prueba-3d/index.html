@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prueba 3D · Boarding House</title>
+<title>Prueba 3D · Campus Quilmes</title>
 <style>
 body{margin:0;background:#0f1724;color:#eef2f6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
@@ -12,13 +12,18 @@ h1{font-size:24px;margin:0 0 6px}p{margin:0 0 14px;opacity:.85;line-height:1.45}
 @media(max-width:700px){.par{grid-template-columns:1fr}}
 figure{margin:0}img{width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:cover}
 figcaption{font-size:13px;opacity:.75;margin-top:4px}
+h2{font-size:20px;margin:42px 0 6px;padding-top:18px;border-top:1px solid #2a3547}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}nav a{color:#eef2f6;background:#1d2838;padding:6px 12px;border-radius:999px;text-decoration:none;font-size:14px}
 a.btn{display:inline-block;background:#C8102E;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;margin:6px 0 10px}
 </style>
 </head>
 <body>
 <main>
-<h1>Boarding House · prueba 3D</h1>
-<p>Modelo armado por código a partir del plano de planta baja y de las fotos, y renderizado en Blender. Es una prueba en una rama aparte: la app no cambia.</p>
+<h1>Campus Quilmes · prueba 3D</h1>
+<p>Edificios armados por código a partir de los planos de Matías Videla, el mapa y las fotos, y renderizados en Blender. Es una prueba en una rama aparte: la app no cambia.</p>
+<nav><a href="#boarding">Boarding House</a><a href="#capilla">Capilla</a><a href="#college">College</a></nav>
+<h2 id="boarding">Boarding House</h2>
+<p>Desde el plano de planta baja y las fotos.</p>
 <a class="btn" href="boarding.html">Abrir el modelo para recorrerlo</a>
 <div class="par"><figure><img src="renders/boarding-frente.webp" alt="Render del frente"><figcaption>Render: frente, 10:30</figcaption></figure>
 <figure><img src="../assets/fotos/boarding-b2.webp" alt="Foto real del frente"><figcaption>Foto real</figcaption></figure></div>
@@ -29,6 +34,19 @@ a.btn{display:inline-block;background:#C8102E;color:#fff;text-decoration:none;pa
 <div class="par"><figure><img src="renders/boarding-noche.webp" alt="Render de noche"><figcaption>Render: de noche, 21:30</figcaption></figure>
 <figure><img src="renders/boarding-atras.webp" alt="Render de la parte de atrás"><figcaption>Render: la parte de atrás, 15:00 (no hay foto)</figcaption></figure></div>
 <p style="margin-top:18px;font-size:13px">Versión 2: ventanas hundidas 22 cm con marco marrón oscuro, vidrio de verdad y cortinas; medidas de fachada tomadas de la foto; revoque salpicado con suciedad abajo; tejas con liquen; follaje hecho de hojas; pasto con franjas de corte.</p>
+<h2 id="capilla">Capilla</h2>
+<p>De 1914, gótico inglés. Contorno del mapa y medidas sacadas de las fotos: ladrillo oscuro, torre con almenas y reloj, ventanas ojivales con vitrales.</p>
+<a class="btn" href="ver.html?e=capilla">Abrir el modelo para recorrerlo</a>
+<div class="par"><figure><img src="renders/capilla-frente.webp" alt="Render del frente" loading="lazy"><figcaption>Render: frente, 10:30</figcaption></figure><figure><img src="../assets/fotos/capilla-b28.webp" alt="Foto real del frente" loading="lazy"><figcaption>Foto real</figcaption></figure></div>
+<div class="par"><figure><img src="renders/capilla-torre.webp" alt="Render de la torre" loading="lazy"><figcaption>Render: la torre, 15:30</figcaption></figure><figure><img src="../assets/fotos/capilla-1.webp" alt="Foto real de la torre" loading="lazy"><figcaption>Foto real</figcaption></figure></div>
+<div class="par"><figure><img src="renders/capilla-dron.webp" alt="Render desde el aire" loading="lazy"><figcaption>Render: desde el aire, 11:00</figcaption></figure><figure><img src="renders/capilla-noche.webp" alt="Render de noche" loading="lazy"><figcaption>Render: de noche, con los vitrales encendidos</figcaption></figure></div>
+<div class="par"><figure><img src="renders/capilla-atras.webp" alt="Render de atrás" loading="lazy"><figcaption>Render: el ábside (la parte del altar), 16:00 (no hay foto)</figcaption></figure></div>
+<h2 id="college">College</h2>
+<p>The National College, 1919. Desde el plano de Matías con planta baja, planta alta, corte y fachada principal: las medidas de ventanas, aleros y chimeneas salen de ahí.</p>
+<a class="btn" href="ver.html?e=college">Abrir el modelo para recorrerlo</a>
+<div class="par"><figure><img src="renders/college-frente.webp" alt="Render del frente" loading="lazy"><figcaption>Render: frente, 10:30</figcaption></figure><figure><img src="../assets/fotos/college-b36.webp" alt="Foto real del frente" loading="lazy"><figcaption>Foto real</figcaption></figure></div>
+<div class="par"><figure><img src="renders/college-entrada.webp" alt="Render de la entrada" loading="lazy"><figcaption>Render: la entrada, 14:30</figcaption></figure><figure><img src="../assets/fotos/college-1.webp" alt="Foto real de la entrada" loading="lazy"><figcaption>Foto real</figcaption></figure></div>
+<div class="par"><figure><img src="renders/college-dron.webp" alt="Render desde el aire" loading="lazy"><figcaption>Render: desde el aire, 11:00</figcaption></figure><figure><img src="renders/college-atras.webp" alt="Render de atrás" loading="lazy"><figcaption>Render: la parte de atrás, 16:00 (no hay foto)</figcaption></figure></div>
 </main>
 </body>
 </html>
