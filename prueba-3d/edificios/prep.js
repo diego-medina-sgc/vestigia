@@ -15,10 +15,11 @@ export default function ({ K, THREE, scene }) {
   const R = [
     rect(80, 695, 1320, 915, 3),     // frente largo de aulas (con el pasillo)
     rect(18, 383, 560, 695, 2),      // bloque oeste
-    rect(560, 347, 840, 1130, 3),    // bloque central (atraviesa)
+    rect(560, 915, 840, 1130, 3),    // bloque central, parte que sale al frente (no se superpone con el frente largo)
     rect(1022, 578, 1318, 695, 1),   // aulas bajas del medio
     rect(1320, 695, 1390, 915, 3),   // escalera de unión
     rect(1390, 410, 1665, 915, 3),   // bloque este
+    rect(560, 347, 840, 695, 3),     // bloque central, parte de atrás
   ];
   const dentro = (x, z, yo) => R.some(r => r !== yo && x > r.x0 + 0.05 && x < r.x1 - 0.05 && z > r.z0 + 0.05 && z < r.z1 - 0.05);
   const altoEn = (x, z, yo) => Math.max(0, ...R.filter(r => r !== yo && x > r.x0 - 0.05 && x < r.x1 + 0.05 && z > r.z0 - 0.05 && z < r.z1 + 0.05).map(r => r.pisos * FH));
@@ -64,7 +65,7 @@ export default function ({ K, THREE, scene }) {
   // alero blanco de la entrada del bloque central (frente)
   { const r = R[2], xc = (r.x0 + r.x1) / 2; box('stone', xc - 2.6, xc + 2.6, 2.9, 3.15, r.z1, r.z1 + 1.8); for (const s of [-1, 1]) box('stone', xc + s * 2.4 - 0.1, xc + s * 2.4 + 0.1, 0, 2.9, r.z1 + 1.6, r.z1 + 1.75); }
   // tanques y salidas de escalera en la azotea
-  box('brick', R[2].x0 + 2, R[2].x0 + 6, 3 * FH, 3 * FH + 2.6, R[2].z0 + 4, R[2].z0 + 8); K.flatTop(R[2].x0 + 2, R[2].x0 + 6, R[2].z0 + 4, R[2].z0 + 8, 3 * FH + 2.6, { parapeto: 0, coping: 'stone' });
+  box('brick', R[6].x0 + 2, R[6].x0 + 6, 3 * FH, 3 * FH + 2.6, R[6].z0 + 4, R[6].z0 + 8); K.flatTop(R[6].x0 + 2, R[6].x0 + 6, R[6].z0 + 4, R[6].z0 + 8, 3 * FH + 2.6, { parapeto: 0, coping: 'stone' });
   box('dark', R[5].x0 + 3, R[5].x0 + 5, 3 * FH + 0.7, 3 * FH + 2.0, R[5].z0 + 5, R[5].z0 + 7);
 
   const edificio = K.armar(scene);

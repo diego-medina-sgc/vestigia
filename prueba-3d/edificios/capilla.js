@@ -114,7 +114,7 @@ export default function ({ K, THREE, scene }) {
   K.palmera(scene, -4.5, -13, 15);
   K.arbol(scene, 12.5, 12.5, 9, 6, { flor: '#9C7FD6' });      // jacarandá en flor
   K.arbol(scene, -31, 13, 11, 6);
-  K.arbol(scene, 26, 6, 13, 7); K.arbol(scene, -30, -14, 12, 7); K.arbol(scene, 22, -18, 14, 8); K.arbol(scene, -12, -24, 13, 7);
+  K.arbol(scene, 26, 6, 13, 7); K.arbol(scene, -30, -14, 12, 7); K.arbol(scene, 36, -12, 14, 8);   // corrido: tapaba la vista de atrás K.arbol(scene, -12, -24, 13, 7);
   for (const [x, z, r] of [[-5.5, 6.6, .7], [-3, 6.8, .6], [4.8, 9.3, .7], [-12.8, 3.4, .8]]) K.arbusto(scene, x, z, r);
 
   return {

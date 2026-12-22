@@ -107,10 +107,24 @@ m.b.inputs['Roughness'].default_value = 0.85; m.l(m.bump(m.ruido(30, 8), 0.25), 
 m = Mat('brick'); br, nb = m.ladrillo(prop('brick', 'c1', '#8C4E3A'), prop('brick', 'c2', '#A0614A'), prop('brick', 'mortero', '#B4A792'), 0.23, 0.075, m.horizontal())
 var = m.rampa(m.ruido(18, 4), prop('brick', 'v0', '#6E3D2F'), prop('brick', 'v1', '#B07058'), 0.2, 0.8)
 m.l(m.mezcla(0.35, br.outputs['Color'], var), m.b.inputs['Base Color']); m.l(nb, m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.88; MAT['brick'] = m.m
-# lajas de piedra (revestimiento irregular rojizo, p. ej. el Teatro)
-m = Mat('laja'); br, nb = m.ladrillo('#7C4D3C', '#A0705A', '#8A7D6C', 0.42, 0.2, m.horizontal(), 0.7)
-var = m.rampa(m.ruido(6, 6), '#5E3A2E', '#B58A70', 0.15, 0.85)
-m.l(m.mezcla(0.55, br.outputs['Color'], var), m.b.inputs['Base Color']); m.l(nb, m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.92; MAT['laja'] = m.m
+# lajas de piedra: piedras irregulares (celdas de Voronoi) con junta oscura, p. ej. la escalera del Teatro
+m = Mat('laja')
+v1 = m.n('ShaderNodeTexVoronoi'); v1.inputs['Scale'].default_value = 2.8; m.l(m.pos(), v1.inputs['Vector'])
+v2 = m.n('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); v2.inputs['Scale'].default_value = 2.8; m.l(m.pos(), v2.inputs['Vector'])
+piedra = m.mezcla(0.35, m.rampa(v1.outputs['Color'], '#6A4234', '#B88A6C', 0.0, 1.0), m.rampa(m.ruido(9, 6), '#5C3B2F', '#A27560', 0.2, 0.8))
+junta = m.n('ShaderNodeMath', operation='GREATER_THAN'); junta.inputs[1].default_value = 0.035; m.l(v2.outputs['Distance'], junta.inputs[0])
+m.l(m.mezcla(junta.outputs['Value'], lin('#4E453D'), piedra), m.b.inputs['Base Color'])
+m.l(m.bump(v2.outputs['Distance'], 0.8, 0.04, m.bump(m.ruido(14, 8), 0.3, 0.01)), m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.9; MAT['laja'] = m.m
+# tablas de madera horizontales pintadas (Pavilion)
+m = Mat('tablas'); br, nb = m.ladrillo('#E9E1CB', '#F0E9D6', '#8C8070', 30.0, 0.16, m.horizontal(), 0.6)
+m.l(m.suciedad('#8E8371', 0.3, 0.8)(m.mezcla(0.25, br.outputs['Color'], m.rampa(m.ruido(20, 6), '#D9D0B8', '#F4EEDD'))), m.b.inputs['Base Color'])
+m.l(nb, m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.7; MAT['tablas'] = m.m
+# revoque salpicado gris (costados de Admisiones)
+m = Mat('salpicado'); g = m.n('ShaderNodeTexVoronoi'); g.inputs['Scale'].default_value = 140.0; m.l(m.pos(), g.inputs['Vector'])
+m.l(m.suciedad('#6E6A62', 0.35, 1.0)(m.mezcla(0.4, m.rampa(m.ruido(5, 8), '#9A978F', '#B3B0A8'), m.rampa(g.outputs['Distance'], '#8C8981', '#C2BFB7', 0.1, 0.6))), m.b.inputs['Base Color'])
+m.l(m.bump(g.outputs['Distance'], 0.6, 0.015), m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 1.0; MAT['salpicado'] = m.m
+# chapa pintada (techos de chapa)
+m = Mat('chapa'); m.l(m.rampa(m.ruido(6, 6), '#7E3326', '#9A4433'), m.b.inputs['Base Color']); m.b.inputs['Metallic'].default_value = 0.35; m.b.inputs['Roughness'].default_value = 0.45; MAT['chapa'] = m.m
 # tejas planas con liquen
 m = Mat('roof'); br, nb = m.ladrillo(prop('roof', 'c1', '#7A3E2B'), prop('roof', 'c2', '#8F4F36'), '#24130d', 0.24, 0.12, m.horizontal(), 0.9)
 var = m.rampa(m.ruido(9, 3), prop('roof', 'v0', '#5E3427'), prop('roof', 'v1', '#9A5838'), 0.25, 0.8)
