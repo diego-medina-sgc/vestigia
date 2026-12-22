@@ -115,10 +115,13 @@ piedra = m.mezcla(0.35, m.rampa(v1.outputs['Color'], '#6A4234', '#B88A6C', 0.0, 
 junta = m.n('ShaderNodeMath', operation='GREATER_THAN'); junta.inputs[1].default_value = 0.035; m.l(v2.outputs['Distance'], junta.inputs[0])
 m.l(m.mezcla(junta.outputs['Value'], lin('#4E453D'), piedra), m.b.inputs['Base Color'])
 m.l(m.bump(v2.outputs['Distance'], 0.8, 0.04, m.bump(m.ruido(14, 8), 0.3, 0.01)), m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.9; MAT['laja'] = m.m
-# tablas de madera horizontales pintadas (Pavilion)
-m = Mat('tablas'); br, nb = m.ladrillo('#E9E1CB', '#F0E9D6', '#8C8070', 30.0, 0.16, m.horizontal(), 0.6)
-m.l(m.suciedad('#8E8371', 0.3, 0.8)(m.mezcla(0.25, br.outputs['Color'], m.rampa(m.ruido(20, 6), '#D9D0B8', '#F4EEDD'))), m.b.inputs['Base Color'])
-m.l(nb, m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.7; MAT['tablas'] = m.m
+# tablas de madera horizontales pintadas de blanco (Pavilion): la veta se marca bajo la pintura, junta oscura entre tablas
+m = Mat('tablas'); br, nb = m.ladrillo('#EEEBE3', '#F4F2EC', '#7A776F', 30.0, 0.16, m.horizontal(), 0.7)
+vt = m.n('ShaderNodeTexWave', wave_type='BANDS', bands_direction='Y'); vt.inputs['Scale'].default_value = 9.0; vt.inputs['Distortion'].default_value = 9.0; vt.inputs['Detail'].default_value = 6.0
+mp = m.n('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (0.08, 1.0, 1.0); m.l(m.horizontal(), mp.inputs['Vector']); m.l(mp.outputs['Vector'], vt.inputs['Vector'])
+veta = m.rampa(vt.outputs['Fac'], '#D8D3C8', '#FFFFFF', 0.25, 0.75)
+m.l(m.suciedad('#7E6A50', 0.3, 0.8)(m.mezcla(0.55, br.outputs['Color'], veta, 'MULTIPLY')), m.b.inputs['Base Color'])
+m.l(m.bump(vt.outputs['Fac'], 0.25, 0.006, nb), m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.65; MAT['tablas'] = m.m
 # revoque salpicado gris (costados de Admisiones)
 m = Mat('salpicado'); g = m.n('ShaderNodeTexVoronoi'); g.inputs['Scale'].default_value = 140.0; m.l(m.pos(), g.inputs['Vector'])
 m.l(m.suciedad('#6E6A62', 0.35, 1.0)(m.mezcla(0.4, m.rampa(m.ruido(5, 8), '#9A978F', '#B3B0A8'), m.rampa(g.outputs['Distance'], '#8C8981', '#C2BFB7', 0.1, 0.6))), m.b.inputs['Base Color'])

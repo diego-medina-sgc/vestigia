@@ -2,44 +2,62 @@
 // Fuente principal: plano de Matías Videla fuentes/planos/dwg/nacional.dwg (planta baja, planta alta, corte y FACHADA PRINCIPAL, en metros):
 //   planta 30 × 17 m: cuerpo largo de 8,7 m de fondo + ala norte (6,4 × 16 m) + ala sur (12,7 × 13,7 m) hacia atrás.
 //   fachada 32 m: ventanas PB 1,1-2,9 m, PA 5,4-7,2 m; alero 7,8 m; cumbrera 10,9 m; chimeneas 12 m;
-//   hastiales con entramado de madera sobre las alas (fx 0,7-6,9 y 20,5-27), pórtico al medio (fx 12,1-17,2).
-// Fotos college-1 y college-b36: revoque crema, pilastras y zócalo de ladrillo, arcos rebajados de ladrillo sobre las ventanas de PB,
-// tejas francesas, persianas verdes, ventanas blancas de muchos paños, pórtico de madera sobre pilares de ladrillo.
+//   hastial con entramado sobre el ala norte (fx 0,7-6,9), pórtico al medio (fx 12,1-17,2).
+// Fotos college-1 y college-b36 (mandan sobre el plano en el lado sur): a la derecha del pórtico hay una masa de ladrillo
+// pegada a él que sube hasta la chimenea, después las 3 ventanas (fx 18,7-22,7) con el hastial chico encima y otra masa
+// de ladrillo con chimenea. Revoque crema cálido, zócalo y faja de ladrillo, arcos rebajados de ladrillo sobre TODAS las
+// ventanas (PB y PA), ventanas de guillotina altas con marco verde, sin persianas (b36, la foto más nueva),
+// chimeneas lisas con remate, tejas francesas naranja, pórtico con techo de tejas oscuras sobre pilares de ladrillo.
 // Ejes: x a lo largo de la fachada (fx - 16), z hacia el frente. La fachada principal mira a +z.
 export default function ({ K, THREE, scene }) {
-  const { M, V, wall, lbox, box, cuerpo, gable, hip, win, puerta, add, tubo } = K;
-  K.tono('stucco', { revoque: '#E6DCC2', blender: {} });
+  const { M, V, wall, lbox, box, cuerpo, gable, hip, win, puerta, add, tubo, face, lp } = K;
+  K.tono('stucco', { revoque: '#E8D4A0', blender: {} });
   K.tono('brick', { ladrillo: ['#9A5A44', '#8A4F3C', '#A8664E', '#7E4535', '#B07058', '#92553F'], mortero: '#BFB3A0', blender: { c1: '#8E513D', c2: '#A3624A', v0: '#74402F', v1: '#B57259', mortero: '#B9AD9A' } });
-  K.tono('roof', { tejas: ['#B5553A', '#A84A32', '#C2623F', '#9E4630', '#BA5C42', '#A65038'], fondo: '#4a2016', blender: { c1: '#A94C33', c2: '#BC5E40', v0: '#8E3F2B', v1: '#C66A48', liquen: '#9a8c7a' } });
-  K.M.stucco.userData = { c1: '#DDD2B8', c2: '#EAE1CB' };
+  K.tono('roof', { tejas: ['#C4623F', '#B95A3A', '#CE6E47', '#B45437', '#C96845', '#BD5F3E'], fondo: '#5a2a1a', blender: { c1: '#BA5C3C', c2: '#CC6C46', v0: '#A04A30', v1: '#D4774E', liquen: '#9a8c7a' } });
+  K.M.stucco.userData = { c1: '#E0CB95', c2: '#ECDBAE' };
+  // tejas del pórtico: más oscuras y marrones que las del techo grande (college-1)
+  K.M.tejaPortico = new THREE.MeshStandardMaterial({ color: 0x5E4436, roughness: .85, name: 'tejaPortico', side: THREE.DoubleSide });
 
   const fx = f => f - 16, Zp = px => 5.5 - px;               // fachada en x; planta (x del plano) en z
-  const EAVE = 7.8, FL = 4.0, RIDGE = 10.9;
+  const EAVE = 7.8, RIDGE = 10.9;
   const main = [fx(1), fx(31), Zp(9.85), Zp(1.15)];             // x0 x1 z0 z1
   const alaN = [fx(1.02), fx(7.42), Zp(17.15), Zp(9.85)];
   const alaS = [fx(18.27), fx(31), Zp(14.85), Zp(9.85)];
-  const gS = [fx(20.5), fx(27)];                               // hastial del lado sur en la fachada
+  const gS = [fx(18.3), fx(23.5)];                              // hastial chico sobre las 3 ventanas a la derecha del pórtico (b36)
+
+  // arco rebajado de ladrillo sobre un hueco (u = centro, top = dintel), en la pared w
+  const arco = (w, u, top, ww, d = 0.04, flecha = 0.16, esp = 0.24) => {
+    const a = u - ww / 2 - 0.08, b = u + ww / 2 + 0.08, h = (b - a) / 2, R = (h * h + flecha * flecha) / (2 * flecha), yc = top + flecha - R, n = 10;
+    const pt = (i, r) => { const x = a + (b - a) * i / n, dx = x - u, y = yc + Math.sqrt(R * R - dx * dx), k = r / R; return [x + dx * k, y + (y - yc) * k]; };
+    for (let i = 0; i < n; i++) {
+      const [x0, y0] = pt(i, 0), [x1, y1] = pt(i + 1, 0), [X0, Y0] = pt(i, esp), [X1, Y1] = pt(i + 1, esp);
+      face('brick', [lp(w, x0, y0, d), lp(w, x1, y1, d), lp(w, X1, Y1, d), lp(w, X0, Y0, d)]);
+      face('brick', [lp(w, X0, Y0, 0), lp(w, X0, Y0, d), lp(w, X1, Y1, d), lp(w, X1, Y1, 0)]);
+    }
+  };
 
   // ---- ventanas de la fachada (posiciones medidas en la FACHADA PRINCIPAL) ----
   const fr = wall(main[0], main[3], main[1], main[3], 0, 1), U = f => fx(f) - main[0];
   const op = { frame: 'white', grid: [3, 4], sash: true, reveal: 'stucco', blinds: false, glass: 'glassOff' };
-  const ventana = (f, sill, w, h, arco) => {
-    win(fr, U(f), sill, w, h, { ...op, glass: Math.random() < .3 ? 'glass' : 'glassOff' });
-    for (const s of [-1, 1]) lbox('shutter', fr, U(f) + s * (w / 2 + 0.05) - (s < 0 ? w / 2 : 0), U(f) + s * (w / 2 + 0.05) + (s > 0 ? w / 2 : 0), sill, sill + h, 0.02, 0.06);
-    if (arco) for (let i = 0; i < 9; i++) {   // arco rebajado de ladrillo
-      const a0 = -0.9 + 1.8 * i / 9, a1 = -0.9 + 1.8 * (i + 1) / 9, r = w * 0.62, cy = sill + h - r * Math.cos(0.9) + 0.02;
-      const u0 = U(f) + r * Math.sin(a0) * 1.05, u1 = U(f) + r * Math.sin(a1) * 1.05, y0 = cy + r * Math.cos(a0), y1 = cy + r * Math.cos(a1);
-      lbox('brick', fr, Math.min(u0, u1), Math.max(u0, u1) + 0.01, Math.min(y0, y1), Math.max(y0, y1) + 0.24, 0, 0.05);
-    }
+  // guillotina alta y angosta, marco verde, arco de ladrillo encima (sin persianas, como en b36)
+  const ventana = (f, sill, w, h) => {
+    const u = U(f), a = u - w / 2, b = u + w / 2;
+    win(fr, u, sill, w, h, { ...op, glass: Math.random() < .3 ? 'glass' : 'glassOff' });
+    lbox('shutter', fr, a, a + 0.07, sill, sill + h, -0.1, 0.01); lbox('shutter', fr, b - 0.07, b, sill, sill + h, -0.1, 0.01);
+    lbox('shutter', fr, a, b, sill + h - 0.07, sill + h, -0.1, 0.01);
+    arco(fr, u, sill + h - 0.06, w, 0.04, 0.12);
   };
-  for (const f of [3.36, 5.25, 8.68, 10.74, 18.71, 20.9, 22.73, 26.39, 28.63]) { ventana(f, 1.1, 1.15, 1.8, true); ventana(f, 5.4, 1.15, 1.8, false); }
-  ventana(14.88, 5.0, 1.6, 2.2, false);                       // la ventana ancha de arriba del pórtico
-  puerta(fr, U(14.7), 1.5, 2.5, 0.15, { key: 'wood', reveal: 'brick', depth: 0.3 });
+  for (const f of [3.36, 5.25, 8.68, 10.74, 18.71, 20.9, 22.73, 26.39, 28.63]) { ventana(f, 1.1, 1.0, 1.85); ventana(f, 5.4, 1.0, 1.85); }
+  ventana(14.88, 5.0, 1.6, 2.2);                              // la ventana ancha de arriba del pórtico
+  const pc = fx(14.7), pz = main[3], PW = 2.0, PD = 2.8, PH = 2.5;
+  // puerta doble oscura con vidrio, más alta, bajo arco rebajado de ladrillo
+  puerta(fr, U(14.7), 1.6, 2.75, 0.15, { key: 'frame', reveal: 'brick', depth: 0.3 });
+  arco(fr, U(14.7), 2.9, 1.6, 0.1);
   // costados y fondo: ventanas parejas
   for (const [w, pisos] of [[wall(main[1], main[3], main[1], main[2], 1, 0), 2], [wall(alaN[0], alaN[2], alaN[0], alaN[3], -1, 0), 2],
     [wall(alaN[1], alaN[2], alaN[0], alaN[2], 0, -1), 2], [wall(alaS[1], alaS[2], alaS[0], alaS[2], 0, -1), 2], [wall(main[1], main[2], alaS[1], main[2], 1, 0), 0]]) {
     if (!pisos) continue;
-    for (const u of K.spaced(1.2, w.L - 1.2, 3.0)) { win(w, u, 1.1, 1.15, 1.8, { ...op }); win(w, u, 5.4, 1.15, 1.8, { ...op }); }
+    for (const u of K.spaced(1.2, w.L - 1.2, 3.0)) { win(w, u, 1.1, 1.0, 1.85, { ...op }); win(w, u, 5.4, 1.0, 1.85, { ...op }); }
   }
 
   // ---- paredes ----
@@ -47,22 +65,26 @@ export default function ({ K, THREE, scene }) {
   cuerpo('stucco', alaN[0], alaN[1], 0, EAVE, alaN[2], alaN[3], { sinFrente: true });
   cuerpo('stucco', alaS[0], alaS[1], 0, EAVE, alaS[2], alaS[3], { sinFrente: true });
   for (const b of [main, alaN, alaS]) { K.band('brick', b[0], b[1], b[2], b[3], 0, 0.9, 0.05); K.band('brick', b[0], b[1], b[2], b[3], 3.35, 3.62, 0.06); }
-  // pilastras de ladrillo en la fachada que siguen como chimeneas
-  for (const f of [1.6, 7.2, 19.6, 27.3]) {
-    lbox('brick', fr, U(f) - 0.45, U(f) + 0.45, 0, EAVE, 0, 0.28);
-    box('brick', fx(f) - 0.45, fx(f) + 0.45, EAVE - 0.5, 12.0, main[3] - 1.8, main[3] - 1.0);
-    box('brick', fx(f) - 0.55, fx(f) + 0.55, 12.0, 12.15, main[3] - 1.9, main[3] - 0.9);
-    for (const s of [-0.18, 0.18]) add(new THREE.CylinderGeometry(0.1, 0.12, 0.45, 10), M.brick, fx(f) + s, 12.37, main[3] - 1.4);
+  // paño de ladrillo detrás del pórtico, hasta la faja (b36), dejando el hueco de la puerta
+  lbox('brick', fr, U(12.2), U(13.9), 0, 3.62, 0, 0.06); lbox('brick', fr, U(15.5), U(17.15), 0, 3.62, 0, 0.06);
+  lbox('brick', fr, U(13.9), U(15.5), 2.9, 3.62, 0, 0.06);
+  // pilastras / masas de ladrillo que suben hasta el alero y siguen como chimeneas lisas con remate
+  for (const [f, an] of [[1.6, 0.9], [7.2, 0.9], [17.65, 1.0], [24.56, 1.4]]) {
+    lbox('brick', fr, U(f) - an / 2, U(f) + an / 2, 0, EAVE, 0, 0.28);
+    const c0 = fx(f) - 0.45, c1 = fx(f) + 0.45, z0 = main[3] - 1.8, z1 = main[3] - 1.0;
+    box('brick', c0, c1, EAVE - 0.5, 12.3, z0, z1);
+    box('brick', c0 - 0.08, c1 + 0.08, 11.85, 12.0, z0 - 0.08, z1 + 0.08);      // faja saliente
+    box('brick', c0 - 0.1, c1 + 0.1, 12.3, 12.45, z0 - 0.1, z1 + 0.1);          // remate
+    box('dark', c0 + 0.15, c1 - 0.15, 12.45, 12.47, z0 + 0.15, z1 - 0.15);      // boca
   }
 
-  // ---- techos: cuerpo a cuatro aguas + las alas con hastial al frente (entramado de madera) ----
-  hip(main[0], main[1], main[2], main[3], EAVE, RIDGE - EAVE, 0.55);
-  const pend = (RIDGE - EAVE) / ((main[3] - main[2]) / 2 + 0.55);
-  const rN = (alaN[1] - alaN[0]) / 2 * 1.15, rS = (gS[1] - gS[0]) / 2 * 1.15;
-  gable(alaN[0], alaN[1], alaN[2], main[3], EAVE, rN, { eje: 'z', wall: 'white', ov: 0.5, ovGable: 0.35, sinFondo: false });
-  gable(gS[0], gS[1], alaS[2], main[3], EAVE, rS, { eje: 'z', wall: 'white', ov: 0.5, ovGable: 0.35 });
-  hip(alaS[0], alaS[1], alaS[2], main[2], EAVE, 2.6, 0.55);
-  // entramado: tablas oscuras sobre el blanco de los hastiales (como en las fotos)
+  // ---- techos: cuerpo a cuatro aguas + hastiales con entramado de madera ----
+  hip(main[0], main[1], main[2], main[3], EAVE, RIDGE - EAVE, 0.45);
+  const rN = (alaN[1] - alaN[0]) / 2 * 1.05, rS = (gS[1] - gS[0]) / 2 * 1.05;
+  gable(alaN[0], alaN[1], alaN[2], main[3], EAVE, rN, { eje: 'z', wall: 'stucco', ov: 0.45, ovGable: 0.35, sinFondo: false });
+  gable(gS[0], gS[1], alaS[2], main[3], EAVE, rS, { eje: 'z', wall: 'stucco', ov: 0.3, ovGable: 0.35 });
+  hip(alaS[0], alaS[1], alaS[2], main[2], EAVE, 2.6, 0.45);
+  // entramado: tablas oscuras sobre el revoque de los hastiales (como en las fotos)
   const entramado = (x0, x1, z, rise, y0 = EAVE) => {
     const xc = (x0 + x1) / 2, half = (x1 - x0) / 2;
     box('frame', x0, x1, y0 - 0.05, y0 + 0.2, z, z + 0.06);
@@ -77,15 +99,22 @@ export default function ({ K, THREE, scene }) {
   };
   entramado(alaN[0], alaN[1], main[3], rN); entramado(gS[0], gS[1], main[3], rS);
 
-  // ---- pórtico de madera sobre pilares de ladrillo ----
-  const pc = fx(14.7), pz = main[3], PW = 2.0, PD = 2.8, PH = 2.5;
-  for (const sx of [-1, 1]) for (const zz of [pz + 0.3, pz + PD - 0.3]) box('brick', pc + sx * PW - 0.3, pc + sx * PW + 0.3, 0, PH, zz - 0.3, zz + 0.3);
+  // ---- pórtico: techo de tejas oscuras, madera oscura, pilares de ladrillo con base ----
+  for (const sx of [-1, 1]) for (const zz of [pz + 0.3, pz + PD - 0.3]) {
+    box('brick', pc + sx * PW - 0.3, pc + sx * PW + 0.3, 0, PH, zz - 0.3, zz + 0.3);
+    box('brick', pc + sx * PW - 0.38, pc + sx * PW + 0.38, 0, 0.55, zz - 0.38, zz + 0.38);   // base
+  }
   box('stone', pc - PW - 0.4, pc + PW + 0.4, 0, 0.15, pz, pz + PD + 0.4);
   box('frame', pc - PW - 0.35, pc + PW + 0.35, PH, PH + 0.25, pz, pz + PD);
-  gable(pc - PW - 0.35, pc + PW + 0.35, pz, pz + PD, PH + 0.25, 2.2, { eje: 'z', wall: 'white', ov: 0.35, ovGable: 0.3, sinFondo: true, canaleta: false });
+  gable(pc - PW - 0.35, pc + PW + 0.35, pz, pz + PD, PH + 0.25, 2.2, { eje: 'z', key: 'tejaPortico', wall: 'stucco', ov: 0.35, ovGable: 0.3, sinFondo: true, canaleta: false });
   entramado(pc - PW - 0.35, pc + PW + 0.35, pz + PD, 2.2, PH + 0.25);
-  // caños de lluvia verdes
-  for (const f of [12.0, 17.6]) tubo(V(fx(f), 0.1, pz + 0.1), V(fx(f), EAVE - 0.1, pz + 0.1), 0.055, M.shutter);
+  // jabalcones curvos (en tramos) entre los pilares del frente y la viga: arco rebajado de madera
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const x = pc + s * (PW - 0.3 - i * 0.28), y = PH - 0.55 + Math.sqrt(i + 1) * 0.25;
+    box('frame', x - 0.15, x + 0.15, y, PH, pz + PD - 0.12, pz + PD);
+  }
+  // caños de lluvia verdes (b36: junto a la masa de ladrillo y al borde del hastial)
+  for (const f of [18.2, 23.8]) tubo(V(fx(f), 0.1, pz + 0.1), V(fx(f), EAVE - 0.1, pz + 0.1), 0.055, M.shutter);
 
   const edificio = K.armar(scene);
 
@@ -99,7 +128,7 @@ export default function ({ K, THREE, scene }) {
     titulo: 'College', edificio,
     sub: 'Armado por código desde el plano de Matías (planta, corte y fachada principal) y las fotos. Prueba aparte: la app no cambia.',
     cams: {
-      frente: { nombre: 'Frente', p: [-1.3, 1.7, 30], t: [-1.3, 6, 0], fov: 46, foto: 'college-b36' },
+      frente: { nombre: 'Frente', p: [1.5, 1.6, 22], t: [1.5, 6.2, 0], fov: 50, foto: 'college-b36' },
       entrada: { nombre: 'La entrada', p: [-17, 1.7, 22], t: [2, 4.8, 3], fov: 50, foto: 'college-1' },
       dron: { nombre: 'Dron', p: [20, 30, 38], t: [0, 4, -3], fov: 40 },
       atras: { nombre: 'Atrás', p: [-18, 12, -40], t: [0, 5, -3], fov: 40 },
