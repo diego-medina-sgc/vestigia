@@ -71,7 +71,8 @@ const PUERTA = { capilla: [1304, 222], prep: [612, 669], hmhouse: [1452, 391], s
 // hacia dónde mira el frente cuando la puerta de la app no alcanza (rumbo en grados, 0 = norte), confirmado con fotos y planos:
 // Prep: la galería techada que marcó Diego en Vestigia sale al este-noreste; Jackson House: el sendero y el camino del plano llegan por el noreste.
 // Library: frente largo al noreste (el de la puerta de la app), así un recálculo no la cruza a 90°.
-const RUMBO = { prep: 63, admisiones: 55, biblioteca: 58 };
+// Las Houses: Diego (22/12) las vio dadas vuelta 180°; el frente de la foto b29 mira al suroeste.
+const RUMBO = { prep: 63, admisiones: 55, biblioteca: 58, houses: 234 };
 const GEO = { cx: [0.0885328, 0.0557589, 91.357927], cy: [0.1443157, -0.2187291, -42.1581005] };
 const px2ll = (x, y) => { const px = x / 2175 * 100 - GEO.cx[2], py = y / 883 * 100 - GEO.cy[2], a = GEO.cx[0], b = GEO.cx[1], c = GEO.cy[0], d = GEO.cy[1], det = a * d - b * c;
   return [((d * px - b * py) / det) / 91470 - 58.24, ((-c * px + a * py) / det) / 111000 - 34.72]; };
@@ -148,6 +149,8 @@ function alinear(pts, rings, frente, puerta, rumbo) {
     res.push({ k, giro: a, ...mejor, mc, dot });
   }
   res.sort((p, q) => q.sc - p.sc);
+  // con rumbo confirmado (fotos, planos o Diego) manda el lado del frente, aunque calce un poco peor
+  if (rumbo != null) { const si = res.filter(r => r.dot > 0.7); return [...si, ...res.filter(r => !si.includes(r))]; }
   // entre los que calzan casi igual (empates por simetría), gana el que pone el frente hacia la puerta
   const ok = res.filter(r => r.sc >= res[0].sc - 0.12);
   ok.sort((p, q) => q.dot - p.dot); return [...ok, ...res.filter(r => !ok.includes(r))];
