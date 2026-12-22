@@ -107,6 +107,10 @@ m.b.inputs['Roughness'].default_value = 0.85; m.l(m.bump(m.ruido(30, 8), 0.25), 
 m = Mat('brick'); br, nb = m.ladrillo(prop('brick', 'c1', '#8C4E3A'), prop('brick', 'c2', '#A0614A'), prop('brick', 'mortero', '#B4A792'), 0.23, 0.075, m.horizontal())
 var = m.rampa(m.ruido(18, 4), prop('brick', 'v0', '#6E3D2F'), prop('brick', 'v1', '#B07058'), 0.2, 0.8)
 m.l(m.mezcla(0.35, br.outputs['Color'], var), m.b.inputs['Base Color']); m.l(nb, m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.88; MAT['brick'] = m.m
+# ladrillo claro (ala nueva del Prep): mismo aparejo, más rosado y con junta clara
+m = Mat('brick2'); br, nb = m.ladrillo('#A95D47', '#BB6A52', '#D2C6B6', 0.23, 0.075, m.horizontal())
+var = m.rampa(m.ruido(18, 4), '#9E523E', '#C07258', 0.2, 0.8)
+m.l(m.mezcla(0.35, br.outputs['Color'], var), m.b.inputs['Base Color']); m.l(nb, m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.88; MAT['brick2'] = m.m
 # lajas de piedra: piedras irregulares (celdas de Voronoi) con junta oscura, p. ej. la escalera del Teatro
 m = Mat('laja')
 v1 = m.n('ShaderNodeTexVoronoi'); v1.inputs['Scale'].default_value = 2.8; m.l(m.pos(), v1.inputs['Vector'])
