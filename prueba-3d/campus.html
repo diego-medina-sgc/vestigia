@@ -25,7 +25,7 @@ input[type=range]{width:min(40vw,220px);accent-color:#C8102E}
 <body>
 <canvas id="c"></canvas>
 <div id="etq"></div>
-<div class="card"><h1>Campus Quilmes · prueba 3D</h1><p>Los 12 edificios históricos y los 10 del nivel 2 armados por código, cada uno sobre su contorno real. El resto del campus, en volúmenes simples. Es un mapa aparte: la app no cambia.</p><div id="prog">Cargando…</div></div>
+<div class="card"><h1>Campus Quilmes · prueba 3D</h1><p>Los 12 edificios históricos y los 10 del nivel 2 armados por código, cada uno sobre su contorno real. El resto del campus (nivel 3) se arma en automático con los datos del mapa: techo, colores y ventanas. Es un mapa aparte: la app no cambia.</p><div id="prog">Cargando…</div></div>
 <div class="bar">
  <button id="bgen" class="on">Vista general</button>
  <select id="sel"><option value="">Ir a un edificio…</option></select>
@@ -39,6 +39,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
+import { crearGenerico } from './generico.js';
 
 // Los 12 del nivel 1. sid = el contorno en campus.geojson (el College no tiene sid: se ubica con su contorno sin nombre más parecido).
 const NIVEL1 = [
@@ -206,10 +207,21 @@ if (ALINEAR) { window.__alineacion = salida; console.log(JSON.stringify(salida))
 
 // contexto: todo lo demás, en volumen simple (sin los contornos que ya ocupa un edificio del nivel 1)
 const ocupado = Object.values(lugares).map(l => l.c);
+const vistos = new Set();
 for (const b of blds) {
   if (b.pr.sid && ids1.has(b.pr.sid)) continue;
   const c = b.ring.reduce((s, p) => [s[0] + p[0] / b.ring.length, s[1] + p[1] / b.ring.length], [0, 0]);
   if (!b.pr.sid && ocupado.some(o => Math.hypot(o.x - c[0], o.z - c[1]) < 6)) continue;
+  // si la mayor parte de la huella cae bajo un edificio ya armado (contornos sueltos que lo duplican), no va
+  { const ray = new THREE.Raycaster(), recetas = Object.values(lugares).map(l => l.piv); let n = 0, den = 0;
+    const [x0, x1] = [Math.min(...b.ring.map(p => p[0])), Math.max(...b.ring.map(p => p[0]))], [z0, z1] = [Math.min(...b.ring.map(p => p[1])), Math.max(...b.ring.map(p => p[1]))];
+    const dentro = (x, z) => { let c = false; for (let i = 0, j = b.ring.length - 1; i < b.ring.length; j = i++) { const [xi, zi] = b.ring[i], [xj, zj] = b.ring[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { const x = x0 + (x1 - x0) * (i + .5) / 5, z = z0 + (z1 - z0) * (j + .5) / 5; if (!dentro(x, z)) continue; den++;
+      ray.set(new THREE.Vector3(x, 60, z), new THREE.Vector3(0, -1, 0)); if (ray.intersectObjects(recetas, true).some(h => h.point.y > 1.5)) n++; }
+    if (den && n / den > 0.5) continue; }
+  // nivel 3: armado en automático con los datos del contorno (generico.js); bajo 1 m (gradas, canteros) queda como volumen simple
+  { const k = Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + b.ring.length; if (vistos.has(k)) continue; vistos.add(k); }   // contornos repetidos en el mapa
+  if ((b.pr.h || 4) >= 1) { try { ctx.add(crearGenerico(K, b.ring, b.pr)); continue; } catch (e) { console.warn('generico', b.pr.sid, e); } }
   const sh = new THREE.Shape(b.ring.map(([x, z]) => new THREE.Vector2(x, -z)));
   const h = b.pr.h || 4, m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: new THREE.Color(b.pr.c || '#d8d2c4').lerp(new THREE.Color('#ffffff'), .25), roughness: .9 }));
   m.rotation.x = -Math.PI / 2; m.castShadow = m.receiveShadow = true; ctx.add(m);
