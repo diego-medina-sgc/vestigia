@@ -25,7 +25,7 @@ input[type=range]{width:min(40vw,220px);accent-color:#C8102E}
 <body>
 <canvas id="c"></canvas>
 <div id="etq"></div>
-<div class="card"><h1>Campus Quilmes · prueba 3D</h1><p>Los 12 edificios históricos armados por código, cada uno sobre su contorno real. El resto del campus, en volúmenes simples. Es un mapa aparte: la app no cambia.</p><div id="prog">Cargando…</div></div>
+<div class="card"><h1>Campus Quilmes · prueba 3D</h1><p>Los 12 edificios históricos y los 10 del nivel 2 armados por código, cada uno sobre su contorno real. El resto del campus, en volúmenes simples. Es un mapa aparte: la app no cambia.</p><div id="prog">Cargando…</div></div>
 <div class="bar">
  <button id="bgen" class="on">Vista general</button>
  <select id="sel"><option value="">Ir a un edificio…</option></select>
@@ -45,6 +45,11 @@ const NIVEL1 = [
   ['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
   ['sanatorio', 'Sanatorium'], ['teatro', 'Centenary Theatre'], ['admisiones', 'Jackson House'], ['pavilion', 'Pavilion'],
   ['hmhouse', 'Headmaster’s House'], ['houses', 'Las Houses'], ['guesthouse', 'Guest House']];
+// Nivel 2: modernos o simples. Se suman a medida que existe su receta (si falta, queda el volumen simple del mapa).
+const NIVEL2 = [
+  ['kinder', 'Kinder'], ['labs', 'Labs'], ['maths', 'Maths Block'], ['sixth', 'Sixth Form'], ['humanities', 'Humanities'],
+  ['sanford', 'Sanford'], ['sanjose', 'San José'], ['hockeypav', 'Hockey Pavilion'], ['reddragon', 'Red Dragon'], ['pileta', 'La pileta']];
+const EDIFICIOS = NIVEL1.concat(NIVEL2);
 // Ubicación de cada receta sobre el mapa: centro (x, z en metros), giro (radianes). Calculada con ?alinear=1 y revisada contra el satélite.
 const UBIC = await fetch('ubicaciones.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 const ALINEAR = new URLSearchParams(location.search).has('alinear');
@@ -73,11 +78,14 @@ const PUERTA = { capilla: [1304, 222], prep: [612, 669], hmhouse: [1452, 391], s
 // Library: frente largo al noreste (el de la puerta de la app), así un recálculo no la cruza a 90°.
 // Las Houses: Diego (22/12) las vio dadas vuelta 180°. La receta nueva (Art Building, plano arte.dwg) tiene la cámara
 // frente en la punta norte vidriada (foto b29), que mira al noroeste (~325°).
-const RUMBO = { prep: 63, admisiones: 55, biblioteca: 58, houses: 325 };
+const RUMBO = { prep: 63, admisiones: 55, biblioteca: 58, houses: 325,
+  // nivel 2: hacia dónde mira el +z de cada receta, según las fotos y el comentario de ejes de cada una
+  kinder: 32, labs: 125, maths: 45, sixth: 225, humanities: 325, sanford: 0, sanjose: 270, hockeypav: 337, reddragon: 45, pileta: 238 };
 const GEO = { cx: [0.0885328, 0.0557589, 91.357927], cy: [0.1443157, -0.2187291, -42.1581005] };
 const px2ll = (x, y) => { const px = x / 2175 * 100 - GEO.cx[2], py = y / 883 * 100 - GEO.cy[2], a = GEO.cx[0], b = GEO.cx[1], c = GEO.cy[0], d = GEO.cy[1], det = a * d - b * c;
   return [((d * px - b * py) / det) / 91470 - 58.24, ((-c * px + a * py) / det) / 111000 - 34.72]; };
 const blds = geo.features.filter(f => f.properties.k === 'bld').map(f => ({ pr: f.properties, ring: anillo(f.geometry).map(P) }));
+const piletas = geo.features.filter(f => f.properties.k === 'pool').map(f => anillo(f.geometry).map(P));
 
 /* ---------- suelo: foto satelital (la misma capa de la app) o pasto ---------- */
 const pasto = K.plano(scene, K.TX.grass, 4000, 4000, 0, 0, -0.05, 'pasto');
@@ -100,7 +108,7 @@ satelite().catch(e => console.warn('sin satélite', e));
 
 /* ---------- el resto del campus: volúmenes simples desde el mapa ---------- */
 const ctx = new THREE.Group(); scene.add(ctx);
-const ids1 = new Set(NIVEL1.map(n => n[0]).concat(['maths-college']));
+const ids1 = new Set(['maths-college']);   // se completa con cada receta que carga
 
 /* ---------- los 12: misma receta que el visor, sin su entorno ---------- */
 // el kit comparte materiales: se guarda su estado de fábrica y se restaura antes de cada receta;
@@ -147,6 +155,8 @@ function alinear(pts, rings, frente, puerta, rumbo) {
       const wx = fx * c + fz * s, wz = -fx * s + fz * c;
       if (rumbo != null) { const b = rumbo * Math.PI / 180; dot = wx * Math.sin(b) - wz * Math.cos(b); }
       else { const px = puerta[0] - mejor.x, pz = puerta[1] - mejor.z, M2 = Math.hypot(px, pz) || 1; dot = (wx * px + wz * pz) / M2; } }
+    else if (rumbo != null) {   // sin puerta en la app (nivel 2): el frente es el +z local de la receta
+      const b = rumbo * Math.PI / 180; dot = s * Math.sin(b) - c * Math.cos(b); }
     res.push({ k, giro: a, ...mejor, mc, dot });
   }
   res.sort((p, q) => q.sc - p.sc);
@@ -160,9 +170,11 @@ function alinear(pts, rings, frente, puerta, rumbo) {
 const lugares = {}, etq = document.getElementById('etq'), sel = document.getElementById('sel');
 const nulo = new THREE.Group();
 const salida = {};
-for (const [id, nombre] of NIVEL1) {
+for (const [id, nombre] of EDIFICIOS) {
   prog.textContent = `Cargando ${nombre}…`;
   try {
+    if (!(await fetch(`edificios/${id}.js`, { method: 'HEAD', cache: 'no-cache' })).ok) continue;
+    ids1.add(id);
     restaurar();
     const receta = (await import(`./edificios/${id}.js`)).default;
     const info = receta({ K, THREE, scene: nulo });
@@ -170,7 +182,7 @@ for (const [id, nombre] of NIVEL1) {
     const pts = huella(g);
     let u = UBIC[id];
     if (!u || ALINEAR) {
-      let rings = blds.filter(b => b.pr.sid === id).map(b => b.ring);
+      let rings = id === 'pileta' ? piletas : blds.filter(b => b.pr.sid === id).map(b => b.ring);
       if (id === 'college') {   // sin sid: el contorno sin nombre que mejor calza, cerca de la parada del College
         const st = P(px2ll(1368, 440)), cen = r => r.reduce((s, q) => [s[0] + q[0] / r.length, s[1] + q[1] / r.length], [0, 0]);
         const cand = blds.filter(b => !b.pr.sid && b.ring.length > 4).sort((p, q) => Math.hypot(...cen(p.ring).map((v, i) => v - st[i])) - Math.hypot(...cen(q.ring).map((v, i) => v - st[i]))).slice(0, 3);
@@ -247,7 +259,7 @@ document.getElementById('bctx').onclick = e => { const on = !e.target.classList.
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 60 : 42; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 { const g = general(); camera.position.copy(g.p); controls.target.copy(g.t); controls.update(); }
-prog.textContent = `${Object.keys(lugares).length} de ${NIVEL1.length} edificios cargados.`;
+prog.textContent = `${Object.keys(lugares).length} de ${EDIFICIOS.length} edificios cargados.`;
 const v = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   if (anim) { const k = clamp((performance.now() - anim.s) / 1400, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e); if (k === 1) anim = null; }
