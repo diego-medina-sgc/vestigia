@@ -132,9 +132,9 @@ export default function ({ K, THREE, scene }) {
   K.arbol(scene, -18, -24, 20, 7); K.arbol(scene, 20, 14, 16, 9); K.arbol(scene, 16, -26, 14, 8); K.arbol(scene, -24, 4, 13, 6);
   // edificio bajo vecino a la izquierda de la foto (tejas, zócalo de ladrillo, portones con reja): solo como referencia
   {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 9), new THREE.MeshStandardMaterial({ color: 0xE9E1CF, roughness: .95 })); m.position.set(-20, 1.6, 1); m.castShadow = m.receiveShadow = true; scene.add(m);
-    const r = new THREE.Mesh(new THREE.ConeGeometry(6.2, 1.6, 4, 1), new THREE.MeshStandardMaterial({ color: 0x9A4A35, roughness: .85, side: THREE.DoubleSide })); r.rotation.y = Math.PI / 4; r.scale.set(0.78, 1, 1.15); r.position.set(-20, 4.0, 1); r.castShadow = true; scene.add(r);
-    const b = new THREE.Mesh(new THREE.BoxGeometry(6.05, 0.5, 9.05), M.brick); b.position.set(-20, 0.25, 1); scene.add(b); }
+    const m = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 9), new THREE.MeshStandardMaterial({ color: 0xE9E1CF, roughness: .95 })); m.position.set(-20, 1.6, 1); m.userData.sinRender = true; m.castShadow = m.receiveShadow = true; scene.add(m);
+    const r = new THREE.Mesh(new THREE.ConeGeometry(6.2, 1.6, 4, 1), new THREE.MeshStandardMaterial({ color: 0x9A4A35, roughness: .85, side: THREE.DoubleSide })); r.rotation.y = Math.PI / 4; r.scale.set(0.78, 1, 1.15); r.position.set(-20, 4.0, 1); r.userData.sinRender = true; r.castShadow = true; scene.add(r);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(6.05, 0.5, 9.05), M.brick); b.position.set(-20, 0.25, 1); b.userData.sinRender = true; scene.add(b); }
 
   return {
     titulo: 'Guest House', edificio,

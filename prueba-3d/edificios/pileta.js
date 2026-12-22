@@ -149,9 +149,9 @@ export default function ({ K, THREE, scene }) {
   const ladrillo = new THREE.MeshStandardMaterial({ color: 0xA4583F, roughness: .9, name: 'vecino' });
   const crema = new THREE.MeshStandardMaterial({ color: 0xCFC6B4, roughness: .9, name: 'vecino' });
   const oscuro = new THREE.MeshStandardMaterial({ color: 0x3E4247, roughness: .8, name: 'vecino' });
-  scene.add(bloque(ladrillo, -17, -7.75, 3.4, -8, 13.9, T));                  // vestuario de ladrillo (Day Girls' Changing Room), a -x de la carpa
-  { const b = bloque(crema, -13, 1, 11.4, -30, -14.4, T); scene.add(b); }     // Centenary Hall detrás de la carpa (contexto, simplificado)
-  { const b = bloque(oscuro, -22, -9.8, 4.2, -10, 20, P); b.rotation.y = GP; scene.add(b); }   // Sanford, a -x de la pileta exterior
+  { const b = bloque(ladrillo, -17, -7.75, 3.4, -8, 13.9, T); b.userData.sinRender = true; scene.add(b); }                  // vestuario de ladrillo (Day Girls' Changing Room), a -x de la carpa
+  { const b = bloque(crema, -13, 1, 11.4, -30, -14.4, T); b.userData.sinRender = true; scene.add(b); }     // Centenary Hall detrás de la carpa (contexto, simplificado)
+  { const b = bloque(oscuro, -22, -9.8, 4.2, -10, 20, P); b.rotation.y = GP; b.userData.sinRender = true; scene.add(b); }   // Sanford, a -x de la pileta exterior
   // cancha hundida pintada de celeste (vieja pileta) más allá de la punta honda, mesas de hormigón y el toldo rojo (#144-147, aéreas)
   { const [x, , z] = P(9, 0, -27); const c = K.plano(scene, K.TX.concrete, 16, 10, x, z, 0.015, 'cancha', GP); c.material.color.set(0x8CC3E6); }
   { const [x, , z] = P(-7.4, 0, -14.6); const t = new THREE.Mesh(new THREE.ConeGeometry(2.2, 1.0, 4), new THREE.MeshStandardMaterial({ color: 0xC23A2E, roughness: .8, name: 'toldo' })); t.position.set(x, YD + 2.9, z); t.rotation.y = GP + Math.PI / 4; t.castShadow = true; scene.add(t);

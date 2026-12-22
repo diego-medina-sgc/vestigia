@@ -10,6 +10,7 @@ export async function exportar(url = 'http://127.0.0.1:8796/') {
   const out = new THREE.Scene(), mats = {};
   window.__scene.traverse(o => {
     if (!o.isMesh) return;
+    for (let q = o; q; q = q.parent) if (q.userData.sinRender) return;   // contexto que no va al render (ej. el teatro al lado de Humanities)
     const n = o.material.name || 'otro';
     if (n === 'pasto' || o.material.type !== 'MeshStandardMaterial') return;
     const key = n + (o.material.userData.flor ? '_f' : '');

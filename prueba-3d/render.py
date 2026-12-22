@@ -217,12 +217,19 @@ for o in sc.objects:
 m = Mat('tierra'); col = m.rampa(m.ruido(3, 6), '#5E4632', '#8A6A4A', 0.3, 0.75)
 m.l(col, m.b.inputs['Base Color']); m.l(m.bump(m.ruido(25, 6), 0.4, 0.01), m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.97; MAT['tierra'] = m.m
 MAT['hormigon'] = MAT['losa']; MAT['lajas'] = MAT['losa']
+MAT['baldosas'] = MAT['losa']; MAT['vereda'] = MAT['losa']; MAT['ripio'] = MAT['tierra']   # pisos de las recetas del nivel 2 sin material propio (salían blancos)
+PISOS = {'baldosa': 'adoquin', 'ladrillo': 'adoquin', 'cantero': 'tierra'}
 for o in list(sc.objects):
     if o.type != 'MESH' or oculto in o.users_collection: continue
     clave = o.data.materials[0].name.split('.')[0] if o.data.materials else ''
     if clave == 'franja': bpy.data.objects.remove(o); continue
     if clave in MAT:
         o.data.materials.clear(); o.data.materials.append(MAT[clave])
+    elif clave in PISOS:
+        # pisos con textura en la app y sin color propio: llegan blancos del glb (si traen color, como la terraza gris del Hockey Pavilion, se respeta)
+        bs = o.data.materials[0].node_tree.nodes.get('Principled BSDF') if o.data.materials[0].use_nodes else None
+        if bs and min(bs.inputs['Base Color'].default_value[:3]) > 0.7:
+            o.data.materials.clear(); o.data.materials.append(MAT[PISOS[clave]])
     if clave in ('hoja', 'cedro', 'tronco', 'stone', 'dark', 'lead', 'reloj', 'farol'): suave(o)
     if clave == 'hoja':
         # la copa del kit son tarjetas grandes: en el render solo se ven las hojas que nacen de ellas

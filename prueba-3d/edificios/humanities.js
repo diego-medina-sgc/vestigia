@@ -111,7 +111,7 @@ export default function ({ K, THREE, scene }) {
     box('stucco', -9.4, -6.0, 0, 6.3, 11.8, 14.2); K.gable(-9.4, -6.0, 11.8, 14.2, 6.3, 1.4, { eje: 'z', ov: 0.35, ovGable: 0.35, sinFondo: true });
     K.flatTop(-6.0, -2.7, 10.0, 13.0, 3.3, { parapeto: 0.25, coping: 'stucco' });
     box('stucco', -6.0, -2.7, 0, 3.3, 10.0, 13.0, { notop: true });
-    const g = K.armar(scene); g.name = 'contexto';
+    const g = K.armar(scene); g.name = 'contexto'; g.userData.sinRender = true;   // en Blender queda como un bloque liso: el teatro tiene su propio render
   }
 
   // ---- entorno: plaza de baldosas al frente, franja de losa del lado del teatro, cedro grande delante de la torre ----

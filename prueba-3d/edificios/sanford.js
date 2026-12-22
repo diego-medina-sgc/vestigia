@@ -152,9 +152,9 @@ export default function ({ K, THREE, scene }) {
     for (let x = px0 - 1.5; x <= px1 + 1.6; x += 2.5) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.25, 0.1), mb); p.position.set(x, 0.7, zb); scene.add(p); }
   }
   // gimnasio Sanford (galpón gris) al oeste, de fondo en #377 / #90
-  { const g = new THREE.Mesh(new THREE.BoxGeometry(20, 7, 34), K.M.galpon); g.position.set(36, 3.5, -2); g.castShadow = g.receiveShadow = true; scene.add(g);
+  { const g = new THREE.Mesh(new THREE.BoxGeometry(20, 7, 34), K.M.galpon); g.position.set(36, 3.5, -2); g.userData.sinRender = true; g.castShadow = g.receiveShadow = true; scene.add(g);
     // techo a dos aguas bajo: prisma triangular (base 20 m, subida 2,5 m)
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(11.55, 11.55, 34, 3), K.M.galpon); r.rotation.x = -Math.PI / 2; r.scale.set(1, 1, 0.144); r.position.set(36, 7 + 0.83, -2); r.castShadow = true; scene.add(r); }
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(11.55, 11.55, 34, 3), K.M.galpon); r.rotation.x = -Math.PI / 2; r.scale.set(1, 1, 0.144); r.position.set(36, 7 + 0.83, -2); r.userData.sinRender = true; r.castShadow = true; scene.add(r); }
   K.camino(scene, ENT, Z1 + 2.4, ENT, 26, 2.2, K.TX.concrete, 'losa');               // camino a la entrada
   K.camino(scene, X0 - 1.5, Z0 - GAL - 1.2, X0 - 1.5, 14, 1.6, K.TX.concrete, 'losa');   // vereda del testero este (#377)
   K.plano(scene, K.TX.concrete, 12, 7, -6, Z1 + 6.5, 0.02, 'ripio');                  // playón de ripio frente al quincho (#91)

@@ -142,10 +142,10 @@ export default function ({ K, THREE, scene }) {
   K.camino(scene, -70, Z1 + 9.5, 70, Z1 + 9.5, 9, K.TX.asphalt, 'asfalto');
   { const cordon = new THREE.Mesh(new THREE.BoxGeometry(140, 0.15, 0.2), new THREE.MeshStandardMaterial({ color: 0xE3C23A, roughness: .7, name: 'cordon' })); cordon.position.set(0, 0.075, Z1 + 5.0); scene.add(cordon); }
   // Administration Building: volumen más bajo de chapa gris pegado a la punta sur (#94 al fondo, implantación)
-  { const g = new THREE.Mesh(new THREE.BoxGeometry(12, 4.2, 18), K.M.admin); g.position.set(X1 + 6, 2.1, 0.6); g.castShadow = g.receiveShadow = true; scene.add(g);
-    const t = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 2.6), M.white); t.position.set(X1 + 4, 5.7, -3); t.castShadow = true; scene.add(t); }   // tanque blanco (#94)
+  { const g = new THREE.Mesh(new THREE.BoxGeometry(12, 4.2, 18), K.M.admin); g.position.set(X1 + 6, 2.1, 0.6); g.userData.sinRender = true; g.castShadow = g.receiveShadow = true; scene.add(g);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 2.6), M.white); t.position.set(X1 + 4, 5.7, -3); t.userData.sinRender = true; t.castShadow = true; scene.add(t); }   // tanque blanco (#94)
   // Sanford Quincho al este (volumen simple)
-  { const q = new THREE.Mesh(new THREE.BoxGeometry(30, 3.3, 14), M.white); q.position.set(4, 1.65, Z0 - 18); q.castShadow = q.receiveShadow = true; scene.add(q); }
+  { const q = new THREE.Mesh(new THREE.BoxGeometry(30, 3.3, 14), M.white); q.position.set(4, 1.65, Z0 - 18); q.userData.sinRender = true; q.castShadow = q.receiveShadow = true; scene.add(q); }
   // árboles de la vereda de la calle (#94): dos medianos frente a los módulos 4-5 y 6-7, uno en la esquina noroeste
   K.arbol(scene, -1.0, Z1 + 3.6, 9, 4.5); K.arbol(scene, 9.5, Z1 + 3.8, 8, 3.8);
   K.arbol(scene, -30, -24, 13, 6); K.arbol(scene, -36, -16, 12, 5);
