@@ -107,6 +107,10 @@ m.b.inputs['Roughness'].default_value = 0.85; m.l(m.bump(m.ruido(30, 8), 0.25), 
 m = Mat('brick'); br, nb = m.ladrillo(prop('brick', 'c1', '#8C4E3A'), prop('brick', 'c2', '#A0614A'), prop('brick', 'mortero', '#B4A792'), 0.23, 0.075, m.horizontal())
 var = m.rampa(m.ruido(18, 4), prop('brick', 'v0', '#6E3D2F'), prop('brick', 'v1', '#B07058'), 0.2, 0.8)
 m.l(m.mezcla(0.35, br.outputs['Color'], var), m.b.inputs['Base Color']); m.l(nb, m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.88; MAT['brick'] = m.m
+# lajas de piedra (revestimiento irregular rojizo, p. ej. el Teatro)
+m = Mat('laja'); br, nb = m.ladrillo('#7C4D3C', '#A0705A', '#8A7D6C', 0.42, 0.2, m.horizontal(), 0.7)
+var = m.rampa(m.ruido(6, 6), '#5E3A2E', '#B58A70', 0.15, 0.85)
+m.l(m.mezcla(0.55, br.outputs['Color'], var), m.b.inputs['Base Color']); m.l(nb, m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.92; MAT['laja'] = m.m
 # tejas planas con liquen
 m = Mat('roof'); br, nb = m.ladrillo(prop('roof', 'c1', '#7A3E2B'), prop('roof', 'c2', '#8F4F36'), '#24130d', 0.24, 0.12, m.horizontal(), 0.9)
 var = m.rampa(m.ruido(9, 3), prop('roof', 'v0', '#5E3427'), prop('roof', 'v1', '#9A5838'), 0.25, 0.8)
