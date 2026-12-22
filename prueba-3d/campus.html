@@ -208,6 +208,7 @@ if (ALINEAR) { window.__alineacion = salida; console.log(JSON.stringify(salida))
 // contexto: todo lo demás, en volumen simple (sin los contornos que ya ocupa un edificio del nivel 1)
 const ocupado = Object.values(lugares).map(l => l.c);
 const vistos = new Set();
+const CONFIRMADOS = [[112, -240], [216, -106], [251, -75], [255, -32], [259, -50], [-259, 19], [-108, 188], [212, -2], [-226, 32], [-264, 19], [-124, 189]];   // centro de cada contorno (x este, z sur)
 for (const b of blds) {
   if (b.pr.sid && ids1.has(b.pr.sid)) continue;
   const c = b.ring.reduce((s, p) => [s[0] + p[0] / b.ring.length, s[1] + p[1] / b.ring.length], [0, 0]);
@@ -221,6 +222,9 @@ for (const b of blds) {
     if (den && n / den > 0.5) continue; }
   // nivel 3: armado en automático con los datos del contorno (generico.js); bajo 1 m (gradas, canteros) queda como volumen simple
   { const k = Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + b.ring.length; if (vistos.has(k)) continue; vistos.add(k); }   // contornos repetidos en el mapa
+  // sin nombre: solo los que el satélite confirma como techo real (revisión del 22/12: los demás caen sobre árboles,
+  // patios o caminos, o duplican un edificio ya armado; Diego: "esos bloques no existen en realidad")
+  if (!b.pr.sid && !CONFIRMADOS.some(([x, z]) => Math.hypot(x - c[0], z - c[1]) < 4)) continue;
   if ((b.pr.h || 4) >= 1) { try { ctx.add(crearGenerico(K, b.ring, b.pr)); continue; } catch (e) { console.warn('generico', b.pr.sid, e); } }
   const sh = new THREE.Shape(b.ring.map(([x, z]) => new THREE.Vector2(x, -z)));
   const h = b.pr.h || 4, m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: new THREE.Color(b.pr.c || '#d8d2c4').lerp(new THREE.Color('#ffffff'), .25), roughness: .9 }));
