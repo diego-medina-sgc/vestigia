@@ -11,8 +11,8 @@ export default function ({ K, THREE, scene }) {
   for (let y = 0; y < 256; y += 16) { g.fillStyle = 'rgba(90,75,50,.35)'; g.fillRect(0, y, 256, 2); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0, y + 2, 256, 1); }
   for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(120,100,70,${Math.random() * .05})`; g.fillRect(Math.random() * 256, Math.random() * 256, 6, 1); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.userData = { m: 2.4 }; t.repeat.set(1 / 2.4, 1 / 2.4);
-  K.M.stucco = new THREE.MeshStandardMaterial({ map: t, roughness: .8, name: 'tablas' });
-  K.M.roof = new THREE.MeshStandardMaterial({ color: 0x8E3B2A, roughness: .55, metalness: .35, name: 'chapa' });
+  K.M.stucco = new THREE.MeshStandardMaterial({ map: t, roughness: .8, name: 'tablas', side: THREE.DoubleSide });
+  K.M.roof = new THREE.MeshStandardMaterial({ color: 0x8E3B2A, roughness: .55, metalness: .35, name: 'chapa', side: THREE.DoubleSide });
   K.M.frame.color.set('#5A3522');
 
   const W = 12.4, Dp = 7.2, x0 = -W / 2, x1 = W / 2, z0 = -Dp / 2, z1 = Dp / 2, H = 3.1, GAL = 2.4;

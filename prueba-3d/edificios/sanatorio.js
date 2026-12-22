@@ -12,7 +12,7 @@ export default function ({ K, THREE, scene }) {
   K.tono('stucco', { revoque: '#F2F0EA', blender: {} });
   K.M.stucco.userData = { c1: '#E8E5DD', c2: '#F5F3EE' };
   K.tono('roof', { tejas: ['#6E4A3A', '#5F4033', '#7A5444', '#56392D', '#80594A', '#684536'], fondo: '#2a1a14', blender: { c1: '#5E4234', c2: '#73513F', v0: '#4A3329', v1: '#86604C', liquen: '#7d8466' } });
-  const verde = new THREE.MeshStandardMaterial({ color: 0x6E8A5A, roughness: .85, name: 'zocalo' }); K.M.zocalo = verde;
+  const verde = new THREE.MeshStandardMaterial({ color: 0x6E8A5A, roughness: .85, name: 'zocalo', side: THREE.DoubleSide }); K.M.zocalo = verde;
 
   const EAVE = 4.1, PL = 0.95;                         // alero y zócalo verde
   const A = [-12, -5.8, -6, 4.2];                      // bloque del hastial (x0 x1 z0 z1)

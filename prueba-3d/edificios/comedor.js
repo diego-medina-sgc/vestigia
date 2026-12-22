@@ -25,7 +25,7 @@ export default function ({ K, THREE, scene }) {
   cuerpo('brick', A[0], A[1], 0, H, A[2], A[3]);
   cuerpo('brick', E[0], E[1], 0, HE, E[2], E[3]);
   cuerpo('brick', S[0], S[1], 0, 4.2, S[2], S[3]);
-  const zocalo = new THREE.MeshStandardMaterial({ color: 0xA23B2E, roughness: .7, name: 'zocalo' }); K.M.zocalo = zocalo;
+  const zocalo = new THREE.MeshStandardMaterial({ color: 0xA23B2E, roughness: .7, name: 'zocalo', side: THREE.DoubleSide }); K.M.zocalo = zocalo;
   for (const b of [A, E]) box('zocalo', b[0] - 0.04, b[1] + 0.04, 0, 0.32, b[2] - 0.04, b[3] + 0.04);
   for (const [b, h] of [[A, H], [E, HE], [S, 4.2]]) {
     K.flatTop(b[0], b[1], b[2], b[3], h, { parapeto: 0.35, wall: 'brick', coping: 'white' });

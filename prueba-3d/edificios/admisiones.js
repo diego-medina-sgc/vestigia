@@ -8,8 +8,8 @@ export default function ({ K, THREE, scene }) {
   K.tono('stucco', { revoque: '#F3F1EB', blender: {} });
   K.M.stucco.userData = { c1: '#E9E6DE', c2: '#F6F4EF' };
   // costados: revoque salpicado gris (foto b10)
-  K.M.salpicado = new THREE.MeshStandardMaterial({ map: K.texRevoque('#A9A69E'), roughness: 1, name: 'salpicado' });
-  K.M.puertaGris = new THREE.MeshStandardMaterial({ color: 0x4A4E52, roughness: .5, name: 'dark' });
+  K.M.salpicado = new THREE.MeshStandardMaterial({ map: K.texRevoque('#A9A69E'), roughness: 1, name: 'salpicado', side: THREE.DoubleSide });
+  K.M.puertaGris = new THREE.MeshStandardMaterial({ color: 0x4A4E52, roughness: .5, name: 'dark', side: THREE.DoubleSide });
   K.tono('brick', { ladrillo: ['#B07A62', '#A36F58', '#BC8870', '#986650', '#C2907A', '#A8735C'], mortero: '#CDBFAE', blender: { c1: '#A56F57', c2: '#B9846B', v0: '#8E5E49', v1: '#C4937B', mortero: '#C8BAA8' } });
 
   const W = 8.5, Dp = 11.9,   // medidas del plano jackson.dwg (planta baja)
@@ -85,6 +85,7 @@ export default function ({ K, THREE, scene }) {
     cams: {
       frente: { nombre: 'Frente', p: [-1, 1.6, 27], t: [-1, 4, 0], fov: 50, foto: 'admisiones-b11' },
       izquierda: { nombre: 'Costado izquierdo', p: [-20, 1.6, 12], t: [-4, 3.4, -1], fov: 55 },
+      atras: { nombre: 'Atrás', p: [4, 1.6, -22], t: [-2, 3.6, 0], fov: 55 },
       esquina: { nombre: 'La esquina', p: [9, 1.6, 22], t: [0, 3.8, -1], fov: 55, foto: 'admisiones-b10' },
       dron: { nombre: 'Dron', p: [16, 18, 22], t: [0, 3, 0], fov: 45 },
     },

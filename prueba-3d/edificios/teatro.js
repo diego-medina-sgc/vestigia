@@ -10,9 +10,9 @@ export default function ({ K, THREE, scene }) {
   K.tono('stucco', { revoque: '#DCCFB8', blender: {} });
   K.M.stucco.userData = { c1: '#CFC2AA', c2: '#DED3BE' };
   K.tono('brick', { ladrillo: ['#A15A43', '#93503B', '#AE664D', '#884734', '#B57056', '#9A553F'], mortero: '#BFB09A', blender: { c1: '#97523C', c2: '#AA6049', v0: '#7C4231', v1: '#B87257', mortero: '#B8AA94' } });
-  K.M.laja = new THREE.MeshStandardMaterial({ map: K.texLadrillo(['#7C4D3C', '#9A6A52', '#86573F', '#6E4436', '#A8775E', '#8F5E49'], '#8A7D6C'), roughness: .95, name: 'laja' });
+  K.M.laja = new THREE.MeshStandardMaterial({ map: K.texLadrillo(['#7C4D3C', '#9A6A52', '#86573F', '#6E4436', '#A8775E', '#8F5E49'], '#8A7D6C'), roughness: .95, name: 'laja', side: THREE.DoubleSide });
   K.M.laja.map.repeat.multiplyScalar(0.55);
-  K.M.chapa = new THREE.MeshStandardMaterial({ color: 0x3B4A5C, roughness: .4, metalness: .6, name: 'dark' });
+  K.M.chapa = new THREE.MeshStandardMaterial({ color: 0x3B4A5C, roughness: .4, metalness: .6, name: 'dark', side: THREE.DoubleSide });
 
   const X0 = -17, X1 = 17, Z0 = -14, ZF = 0;        // cuerpo principal
   const BASE = 3.8, TOP = 10.6;
