@@ -7,8 +7,6 @@ export default function ({ K, THREE, scene }) {
   const { M, V, wall, lbox, box, cuerpo, win, puerta, add, tubo } = K;
   K.tono('stucco', { revoque: '#F3F1EB', blender: {} });
   K.M.stucco.userData = { c1: '#E9E6DE', c2: '#F6F4EF' };
-  // costados: revoque salpicado gris (foto b10)
-  K.M.salpicado = new THREE.MeshStandardMaterial({ map: K.texRevoque('#A9A69E'), roughness: 1, name: 'salpicado', side: THREE.DoubleSide });
   K.M.puertaGris = new THREE.MeshStandardMaterial({ color: 0x4A4E52, roughness: .5, name: 'dark', side: THREE.DoubleSide });
   K.tono('brick', { ladrillo: ['#B07A62', '#A36F58', '#BC8870', '#986650', '#C2907A', '#A8735C'], mortero: '#CDBFAE', blender: { c1: '#A56F57', c2: '#B9846B', v0: '#8E5E49', v1: '#C4937B', mortero: '#C8BAA8' } });
 
@@ -33,16 +31,15 @@ export default function ({ K, THREE, scene }) {
   puerta(fr, 2.7, 1.0, 2.35, 0.3, { key: 'puertaGris', reveal: 'stucco', depth: 0.25, vidrio: true }); arco(fr, 2.7, 2.65, 1.0);
   win(fr, 6.2, 0.9, 1.1, 1.75, { frame: 'white', grid: [2, 3], sash: true, reveal: 'stucco', sill: true, sillKey: 'brick' }); arco(fr, 6.2, 2.65, 1.1);
   for (const s of [-1, 1]) lbox('shutter', fr, s < 0 ? 6.2 - 1.15 : 6.2 + 0.62, s < 0 ? 6.2 - 0.62 : 6.2 + 1.15, 0.9, 2.65, 0.02, 0.07);
-  // costados: tres ventanas por piso (posiciones del plano), sobre revoque salpicado
+  // costados: tres ventanas por piso (posiciones del plano); mismo revoque blanco que el frente (Diego)
   ventana(fr, 2.7, 4.3, 1.7); ventana(fr, 6.2, 4.3, 1.7);
-  for (const [w, us] of [[paredes.e, [2.4, 6.9, 10.4]], [paredes.o, [3.0, 7.2, 10.3]], [paredes.bk, [2.3, 6.2]]]) for (const u of us) { ventana(w, u, 0.9, 1.7, 'salpicado'); ventana(w, u, 4.3, 1.7, 'salpicado'); }
+  for (const [w, us] of [[paredes.e, [2.4, 6.9, 10.4]], [paredes.o, [3.0, 7.2, 10.3]], [paredes.bk, [2.3, 6.2]]]) for (const u of us) { ventana(w, u, 0.9, 1.7); ventana(w, u, 4.3, 1.7); }
 
   { const ax0 = x0 - 6.65, ax1 = x0 - 1.35, az0 = z1 - 10.5, az1 = z1 - 6.0;
     win(wall(ax0, az1, ax1, az1, 0, 1), 2.6, 0.9, 2.4, 1.5, { frame: 'white', grid: [4, 2], sash: false, reveal: 'stucco', sill: true, sillKey: 'brick' });
     win(wall(ax0, az0, ax0, az1, -1, 0), 2.4, 0.9, 1.4, 1.5, { frame: 'white', grid: [2, 2], sash: false, reveal: 'stucco', sill: true, sillKey: 'brick' });
-    win(wall(x0 - 1.4, z1 - 6.0, x0, z1 - 6.0, 0, 1), 0.7, 1.0, 1.1, 1.3, { frame: 'white', grid: [2, 2], sash: false, reveal: 'stucco' }); }
-  cuerpo('stucco', x0, x1, 0, H, z0, z1, { sinOeste: true, sinEste: true, sinFondo: true });
-  cuerpo('salpicado', x0, x1, 0, H, z0, z1, { sinFrente: true });
+    puerta(wall(x0 - 1.4, z1 - 6.0, x0, z1 - 6.0, 0, 1), 0.7, 0.95, 2.15, 0.05, { key: 'wood', reveal: 'stucco', depth: 0.2, vidrio: false }); }   // puerta de madera del pasillo (Diego)
+  cuerpo('stucco', x0, x1, 0, H, z0, z1);
   tubo(V(x1 + 0.12, 0.1, z1 - 4.6), V(x1 + 0.12, H, z1 - 4.6), 0.055, M.shutter);   // caño de bajada verde
   K.band('brick', x0, x1, z0, z1, 0, 0.5, 0.05);                                       // zócalo
   K.band('brick', x0, x1, z0, z1, P1, P1 + 0.12, 0.03);                                // línea de entrepiso
@@ -74,9 +71,12 @@ export default function ({ K, THREE, scene }) {
 
   K.plano(scene, K.TX.grass, 1000, 1000, 0, 0, 0, 'pasto');
   K.camino(scene, x0 + 2.7, z1, x0 + 2.7, z1 + 12, 1.3, K.TX.pave, 'adoquin');
+  // camino de la puerta del pasillo, que se une al de la entrada
+  K.camino(scene, x0 - 0.7, z1 - 6.0, x0 - 0.7, z1 + 4.65, 1.1, K.TX.pave, 'adoquin');
+  K.camino(scene, x0 - 1.25, z1 + 4.1, x0 + 2.1, z1 + 4.1, 1.1, K.TX.pave, 'adoquin');
   K.camino(scene, -30, z1 + 12, 30, z1 + 12, 6, K.TX.asphalt, 'asfalto');
   for (const x of [-0.5, 3.6]) { add(new THREE.BoxGeometry(1.5, 0.06, 0.45), M.wood, x, 0.45, z1 + 0.8); add(new THREE.BoxGeometry(1.5, 0.45, 0.06), M.wood, x, 0.75, z1 + 0.6); }
-  for (const [x, z, r] of [[-3.8, z1 + 0.9, .7], [4.6, z1 + 0.8, .6]]) K.arbusto(scene, x, z, r);
+  for (const [x, z, r] of [[-3.2, z1 + 0.9, .6], [4.6, z1 + 0.8, .6]]) K.arbusto(scene, x, z, r);
   K.palmera(scene, -7, 9, 14); K.cedro(scene, -16, -14, 14, 4); K.arbol(scene, 13, 2, 12, 6); K.arbol(scene, 6, -14, 14, 8);
 
   return {
