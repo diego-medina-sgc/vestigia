@@ -213,6 +213,10 @@ def suave(o):
 hojas_total = 0
 for o in sc.objects:
     if o.type == 'MESH' and o.data.materials and o.data.materials[0] and 'flor' in o.data.materials[0].keys(): o['_flor'] = 1
+# nivel 2: tierra removida (Hockey Pavilion) y alias de los solados que usan la textura de hormigón sin color propio
+m = Mat('tierra'); col = m.rampa(m.ruido(3, 6), '#5E4632', '#8A6A4A', 0.3, 0.75)
+m.l(col, m.b.inputs['Base Color']); m.l(m.bump(m.ruido(25, 6), 0.4, 0.01), m.b.inputs['Normal']); m.b.inputs['Roughness'].default_value = 0.97; MAT['tierra'] = m.m
+MAT['hormigon'] = MAT['losa']; MAT['lajas'] = MAT['losa']
 for o in list(sc.objects):
     if o.type != 'MESH' or oculto in o.users_collection: continue
     clave = o.data.materials[0].name.split('.')[0] if o.data.materials else ''

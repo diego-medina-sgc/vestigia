@@ -35,7 +35,7 @@ export default function ({ K, THREE, scene }) {
   const EAVE = 3.0, RISE = 3.0;                       // alero y subida de los dos techos (cumbreras a la misma altura)
   const L = [-11.0, 0, -5.8, 0];                      // ala larga, parte a la izquierda del ala corta (x0 x1 z0 z1)
   const C = [0, 6.4, -6.2, 9.0];                      // ala corta: atraviesa el fondo del ala larga (asoma 0,4 m atrás) y sale 9 m al patio
-  const P = [6.4, 9.0, 7.2, 10.0];                    // parrilla, pegada a la derecha del hastial
+  const P = [5.0, 7.0, 9.0, 12.6];                    // parrilla: bloque que sale ~3,6 m delante del hastial, a la derecha de la terraza (#337; Diego 22/12)
   const HP = 3.1, ZOC = 0.35;
   const op = { frame: 'frame', sash: false, reveal: 'stucco', sill: true, sillKey: 'brick', blinds: false, depth: 0.16 };
   const ventana = (w, u, sill, ww, hh, o = {}) => win(w, u, sill, ww, hh, { ...op, grid: [ww > 1.6 ? 2 : 1, 1], glass: K.rnd() < .4 ? 'glass' : 'glassOff', ...o });
@@ -107,18 +107,18 @@ export default function ({ K, THREE, scene }) {
   for (const x of [-6.75, -3.35]) box('stucco', x, x + 0.32, 0, EAVE - 0.05, L[3], L[3] + 0.07);
 
   // ---- terraza, barra y parrilla (#335, #336, #337, #320) ----
-  box('baldosa', C[0] + 0.3, P[1], 0, 0.16, C[3], C[3] + 2.4);
-  { const z0 = C[3] + 1.45, z1 = z0 + 0.32, x0 = 4.4, x1 = 6.4;       // barra blanca: dos pilares y tapa
-    box('stucco', x0, x0 + 0.3, 0.16, 1.02, z0, z1); box('stucco', x1 - 0.3, x1, 0.16, 1.02, z0, z1);
-    box('stucco', x0 + 0.3, x1 - 0.3, 0.16, 0.95, z0 + 0.06, z1 - 0.06);
-    box('white', x0 - 0.05, x1 + 0.05, 1.02, 1.09, z0 - 0.06, z1 + 0.04);
+  box('baldosa', C[0] + 0.3, P[0], 0, 0.16, C[3], P[3]);
+  { const x0 = 3.3, x1 = x0 + 0.32, z0 = C[3] + 1.3, z1 = C[3] + 3.2;   // barra blanca perpendicular al hastial: dos pilares y tapa (#337, Diego 22/12)
+    box('stucco', x0, x1, 0.16, 1.02, z1 - 0.3, z1); box('stucco', x0, x1, 0.16, 1.02, z0, z0 + 0.3);
+    box('stucco', x0 + 0.06, x1 - 0.06, 0.16, 0.95, z0 + 0.3, z1 - 0.3);
+    box('white', x0 - 0.06, x1 + 0.04, 1.02, 1.09, z0 - 0.05, z1 + 0.05);
   }
   const frP = wall(P[0], P[3], P[1], P[3], 0, 1);
   lbox('interior', frP, 0.4, 2.2, 0.9, 1.9, -0.6, -0.02);                 // boca de la parrilla (supuesta, de frente se ve lisa en #337)
-  cuerpo('stucco', P[0], P[1], 0, HP, P[2], P[3], { sinOeste: true });
+  cuerpo('stucco', P[0], P[1], 0, HP, P[2], P[3], { sinFondo: true });
   box('white', P[0] - 0.02, P[1] + 0.06, HP, HP + 0.08, P[2] - 0.06, P[3] + 0.06);
   // chimenea cuadrada sobre la punta de atrás de la parrilla, con boca de humo y sombrerete (#337)
-  { const x0 = 8.15, x1 = 8.95, z0 = P[2] + 0.1, z1 = z0 + 0.8, top = 5.0;
+  { const x0 = P[1] - 0.95, x1 = P[1] - 0.15, z0 = P[2] + 0.1, z1 = z0 + 0.8, top = 5.6;
     box('stucco', x0, x1, HP, top, z0, z1);
     box('dark', x0 + 0.25, x1 - 0.25, top - 0.45, top - 0.2, z1 - 0.01, z1 + 0.005);
     box('white', x0 - 0.06, x1 + 0.06, top, top + 0.07, z0 - 0.06, z1 + 0.06);
@@ -161,7 +161,7 @@ export default function ({ K, THREE, scene }) {
     cams: {
       frente: { nombre: 'Frente (patio)', p: [-1.0, 1.6, 20.5], t: [-1.0, 2.8, 2], fov: 55, foto: 'hockeypav-1' },
       patio: { nombre: 'Patio desde la izq.', p: [-9.5, 1.6, 16], t: [-1, 2.6, 1], fov: 60, foto: 'hockeypav-2' },
-      hastial: { nombre: 'Hastial y parrilla', p: [12.5, 1.6, 15.5], t: [3.5, 3.0, 8.5], fov: 62, foto: 'hockeypav-3' },
+      hastial: { nombre: 'Hastial y parrilla', p: [0.5, 1.6, 20.5], t: [4.6, 2.6, 9.5], fov: 62, foto: 'hockeypav-3' },
       atras: { nombre: 'Atrás', p: [-1.5, 1.7, -22], t: [-1.5, 2.5, -3], fov: 50 },
       izq: { nombre: 'Costado izq. (oeste)', p: [-24, 1.7, 1], t: [-6, 2.6, -1], fov: 50 },
       der: { nombre: 'Costado der. (este)', p: [22, 1.7, -7], t: [3, 2.6, 1], fov: 52 },

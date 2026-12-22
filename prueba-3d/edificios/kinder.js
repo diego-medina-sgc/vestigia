@@ -1,6 +1,7 @@
 // Kinder (jardín de infantes): tira larga de aulas de una planta, revoque blanco, tejas coloniales rojizas y galería
-// corrida con postes de madera barnizada, más un bloque alto de dos aguas en la punta sureste y un bloque girado 45°
-// en la punta noroeste. Ficha completa: scratchpad/fichas/kinder.md.
+// corrida con postes de madera barnizada, más un bloque alto de dos aguas en la punta sureste; en la punta noroeste el
+// ala K2 girada 45° (con el entrepiso sobre la sala de música) y de ahí el ala K3, recta, hacia la cancha.
+// Ficha completa: scratchpad/fichas/kinder.md.
 // Fuentes:
 //  - Contorno del mapa (campus.geojson, sid 'kinder'): el polígono grande (≈980 m², ≈96 m de largo) es la huella que se
 //    sigue; los otros tres (≈82, 217 y 98 m²) quedan adentro y no cambian la forma. Implantación CAD 2025 y
@@ -16,7 +17,7 @@
 // alto), z hacia el frente (+z = noreste, la galería y la cancha del kinder). −z = el fondo, contra Pringles Street.
 // Origen: centro del contorno (x = −u del contorno rotado), así la huella calza 1:1 con el mapa.
 export default function ({ K, THREE, scene }) {
-  const { M, V, wall, lbox, box, cuerpo, gable, hip, win, puerta, add, tubo, face, cumbrera } = K;
+  const { M, V, wall, lbox, box, cuerpo, gable, hip, win, puerta, add, tubo, face, cumbrera, holed } = K;
   K.tono('stucco', { revoque: '#F3F1EB', blender: {} });
   K.tono('roof', { tejas: ['#A9553D', '#9C4B35', '#B5603F', '#8F4532', '#AE5A41', '#A04F38'], fondo: '#4a2318', blender: { c1: '#9E4D37', c2: '#B05B40', v0: '#86412F', v1: '#BA6648', liquen: '#8f8272' } });
   K.M.frame.color.set('#5A321E');   // carpintería de madera barnizada oscura (fotos #576, #535)
@@ -114,23 +115,94 @@ export default function ({ K, THREE, scene }) {
     // vereda de hormigón que sale hacia la cancha desde la esquina (#33)
     K.plano(scene, K.TX.concrete, 2.2, 14, -25, 12, 0.02, 'vereda');
   }
+  /* ---------- ala K3 (aulas K3S, K3G, K3C): tira recta que sale del ala K2 hacia la cancha (+z) ---------- */
+  // Plano kinder.jpg, escala sacada de sus cotas (aula K3C 7,20 m ≈ 113 px → 15,7 px/m; galería de la tira 2,5 m ≈ 40 px):
+  // cuerpo de 23,7 m de largo × 9,9 m (aulas de 8 m + depósito corrido de 1,8 m atrás), galería de 2,5 m del lado del patio
+  // y la cancha (−x), patio abierto de 4,3 × 3,9 m entre K3S y K3G. Arranca en la esquina este del ala K2 (en el plano,
+  // el frente de K3 sigue la línea de esa esquina) y su fondo corre por la medianera hasta detrás de la sala de música (K2C).
+  // Satélite: techo de tejas de ≈12 × 24 m con el hueco oscuro del patio. Fotos #544/#570 (galería con postes de madera,
+  // faldón largo que baja hasta la galería, hastial blanco más alto a la izquierda) y #545/#572 (la galería desde el patio).
+  const T2 = 0.811, S2 = [26.2, 0.3], L2 = 18.7, P2 = 11.5;                 // ala K2: giro, esquina sur, largo, fondo
+  const E2 = [S2[0] + L2 * Math.sin(T2), S2[1] + L2 * Math.cos(T2)];          // esquina este del ala K2 (de ahí sale K3)
+  {
+    const XF = E2[0], ZS = E2[1], XG = XF - 2.5, XB = XF + 9.9, ZE = ZS + 23.7, ZB = ZS - 12.1, XK = XB - 2.05;
+    const XGe = XG - 0.4, XBe = XB + 0.35, xr = XF + 4.95, yr = YE + PEND * (xr - XGe), yb = yr - PEND * (XBe - xr);
+    const yf = x => YE + PEND * (x - XGe), yt = x => yr - PEND * (x - xr), HK = yt(XB);     // faldón del frente / de atrás
+    const tg = Math.tan(T2), zd = x => ZS - (x - XF) * tg;                     // línea de la cara noreste del ala K2
+    const ZP0 = ZS + 4.6, ZP1 = ZS + 8.85, XP = XF + 3.9;                      // patio abierto (sin techo)
+    const fw = wall(XF, ZS, XF, ZE, -1, 0), bw = wall(XB, ZE, XB, ZB, 1, 0), ew = wall(XF, ZE, XB, ZE, 0, 1);
+    // frente a la galería: K3S (puerta), portón del patio, K3G (puerta y ventanal), K3C (ventanal y puerta)
+    pDoble(fw, 3.6); puerta(fw, 6.7, 1.2, 2.1, 0, { key: 'wood', reveal: 'stucco', depth: 0.18, vidrio: false });
+    pDoble(fw, 10.2); ventana(fw, 14.5, 2.3); ventana(fw, 18.4, 2.3); pDoble(fw, 22.0);
+    // fondo (medianera, sin foto): ventanas altas por aula; punta noreste: dos ventanas (plano)
+    for (const z of [ZS + 4.3, ZS + 12.4, ZS + 20.1]) win(bw, ZE - z, 1.7, 2.0, 0.75, { ...opV, grid: [3, 1] });
+    for (const u of [3.0, 6.6]) win(ew, u, 1.0, 1.6, 1.2, opV);
+    holed('stucco', 'x', XF, ZS, ZE, 0, HK, (u, y) => V(XF, y, u));
+    holed('stucco', 'x', XB, ZB, ZE, 0, HK, (u, y) => V(XB, y, u));
+    holed('stucco', 'z', ZE, XF, XB, 0, HK, (u, y) => V(u, y, ZE));
+    face('stucco', [V(XF, HK, ZE), V(XB, HK, ZE), V(xr, yr, ZE)]);                                   // hastial blanco de la punta
+    face('stucco', [V(XK, 0, ZB), V(XB, 0, ZB), V(XB, HK, ZB), V(XK, yt(XK), ZB)]);                  // tramo del depósito detrás de K2C
+    // muro blanco donde el techo de K3 se apoya contra el ala K2 (asoma sobre su techo, como el hastial alto de #544)
+    face('stucco', [V(XF, 2.9, zd(XF)), V(xr, 2.9, zd(xr)), V(xr, yr, zd(xr)), V(XF, yf(XF), zd(XF))]);
+    face('stucco', [V(xr, 2.9, zd(xr)), V(XK - 0.35, 2.9, ZB - 0.35), V(XK - 0.35, yt(XK - 0.35), ZB - 0.35), V(xr, yr, zd(xr))]);
+    // patio: piso y paredes hasta el techo (se ve desde arriba por el hueco)
+    box('baldosa', XF, XP, 0, 0.05, ZP0, ZP1);
+    for (const z of [ZP0, ZP1]) face('stucco', [V(XF, 0, z), V(XP, 0, z), V(XP, yf(XP), z), V(XF, yf(XF), z)]);
+    face('stucco', [V(XP, 0, ZP0), V(XP, 0, ZP1), V(XP, yf(XP), ZP1), V(XP, yf(XP), ZP0)]);
+    // techo: faldón largo hasta el alero de la galería (con el hueco del patio) y faldón corto atrás; punta a dos aguas
+    const Z9 = ZE + 0.4, R = (x, z) => V(x, yf(x), z);
+    face('roof', [R(XGe, zd(XGe)), R(XGe, ZP0), R(xr, ZP0), R(xr, zd(xr))]);
+    face('roof', [R(XGe, ZP0), R(XGe, ZP1), R(XF, ZP1), R(XF, ZP0)]);
+    face('roof', [R(XP, ZP0), R(XP, ZP1), R(xr, ZP1), R(xr, ZP0)]);
+    face('roof', [R(XGe, ZP1), R(XGe, Z9), R(xr, Z9), R(xr, ZP1)]);
+    const T = (x, z) => V(x, yt(x), z), Pa = T(XBe, Z9), Pb = T(XBe, ZB - 0.35), Pc = T(XK - 0.35, ZB - 0.35), Pd = T(xr, zd(xr)), Pe = T(xr, Z9);
+    face('roof', [Pa, Pb, Pc]); face('roof', [Pa, Pc, Pd]); face('roof', [Pa, Pd, Pe]);
+    cumbrera(V(xr, yr, zd(xr)), V(xr, yr, Z9));
+    tubo(V(XGe, YE - 0.08, zd(XGe)), V(XGe, YE - 0.08, Z9), 0.07, M.dark);
+    tubo(V(XBe, yb - 0.08, ZB - 0.35), V(XBe, yb - 0.08, Z9), 0.07, M.dark);
+    // galería: piso de baldosas, cielorraso de tablas, postes de madera según la cota "propuesta alero" del plano
+    box('baldosa', XG, XF, 0, 0.1, ZS + 0.6, ZE);
+    box('baldosa', XF - 0.03, XF, 0, 0.14, ZS, ZE);
+    face('cielo', [V(XGe + 0.3, YE + PEND * 0.3 - 0.06, ZS + 2.4), V(XGe + 0.3, YE + PEND * 0.3 - 0.06, ZE + 0.1), V(XF, yf(XF) - 0.06, ZE + 0.1), V(XF, yf(XF) - 0.06, ZS + 0.6)]);
+    for (const d of [0, 4.06, 9.3, 13.87, 17.9, 22.55]) { const z = ZS + 1.13 + d; box('frame', XG + 0.09, XG + 0.25, 0.1, yf(XG + 0.17) - 0.05, z - 0.08, z + 0.08); }
+    box('frame', XG + 0.07, XG + 0.27, yf(XG + 0.17) - 0.22, yf(XG + 0.17) - 0.04, ZS + 1.0, ZE);
+    for (const z of [ZS + 12.6, ZS + 20.2]) { box('wood', XF - 0.55, XF - 0.15, 0.45, 0.5, z - 0.8, z + 0.8); box('wood', XF - 0.17, XF - 0.12, 0.5, 0.95, z - 0.8, z + 0.8); }   // bancos (#544)
+  }
   const cuerpoPrincipal = K.armar(scene);
 
-  /* ---------- bloque girado 45° (punta noroeste, ala K2): cuatro aguas con galería hacia la cancha ---------- */
-  // armado en ejes propios (x' a lo largo de 15 m, z' de 13,5 m) y girado para calzar con el diamante del contorno
+  /* ---------- ala K2 girada 45° (punta noroeste): aulas K2S y K2G al frente, K2C (sala de música) con entrepiso atrás ---------- */
+  // Plano kinder.jpg: 18,7 m a lo largo de la galería × 11,5 m de fondo, galería de 2,6 m hacia la cancha, y detrás de
+  // K2C un cuerpo más bajo con la esquina cortada por la medianera. Sobre K2C, el entrepiso (plano "entrepiso s/ sala de
+  // música"): cuerpo blanco de dos aguas que asoma sobre el techo (#544: el hastial alto con la escalera metálica).
+  // Ejes propios: x' = fondo (galería en x' < 0), z' = a lo largo; origen en la esquina sur; girado T2 sobre el satélite.
+  let k2;
   {
-    const a0 = -7.5, a1 = 7.5, b0 = -6.75, b1 = 6.75, AG = -5.0, H = 3.2;
-    const f1 = wall(AG, b1, a1, b1, 0, 1), f0 = wall(a1, b0, AG, b0, 0, -1), fg = wall(AG, b0, AG, b1, -1, 0), fe = wall(a1, b1, a1, b0, 1, 0);
-    for (const u of [2.5, 6.6, 10.6]) ventana(fg, u);
-    pDoble(fg, 4.5); pDoble(fg, 8.7);
-    for (const u of [2.5, 6.5, 10]) { ventana(f1, u); ventana(f0, u); }
-    for (const u of [3, 7, 11]) win(fe, u, 1.2, 1.6, 1.1, opV);
-    cuerpo('stucco', AG, a1, 0, H, b0, b1);
-    box('baldosa', a0, AG, 0, 0.1, b0, b1);
-    for (let z = b0 + 0.2; z <= b1; z += 3.2) box('frame', a0 + 0.15, a0 + 0.31, 0.1, H - 0.05, z - 0.08, z + 0.08);
-    hip(a0, a1, b0, b1, H, 3.0, 0.5);
-    const g = K.armar(scene);
-    g.rotation.y = 0.811; g.position.set(38.05, 0, 3.2);
+    const G2 = -2.6, H = 3.2;
+    const fg = wall(0, 0, 0, L2, -1, 0), fs = wall(P2, 0, 0, 0, 0, -1), fb = wall(P2, L2, P2, 0, 1, 0);
+    ventana(fg, 2.2); pDoble(fg, 4.6); ventana(fg, 7.0);                          // K2S
+    pDoble(fg, 9.8); ventana(fg, 12.0); pDoble(fg, 14.4); ventana(fg, 16.8);       // K2G
+    for (const u of [3.0, 7.5]) ventana(fs, u);                                     // punta suroeste (sin foto)
+    for (const u of [8.0, 12.0, 16.0]) win(fb, u, 1.1, 1.6, 1.1, opV);             // fondo (sin foto)
+    cuerpo('stucco', 0, P2, 0, H, 0, L2);
+    box('baldosa', G2, 0, 0, 0.1, 0, L2); box('baldosa', -0.03, 0, 0, 0.14, 0, L2);
+    for (let z = 0.2; z <= L2; z += 3.1) box('frame', G2 + 0.15, G2 + 0.31, 0.1, H - 0.05, z - 0.08, z + 0.08);
+    box('frame', G2 + 0.13, G2 + 0.33, H - 0.2, H - 0.02, 0, L2);
+    hip(G2, P2, 0, L2, H, 3.0, 0.5);
+    // cuerpo bajo detrás de K2C, con la esquina cortada (paralela a la medianera)
+    const yq = x => 3.15 - 0.127 * (x - P2), bq = wall(14.3, 15.9, 14.3, 12.9, 1, 0);
+    win(bq, 1.5, 1.1, 1.2, 1.1, opV);
+    holed('stucco', 'x', 14.3, 12.9, 15.9, 0, yq(14.3), (u, y) => V(14.3, y, u));
+    face('stucco', [V(14.3, 0, 15.9), V(P2, 0, L2), V(P2, yq(P2), L2), V(14.3, yq(14.3), 15.9)]);
+    face('stucco', [V(P2, 0, 12.9), V(14.3, 0, 12.9), V(14.3, yq(14.3), 12.9), V(P2, yq(P2), 12.9)]);
+    face('roof', [V(P2, yq(P2), 12.55), V(14.65, yq(14.65), 12.55), V(14.65, yq(14.65), 16.05), V(P2, yq(P2), 19.2)]);
+    // entrepiso sobre la sala de música
+    const e0 = 7.0, e1 = P2, f0 = 11.0, f1 = 18.2, ye = 5.9;
+    win(wall(e0, f1, e0, f0, -1, 0), 3.6, 5.35, 1.1, 1.0, opV);
+    for (const w of [wall(e0, f0, e1, f0, 0, -1), wall(e1, f1, e0, f1, 0, 1)]) win(w, 2.5, 4.6, 1.0, 1.0, opV);
+    cuerpo('stucco', e0, e1, 3.0, ye, f0, f1);
+    gable(e0, e1, f0, f1, ye, 1.8, { eje: 'x', ov: 0.35, ovGable: 0.3, coping: 'white' });
+    k2 = K.armar(scene);
+    k2.rotation.y = T2; k2.position.set(S2[0], 0, S2[1]);
   }
 
   /* ---------- entorno: cancha del kinder adelante, árboles, juegos; calle atrás ---------- */
@@ -138,9 +210,9 @@ export default function ({ K, THREE, scene }) {
   K.plano(scene, K.TX.concrete, 10, 3.2, -6, 4.2, 0.02, 'losa');            // losa de hormigón frente al tramo del medio (#35, #40)
   K.camino(scene, -70, -16.5, 70, -16.5, 7, K.TX.asphalt, 'asfalto');       // Pringles Street, del otro lado del cerco
   box('dark', -60, 60, 0, 1.8, -12.1, -12.0);                                 // cerco del fondo (límite del campus)
-  const ed = new THREE.Group(); scene.remove(cuerpoPrincipal); ed.add(cuerpoPrincipal); scene.add(ed);
+  const ed = new THREE.Group(); for (const o of [cuerpoPrincipal, k2]) { scene.remove(o); ed.add(o); } scene.add(ed);
   // tres árboles grandes delante de la tira (#35, #40) y uno en la junta con el bloque alto (#33); dos atrás (#34)
-  for (const [x, z, h, r] of [[-13.5, 6.5, 12, 6], [-4.5, 6.8, 13, 6.5], [4, 6.2, 12, 6], [-24, 9.5, 11, 5.5], [14, 9, 12, 6], [22, 10, 11, 5]]) K.arbol(scene, x, z, h, r);
+  for (const [x, z, h, r] of [[-13.5, 6.5, 12, 6], [-4.5, 6.8, 13, 6.5], [4, 6.2, 12, 6], [-24, 9.5, 11, 5.5], [14, 9, 12, 6], [18, 13, 11, 5]]) K.arbol(scene, x, z, h, r);
   for (const [x, z, h, r] of [[-52, -4, 13, 7], [-36, -16, 14, 8], [10, -16, 15, 8]]) K.arbol(scene, x, z, h, r);
   K.arbusto(scene, -45.5, 6.2, 1.2); K.arbusto(scene, -23.5, 2.2, 0.9); K.arbusto(scene, 11, 2.3, 0.8);
   // juegos de plástico: casita con techo verde y tobogán amarillo delante del bloque alto (#33, #34);
@@ -162,12 +234,13 @@ export default function ({ K, THREE, scene }) {
       alto: { nombre: 'Bloque alto', p: [-32, 1.7, 34], t: [-35, 3.2, 0], fov: 45 },
       juegos: { nombre: 'Los juegos', p: [-22, 1.6, 38], t: [12, 2.5, 4], fov: 55, foto: 'kinder-1' },
       galeria: { nombre: 'La galería', p: [-24, 1.5, 0.2], t: [10, 1.6, -0.2], fov: 60 },
-      girado: { nombre: 'Bloque girado (noroeste)', p: [22, 1.7, 28], t: [37, 3, 2], fov: 50 },
+      girado: { nombre: 'Ala K2 girada (noroeste)', p: [30, 1.7, 23], t: [33, 3.5, 2], fov: 55 },
+      k3: { nombre: 'Ala K3 (desde el patio)', p: [14, 1.7, 33], t: [42, 3.2, 24], fov: 55 },
       atras: { nombre: 'Atrás (Pringles)', p: [-5, 1.7, -30], t: [-5, 2.5, 0], fov: 55 },
       izq: { nombre: 'Costado sureste', p: [-75, 1.7, -2], t: [-40, 3, -1], fov: 45 },
-      der: { nombre: 'Costado noroeste', p: [72, 1.7, 2], t: [40, 3, 2], fov: 45 },
-      dron: { nombre: 'Dron', p: [-20, 70, 75], t: [0, 0, 0], fov: 50 },
-      techo: { nombre: 'Techo', p: [0, 95, 1], t: [0, 0, 0], fov: 60 },
+      der: { nombre: 'Costado noroeste', p: [82, 1.7, 14], t: [46, 3, 14], fov: 50 },
+      dron: { nombre: 'Dron', p: [-28, 78, 100], t: [2, 0, 10], fov: 50 },
+      techo: { nombre: 'Techo', p: [2, 120, 15], t: [2, 0, 14], fov: 60 },
     },
   };
 }
