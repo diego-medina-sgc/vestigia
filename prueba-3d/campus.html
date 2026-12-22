@@ -31,6 +31,7 @@ input[type=range]{width:min(40vw,220px);accent-color:#C8102E}
  <select id="sel"><option value="">Ir a un edificio…</option></select>
  <button id="bsat" class="on">Satélite</button>
  <button id="bctx" class="on">Resto del campus</button>
+ <button id="bcon">Contornos de Vestigia</button>
  <label class="hora">Hora <input id="hora" type="range" min="6" max="23.5" step="0.1" value="11"><span id="hl">11:00</span></label>
 </div>
 <script type="module">
@@ -45,7 +46,7 @@ const NIVEL1 = [
   ['sanatorio', 'Sanatorium'], ['teatro', 'Centenary Theatre'], ['admisiones', 'Jackson House'], ['pavilion', 'Pavilion'],
   ['hmhouse', 'Headmaster’s House'], ['houses', 'Las Houses'], ['guesthouse', 'Guest House']];
 // Ubicación de cada receta sobre el mapa: centro (x, z en metros), giro (radianes). Calculada con ?alinear=1 y revisada contra el satélite.
-const UBIC = await fetch('ubicaciones.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const UBIC = await fetch('ubicaciones.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 const ALINEAR = new URLSearchParams(location.search).has('alinear');
 
 const canvas = document.getElementById('c'), prog = document.getElementById('prog');
@@ -67,6 +68,10 @@ const MX = 111320 * Math.cos(lat0 * Math.PI / 180), MZ = 110574;
 const P = ([lon, lat]) => [(lon - lon0) * MX, -(lat - lat0) * MZ];
 // puerta principal de cada edificio (la misma de la app: planos AutoCAD + correcciones de Diego), en px del plano -> metros
 const PUERTA = { capilla: [1304, 222], prep: [612, 669], hmhouse: [1452, 391], sanatorio: [1248, 318], pavilion: [1167, 343], biblioteca: [1192, 386], houses: [1333, 305], teatro: [1227, 396], comedor: [684, 433], college: [1307, 409], guesthouse: [1470, 266], admisiones: [627, 562] };
+// hacia dónde mira el frente cuando la puerta de la app no alcanza (rumbo en grados, 0 = norte), confirmado con fotos y planos:
+// Prep: la galería techada que marcó Diego en Vestigia sale al este-noreste; Jackson House: el sendero y el camino del plano llegan por el noreste.
+// Library: frente largo al noreste (el de la puerta de la app), así un recálculo no la cruza a 90°.
+const RUMBO = { prep: 63, admisiones: 55, biblioteca: 58 };
 const GEO = { cx: [0.0885328, 0.0557589, 91.357927], cy: [0.1443157, -0.2187291, -42.1581005] };
 const px2ll = (x, y) => { const px = x / 2175 * 100 - GEO.cx[2], py = y / 883 * 100 - GEO.cy[2], a = GEO.cx[0], b = GEO.cx[1], c = GEO.cy[0], d = GEO.cy[1], det = a * d - b * c;
   return [((d * px - b * py) / det) / 91470 - 58.24, ((-c * px + a * py) / det) / 111000 - 34.72]; };
@@ -116,7 +121,7 @@ const dentro = (pt, r) => { let c = false; for (let i = 0, j = r.length - 1; i <
 const dSeg = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz); };
 const dBorde = (p, rings) => Math.min(...rings.map(r => Math.min(...r.map((a, i) => dSeg(p, a, r[(i + 1) % r.length])))));
 function angulo(rings) { const h = new Array(90).fill(0); rings.forEach(r => r.forEach((a, i) => { const b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let g = Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI); g = ((g % 90) + 90) % 90; h[g] += L; h[(g + 1) % 90] += L * .5; h[(g + 89) % 90] += L * .5; })); return h.indexOf(Math.max(...h)) * Math.PI / 180; }
-function alinear(pts, rings, frente, puerta) {
+function alinear(pts, rings, frente, puerta, rumbo) {
   const tc = [0, 0]; let n = 0; rings.forEach(r => r.forEach(p => { tc[0] += p[0]; tc[1] += p[1]; n++; })); tc[0] /= n; tc[1] /= n;
   const borde = []; rings.forEach(r => r.forEach((a, i) => { const b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 1) borde.push([a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L]); }));
   const th = angulo(rings), mc = [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
@@ -137,7 +142,9 @@ function alinear(pts, rings, frente, puerta) {
     // hacia dónde queda el frente de la receta (su cámara "frente") con este giro, comparado con la puerta de la app
     let dot = 0;
     if (frente && puerta) { let fx = frente[0] - mc[0], fz = frente[2] - mc[1]; const L = Math.hypot(fx, fz) || 1; fx /= L; fz /= L;
-      const wx = fx * c + fz * s, wz = -fx * s + fz * c, px = puerta[0] - mejor.x, pz = puerta[1] - mejor.z, M2 = Math.hypot(px, pz) || 1; dot = (wx * px + wz * pz) / M2; }
+      const wx = fx * c + fz * s, wz = -fx * s + fz * c;
+      if (rumbo != null) { const b = rumbo * Math.PI / 180; dot = wx * Math.sin(b) - wz * Math.cos(b); }
+      else { const px = puerta[0] - mejor.x, pz = puerta[1] - mejor.z, M2 = Math.hypot(px, pz) || 1; dot = (wx * px + wz * pz) / M2; } }
     res.push({ k, giro: a, ...mejor, mc, dot });
   }
   res.sort((p, q) => q.sc - p.sc);
@@ -167,7 +174,7 @@ for (const [id, nombre] of NIVEL1) {
         rings = [best.b.ring];
       }
       const pu = PUERTA[id] && P(px2ll(...PUERTA[id])), fr = info.cams && info.cams.frente && info.cams.frente.p;
-      const r = alinear(pts, rings, fr, pu); salida[id] = r.slice(0, 4).map(o => ({ giro: +o.giro.toFixed(4), x: +o.x.toFixed(2), z: +o.z.toFixed(2), mc: o.mc.map(v => +v.toFixed(2)), sc: +o.sc.toFixed(3), dot: +o.dot.toFixed(2) }));
+      const r = alinear(pts, rings, fr, pu, RUMBO[id]); salida[id] = r.slice(0, 4).map(o => ({ giro: +o.giro.toFixed(4), x: +o.x.toFixed(2), z: +o.z.toFixed(2), mc: o.mc.map(v => +v.toFixed(2)), sc: +o.sc.toFixed(3), dot: +o.dot.toFixed(2) }));
       u = u || salida[id][0];
     }
     // la receta tiene su origen propio: se centra la huella (mc), se gira y se lleva al contorno
@@ -192,6 +199,12 @@ for (const b of blds) {
   m.rotation.x = -Math.PI / 2; m.castShadow = m.receiveShadow = true; ctx.add(m);
 }
 
+// contornos del mapa de Vestigia (los mismos que levanta su 3D), para comparar
+const con = new THREE.Group(); con.visible = false; scene.add(con);
+for (const b of blds) { const pts = b.ring.map(([x, z]) => new THREE.Vector3(x, 0.4, z)); pts.push(pts[0].clone());
+  con.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: b.pr.sid && ids1.has(b.pr.sid) ? 0xff2a2a : 0xffd400, depthTest: false }))); }
+for (const id in PUERTA) { const [x, z] = P(px2ll(...PUERTA[id])), m = new THREE.Mesh(new THREE.SphereGeometry(1.2, 12, 8), new THREE.MeshBasicMaterial({ color: 0x00e5ff, depthTest: false })); m.position.set(x, 1, z); m.renderOrder = 9; con.add(m); }
+con.traverse(o => o.renderOrder = 9);
 /* ---------- cielo y sol ---------- */
 const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x4a5a3a, 0.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
@@ -225,6 +238,7 @@ function ir(id) { const l = lugares[id]; if (!l) return; const d = Math.max(l.r 
 document.getElementById('bgen').onclick = e => { const g = general(); volar(g.p, g.t); sel.value = ''; e.target.classList.add('on'); };
 sel.onchange = () => sel.value && ir(sel.value);
 document.getElementById('bsat').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); if (sat) sat.visible = on; };
+document.getElementById('bcon').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); con.visible = on; };
 document.getElementById('bctx').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); ctx.visible = on; };
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 60 : 42; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
