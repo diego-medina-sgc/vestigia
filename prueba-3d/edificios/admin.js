@@ -14,6 +14,8 @@
 //    parante blanco en la punta. No hay otra foto del exterior en las 672 de las hojas ni en el Drive.
 //  - sanjose.pdf no lo muestra; los dwg tampoco (quincho.dwg es el Sanford Quincho).
 //  - Del plano solo contorno, medidas y fachadas.
+// Diego (22/12): la Administración ocupa solo la planta alta; la entrada está en la cara este, esquina sur, al sur de
+//   la pileta (la marcó sobre el mapa). La planta baja es de otro uso.
 // Ejes: x a lo largo del lado largo: -x = fachada OESTE (sobre la calle interna, la de la foto #94), +x = fachada ESTE
 //   (hacia la Sanford Pool y el quincho); z hacia el frente: +z = fachada SUR (frente, con la galería), -z = fachada NORTE,
 //   medianera con el San José.
@@ -33,15 +35,16 @@ export default function ({ K, THREE, scene }) {
   const vent = (w, u, sill, ancho = 1.5, alto = 1.3) =>
     win(w, u, sill, ancho, alto, { frame: 'white', reveal: 'stucco', sash: false, grid: [2, 1], sillKey: 'stucco', depth: 0.16 });
 
-  // ---- frente SUR (+z): puerta al centro bajo la galería, ventanas en las dos plantas ----
+  // ---- frente SUR (+z): planta baja de otro uso (puerta simple), administración arriba ----
   const sur = wall(X0, Z1, X1, Z1, 0, 1), uS = x => x - X0;
-  puerta(sur, uS(0), 1.6, 2.4, 0, { key: 'frame', reveal: 'stucco', depth: 0.16 });
+  puerta(sur, uS(0), 1.0, 2.2, 0, { key: 'frame', reveal: 'stucco', depth: 0.16, vidrio: false });
   for (const x of [-7.6, -4.2, 4.2, 7.6]) vent(sur, uS(x), 0.95);
   for (const x of [-7.6, -4.2, 0, 4.2, 7.6]) vent(sur, uS(x), P1 + 0.95);
-  // ---- costado ESTE (+x): puerta de servicio hacia el camino de la pileta, ventanas ----
+  // ---- costado ESTE (+x): ENTRADA de la Administración en la esquina sur (Diego), con alero; ventanas ----
   const este = wall(X1, Z1, X1, Z0, 1, 0), uE = z => Z1 - z;
-  puerta(este, uE(0.5), 1.0, 2.2, 0, { key: 'frame', reveal: 'stucco', depth: 0.16, vidrio: false });
-  for (const z of [3.6, -3.4]) vent(este, uE(z), 0.95);
+  const ZE = 4.3;                                       // eje de la entrada
+  puerta(este, uE(ZE), 1.8, 2.5, 0, { key: 'frame', reveal: 'stucco', depth: 0.18 });
+  for (const z of [0.4, -3.4]) vent(este, uE(z), 0.95);
   for (const z of [3.6, 0.5, -3.4]) vent(este, uE(z), P1 + 0.95);
   // ---- costado OESTE (-x), sobre la calle (fondo de la foto #94): pared casi ciega, dos ventanas arriba ----
   const oeste = wall(X0, Z0, X0, Z1, -1, 0), uO = z => z - Z0;
@@ -58,6 +61,10 @@ export default function ({ K, THREE, scene }) {
   box('aleroOsc', X0 - 0.6, X1 + 0.3, YG, YG + 0.22, Z1, Z1 + G);
   for (const x of [X0 - 0.45, -6, -2, 2, 6, X1 + 0.15]) box('white', x - 0.1, x + 0.1, 0, YG, Z1 + G - 0.25, Z1 + G - 0.05);
   box('white', X0 - 0.5, X0 - 0.4, 0, YG, Z1 + 0.3, Z1 + G - 0.3);                 // panel blanco en la punta oeste (#94)
+
+  // alero de la entrada este
+  box('aleroOsc', X1, X1 + 1.6, 2.85, 3.0, ZE - 1.6, ZE + 1.6);
+  box('stucco', X1, X1 + 1.6, 0, 0.12, ZE - 1.3, ZE + 1.3);   // escalón
 
   // ---- tanque de agua en torre, cerca de la esquina noroeste (#94): blanco, baranda y escalera marinera ----
   { const tx0 = -8.6, tx1 = -5.8, tz0 = -5.4, tz1 = -2.6, y0 = H, y1 = H + 3.6;
@@ -86,7 +93,7 @@ export default function ({ K, THREE, scene }) {
   { const c = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 90), new THREE.MeshStandardMaterial({ color: 0xE3C23A, roughness: .7, name: 'cordon' })); c.position.set(X0 - 2.4, 0.075, -15); scene.add(c); }
   K.plano(scene, K.TX.concrete, 21, G, 0, Z1 + G / 2, 0.025, 'losa');              // piso de la galería
   K.camino(scene, X0 - 1.0, Z1 + 3.5, X1 + 2, Z1 + 3.5, 1.6, K.TX.concrete, 'losa'); // vereda del frente (implantación)
-  K.camino(scene, X1, 0.5, X1 + 16, -1.5, 1.6, K.TX.concrete, 'losa');              // camino a la Sanford Pool
+  K.camino(scene, X1 + 1.6, ZE, X1 + 16, ZE - 6, 1.8, K.TX.concrete, 'losa');        // de la entrada hacia la Sanford Pool
   K.arbol(scene, X0 - 2.5, -9, 8, 4); K.arbol(scene, X1 + 6, Z1 + 9, 12, 6); K.arbol(scene, X1 + 10, -10, 11, 5);
   K.armar(scene);
 
@@ -98,7 +105,7 @@ export default function ({ K, THREE, scene }) {
       calle: { nombre: 'Desde la calle (foto #94)', p: [-26, 1.6, -64], t: [-9, 5, -4], fov: 50, foto: 'sanjose-b41' },
       atras: { nombre: 'Atrás (norte, sobre el gimnasio)', p: [6, 22, -34], t: [0, 6, 0], fov: 50 },
       oeste: { nombre: 'Costado oeste (calle)', p: [-34, 1.7, 8], t: [0, 3.8, 0], fov: 50 },
-      este: { nombre: 'Costado este (pileta)', p: [32, 1.7, -4], t: [0, 3.8, 0], fov: 50 },
+      este: { nombre: 'Entrada (este, hacia la pileta)', p: [28, 1.7, 14], t: [X1, 2.6, 2], fov: 50 },
       dron: { nombre: 'Dron', p: [-28, 24, 32], t: [0, 3, 0], fov: 45 },
       techo: { nombre: 'Techo', p: [0.1, 40, 0.5], t: [0, 0, 0], fov: 50 },
     },
