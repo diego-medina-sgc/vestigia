@@ -8,7 +8,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
 import { crearEntradas } from './entradas.js?v=1';
-import { crearPiso } from './piso.js?v=8';
+import { crearPiso } from './piso.js?v=9';
 import { crearSalaMusica, crearGalpon } from './musica.js?v=1';
 import { crearFaroles } from './faroles.js?v=1';
 

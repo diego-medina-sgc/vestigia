@@ -135,7 +135,7 @@ export function crearPiso(fc, P, copas) {
     'pitch:wicket': ['wicket', '#ffffff', 0.9, 0.03, 3], arena: ['arena', '#ffffff', 0.97, 0.06, 3],
     'parking:asfalto': ['asfalto', '#ffffff', 0.9, 0.05, 4], 'path:asfalto': ['asfalto', '#ffffff', 0.9, 0.05, 4],
     'path:ripio': ['ripio', '#ffffff', 0.97, 0.06, 5], 'path:hormigon': ['hormigon', '#ffffff', 0.9, 0.05, 6], 'path:baldosa': ['baldosa', '#ffffff', 0.85, 0.04, 7],
-    'path:adoquin': ['adoquin', '#ffffff', 0.92, 0.05, 7],
+    'path:adoquin': ['adoquin', '#ffffff', 0.92, 0.05, 7], 'path:ladrillo': ['adoquin', '#F5B79C', 0.92, 0.05, 7], 'path:laja': ['hormigon', '#FFF8EA', 0.95, 0.05, 6],
   };
   const geos = {}, piletas = [], arboles = []; let contorno = null;
   for (const f of fc.features) {
