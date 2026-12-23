@@ -31,6 +31,7 @@ input[type=range]{width:min(40vw,220px);accent-color:#C8102E}
  <select id="sel"><option value="">Ir a un edificio…</option></select>
  <button id="bsat" class="on">Satélite</button>
  <button id="bctx" class="on">Resto del campus</button>
+ <button id="bluz" class="on">Luz realista</button>
  <button id="bcon">Contornos de Vestigia</button>
  <label class="hora">Hora <input id="hora" type="range" min="6" max="23.5" step="0.1" value="11"><span id="hl">11:00</span></label>
 </div>
@@ -38,6 +39,10 @@ input[type=range]{width:min(40vw,220px);accent-color:#C8102E}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Sky } from 'three/addons/objects/Sky.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
 
@@ -118,7 +123,7 @@ async function satelite() {
   await Promise.all(tareas);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const [a, b] = P(t2l(x0, y0)), [c, d] = P(t2l(x1 + 1, y1 + 1));
-  sat = new THREE.Mesh(new THREE.PlaneGeometry(c - a, d - b), new THREE.MeshStandardMaterial({ map: tex, roughness: 1, name: 'satelite' }));
+  sat = new THREE.Mesh(new THREE.PlaneGeometry(c - a, d - b), new THREE.MeshStandardMaterial({ map: tex, roughness: 1, name: 'satelite', envMapIntensity: 0.25 }));
   sat.rotation.x = -Math.PI / 2; sat.position.set((a + c) / 2, 0, (b + d) / 2); sat.receiveShadow = true; scene.add(sat);
 }
 satelite().catch(e => console.warn('sin satélite', e));
@@ -287,11 +292,15 @@ const skyEnv = new THREE.Scene(); const sky2 = new Sky(); sky2.material = sky.ma
 const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null;
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 function setHour(h, env) {
-  const t = clamp((h - 6) / 14, 0, 1), el = Math.sin(t * Math.PI) * 60 - (h > 20 ? (h - 20) * 7 : 0), az = lerp(-110, 110, t);
-  const dir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - el), THREE.MathUtils.degToRad(az));
+  // sol real de Quilmes (lat -34,72, long -58,27, hora argentina UTC-3) para el día de hoy: x = este, z = sur
+  const R = Math.PI / 180, lat = -34.72 * R, hoy = new Date(), N = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
+  const dec = -23.44 * R * Math.cos(2 * Math.PI / 365 * (N + 10)), H = 15 * R * (h + (-58.27 + 45) / 15 - 12);
+  const el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) / R;
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) + Math.PI;   // desde el norte, horario
+  const ce = Math.cos(el * R), dir = new THREE.Vector3(Math.sin(az) * ce, Math.sin(el * R), -Math.cos(az) * ce);
   U.sunPosition.value.copy(dir); sun.position.copy(dir).multiplyScalar(600);
   const day = clamp(el / 12, 0, 1), warm = clamp(el / 30, 0, 1), night = 1 - clamp((el + 4) / 10, 0, 1);
-  sun.intensity = 3.0 * day; sun.color.setHSL(0.08, 0.85, lerp(0.6, 0.96, warm)); hemi.intensity = 0.08 + 0.5 * day;
+  sun.intensity = 3.6 * day; sun.color.setHSL(0.08, 0.85, lerp(0.6, 0.96, warm)); hemi.intensity = 0.08 + 0.16 * day;   // poca luz ambiente: sombras marcadas como en Blender
   renderer.toneMappingExposure = lerp(0.55, 0.4, day) + 0.1 * night;
   scene.fog.color.setRGB(lerp(0.05, 0.8, day), lerp(0.07, 0.85, day), lerp(0.13, 0.9, day));
   if (env) { envRT && envRT.dispose(); envRT = pmrem.fromScene(skyEnv); scene.environment = envRT.texture; }
@@ -311,16 +320,37 @@ sel.onchange = () => sel.value && ir(sel.value);
 document.getElementById('bsat').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); if (sat) sat.visible = on; };
 document.getElementById('bcon').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); con.visible = on; };
 document.getElementById('bctx').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); ctx.visible = on; };
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 60 : 42; camera.updateProjectionMatrix(); }
+/* ---------- luz como Blender: oclusión ambiental (GTAO) + sombra que se ajusta a lo que se mira ---------- */
+const movil = matchMedia('(pointer:coarse)').matches || innerWidth < 800;
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const ao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+ao.updateGtaoMaterial({ radius: 2.2, distanceExponent: 1.6, thickness: 1.5, scale: 1.15, samples: movil ? 8 : 16 });
+ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: movil ? 8 : 16 });
+ao.blendIntensity = 1.0;
+composer.addPass(ao); composer.addPass(new OutputPass());
+let usarAO = true;
+const bluz = document.getElementById('bluz');
+if (bluz) bluz.onclick = e => { usarAO = !usarAO; e.target.classList.toggle('on', usarAO); };
+let sombraR = 0;
+function ajustarSombra() {   // la sombra cubre solo la zona vista: de cerca, nítida como en Blender
+  const d = camera.position.distanceTo(controls.target), r = clamp(Math.round(d * 0.9 / 10) * 10, 40, 320);
+  if (r === sombraR) return; sombraR = r;
+  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.04 + r / 1200;
+}
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? 60 : 42; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 { const g = general(); camera.position.copy(g.p); controls.target.copy(g.t); controls.update(); }
 { const n = Object.keys(lugares).filter(id => !sinParada.has(id)).length, c = Object.keys(lugares).length - n;
   prog.textContent = `${n} de ${EDIFICIOS.length} edificios cargados` + (c ? ` (+${c} ${c === 1 ? 'casa' : 'casas'} sin parada).` : '.'); }
+window.__ao = ao; window.__sun = sun;
 const v = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   if (anim) { const k = clamp((performance.now() - anim.s) / 1400, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e); if (k === 1) anim = null; }
   controls.update(); sun.target.position.copy(controls.target); sun.position.copy(U.sunPosition.value).multiplyScalar(600).add(controls.target);
-  renderer.render(scene, camera);
+  ajustarSombra();
+  if (usarAO) composer.render(); else renderer.render(scene, camera);
   for (const id in lugares) { const l = lugares[id]; if (!l.el) continue; v.set(l.c.x, l.top + 3, l.c.z).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; l.el.style.display = vis ? '' : 'none'; if (vis) { l.el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; l.el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; } }
 });
 window.__scene = scene; window.__lugares = lugares; window.__cam = camera; window.__ctl = controls; window.__listo = true;
