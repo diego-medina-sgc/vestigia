@@ -26,3 +26,5 @@ export function entradas(K, THREE) { crearPortones(K, THREE); return [{ obra: 'e
 export function detalles({ K, THREE }) { crearDetalles(K, THREE); return [K.armar(new THREE.Group())]; }
 // partes de un edificio que son otra parada: el ala sur del Georgian Hall, planta baja (Admin Offices & Shop, plano aprobado). Metros del mapa
 export const TOQUES = [{ de: 'ngeorgian', id: 'nadmin', poly: [[-38.4, 143.2], [-2, 143.2], [-2, 154], [-38.4, 154]] }];
+// se camina por debajo (galerías): no cuentan como edificio en el camino ni tapan los pines
+export const SIN_TAPAR = ['ncovered'];

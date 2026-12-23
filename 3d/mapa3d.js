@@ -298,7 +298,7 @@ export async function crear3D({ map, estado, sede = 'quilmes', geojson, preparar
   } catch (e) { console.warn('3D: árboles', e); }
   // para saber si un edificio tapa el pin de otro: grilla de alturas (las cajas de los edificios girados se pisaban entre sí)
   const idx = new Map(Object.keys(lugares).map((id, i) => [id, i + 1]));
-  const tg = performance.now(), grilla = await grillaAlturas(fus, idx, new Set((SEDE.VIEJOS || []).map(v => obras.indexOf(v.k)).concat(E.entradas))); E.tiempos._grilla = Math.round(performance.now() - tg);
+  const tg = performance.now(), grilla = await grillaAlturas(fus, idx, new Set((SEDE.VIEJOS || []).map(v => obras.indexOf(v.k)).concat(E.entradas, (SEDE.SIN_TAPAR || []).map(k => obras.indexOf(k))))); E.tiempos._grilla = Math.round(performance.now() - tg);
   const DEV = /[?&]paradas3d\b/.test(location.search);   // ?paradas3d: se conserva la escena para regenerar la tabla P3D
   if (!DEV) { cajas = null; for (const id in lugares) { delete lugares[id].piv; delete lugares[id].g; } E.raiz = null; }
 
