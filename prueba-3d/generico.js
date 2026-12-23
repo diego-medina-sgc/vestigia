@@ -86,7 +86,7 @@ export function crearGenerico(K, ring, pr) {
         const [mw, mh, gw, gh, sill] = puerta ? [1.5, 2.5, 1.2, 2.3, 0] : wk;
         if (y0 + sill + mh > h - 0.25) continue;
         const m = new THREE.Mesh(new THREE.BoxGeometry(mw, mh, 0.08), marco); m.position.set(x + n[0] * 0.03, y0 + sill + mh / 2, z + n[1] * 0.03); m.rotation.y = giro; grupo.add(m);
-        const g = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, 0.06), puerta ? new THREE.MeshStandardMaterial({ color: '#4A3626', roughness: .6, name: 'wood' }) : vidrio);
+        const g = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, 0.06), puerta ? new THREE.MeshStandardMaterial({ color: '#4A3626', roughness: .6, name: 'wood' }) : (((Math.round(x * 7 + z * 13) + f * 5 + j) % 5) < 2 ? K.M.glass : vidrio));   // ~40% se prende de noche
         g.position.set(x + n[0] * 0.06, y0 + sill + (mh - gh) / 2 + gh / 2 + (puerta ? 0 : 0.0), z + n[1] * 0.06); g.rotation.y = giro; grupo.add(g);
       }
     }

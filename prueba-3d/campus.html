@@ -33,7 +33,7 @@ input[type=range]{width:min(40vw,220px);accent-color:#C8102E}
  <button id="bctx" class="on">Resto del campus</button>
  <button id="bluz" class="on">Luz realista</button>
  <button id="bcon">Contornos de Vestigia</button>
- <label class="hora">Hora <input id="hora" type="range" min="6" max="23.5" step="0.1" value="11"><span id="hl">11:00</span></label>
+ <label class="hora">Hora <input id="hora" type="range" min="6" max="23.5" step="0.1" value="17"><span id="hl">17:00</span></label><button id="bplay" title="Pasar el día">▶</button>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -291,6 +291,11 @@ const U = sky.material.uniforms; U.turbidity.value = 5; U.rayleigh.value = 1.3; 
 const skyEnv = new THREE.Scene(); const sky2 = new Sky(); sky2.material = sky.material; sky2.scale.setScalar(20000); skyEnv.add(sky2);
 const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null;
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
+// luces de noche: los vidrios 'glass' (el kit enciende ~la mitad de las ventanas: 'glassOff' quedan apagadas), vitrales y faroles
+const luces = { glass: [], vitral: [], farol: [] };
+scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) {
+  const k = m.name === 'glass' ? 'glass' : m.name === 'vitral' ? 'vitral' : /^farol/.test(m.name || '') ? 'farol' : null;
+  if (k && !luces[k].includes(m)) luces[k].push(m); } });
 function setHour(h, env) {
   // sol real de Quilmes (lat -34,72, long -58,27, hora argentina UTC-3) para el día de hoy: x = este, z = sur
   const R = Math.PI / 180, lat = -34.72 * R, hoy = new Date(), N = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
@@ -302,12 +307,23 @@ function setHour(h, env) {
   const day = clamp(el / 12, 0, 1), warm = clamp(el / 30, 0, 1), night = 1 - clamp((el + 4) / 10, 0, 1);
   sun.intensity = 3.6 * day; sun.color.setHSL(0.08, 0.85, lerp(0.6, 0.96, warm)); hemi.intensity = 0.08 + 0.16 * day;   // poca luz ambiente: sombras marcadas como en Blender
   renderer.toneMappingExposure = lerp(0.55, 0.4, day) + 0.1 * night;
+  luces.glass.forEach(m => m.emissiveIntensity = 1.8 * night); luces.vitral.forEach(m => m.emissiveIntensity = 1.2 * night);
+  luces.farol.forEach(m => m.emissiveIntensity = 5 * night);
   scene.fog.color.setRGB(lerp(0.05, 0.8, day), lerp(0.07, 0.85, day), lerp(0.13, 0.9, day));
   if (env) { envRT && envRT.dispose(); envRT = pmrem.fromScene(skyEnv); scene.environment = envRT.texture; }
   const hh = Math.floor(h), mm = Math.round((h - hh) * 60); document.getElementById('hl').textContent = `${hh}:${String(mm).padStart(2, '0')}`;
 }
 const hora = document.getElementById('hora');
-hora.oninput = () => setHour(+hora.value, false); hora.onchange = () => setHour(+hora.value, true); setHour(+hora.value, true);
+hora.oninput = () => { parar(); setHour(+hora.value, false); }; hora.onchange = () => setHour(+hora.value, true); setHour(+hora.value, true);
+// ▶ pasar el día: una hora cada 2 segundos, hasta las 23:30
+let corre = null; const bplay = document.getElementById('bplay');
+function parar() { if (corre) { cancelAnimationFrame(corre.id); corre = null; bplay.textContent = '▶'; setHour(+hora.value, true); } }
+bplay.onclick = () => { if (corre) return parar(); if (+hora.value >= 23.4) hora.value = 6;
+  corre = { t: performance.now(), h: +hora.value, env: +hora.value }; bplay.textContent = '❚❚';
+  const paso = now => { if (!corre) return; const h = Math.min(corre.h + (now - corre.t) / 2000, 23.5); hora.value = h;
+    const env = Math.abs(h - corre.env) > 0.5; if (env) corre.env = h; setHour(h, env);
+    if (h >= 23.5) return parar(); corre.id = requestAnimationFrame(paso); };
+  corre.id = requestAnimationFrame(paso); };
 
 /* ---------- navegación ---------- */
 let anim = null;
