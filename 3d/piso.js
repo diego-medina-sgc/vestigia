@@ -120,7 +120,7 @@ function juntar(geos) {
 
 /* ---------- el piso ---------- */
 // fc: FeatureCollection de campus-base.geojson. Devuelve { grupo, contorno (anillo del campus en metros), mallas, triangulos }
-export function crearPiso(fc, P) {
+export function crearPiso(fc, P, copas) {
   const uVar = { value: texVariacion() }, uAnio = { value: 9999 };   // año que se mira (9999: hoy)
   // [clave de textura, color (tinte), aspereza, variación, orden de dibujo]
   const CLASES = {
@@ -165,7 +165,7 @@ export function crearPiso(fc, P) {
     tri += (g.index.count + b.index.count) / 3;
   }
   // las líneas de cal, los cajones y los cordones los dibuja MapLibre arriba de este piso (ancho en píxeles: nítidas a cualquier zoom)
-  const arb = crearArboles(arboles, P); if (arb) { grupo.add(arb.grupo); tri += arb.triangulos; }
+  const arb = crearArboles(copas && copas.length ? copas : arboles.map(a => copaDe(a, P))); if (arb) { grupo.add(arb.grupo); tri += arb.triangulos; }
   // de noche el piso no queda negro: un resplandor parejo (luna y faroles) con el color de cada superficie, como el plano de noche
   const todos = Object.values(mats);
   function noche(n) {
@@ -178,42 +178,41 @@ export function crearPiso(fc, P) {
 }
 
 /* ---------- árboles ---------- */
-// copas del plano (assets/campus-base.geojson, k = tree): tronco + tres esferas facetadas por árbol, todo en una malla, con su
+// un árbol por copa ([x, z, radio]): los de assets/arboles-base.geojson (capa "Arboles" del plano general partida en árboles y
+// completada con las copas del satélite). Tronco + tres esferas facetadas, dibujados por instancias (tres mallas para todos), con su
 // sombra de contacto. Se ven con la casilla "Árboles" del menú (#treeChk), igual que las copas de antes.
-function crearArboles(anillos, P) {
-  if (!anillos.length) return null;
-  const r0 = azar(11), pos = [], nor = [], col = [], sombras = [];
-  const esfera = new THREE.IcosahedronGeometry(1, 1),   // el icosaedro ya viene sin índice
-    tronco = new THREE.CylinderGeometry(0.7, 1, 1, 6, 1, true).toNonIndexed();
-  esfera.computeVertexNormals();
-  const meter = (g, m, c) => {
-    const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m);
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); w.fromBufferAttribute(n, i).applyMatrix3(nm).normalize();
-      pos.push(v.x, v.y, v.z); nor.push(w.x, w.y, w.z); col.push(c.r, c.g, c.b); }
-  };
-  const verdes = ['#4F7A3A', '#5A8540', '#466F35', '#628C45'].map(h => new THREE.Color(h)), marron = new THREE.Color('#5B4632');
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), T = new THREE.Vector3();
-  for (const a of anillos) {
-    const q = a.slice(0, -1).map(P); let cx = 0, cz = 0; q.forEach(([x, z]) => { cx += x / q.length; cz += z / q.length; });
-    let area = 0; for (let i = 0; i < q.length; i++) { const [x1, z1] = q[i], [x2, z2] = q[(i + 1) % q.length]; area += x1 * z2 - x2 * z1; }
-    const r = Math.min(9, Math.max(2.2, Math.sqrt(Math.abs(area) / 2 / Math.PI))), h = 5 + r * 0.9, ht = h * 0.42;
-    M.compose(T.set(cx, ht / 2, cz), Q.identity(), S.set(0.18 + r * 0.035, ht, 0.18 + r * 0.035)); meter(tronco, M, marron);
-    for (let k = 0; k < 3; k++) {
-      const ang = r0() * Math.PI * 2, d = k ? r * 0.38 : 0, rr = r * (k ? 0.68 : 0.82);
-      Q.setFromAxisAngle(T.set(0, 1, 0), r0() * 6.3);
+function copaDe(a, P) {   // sin esa lista: un árbol por polígono k = tree de la base
+  const q = a.slice(0, -1).map(P); let cx = 0, cz = 0, area = 0; q.forEach(([x, z]) => { cx += x / q.length; cz += z / q.length; });
+  for (let i = 0; i < q.length; i++) { const [x1, z1] = q[i], [x2, z2] = q[(i + 1) % q.length]; area += x1 * z2 - x2 * z1; }
+  return [cx, cz, Math.min(9, Math.max(2.2, Math.sqrt(Math.abs(area) / 2 / Math.PI)))];
+}
+function crearArboles(copas) {
+  if (!copas.length) return null;
+  const r0 = azar(11), sombras = [], N = copas.length;
+  const liviano = matchMedia('(pointer:coarse)').matches || innerWidth < 800;   // en el celular las dos copas de los costados van con menos caras
+  const esfera = new THREE.IcosahedronGeometry(1, 1), esfera2 = liviano ? new THREE.IcosahedronGeometry(1.12, 0) : esfera, tronco = new THREE.CylinderGeometry(0.7, 1, 1, 5, 1, true);
+  const verdes = ['#4F7A3A', '#5A8540', '#466F35', '#628C45', '#3F6633', '#6B8F4A'].map(h => new THREE.Color(h));
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), T = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), C = new THREE.Color();
+  const copa = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.92, metalness: 0, flatShading: true, envMapIntensity: 0.5 });
+  const malla = new THREE.InstancedMesh(esfera, copa, N), lados = new THREE.InstancedMesh(esfera2, copa, N * 2), troncos = new THREE.InstancedMesh(tronco, new THREE.MeshStandardMaterial({ color: '#5B4632', roughness: 0.95, metalness: 0, envMapIntensity: 0.4 }), N);
+  let n = 0;
+  copas.forEach(([cx, cz, r], i) => {
+    const h = (4 + r * 1.15) * (0.88 + r0() * 0.28), ht = h * 0.42, v = verdes[Math.floor(r0() * verdes.length)];
+    M.compose(T.set(cx, ht / 2, cz), Q.identity(), S.set(0.16 + r * 0.035, ht, 0.16 + r * 0.035)); troncos.setMatrixAt(i, M);
+    const a0 = r0() * Math.PI * 2;
+    for (let k = 0; k < 3; k++) {   // la copa principal y dos más chicas a los costados
+      const ang = a0 + (k - 1) * (1.9 + r0() * 0.9), d = k ? r * 0.38 : 0, rr = r * (k ? 0.64 : 0.82);
+      Q.setFromAxisAngle(Y, r0() * 6.3);
       M.compose(T.set(cx + Math.cos(ang) * d, ht + rr * 0.85 + (k ? -0.4 : 0.6), cz + Math.sin(ang) * d), Q, S.set(rr, rr * 0.82, rr));
-      const c = verdes[Math.floor(r0() * verdes.length)].clone().multiplyScalar(0.92 + r0() * 0.16); meter(esfera, M, c);
+      const m = k ? lados : malla, j = k ? n++ : i;
+      m.setMatrixAt(j, M); m.setColorAt(j, C.copy(v).multiplyScalar(0.9 + r0() * 0.18));
     }
     sombras.push([cx, cz, r * 1.05]);
-  }
-  esfera.dispose(); tronco.dispose();
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const copa = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, flatShading: true, envMapIntensity: 0.5 });
-  const malla = new THREE.Mesh(g, copa); malla.frustumCulled = false; malla.renderOrder = 0; malla.castShadow = true;
-  // las copas van en la pasada de los edificios (capa 0 de three), no en la del piso: así quedan arriba de las líneas de MapLibre,
-  // se vuelven transparentes al guiar como los edificios y proyectan sombra con el sol. La capa queda fija (no la cambia mapa3d).
-  malla.layers.set(0); malla.layers.set = () => {};
+  });
+  for (const m of [malla, lados, troncos]) { m.frustumCulled = false; m.renderOrder = 0; m.castShadow = true;
+    // las copas van en la pasada de los edificios (capa 0 de three), no en la del piso: así quedan arriba de las líneas de MapLibre,
+    // se vuelven transparentes al guiar como los edificios y proyectan sombra con el sol. La capa queda fija (no la cambia mapa3d).
+    m.layers.set(0); m.layers.set = () => {}; }
   // sombra de contacto: un disco difuso debajo de cada copa
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(0,0,0,0.4)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
@@ -223,8 +222,8 @@ function crearArboles(anillos, P) {
   const gs = new THREE.BufferGeometry(); gs.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); gs.setAttribute('uv', new THREE.Float32BufferAttribute(su, 2)); gs.setIndex(si);
   const ms = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false });
   const somb = new THREE.Mesh(gs, ms); somb.renderOrder = -5; somb.frustumCulled = false;
-  const grupo = new THREE.Group(); grupo.add(somb, malla);
+  const grupo = new THREE.Group(); grupo.add(somb, malla, lados, troncos);
   // visible según la casilla "Árboles" (se lee en cada cuadro, sin tener que avisarle a la escena)
   Object.defineProperty(grupo, 'visible', { get() { const k = document.getElementById('treeChk'); return !k || k.checked; }, set() {} });
-  return { grupo, copa, triangulos: pos.length / 9 + si.length / 3 };
+  return { grupo, copa, triangulos: N * (80 + 10 + (liviano ? 40 : 160)) + si.length / 3 };
 }

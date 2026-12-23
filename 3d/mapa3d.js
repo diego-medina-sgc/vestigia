@@ -8,7 +8,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
 import { crearEntradas } from './entradas.js?v=1';
-import { crearPiso } from './piso.js?v=5';
+import { crearPiso } from './piso.js?v=6';
 
 /* ---------- listas de la prueba (campus.html), sin cambios ---------- */
 const NIVEL1 = [['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
@@ -253,6 +253,7 @@ async function armarEscena(geo, base) {
       restaurar();
       const receta = (await import(`./edificios/${id}.js?v=14`)).default;
       const info = receta({ K: Kp, THREE, scene: nulo });
+      K.armar(nulo);   // lo que la receta agregó después de armar el edificio (su parque): si no se vacía acá, aparece en el edificio siguiente
       const g = info.edificio; propios(g); nulo.clear();
       ids1.add(id);
       const piv = new THREE.Group(); g.position.set(-u.mc[0], 0, -u.mc[1]); piv.add(g); piv.rotation.y = u.giro; piv.position.set(u.x, 0, u.z);
@@ -351,6 +352,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   if (arbolesUrl) try {
     const fc = await fetch(arbolesUrl).then(r => r.json());
     arboles = { todos: fc, libres: { type: 'FeatureCollection', features: fc.features.filter(f => {
+      if (f.properties && f.properties.c) return true;   // ya vienen ubicados fuera de los edificios
       const r = anillo(f.geometry).slice(0, -1).map(P); if (!r.length) return true;
       const c = r.reduce((s, q) => [s[0] + q[0] / r.length, s[1] + q[1] / r.length], [0, 0]);
       const borde = r.filter((q, i) => i % Math.max(1, Math.floor(r.length / 12)) === 0);   // la copa y un margen de 25 % alrededor
@@ -413,7 +415,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   if (baseUrl) try {
     const tp = performance.now();
     baseFC = await fetch(baseUrl).then(r => r.json());
-    suelo = crearPiso(baseFC, P);
+    suelo = crearPiso(baseFC, P, arboles && arboles.todos.features.filter(f => f.properties && f.properties.c).map(f => [...P(f.properties.c), f.properties.r]));
     mundo.add(suelo.grupo);
     if (suelo.contorno) {
       const sh = new THREE.Shape([[-AW / 2, -AD / 2], [AW / 2, -AD / 2], [AW / 2, AD / 2], [-AW / 2, AD / 2]].map(([a, b]) => new THREE.Vector2(ctr.x + a, -(ctr.z + b))));
