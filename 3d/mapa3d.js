@@ -8,9 +8,10 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
 import { crearEntradas } from './entradas.js?v=1';
-import { crearPiso } from './piso.js?v=9';
+import { crearPiso } from './piso.js?v=10';
 import { crearSalaMusica, crearGalpon } from './musica.js?v=1';
 import { crearFaroles } from './faroles.js?v=1';
+import { crearJardin } from './jardin.js?v=1';
 
 /* ---------- listas de la prueba (campus.html), sin cambios ---------- */
 const NIVEL1 = [['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
@@ -430,6 +431,8 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     faroles = crearFaroles(await fetch(farolesUrl).then(r => r.json()), P);
     faroles.suelo.traverse(o => o.layers.set(1)); mundo.add(faroles.grupo, faroles.suelo);
   } catch (e) { console.warn('3D: faroles', e); faroles = null; }
+  // jardín de Jackson: va con los faroles (campus de hoy, no en la vista plana ni en la pasada de sombra de contacto)
+  try { const u = (await fetch(new URL('ubicaciones.json?v=2', import.meta.url)).then(r => r.json())).admisiones; if (faroles && u) faroles.grupo.add(crearJardin(u).grupo); } catch (e) { console.warn('3D: jardin', e); }
   // sombra de contacto (oclusión ambiental barata): la huella de los edificios vista desde arriba, desenfocada, sobre el piso
   const ao = new THREE.Mesh(new THREE.PlaneGeometry(AW, AD), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
   ao.rotation.x = -Math.PI / 2; ao.position.set(ctr.x, 0.04, ctr.z); ao.renderOrder = 0; ao.visible = false; mundo.add(ao);

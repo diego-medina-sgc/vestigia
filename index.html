@@ -2083,8 +2083,8 @@ function nacenEntre(a, b){
 function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
-  const go = () => import("./3d/mapa3d.js?v=20").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=52", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
-      pines, arboles:"assets/arboles-base.geojson?v=3", faroles:"assets/faroles.json?v=2", base:"assets/campus-base.geojson?v=13",
+  const go = () => import("./3d/mapa3d.js?v=21").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=52", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+      pines, arboles:"assets/arboles-base.geojson?v=4", faroles:"assets/faroles.json?v=2", base:"assets/campus-base.geojson?v=14",
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
       if (api.arboles){ treesAll = api.arboles.todos; treesLibres = api.arboles.libres; }
@@ -2098,9 +2098,9 @@ function load3D(){
    misma curva que las luces del 3D, y un velo azul oscuro baja el mapa de calles y el satélite. Sin 3D, manda el modo noche. ---- */
 // colores de la base nueva (assets/campus-base.geojson): uno por superficie, de día y de noche
 const PAL_DIA = {grass:"#8FC4A0", courtP:"#7DBB86", polvo:"#D9824F", cemento:"#5B86B5", sint:"#5E9C55", pitchC:"#B9BCB8", pitchP:"#5F8F55", wicket:"#D8CB9C", arena:"#C27A55",
-        asfalto:"#9C9B97", hormigon:"#EEEBE2", baldosa:"#EAD9BF", ladrillo:"#C98E74", ripio:"#DCD2BE", pool:"#9FDCEB", line:"rgba(255,255,255,.9)", edge:"#B9B4A6", cordon:"#F1EFEA", edgeB:"#BFA27E", pline:"#FFFFFF", fence:"#5E6A60", tree:"#5B8A52"},
+        asfalto:"#9C9B97", hormigon:"#EEEBE2", baldosa:"#EAD9BF", ladrillo:"#C98E74", corteza:"#A9B77F", chips:"#D2AE7E", ripio:"#DCD2BE", pool:"#9FDCEB", line:"rgba(255,255,255,.9)", edge:"#B9B4A6", cordon:"#F1EFEA", edgeB:"#BFA27E", pline:"#FFFFFF", fence:"#5E6A60", tree:"#5B8A52"},
       PAL_NOCHE = {grass:"#24413A", courtP:"#2B4A3B", polvo:"#6A4034", cemento:"#2D4058", sint:"#244233", pitchC:"#3E4448", pitchP:"#22392C", wicket:"#4E4A3C", arena:"#5A3B33",
-        asfalto:"#33364A", hormigon:"#4A4E68", baldosa:"#55506A", ladrillo:"#5E4048", ripio:"#4D4C60", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"rgba(255,255,255,.25)", cordon:"rgba(255,255,255,.3)", edgeB:"rgba(255,255,255,.22)", pline:"rgba(255,255,255,.3)", fence:"#141233", tree:"#2E4A35"};
+        asfalto:"#33364A", hormigon:"#4A4E68", baldosa:"#55506A", ladrillo:"#5E4048", corteza:"#3E4A3C", chips:"#5C4C44", ripio:"#4D4C60", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"rgba(255,255,255,.25)", cordon:"rgba(255,255,255,.3)", edgeB:"rgba(255,255,255,.22)", pline:"rgba(255,255,255,.3)", fence:"#141233", tree:"#2E4A35"};
 // expresiones de color de las capas del piso de MapLibre según la superficie (con "Edificios en 3D" apagado o sin 3D)
 function colPiso(col){
   return {
@@ -2110,7 +2110,7 @@ function colPiso(col){
       ["match",["get","sup"],"polvo",col("polvo"),"cemento",col("cemento"),"sintetico",col("sint"),col("courtP")]]],
     "c-pool":["fill-color", col("pool")],
     // viaje en el tiempo antes de 1950: lo asfaltado era camino de tierra y ripio
-    "c-path":["fill-color", ["match",["get","m"],"asfalto",histY !== null && histY < 1950 ? col("ripio") : col("asfalto"),"baldosa",col("baldosa"),"ladrillo",col("ladrillo"),"ripio",col("ripio"),col("hormigon")]],
+    "c-path":["fill-color", ["match",["get","m"],"asfalto",histY !== null && histY < 1950 ? col("ripio") : col("asfalto"),"baldosa",col("baldosa"),"ladrillo",col("ladrillo"),"corteza",col("corteza"),"chips",col("chips"),"ripio",col("ripio"),col("hormigon")]],
     "c-line":["line-color", col("line")], "c-pedge":["line-color", ["match",["get","m"],"asfalto",col("cordon"),"baldosa",col("edgeB"),col("edge")]], "c-pline":["line-color", col("pline")],
     "c-hedge":["line-color", col("fence")], "c-tree":["fill-extrusion-color", col("tree")]};
 }
@@ -2510,7 +2510,7 @@ function addCustom(){
   const night = styleKey === "noche";
   const PAL = night ? PAL_NOCHE : PAL_DIA, CP = colPiso(n => PAL[n]);
   map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=52"});
-  map.addSource("base", {type:"geojson", data:"assets/campus-base.geojson?v=13"});
+  map.addSource("base", {type:"geojson", data:"assets/campus-base.geojson?v=14"});
   const K = k => ["==", ["get","k"], k], KS = (...ks) => ["in", ["get","k"], ["literal", ks]];
   map.addLayer({id:"c-grass", type:"fill", source:"base", filter:K("grass"), paint:{"fill-color":CP["c-grass"][1], "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"base", filter:KS("court","pitch","arena"), paint:{"fill-color":CP["c-court"][1]}}, firstSymbol);
@@ -2535,7 +2535,7 @@ function addCustom(){
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
   // copas de los árboles: contornos del plano AutoCAD (General Implantation, nov. 2025), corridos como la base nueva, como masas verdes en 3D
-  map.addSource("trees", {type:"geojson", data:"assets/arboles-base.geojson?v=3"});
+  map.addSource("trees", {type:"geojson", data:"assets/arboles-base.geojson?v=4"});
   map.addLayer({id:"c-tree", type:"fill-extrusion", source:"trees", minzoom:15.5,
     paint:{"fill-extrusion-color":PAL.tree, "fill-extrusion-base":2.6, "fill-extrusion-height":9.5,
       "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],15.5,0.45,17,0.35,18,0]}});   // de cerca desaparecen: no tapan los edificios
