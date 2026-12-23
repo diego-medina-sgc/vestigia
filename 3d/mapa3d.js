@@ -6,9 +6,10 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
-import { crearGenerico } from './generico.js?v=2';
+import { crearGenerico } from './generico.js';
 import { crearEntradas } from './entradas.js?v=1';
 import { crearPiso } from './piso.js?v=8';
+import { crearSalaMusica, crearGalpon } from './musica.js?v=1';
 import { crearFaroles } from './faroles.js?v=1';
 
 /* ---------- listas de la prueba (campus.html), sin cambios ---------- */
@@ -23,7 +24,7 @@ const EDIFICIOS = NIVEL1.concat(NIVEL2, NIVEL3);
 const SIN_PARADA = [['staffsan', 'Staff Accom. (Sanatorio)'], ['headhouse', 'Head’s House (Boarding)']];
 const sinParada = new Set(SIN_PARADA.map(e => e[0]));
 // contornos sin nombre que son casi seguro techo real (revisión contra el satélite del 22/12); el resto de los sin nombre no va
-const CONFIRMADOS = [[102, -237], [216, -106], [247, -76], [255, -32], [259, -50], [-259, 19], [-108, 188], [212, -2], [-226, 32], [-264, 19], [-124, 189],
+const CONFIRMADOS = [[216, -106], [247, -76], [255, -32], [259, -50], [-259, 19], [-108, 188], [212, -2], [-226, 32], [-264, 19], [-124, 189],
   [59, -72, 11], [289, -125]];
 // edificios de la implantación general sin contorno propio en el mapa
 const EXTRA = [
@@ -32,9 +33,7 @@ const EXTRA = [
   { n: 'Flag Pole Cottage', ring: [[20.53, -107.01], [34.86, -116.07], [33.06, -118.85], [19.64, -110.67]],
     pr: { nf: 1, roof: 'hip', rh: 1.8, rc: '#A8452D', sp: 3.6, wk: 'sash', wf: '#F4F1EA', wg: '#3E5068', h: 3.6, c: '#E9DFC8', fh: 3.6 } },
   { n: "Day Girls' Changing Room", ring: [[-4.2, -50.92], [15.26, -63.36], [17.31, -61.61], [18.45, -62.35], [12.31, -71.87], [10.59, -70.76], [12.87, -65.48], [4.73, -60.43], [0.96, -64.54], [-8.89, -58.18]],
-    pr: { nf: 1, roof: 'flat', rc: '#8A8D93', wk: 'sash', wf: '#F2F2EE', wg: '#587089', sp: 3.4, h: 3.4, c: '#B4553E', fh: 3.4 } },
-  { n: 'Music SUM', ring: [[91.76, -197.65], [95.93, -200.34], [100.73, -199.31], [103.42, -195.14], [102.12, -190.75], [104.81, -186.58], [100.64, -183.89], [97.95, -188.06], [93.42, -188.68], [90.73, -192.85]],
-    pr: { nf: 1, roof: 'hip', rh: 2.4, rc: '#B4502F', sp: 4.0, wk: 'sash', wf: '#F4F1EA', wg: '#3E5068', h: 4.0, c: '#EDE6D3', fh: 4.0 } }];
+    pr: { nf: 1, roof: 'flat', rc: '#8A8D93', wk: 'sash', wf: '#F2F2EE', wg: '#587089', sp: 3.4, h: 3.4, c: '#B4553E', fh: 3.4 } }];
 
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 const pausa = () => new Promise(r => setTimeout(r, 0));   // suelta el hilo entre receta y receta: el mapa sigue respondiendo
@@ -231,7 +230,7 @@ async function armarEscena(geo, base) {
   const P = ([lon, lat]) => [(lon - lon0) * MX, -(lat - lat0) * MZ];
   const blds = geo.features.filter(f => f.properties.k === 'bld').map(f => ({ pr: f.properties, ring: anillo(f.geometry).map(P) }));
 
-  const UBIC = await fetch(new URL('ubicaciones.json', base)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const UBIC = await fetch(new URL('ubicaciones.json?v=2', base)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const raiz = new THREE.Group();
   const fabrica = {}; for (const k in K.M) fabrica[k] = { m: K.M[k], map: K.M[k].map, color: K.M[k].color && K.M[k].color.clone(), ud: { ...K.M[k].userData } };
   const restaurar = () => {
@@ -307,8 +306,7 @@ async function armarEscena(geo, base) {
     const cg = CLAVES_GEN.find(([ll]) => { const [x, z] = P(ll); return Math.hypot(x - c[0], z - c[1]) < 3; });
     g.userData.id = b.pr.sid || null; g.userData.obra = obraDe(cg ? cg[1] : claveDe(b.pr)); raiz.add(g); usados.push(bi);
   });
-  // la sala de música del Kinder es de 2011 (antes quedaba "sin fecha" y aparecía recién hoy)
-  const claveExtra = n => n === 'Flag Pole Cottage' ? 'y1924' : n === 'Music SUM' ? '@2011' : '';
+  const claveExtra = n => n === 'Flag Pole Cottage' ? 'y1924' : '';
   for (const e of EXTRA) { try { const g = crearGenerico(K, e.ring, e.pr); g.name = e.n; g.userData.id = null; g.userData.obra = obraDe(claveExtra(e.n)); raiz.add(g); } catch (err) { console.warn('extra', e.n, err); } }
   // alas con año propio que en el plano son un contorno aparte y en 3D quedaron adentro de una receta
   for (const [id, ll, k] of ZONAS_PLANO) { const [x, z] = P(ll); const b = blds.find(q => !q.pr.sid && Math.hypot(...centroDe(q.ring.slice(0, -1)).map((v, i) => v - [x, z][i])) < 1.5);
@@ -317,6 +315,8 @@ async function armarEscena(geo, base) {
   const anilloSid = sid => blds.filter(q => q.pr.sid === sid).map(q => q.ring.slice(0, -1)).sort((a, b) => areaDe(b) - areaDe(a))[0];
   for (const v of VIEJOS) { try { const r0 = anilloSid(v.sid); if (!r0) continue;
     const g = crearGenerico(K, parteDe(r0, v.parte), v.pr); g.name = v.k; g.userData.id = v.id || null; g.userData.obra = obraDe(v.k); raiz.add(g); } catch (err) { console.warn('viejo', v.k, err); } }
+  // octógono de Música y galpón del polígono de tiro, con sus medidas
+  for (const [f, k] of [[crearSalaMusica, '@2012'], [crearGalpon, '#tiro']]) try { const g = f(K); g.userData.id = null; g.userData.obra = obraDe(k); raiz.add(g); } catch (err) { console.warn('musica', k, err); }
   // garitas y portones de las entradas (no son parada ni tapan la ruta)
   const entradas = [];
   try { for (const { obra, g } of crearEntradas(K, THREE)) { g.userData.id = null; g.userData.obra = obraDe(obra); g.userData.entrada = true; raiz.add(g); entradas.push(obraDe(obra)); } } catch (err) { console.warn('entradas', err); }
