@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
-import { crearPiso } from './piso.js?v=2';
+import { crearPiso } from './piso.js?v=4';
 
 /* ---------- listas de la prueba (campus.html), sin cambios ---------- */
 const NIVEL1 = [['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
@@ -91,6 +91,15 @@ async function fusionar(raiz, zonas = {}) {
       if (uv) U.set([uv.getX(i), uv.getY(i)], j * 2);
     }
     if (g !== o.geometry) g.dispose();
+    // líneas pintadas en el piso de las recetas (blancas, largas y finitas, al ras): en el mapa cruzaban el pasto sin
+    // corresponder a nada (al sur de la Pileta y del San José). Se aplastan: el piso del mapa ya trae sus propias líneas.
+    if (m && m.color && m.color.r + m.color.g + m.color.b > 2.4) for (let t = 0; t + 2 < cnt; t += 3) {
+      const q = [0, 1, 2].map(k => [P[(t + k) * 3], P[(t + k) * 3 + 1], P[(t + k) * 3 + 2]]);
+      if (q.some(w => w[1] > 0.25)) continue;
+      const L = Math.max(Math.hypot(q[0][0] - q[1][0], q[0][2] - q[1][2]), Math.hypot(q[1][0] - q[2][0], q[1][2] - q[2][2]), Math.hypot(q[0][0] - q[2][0], q[0][2] - q[2][2]));
+      const ar = Math.abs((q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) - (q[2][0] - q[0][0]) * (q[1][2] - q[0][2])) / 2;
+      if (L > 12 && ar / L < 0.3) for (let k = 1; k < 3; k++) P.set(q[0], (t + k) * 3);
+    }
     let OB = null;
     if (zonas[id]) for (const q of zonas[id]) if (!q.big) { const c = centroDe(q.poly); q.big = q.poly.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [x + (x - c[0]) / d * 0.6, z + (z - c[1]) / d * 0.6]; }); }
     if (zonas[id]) for (let t = 0; t + 2 < cnt; t += 3) {
@@ -175,6 +184,9 @@ function piletaPorAnio(g, obraDe) {
 const ZONAS_RECETA = {
   prep: [[[58.6, -15.6], [72.4, 8.1], '@2012']],          // bloque este renovado (prep-1): la extensión Peggy Robertson (probable)
   admisiones: [[[-11.2, -4.7], [-4.4, 0.3], '@1989']],    // anexo de 4,55 × 4,52 m y su pasillo (ampliación de 1989)
+  // la sala de K4S (punta noroeste del ala girada, la vieja sala de música) que en 2027 pasa a ser la Sala de 2 años
+  // (plano de Matías "Adecuación Sala de 2 años 2026-27"; acá solo el contorno aproximado del sector)
+  kinder: [[[[33.54, 10.86], [43.32, 0.57], [47.82, 4.84], [38.04, 15.13]], 'sala2']],
 };
 // contornos del plano (por su centro [lon, lat]) que caen adentro de una receta y tienen otro año
 const ZONAS_PLANO = [['sanatorio', [-58.2414907, -34.7237686], 'y1920']];   // las dos salas nuevas del San (1920)
@@ -247,8 +259,8 @@ async function armarEscena(geo, base) {
       piv.userData.obra = obraDe(sinParada.has(id) ? claveDe(blds[CONTORNO[id]] && blds[CONTORNO[id]].pr) : id);
       if (id === 'pileta') piletaPorAnio(g, obraDe);
       piv.updateMatrixWorld(true);
-      for (const [a, b, k] of ZONAS_RECETA[id] || []) (zonas[id] = zonas[id] || []).push({ obra: obraDe(k),
-        poly: [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]].map(([x, z]) => { const w = g.localToWorld(new THREE.Vector3(x, 0, z)); return [w.x, w.z]; }) });
+      for (const z of ZONAS_RECETA[id] || []) { const k = z[z.length - 1], pts = z.length === 2 ? z[0] : [[z[0][0], z[0][1]], [z[1][0], z[0][1]], [z[1][0], z[1][1]], [z[0][0], z[1][1]]];
+        (zonas[id] = zonas[id] || []).push({ obra: obraDe(k), poly: pts.map(([x, zz]) => { const w = g.localToWorld(new THREE.Vector3(x, 0, zz)); return [w.x, w.z]; }) }); }
       const puertas = [], marcas = [], A = new THREE.Vector3(), B = new THREE.Vector3(), Cq = new THREE.Vector3();
       g.traverse(o => { if (o.isMesh && o.name === '__puerta') marcas.push(o); });
       for (const m of marcas) { const p = m.geometry.attributes.position;
@@ -414,6 +426,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   /* ---- viaje en el tiempo: dibujos sobre el piso (huellas punteadas, campos y terrenos resaltados con borde que corre,
      usos de antes) y andamios. La app manda la lista de cada año con api.historia(); acá solo se dibuja. ---- */
   const hist = new THREE.Group(); hist.name = 'historia'; mundo.add(hist);
+  let cajasObra = null;   // caja de cada obra en metros (para encuadrar los hitos)
   let histClave = '', histAnima = false, piletaExt = true;
   const matCinta = (c, op, corre) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: { uT, uC: { value: new THREE.Color(c) }, uO: { value: op }, uV: { value: corre ? 1.6 : 0 } },
@@ -485,8 +498,18 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
       if (c.t === 'huella' || c.t === 'andamio') anillos = anillosDe(c.id);
       else if (c.t === 'area') anillos = anillosArea(c);
       else if (c.t === 'campo') { const r = campoBase(c.dep, c.cerca); if (r) anillos = [r]; }
+      else if (c.t === 'volumen') {   // obra en proyecto dentro de un edificio (sector de una receta): caja naranja translúcida
+        const z = Object.values(E.zonas || {}).flat().find(q => obras[q.obra] === c.obra); if (!z) continue;
+        const g = new THREE.Group(); g.userData.capa = c.t; g.userData.fondo = false;
+        const sh = new THREE.Shape(z.poly.map(([x, zz]) => new THREE.Vector2(x, -zz)));
+        const geo = new THREE.ExtrudeGeometry(sh, { depth: c.h || 6, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);
+        const col = new THREE.Color(c.c || '#F28C28');
+        const caja = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.38, depthWrite: false, toneMapped: false }));
+        const aristas = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: col, toneMapped: false }));
+        caja.renderOrder = aristas.renderOrder = 6; g.add(caja, aristas); g.position.y = 0.1; hist.add(g); histAnima = true; continue;
+      }
       if (!anillos.length) continue;
-      const g = new THREE.Group(); g.userData.capa = c.t;
+      const g = new THREE.Group(); g.userData.capa = c.t; g.userData.fondo = !!c.fondo;   // fondo: dibujo que dura años (no se encuadra)
       if (c.t === 'andamio') { andamio(anillos.sort((a, b) => areaDe(b) - areaDe(a))[0], c.h || 8, g); g.traverse(q => { q.castShadow = true; }); }
       else for (const r of anillos) {
         const corre = c.t !== 'huella', col = c.c || (c.t === 'huella' ? '#B8742E' : '#F2B544');
@@ -497,7 +520,15 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
       hist.add(g);
     } catch (e) { console.warn('3D: historia', c.t, e); }
   }
-  const piletasPiso = () => suelo ? suelo.grupo.children.filter(o => o.renderOrder === -12 || o.renderOrder === -13) : [];   // agua y borde de la pileta descubierta (3d/piso.js)
+  const piletasPiso = () => suelo ? suelo.grupo.children.filter(o => o.userData.clase === 'pool') : [];   // agua y borde de la pileta descubierta (3d/piso.js)
+  // año del piso: va del que se mostraba al nuevo en ~0,6 s (las superficies aparecen y se funden en orden); hoy = 9999
+  let anioObj = 9999, anioVel = 0;
+  function pasoAnio(dt) {
+    if (!suelo) return false; const u = suelo.uAnio, d = anioObj - u.value; if (!d) return false;
+    if (Math.abs(d) > 400 || u.value > 3000) { u.value = anioObj; return true; }
+    const paso = Math.max(Math.abs(anioVel), 2) * dt; u.value = Math.abs(d) <= paso ? anioObj : u.value + Math.sign(d) * paso; return true;
+  }
+  let tAnio = 0;
 
   const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x4a5a3a, 0.6); mundo.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true;
@@ -646,6 +677,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     render(gl, a) {
       if (!visible || !renderer) return;
       const t0 = performance.now(); uT.value = t0 / 1000;
+      if (pasoAnio(tAnio ? Math.min(0.1, (t0 - tAnio) / 1000) : 0)) map.triggerRepaint(); tAnio = t0;
       const { w, h } = prepararCuadro(gl, a);
       if (fantasma) {
         // al guiar: los edificios se dibujan aparte y se apoyan semitransparentes, así la línea de la ruta se ve
@@ -696,7 +728,9 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     historia(h) {
       const k = JSON.stringify(h ? h.capas || [] : []);
       if (k !== histClave) { histClave = k; armarHistoria(h ? h.capas : []); }
-      const pv = !h || h.pileta !== false; if (pv !== piletaExt) { piletaExt = pv; piletasPiso().forEach(o => { o.visible = pv; }); }
+      const y = h && h.y != null ? h.y : 9999, pv = y >= (suelo ? suelo.anioPileta : 0);
+      if (pv !== piletaExt) { piletaExt = pv; piletasPiso().forEach(o => { o.visible = pv; }); }
+      if (y !== anioObj) { anioVel = Math.abs(y - (suelo ? suelo.uAnio.value : y)) / 0.6; anioObj = y; tAnio = performance.now(); }
       if (map.getLayer('m3d')) map.triggerRepaint();
     },
     get oscuro() { return oscuro; },
@@ -724,6 +758,19 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     techo(id) { return techos[id] || 0; },
     // altura del techo de una parada con la escala de su obra de ese año (0 si todavía no existe): el pin se apoya ahí
     get obras() { return obras.slice(); },
+    // encuadre del viaje en el tiempo: caja [[oeste, sur], [este, norte]] de las obras pedidas (dónde están ese año: fantasmas,
+    // partes, edificios que ya no están) más los dibujos del piso y andamios de la escena; null si no hay nada
+    encuadre(claves) {
+      if (!cajasObra) { cajasObra = {}; fus.traverse(o => { if (!o.isMesh || !o.geometry.attributes.aObra) return;
+        const p = o.geometry.attributes.position, a = o.geometry.attributes.aObra;
+        for (let i = 0; i < p.count; i++) { const k = a.getX(i), c = cajasObra[k] || (cajasObra[k] = [1e9, 1e9, -1e9, -1e9]), x = p.getX(i), z = p.getZ(i);
+          if (x < c[0]) c[0] = x; if (z < c[1]) c[1] = z; if (x > c[2]) c[2] = x; if (z > c[3]) c[3] = z; } }); }
+      const c = [1e9, 1e9, -1e9, -1e9], suma = q => { c[0] = Math.min(c[0], q[0]); c[1] = Math.min(c[1], q[1]); c[2] = Math.max(c[2], q[2]); c[3] = Math.max(c[3], q[3]); };
+      for (const k of claves || []) { const i = obras.indexOf(k); if (i > 0 && cajasObra[i]) suma(cajasObra[i]); }
+      for (const g of hist.children) if (!g.userData.fondo) { const b = new THREE.Box3().setFromObject(g); if (!b.isEmpty()) suma([b.min.x, b.min.z, b.max.x, b.max.z]); }
+      if (c[0] > c[2]) return null;
+      const a = api.localALngLat(c[0], c[3]), d = api.localALngLat(c[2], c[1]); return [[a[0], a[1]], [d[0], d[1]]];
+    },
     techoAnio(id) { const i = obras.indexOf(id); return (techos[id] || 0) * (i >= 0 ? crece[i] : 1); },
     // ¿el tramo a-b ([lon, lat]) pasa por debajo de un edificio 3D? (grilla de alturas de 1 m; deja 1,5 m libres en cada punta
     // porque las puertas están sobre la pared). Para que la ruta no atraviese edificios cerca de las puertas y al enganchar el GPS.

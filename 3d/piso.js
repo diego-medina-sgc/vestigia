@@ -3,6 +3,8 @@
 // iluminados por el mismo sol y la misma noche que los edificios, y recibiendo su sombra. Así el piso se parece a los renders
 // de Blender en lugar de ser colores lisos de MapLibre.
 // Coordenadas locales como en mapa3d.js: metros, x al este, y arriba, z al sur. P([lon, lat]) -> [x, z].
+// Viaje en el tiempo: cada superficie trae su año (propiedad y; h = año en que deja de estar) y el shader la funde con el pasto
+// según el año que se mira (uAnio, 9999 = hoy). El asfalto, antes de 1950, se ve como camino de tierra y ripio.
 import * as THREE from 'three';
 
 /* ---------- texturas procedurales (canvas, se repiten en metros) ---------- */
@@ -53,17 +55,22 @@ function texVariacion() {
 
 /* ---------- materiales ---------- */
 // variación: cuánto manchar (0 = nada); el muestreo es en coordenadas del mundo, no en las de la textura
-function material(clave, { color = '#ffffff', rough = 0.95, variacion = 0.08, uVar }) {
+function material(clave, { color = '#ffffff', rough = 0.95, variacion = 0.08, uVar, uAnio }) {
   const [metros, dibujar] = TEX[clave]; const map = tex(256, dibujar, clave.length * 97 + 3); map.repeat.set(1 / metros, 1 / metros);
-  const m = new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0x000000, color, roughness: rough, metalness: 0, side: THREE.FrontSide, depthWrite: false, envMapIntensity: 0.4 });   // poco cielo: que mande el sol y se lea la sombra
+  const m = new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0x000000, color, roughness: rough, metalness: 0, side: THREE.FrontSide, depthWrite: false, transparent: true, envMapIntensity: 0.4 });   // poco cielo: que mande el sol y se lea la sombra
   m.onBeforeCompile = sh => {
-    sh.uniforms.uVar = uVar; sh.uniforms.uVarK = { value: variacion };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPisoXZ;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPisoXZ = position.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPisoXZ; uniform sampler2D uVar; uniform float uVarK;')
+    sh.uniforms.uVar = uVar; sh.uniforms.uVarK = { value: variacion }; sh.uniforms.uAnio = uAnio;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPisoXZ;\nattribute vec3 aAnio;\nvarying vec3 vAnio;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPisoXZ = position.xz; vAnio = aAnio;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPisoXZ; uniform sampler2D uVar; uniform float uVarK; uniform float uAnio; varying vec3 vAnio;')
       .replace('#include <map_fragment>', `#include <map_fragment>
   { float v = texture2D(uVar, vPisoXZ / 90.0).r + 0.5 * texture2D(uVar, vPisoXZ / 23.0 + 0.37).r - 0.75;
-    diffuseColor.rgb *= 1.0 + uVarK * 2.6 * v; }`);
+    diffuseColor.rgb *= 1.0 + uVarK * 2.6 * v;
+    float vis = clamp(uAnio - vAnio.x + 1.0, 0.0, 1.0) * clamp(vAnio.y - uAnio, 0.0, 1.0);
+    if (vis < 0.01) discard;
+    diffuseColor.a *= vis;
+    if (vAnio.z > 0.5) { float l = dot(diffuseColor.rgb, vec3(0.333));   // asfalto antes de 1950: tierra y ripio
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.72, 0.58) * (0.75 + 0.5 * l), clamp(1950.0 - uAnio, 0.0, 1.0)); } }`);
   };
   m.customProgramCacheKey = () => 'piso';
   return m;
@@ -71,22 +78,31 @@ function material(clave, { color = '#ffffff', rough = 0.95, variacion = 0.08, uV
 
 /* ---------- geometría ---------- */
 // polígono GeoJSON -> triángulos en el plano y = alto (x, z en metros)
-function geoPoligono(coords, P, alto) {
-  const anillo = r => r.slice(0, -1).map(q => { const [x, z] = P(q); return new THREE.Vector2(x, z); });
+function geoPoligono(coords, P, alto, anio = [0, 99999, 0]) {
+  // sin puntos repetidos ni alineados: un vértice sobre el lado de otro triángulo deja una rendija (línea clara suelta en el pasto)
+  const anillo = r => { let v = r.slice(0, -1).map(q => { const [x, z] = P(q); return new THREE.Vector2(x, z); });
+    for (let cambio = true; cambio && v.length > 3;) { cambio = false;
+      for (let i = 0; i < v.length && v.length > 3; i++) { const a = v[(i + v.length - 1) % v.length], b = v[i], c = v[(i + 1) % v.length];
+        const ab = b.distanceTo(a), bc = c.distanceTo(b), cr = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+        if (ab < 0.02 || bc < 0.02 || cr / Math.max(1e-6, a.distanceTo(c)) < 0.02) { v.splice(i, 1); cambio = true; i--; } } }
+    return v; };
   const sh = new THREE.Shape(anillo(coords[0]));
   for (const h of coords.slice(1)) sh.holes.push(new THREE.Path(anillo(h)));
   const g = new THREE.ShapeGeometry(sh, 1), p = g.attributes.position;
   const pos = new Float32Array(p.count * 3), uv = new Float32Array(p.count * 2), nor = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getY(i); pos.set([x, alto, z], i * 3); uv.set([x, -z], i * 2); nor.set([0, 1, 0], i * 3); }
   const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(pos, 3)); o.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  o.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); o.setIndex(g.index ? [...g.index.array] : null); g.dispose(); return o;
+  o.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); o.setIndex(g.index ? [...g.index.array] : null);
+  const an = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) an.set(anio, i * 3); o.setAttribute('aAnio', new THREE.BufferAttribute(an, 3));
+  g.dispose(); return o;
 }
 function juntar(geos) {
   // juntar geometrías indexadas con position/normal/uv (todas iguales): una sola llamada de dibujo por material
   let nv = 0, ni = 0; for (const g of geos) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
-  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint32Array(ni); let o = 0, oi = 0;
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), an = new Float32Array(nv * 3), idx = new Uint32Array(ni); let o = 0, oi = 0;
   for (const g of geos) {
     pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); uv.set(g.attributes.uv.array, o * 2);
+    if (g.attributes.aAnio) an.set(g.attributes.aAnio.array, o * 3); else for (let i = 0; i < g.attributes.position.count; i++) an.set([0, 99999, 0], (o + i) * 3);
     const ix = g.index ? g.index.array : Array.from({ length: g.attributes.position.count }, (_, i) => i);
     // todos los triángulos mirando hacia arriba: si no, con DoubleSide la normal se da vuelta y el sol no ilumina el piso
     const P = g.attributes.position.array;
@@ -98,13 +114,14 @@ function juntar(geos) {
     o += g.attributes.position.count; oi += ix.length; g.dispose();
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aAnio', new THREE.BufferAttribute(an, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
 }
 
 /* ---------- el piso ---------- */
 // fc: FeatureCollection de campus-base.geojson. Devuelve { grupo, contorno (anillo del campus en metros), mallas, triangulos }
 export function crearPiso(fc, P) {
-  const uVar = { value: texVariacion() };
+  const uVar = { value: texVariacion() }, uAnio = { value: 9999 };   // año que se mira (9999: hoy)
   // [clave de textura, color (tinte), aspereza, variación, orden de dibujo]
   const CLASES = {
     grass: ['pasto', '#ffffff', 0.97, 0.10, 1],
@@ -124,13 +141,13 @@ export function crearPiso(fc, P) {
     if (pr.k === 'pool') { piletas.push(g.coordinates); continue; }
     const c = pr.k === 'grass' || pr.k === 'arena' ? pr.k : pr.k + ':' + (pr.m || pr.sup);
     if (!CLASES[c]) continue;
-    (geos[c] = geos[c] || []).push(geoPoligono(g.coordinates, P, 0));
+    (geos[c] = geos[c] || []).push(geoPoligono(g.coordinates, P, 0, [pr.y || 0, pr.h || 99999, (pr.m === 'asfalto' && (pr.y || 0) < 1950) ? 1 : 0]));
   }
   const grupo = new THREE.Group(); grupo.name = 'piso'; let tri = 0;
   const mats = {};
   for (const c in geos) {
     const [t, color, rough, variacion, orden] = CLASES[c], k = t + color + rough;
-    const m = mats[k] || (mats[k] = material(t, { color, rough, variacion, uVar }));
+    const m = mats[k] || (mats[k] = material(t, { color, rough, variacion, uVar, uAnio }));
     const mesh = new THREE.Mesh(juntar(geos[c]), m); mesh.receiveShadow = true; mesh.renderOrder = -20 + orden; mesh.frustumCulled = false;
     mesh.userData.clase = c; tri += mesh.geometry.index.count / 3; grupo.add(mesh);
   }
@@ -138,11 +155,11 @@ export function crearPiso(fc, P) {
     const agua = new THREE.MeshStandardMaterial({ color: '#2E9FC4', roughness: 0.12, metalness: 0, envMapIntensity: 0.4, side: THREE.FrontSide, depthWrite: false });
     const borde = new THREE.MeshStandardMaterial({ color: '#E8E4DA', roughness: 0.8, envMapIntensity: 0.4, side: THREE.FrontSide, depthWrite: false });
     const g = juntar(piletas.map(c => geoPoligono(c, P, 0))), b = juntar(piletas.map(c => geoPoligono(c, P, 0)));
-    const mb = new THREE.Mesh(b, borde); mb.renderOrder = -13; mb.receiveShadow = true; mb.scale.set(1, 1, 1); grupo.add(mb);
+    const mb = new THREE.Mesh(b, borde); mb.userData.clase = 'pool'; mb.renderOrder = -13; mb.receiveShadow = true; mb.scale.set(1, 1, 1); grupo.add(mb);
     // el agua: el mismo contorno achicado 0,6 m hacia el centro (borde de piedra alrededor)
     const p = g.attributes.position, cx = [0, 0]; for (let i = 0; i < p.count; i++) { cx[0] += p.getX(i) / p.count; cx[1] += p.getZ(i) / p.count; }
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x - cx[0], z - cx[1]) || 1, s = Math.max(0, d - 0.6) / d; p.setXYZ(i, cx[0] + (x - cx[0]) * s, 0, cx[1] + (z - cx[1]) * s); }
-    const ma = new THREE.Mesh(g, agua); ma.renderOrder = -12; ma.receiveShadow = true; ma.frustumCulled = false; mb.frustumCulled = false; grupo.add(ma);
+    const ma = new THREE.Mesh(g, agua); ma.userData.clase = 'pool'; ma.renderOrder = -12; ma.receiveShadow = true; ma.frustumCulled = false; mb.frustumCulled = false; grupo.add(ma);
     tri += (g.index.count + b.index.count) / 3;
   }
   // las líneas de cal, los cajones y los cordones los dibuja MapLibre arriba de este piso (ancho en píxeles: nítidas a cualquier zoom)
@@ -153,7 +170,9 @@ export function crearPiso(fc, P) {
     for (const m of todos) m.emissive.setRGB(0.07, 0.09, 0.15).multiplyScalar(n);
     if (arb) arb.copa.emissive.setRGB(0.02, 0.04, 0.05).multiplyScalar(n);
   }
-  return { grupo, contorno, noche, mallas: grupo.children.length, triangulos: Math.round(tri), uVar, materiales: Object.values(mats) };
+  // la pileta descubierta: su año (y) para el viaje en el tiempo (mapa3d.js la muestra u oculta por userData.clase = 'pool')
+  const anioPileta = Math.min(...fc.features.filter(f => f.properties.k === 'pool').map(f => f.properties.y || 0).concat([9999]));
+  return { grupo, contorno, noche, mallas: grupo.children.length, triangulos: Math.round(tri), uVar, uAnio, anioPileta, materiales: Object.values(mats) };
 }
 
 /* ---------- árboles ---------- */
@@ -162,7 +181,8 @@ export function crearPiso(fc, P) {
 function crearArboles(anillos, P) {
   if (!anillos.length) return null;
   const r0 = azar(11), pos = [], nor = [], col = [], sombras = [];
-  const esfera = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(), tronco = new THREE.CylinderGeometry(0.7, 1, 1, 6, 1, true).toNonIndexed();
+  const esfera = new THREE.IcosahedronGeometry(1, 1),   // el icosaedro ya viene sin índice
+    tronco = new THREE.CylinderGeometry(0.7, 1, 1, 6, 1, true).toNonIndexed();
   esfera.computeVertexNormals();
   const meter = (g, m, c) => {
     const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m);

@@ -1910,7 +1910,16 @@ function bldHeight(){
 function pisoVis(){ if (!map) return; const three = !!(M3D && M3D.piso && $("#b3dChk").checked);
   const LINEAS = ["c-line","c-pline","c-pedge","c-hedge"];   // cal, cajones, cordones y cerco: MapLibre las dibuja arriba del piso de three
   campusLayers.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", satOn || (three && id !== "c-bld" && !LINEAS.includes(id)) ? "none" : "visible")); }
-function paintBld(){ pisoVis(); if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn && !(M3D && M3D.piso) ? "visible" : "none");   // al guiar se esconden para no tapar la línea
+// piso de MapLibre según el año (campus-base.geojson: y = desde, h = hasta): canchas, caminos, pileta, líneas, cajones y cordones
+const PISO_ANIO = ["c-court","c-line","c-path","c-pool","c-ptex","c-pedge","c-pline"], pisoFiltro0 = {}; let pisoAnioK = null;
+function pisoAnio(){
+  if (!map) return; const y = histY === null ? 9999 : histY; if (y === pisoAnioK) return;
+  const f = ["all", ["<=", ["coalesce", ["get","y"], 0], y], [">", ["coalesce", ["get","h"], 99999], y]];
+  PISO_ANIO.forEach(id => { if (!map.getLayer(id)) return; if (!(id in pisoFiltro0)) pisoFiltro0[id] = map.getFilter(id) || null;
+    map.setFilter(id, pisoFiltro0[id] ? ["all", pisoFiltro0[id], f] : f); });
+  pisoAnioK = y;
+}
+function paintBld(){ pisoVis(); pisoAnio(); if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn && !(M3D && M3D.piso) ? "visible" : "none");   // al guiar se esconden para no tapar la línea
   // con el 3D nuevo, sin los árboles del plano que quedaron adentro de un edificio modelado (sus copas lo tapaban)
   if (map && treesAll && map.getSource("trees")){ const k = M3D ? "libres" : "todos"; if (treesModo !== k){ treesModo = k; map.getSource("trees").setData(k === "libres" ? treesLibres : treesAll); } }
   if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn && m3dFallo && M3D === null ? "visible" : "none");   // el detalle viejo solo si el 3D nuevo no anda
@@ -1945,6 +1954,7 @@ const ETAPAS = {
 };
 const ANTES = {kinder:[1950,1988]};                    // en esos años se ve "de antes" (sepia): todavía no es el Kinder
 const VIVOS = new Set(["#tiro"]);                      // claves "#" que siguen en pie hoy
+const PARTE_DE = {sala2:"kinder"};                     // sectores de una receta sin año propio: siguen al edificio (salvo en su escena)
 // lugares del piso (coordenadas de canchas de assets/campus-base.geojson, para elegir la más cercana)
 const C_CRICKET = [-58.24257,-34.724814], C_RUG_OG = [-58.23844,-34.722585], C_HOCKEY = [-58.244449,-34.726245];
 const A_BROUGHAM = {t:"area", campos:[["hockey",[-58.244111,-34.726829]],["hockey",[-58.243743,-34.727285]],["hockey",C_HOCKEY],["rugby",[-58.244696,-34.727487]]], margen:4, c:"#E9C46A"};
@@ -1986,22 +1996,22 @@ const ESC = {
   "1995|teatro":{p:["teatro"], ver:{"#caballerizas":[1,4], "#antartida":[1,4], teatro:[0.4,3]}, capas:[{t:"andamio", id:"teatro", h:9}]},
   "2021|sanatorio":{p:["sanatorio"], ver:{sanatorio:[1,4]}},
   "2022|cricket":{p:[], capas:[{t:"huella", id:"cricket", lleno:true}]}, "2023|cricket":{p:["cricket"], ver:{cricket:[1,3]}, capas:[{t:"huella", id:"cricket"}]},
-  "2027|kinder":{p:["kinder"], capas:[{t:"huella", id:"kinder"}]},   // Sala de 2 años: adecuación dentro del Kinder (ubicación sin confirmar)
+  "2027|kinder":{p:["sala2"], ver:{sala2:[1,3]}, capas:[{t:"volumen", obra:"sala2", h:6.4}]},   // Sala de 2 años: proyecto en la sala que hasta 2026 fue K4S (plano de Matías)
 };
 // dibujos que duran mientras existió lo que muestran: [desde, hasta (sin incluir), capa]
-const PERM = [[1901,1928,A_PILETA01], [1901,1946,A_TENIS], [1939,2000,A_PILPREP]];
+const PERM = [[1901,1928,A_PILETA01], [1939,2000,A_PILPREP]];   // el tenis de 1901-1946 ya está en el piso (campus-base: y/h)
 // cancha que se resalta en los hitos de las paradas sin edificio
 function campoDe(id, y){ return id === "rugby" ? campo("rugby", [BY_ID.rugby.lon, BY_ID.rugby.lat]) : id === "hockey" ? (y >= 2014 ? campo("hockey", [-58.244811,-34.72572], {c:"#5E9CD5"}) : campo("hockey", C_HOCKEY)) : null; }
 let histEsc = null;   // escena del año que se mira: {prot:Set de claves, ver:{}, capas:[]}
 function escenaAnio(){
   if (histY === null) return null;
   const fy = [...HYEARS].reverse().find(v => v <= histY), evs = HEV.filter(e => e.y === fy && e.id), prot = new Set(), ver = {}, capas = [];
-  PERM.forEach(([a, b, c]) => { if (histY >= a && histY < b) capas.push(c); });
   evs.forEach(e => { const k = fy + "|" + e.id, es = ESC[k];
     if (es){ if (es.ver) Object.assign(ver, es.ver); (es.capas || []).forEach(c => capas.push(c)); if (es.nf) capas.push(newField(es.nf)); }
     else { const c = campoDe(e.id, fy); if (c) capas.push(c); }
     if (histProt.has(e.id) || !histProt.size) (es && es.p ? es.p : [e.id]).forEach(q => prot.add(q)); });
-  if (histY >= 1943 && histY < 2003 && !capas.some(c => c.t === "area" && c.lado && c.lado[0] === 224)) capas.push(Object.assign(newField("#E9D9A6"), {op:0.12}));
+  PERM.forEach(([a, b, c]) => { if (histY >= a && histY < b && !capas.includes(c)) capas.push(Object.assign({}, c, {fondo:true})); });
+  if (histY >= 1943 && histY < 2003 && !capas.some(c => c.t === "area" && c.lado && c.lado[0] === 224)) capas.push(Object.assign(newField("#E9D9A6"), {op:0.12, fondo:true}));
   return {prot, ver, capas: capas.filter((c, i) => capas.indexOf(c) === i)};
 }
 const etapa = (k, y) => { let v = 0; for (const [a, s] of ETAPAS[k]) if (y >= a) v = s; return v; };
@@ -2009,6 +2019,7 @@ function m3dCrece(){
   const fut = histY === null ? null : new Set(futIds()), chato = !$("#b3dChk").checked, ver = histEsc ? histEsc.ver : {};
   const base = k => {
     if (k === null) return 1;
+    if (k in PARTE_DE && !(k in ver)) k = PARTE_DE[k];
     if (histY === null) return k[0] === "#" ? (VIVOS.has(k) ? 1 : 0) : 1;
     if (k in ver) return ver[k][0];
     if (k in ETAPAS) return etapa(k, histY);
@@ -2024,6 +2035,7 @@ function m3dModo(){
   if (histY === null || !histEsc) return null;
   const {prot, ver} = histEsc, hay = prot.size > 0;
   return k => { if (k === null) return 0;
+    if (k in PARTE_DE && !(k in ver)) k = PARTE_DE[k];
     if (k in ver) return ver[k][1] || (prot.has(k) ? 1 : 0);
     if (prot.has(k) || k in histGrow || histFresh.has(k)) return 1;
     if (k[0] === "#" || (ANTES[k] && histY >= ANTES[k][0] && histY < ANTES[k][1])) return 5;
@@ -2033,7 +2045,7 @@ function m3dHistoria(){
   if (!M3D) return;
   histEsc = escenaAnio();
   M3D.modos(m3dModo());
-  M3D.historia(histY === null ? null : {capas: histEsc.capas, pileta: histY >= 1996});
+  M3D.historia(histY === null ? null : {capas: histEsc.capas, y: histY});
 }
 // obras que empiezan a existir entre dos años (para que crezcan): paradas y partes, etapas, "@año"
 function nacenEntre(a, b){
@@ -2045,8 +2057,8 @@ function nacenEntre(a, b){
 function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
-  const go = () => import("./3d/mapa3d.js?v=8").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
-      pines, arboles:"assets/arboles-base.geojson?v=1", base:"assets/campus-base.geojson?v=3",
+  const go = () => import("./3d/mapa3d.js?v=10").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+      pines, arboles:"assets/arboles-base.geojson?v=1", base:"assets/campus-base.geojson?v=5",
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
       if (api.arboles){ treesAll = api.arboles.todos; treesLibres = api.arboles.libres; }
@@ -2069,7 +2081,8 @@ function colPiso(col){
       ["==",["get","k"],"pitch"], ["match",["get","sup"],"wicket",col("wicket"),"cemento",col("pitchC"),col("pitchP")],
       ["match",["get","sup"],"polvo",col("polvo"),"cemento",col("cemento"),"sintetico",col("sint"),col("courtP")]]],
     "c-pool":["fill-color", col("pool")],
-    "c-path":["fill-color", ["match",["get","m"],"asfalto",col("asfalto"),"baldosa",col("baldosa"),"ripio",col("ripio"),col("hormigon")]],
+    // viaje en el tiempo antes de 1950: lo asfaltado era camino de tierra y ripio
+    "c-path":["fill-color", ["match",["get","m"],"asfalto",histY !== null && histY < 1950 ? col("ripio") : col("asfalto"),"baldosa",col("baldosa"),"ripio",col("ripio"),col("hormigon")]],
     "c-line":["line-color", col("line")], "c-pedge":["line-color", ["match",["get","m"],"asfalto",col("cordon"),"baldosa",col("edgeB"),col("edge")]], "c-pline":["line-color", col("pline")],
     "c-hedge":["line-color", col("fence")], "c-tree":["fill-extrusion-color", col("tree")]};
 }
@@ -2079,7 +2092,7 @@ let horaMapaClave = null;
 function mapaHora(){
   if (!map || !map.getLayer("c-grass")) return;
   const f = M3D ? M3D.oscuro : (nightMode() ? 1 : 0), fr = Math.round(f * 50) / 50;
-  const k = fr + "|" + styleKey + "|" + satOn; if (k === horaMapaClave) return; horaMapaClave = k;
+  const k = fr + "|" + styleKey + "|" + satOn + "|" + (histY !== null && histY < 1950); if (k === horaMapaClave) return; horaMapaClave = k;
   const col = n => mezclaColor(PAL_DIA[n], PAL_NOCHE[n], fr);
   Object.entries(colPiso(col)).forEach(([id, [p, v]]) => { if (map.getLayer(id)) map.setPaintProperty(id, p, v); });
   if (!map.getSource("velo")) map.addSource("velo", {type:"geojson", data:{type:"Feature", properties:{}, geometry:{type:"Polygon", coordinates:[[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]]]}}});
@@ -2455,7 +2468,7 @@ function addCustom(){
   const night = styleKey === "noche";
   const PAL = night ? PAL_NOCHE : PAL_DIA, CP = colPiso(n => PAL[n]);
   map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=49"});
-  map.addSource("base", {type:"geojson", data:"assets/campus-base.geojson?v=3"});
+  map.addSource("base", {type:"geojson", data:"assets/campus-base.geojson?v=5"});
   const K = k => ["==", ["get","k"], k], KS = (...ks) => ["in", ["get","k"], ["literal", ks]];
   map.addLayer({id:"c-grass", type:"fill", source:"base", filter:K("grass"), paint:{"fill-color":CP["c-grass"][1], "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"base", filter:KS("court","pitch","arena"), paint:{"fill-color":CP["c-court"][1]}}, firstSymbol);
@@ -2471,7 +2484,7 @@ function addCustom(){
   }
   const PEAT = ["all", K("path"), ["in", ["get","m"], ["literal", ["baldosa","hormigon"]]]];
   map.addLayer({id:"c-ptex", type:"fill", source:"base", filter:PEAT, minzoom:17.2, paint:{"fill-pattern":"ptex", "fill-opacity":["interpolate",["linear"],["zoom"],17.2,0,18.5,1]}}, firstSymbol);
-  map.addLayer({id:"c-pedge", type:"line", source:"base", filter:KS("path","parking"), minzoom:15.5, paint:{"line-color":CP["c-pedge"][1], "line-width":["interpolate",["exponential",2],["zoom"],15.5,0.5,18,1.2,20,3]}}, firstSymbol);   // cordón de cada camino
+  map.addLayer({id:"c-pedge", type:"line", source:"base", filter:["any", ["all", KS("path","parking"), ["!", ["has","ne"]]], K("borde")], minzoom:15.5, paint:{"line-color":CP["c-pedge"][1], "line-width":["interpolate",["exponential",2],["zoom"],15.5,0.5,18,1.2,20,3]}}, firstSymbol);   // cordón de cada camino
   map.addLayer({id:"c-pline", type:"line", source:"base", filter:K("pmark"), minzoom:16.5, paint:{"line-color":CP["c-pline"][1], "line-width":["interpolate",["linear"],["zoom"],16.5,0.5,19,1.4]}}, firstSymbol);
   map.addLayer({id:"c-hedge", type:"line", source:"base", filter:K("fence"), paint:{"line-color":CP["c-hedge"][1], "line-width":["interpolate",["linear"],["zoom"],15,0.6,19,2]}}, firstSymbol);   // el cerco perimetral
   map.addLayer({id:"c-bld", type:"fill-extrusion", source:"campus", filter:K("bld"),
@@ -2486,6 +2499,7 @@ function addCustom(){
       "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],15.5,0.45,17,0.35,18,0]}});   // de cerca desaparecen: no tapan los edificios
   fetch("assets/campus.geojson?v=49").then(r => r.json()).then(fc => { datePartsFC(fc); if (map.getSource("campus")) map.getSource("campus").setData(fc); const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
+  pisoAnioK = null;   // capas nuevas (cambio de estilo): se vuelve a aplicar el año
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
   baseSymbols = baseSymbols.filter(id => { if (/poi/i.test(id)){ map.setLayoutProperty(id, "visibility", "none"); return false; } return true; });   // sin íconos genéricos sobre el campus
@@ -3130,7 +3144,11 @@ function histNarr(){
   const r = histPick(); histProt = r ? r.ids : new Set();
   const others = [...histFresh].filter(id => !histProt.has(id));
   clearTimeout(histHoldT);
-  const go = () => { histFresh.clear(); paintBld(); if (r && !histDrag) map.easeTo(r.o); };
+  // la cámara se mueve solo cuando cambia el año de los hitos (y si el usuario no movió el mapa a mano desde entonces)
+  const nuevo = fy !== histCamY;
+  const go = () => { histFresh.clear(); paintBld();
+    // una sola vez por año con hitos: si después el usuario mueve el mapa a mano, no se le pelea hasta el próximo
+    if (nuevo && !histDrag && fy === [...HYEARS].reverse().find(v => v <= histY)){ histEncuadrar(r); histCamY = fy; } };
   paintBld();
   if (others.length){ histHoldT = setTimeout(go, 1600); return 1600; }
   go(); return 0;
@@ -3152,7 +3170,44 @@ function histPick(){
   }
   return {ids:new Set(histLit), o:Object.assign(o, {center:[L.reduce((a, s) => a + s.lon, 0) / L.length, L.reduce((a, s) => a + s.lat, 0) / L.length], duration:1000})};
 }
-function histPan(){ const r = histPick(); if (r) map.easeTo(r.o); }
+function histPan(){ const r = histPick(); histEncuadrar(r); }
+// encuadre de los hitos del año: donde están ese año (fantasma, parte, edificio que ya no está, cancha, terreno) según el 3D;
+// si son varios, entran todos. Respeta el cartel de arriba y el panel de abajo. Sin 3D: los pines de las paradas del hito.
+let histCamY = null, histCamFin = 0;   // año de hitos ya encuadrado; hasta cuándo dura el vuelo
+function histClaves(r){
+  // todas las obras de los hitos del año (no solo la protagonista): lo que dice cada escena, o la parada
+  // (si la escena dice dónde pasó, manda la escena: el pabellón de hoy no sirve para la cancha del Quilmes Cricket Club de 1897)
+  const fy = [...HYEARS].reverse().find(v => v <= histY), claves = new Set();
+  HEV.filter(e => e.y === fy && e.id).forEach(e => { const es = ESC[fy + "|" + e.id];
+    (es ? [...(es.p || []), ...Object.keys(es.ver || {})] : campoDe(e.id, fy) ? [] : [e.id]).forEach(k => claves.add(k)); });
+  if (!claves.size && r && !(histEsc && histEsc.capas.some(c => !c.fondo))) r.ids.forEach(k => claves.add(k));
+  return claves;
+}
+function histEncuadrar(r){
+  const claves = histClaves(r);
+  let bb = M3D && M3D.encuadre ? M3D.encuadre([...claves]) : null;
+  if (!bb){ const L = [...histLit].map(id => BY_ID[id]).filter(Boolean); if (!L.length) return 0;
+    bb = [[Math.min(...L.map(s => s.lon)), Math.min(...L.map(s => s.lat))], [Math.max(...L.map(s => s.lon)), Math.max(...L.map(s => s.lat))]]; }
+  // nunca más chico que ~70 m (un edificio solo queda con su entorno) ni más grande que el campus con su New Field
+  const cx = (bb[0][0] + bb[1][0]) / 2, cy = (bb[0][1] + bb[1][1]) / 2, mx = 35 / 91500, my = 35 / 110950;
+  bb = [[Math.min(bb[0][0], cx - mx), Math.min(bb[0][1], cy - my)], [Math.max(bb[1][0], cx + mx), Math.max(bb[1][1], cy + my)]];
+  const hb = $("#hist").getBoundingClientRect(), nb = $("#navb").getBoundingClientRect(), H = map.getContainer().clientHeight;
+  const top = (nb.height && !$("#navb").hidden ? nb.bottom : 0) + 24, bottom = Math.max(40, H - hb.top + 24);
+  const o = hcamOpts(), pad = {top, bottom, left:36, right:36}, W = map.getContainer().clientWidth;
+  // zoom para que la caja (girada como la cámara) entre en el hueco libre entre el cartel y el panel
+  const k = Math.cos(cy * Math.PI / 180), a = -o.bearing * Math.PI / 180, ex = [], ey = [];
+  [[bb[0][0], bb[0][1]], [bb[1][0], bb[0][1]], [bb[0][0], bb[1][1]], [bb[1][0], bb[1][1]]].forEach(([x, y]) => {
+    const dx = (x - cx) * 111320 * k, dy = (y - cy) * 110574; ex.push(dx * Math.cos(a) - dy * Math.sin(a)); ey.push(dx * Math.sin(a) + dy * Math.cos(a)); });
+  const w = Math.max(...ex) - Math.min(...ex), h = Math.max(...ey) - Math.min(...ey);
+  const libreW = Math.max(120, W - pad.left - pad.right), libreH = Math.max(120, H - top - bottom);
+  const z = Math.log2(Math.min(libreW / w, libreH / h) * 40075016.7 * k / 512);
+  // con la cámara inclinada lo de atrás se achica: medio punto de zoom menos
+  const dur = 1100; histCamFin = performance.now() + dur;
+  // de cerca, inclinada (se ve el 3D); si hay que alejarse mucho para que entren todos, casi desde arriba, que se lea el plano
+  const pit = Math.max(25, Math.min(55, 25 + (z - 15.5) * 20)), zz = z - 0.45 * pit / 55;
+  map.easeTo({center:[cx, cy], zoom:Math.max(isMobile() ? 14.5 : 15, Math.min(isMobile() ? 18.3 : 18.7, zz)), bearing:o.bearing, pitch:pit, padding:pad, duration:dur, essential:true});
+  return dur;
+}
 // un solo edificio: la cámara se para frente a su entrada principal (la primera puerta de los planos) y mira hacia adentro
 function histFront(s, o){
   const c = BLD_C[s.id]; if (!c || !NET.D[s.id]) return false;
@@ -3217,7 +3272,7 @@ function openHist(y){
   histSet(y === undefined ? (histY === null ? HSTART : histY) : y);
   if (y === undefined && histY === HSTART){ const b = $("#histPlay"); b.classList.remove("hint"); void b.offsetWidth; b.classList.add("hint"); }   // no arranca solo: el botón invita a tocarlo
 }
-function closeHist(){ histPlay(false); $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histY = null; histGrow = {}; histT0 = {}; histProt = new Set(); histFresh = new Set(); clearTimeout(histHoldT); $("#map").style.removeProperty("--sep"); applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
+function closeHist(){ histPlay(false); histCamY = null; $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histY = null; histGrow = {}; histT0 = {}; histProt = new Set(); histFresh = new Set(); clearTimeout(histHoldT); $("#map").style.removeProperty("--sep"); applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
 $("#btnTime").addEventListener("click", () => $("#map").classList.contains("histon") ? closeHist() : openHist());
 $("#histPrev").addEventListener("click", () => histJump(-1));
 $("#histNext").addEventListener("click", () => histJump(1));
