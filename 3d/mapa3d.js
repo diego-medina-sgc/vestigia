@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
-import { crearPiso } from './piso.js?v=1';
+import { crearPiso } from './piso.js?v=2';
 
 /* ---------- listas de la prueba (campus.html), sin cambios ---------- */
 const NIVEL1 = [['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
@@ -63,7 +63,11 @@ function firma(m) {
   const c = x => x ? x.getHexString() : '-';
   return [m.type, m.name, c(m.color), m.map ? m.map.uuid : '-', c(m.emissive), m.emissiveIntensity, m.roughness, m.metalness, m.side, m.transparent, m.opacity].join('|');
 }
-async function fusionar(raiz) {
+// zonas: { id: [{ poly: [[x, z]...] (metros locales), obra }] }: los triángulos de esa parada cuyo centro cae adentro pasan a
+// otra obra (un ala con año propio dentro de una receta que arma todo el edificio junto)
+const dentroDe = (poly, x, z) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j];
+  if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+async function fusionar(raiz, zonas = {}) {
   raiz.updateMatrixWorld(true);
   const baldes = new Map(), nm = new THREE.Matrix3(), lista = [];
   raiz.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position) lista.push(o); });
@@ -87,13 +91,19 @@ async function fusionar(raiz) {
       if (uv) U.set([uv.getX(i), uv.getY(i)], j * 2);
     }
     if (g !== o.geometry) g.dispose();
-    b.partes.push({ P, N, U, id, obra, t0: b.n / 3, nor: !!nor }); b.n += cnt;
+    let OB = null;
+    if (zonas[id]) for (const q of zonas[id]) if (!q.big) { const c = centroDe(q.poly); q.big = q.poly.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [x + (x - c[0]) / d * 0.6, z + (z - c[1]) / d * 0.6]; }); }
+    if (zonas[id]) for (let t = 0; t + 2 < cnt; t += 3) {
+      // el triángulo entero adentro del ala (los techos y muros que cruzan el límite quedan con el edificio principal)
+      const zn = zonas[id].find(q => [0, 1, 2].every(v => dentroDe(q.big, P[(t + v) * 3], P[(t + v) * 3 + 2]))); if (zn) { if (!OB) OB = new Float32Array(cnt).fill(obra); OB.fill(zn.obra, t, t + 3); }
+    }
+    b.partes.push({ P, N, U, id, obra, OB, t0: b.n / 3, nor: !!nor }); b.n += cnt;
   }
   const out = new THREE.Group();
   for (const b of baldes.values()) {
     const P = new Float32Array(b.n * 3), N = new Float32Array(b.n * 3), U = new Float32Array(b.n * 2), O = new Float32Array(b.n); let o = 0; const rangos = [];
     let faltaNormal = false;
-    for (const p of b.partes) { const n = p.P.length / 3; P.set(p.P, o * 3); N.set(p.N, o * 3); U.set(p.U, o * 2); O.fill(p.obra, o, o + n); rangos.push([p.t0, p.id, p.obra]); o += n; if (!p.nor) faltaNormal = true; }
+    for (const p of b.partes) { const n = p.P.length / 3; P.set(p.P, o * 3); N.set(p.N, o * 3); U.set(p.U, o * 2); if (p.OB) O.set(p.OB, o); else O.fill(p.obra, o, o + n); rangos.push([p.t0, p.id, p.obra]); o += n; if (!p.nor) faltaNormal = true; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
     g.setAttribute('aObra', new THREE.BufferAttribute(O, 1));   // a qué obra (parada o parte con año) pertenece: para el viaje en el tiempo
@@ -107,7 +117,7 @@ async function fusionar(raiz) {
 }
 // grilla de 1 m con la altura máxima de los edificios y de qué parada es cada celda (0 = de ninguna): para saber si un
 // edificio tapa el pin de otro desde la cámara. Se arma una vez con las mallas fusionadas, en tandas cortas.
-async function grillaAlturas(fus, idx) {
+async function grillaAlturas(fus, idx, saltar = new Set()) {
   const bb = new THREE.Box3().setFromObject(fus);
   const X0 = Math.floor(bb.min.x), Z0 = Math.floor(bb.min.z), NX = Math.ceil(bb.max.x) - X0 + 1, NZ = Math.ceil(bb.max.z) - Z0 + 1;
   const H = new Float32Array(NX * NZ), Q = new Uint8Array(NX * NZ);
@@ -121,7 +131,7 @@ async function grillaAlturas(fus, idx) {
       if ((t & 4095) === 0 && performance.now() - tp > 12) { await pausa(); tp = performance.now(); }
       while (ri + 1 < R.length && R[ri + 1][0] <= t) ri++;
       const a = t * 9, ax = A[a], ay = A[a + 1], az = A[a + 2], bx = A[a + 3], by = A[a + 4], bz = A[a + 5], cx = A[a + 6], cy = A[a + 7], cz = A[a + 8];
-      const ym = Math.max(ay, by, cy); if (ym < 1.5) continue;
+      const ym = Math.max(ay, by, cy); if (ym < 1.5 || saltar.has(R[ri][2])) continue;   // lo que ya no está no tapa ni corta la ruta
       const q = idx.get(R[ri][1]) || 0;
       marca(ax, az, ay, q); marca(bx, bz, by, q); marca(cx, cz, cy, q);
       const i0 = Math.floor(Math.min(ax, bx, cx)), i1 = Math.floor(Math.max(ax, bx, cx)), k0 = Math.floor(Math.min(az, bz, cz)), k1 = Math.floor(Math.max(az, bz, cz));
@@ -158,6 +168,44 @@ function piletaPorAnio(g, obraDe) {
   if (carpa) { carpa.userData.obra = obraDe('@2019'); carpa.traverse(o => { if (o.isMesh && VASO.has(o.name)) o.userData.obra = obraDe('pileta'); }); }
 }
 
+/* ---------- viaje en el tiempo: lo que ya no está y las alas con año propio ----------
+   Fuente: Pringle (2023), cap. 13, y Diego. Las claves "#..." no son paradas: la app decide su altura por año (OBRA_Y) y hoy no
+   se ven, salvo las que siguen en pie. Las "@año" aparecen en ese año. */
+// alas dentro de una receta (cajas en metros de la receta: [x0, z0], [x1, z1]) -> clave
+const ZONAS_RECETA = {
+  prep: [[[58.6, -15.6], [72.4, 8.1], '@2012']],          // bloque este renovado (prep-1): la extensión Peggy Robertson (probable)
+  admisiones: [[[-11.2, -4.7], [-4.4, 0.3], '@1989']],    // anexo de 4,55 × 4,52 m y su pasillo (ampliación de 1989)
+};
+// contornos del plano (por su centro [lon, lat]) que caen adentro de una receta y tienen otro año
+const ZONAS_PLANO = [['sanatorio', [-58.2414907, -34.7237686], 'y1920']];   // las dos salas nuevas del San (1920)
+// genéricos del plano con clave propia (por su centro [lon, lat])
+const CLAVES_GEN = [[[-58.2401672, -34.7228472], '#tiro']];   // el edificio alargado detrás de la Guest House: polígono de tiro (1942), hoy depósito
+// edificios que ya no existen, armados con el generador sobre el contorno de lo que hay hoy en su lugar.
+// parte: [t0, t1, s0, s1] = fracción del largo y del ancho del contorno (rectángulo orientado por su lado más largo)
+const VIEJOS = [
+  { k: '#rooke', sid: 'houses', id: 'houses', parte: [0.04, 0.96, 0.02, 0.98],   // casa de la Quinta Rooke: 1 planta (1900), primer piso (1908), se quema en 1959
+    pr: { nf: 2, roof: 'hip', rh: 2.6, rc: '#9A4632', h: 7.0, fh: 3.5, c: '#EDE3CC', wk: 'sash', sp: 3.2, wf: '#F4F1EA', wg: '#3E5068' } },
+  { k: '#temporal', sid: 'houses', id: 'houses', parte: [0.1, 0.9, 0.12, 0.88],   // construcción temporaria después del incendio (1960-2000)
+    pr: { nf: 1, roof: 'flat', h: 3.2, fh: 3.2, c: '#D8D1C0', rc: '#8A8D93', wk: 'sash', sp: 3.4, wf: '#F2F2EE', wg: '#587089' } },
+  { k: '#caballerizas', sid: 'teatro', id: 'teatro', parte: [0.05, 0.5, 0.2, 0.62],   // caballerizas; desde 1916, sala de prefectos (demolidas en 1995)
+    pr: { nf: 1, roof: 'gable', rh: 2.2, rc: '#7B5A44', h: 4.2, fh: 4.2, c: '#B8664A', wk: 'sash', sp: 3.6, wf: '#F4F1EA', wg: '#3E5068' } },
+  { k: '#antartida', sid: 'teatro', id: 'teatro', parte: [0.58, 0.95, 0.3, 0.62],   // la "Antarctic hut" (1938-1995)
+    pr: { nf: 1, roof: 'gable', rh: 1.1, rc: '#6E7680', h: 3.0, fh: 3.0, c: '#C9C5B8', wk: 'sash', sp: 3.0, wf: '#E8E8E2', wg: '#4A5A6A' } },
+];
+// rectángulo orientado de un contorno (eje = su lado más largo) y una parte de él
+function ejes(ring) {
+  let L = 0, u = [1, 0];
+  for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d > L) { L = d; u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; } }
+  const v = [-u[1], u[0]], pu = ring.map(q => q[0] * u[0] + q[1] * u[1]), pv = ring.map(q => q[0] * v[0] + q[1] * v[1]);
+  return { u, v, u0: Math.min(...pu), u1: Math.max(...pu), v0: Math.min(...pv), v1: Math.max(...pv) };
+}
+function parteDe(ring, [t0, t1, s0, s1]) {
+  const e = ejes(ring), U = t => e.u0 + (e.u1 - e.u0) * t, W = s => e.v0 + (e.v1 - e.v0) * s;
+  return [[t0, s0], [t1, s0], [t1, s1], [t0, s1]].map(([t, s]) => [e.u[0] * U(t) + e.v[0] * W(s), e.u[1] * U(t) + e.v[1] * W(s)]);
+}
+const areaDe = r => { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
+const centroDe = r => r.reduce((s, p) => [s[0] + p[0] / r.length, s[1] + p[1] / r.length], [0, 0]);
+
 /* ---------- armado de la escena ---------- */
 async function armarEscena(geo, base) {
   // obras: la clave de cada pieza para el viaje en el tiempo, como en el mapa (SK = pid ?? sid): la parada, el año de la parte
@@ -177,7 +225,7 @@ async function armarEscena(geo, base) {
     for (const k in fabrica) { const f = fabrica[k]; K.M[k] = f.m; f.m.map = f.map; if (f.color) f.m.color.copy(f.color); f.m.userData = { ...f.ud }; f.m.needsUpdate = true; }
   };
   const propios = g => g.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });
-  const lugares = {}, nulo = new THREE.Group(), ids1 = new Set(['maths-college']), tiempos = {};
+  const lugares = {}, nulo = new THREE.Group(), ids1 = new Set(['maths-college']), tiempos = {}, zonas = {};
   // las puertas de cada receta: se envuelve puerta() del kit para dejar una marca (un triángulo '__puerta': centro del vano en la
   // pared, 1,2 m afuera, esquina de arriba) que después se lee ya ubicada y se saca de la escena. Las recetas no cambian.
   const Kp = Object.assign({}, K, { puerta(w, u, ww, hh, y0 = 0, o = {}) {
@@ -199,6 +247,8 @@ async function armarEscena(geo, base) {
       piv.userData.obra = obraDe(sinParada.has(id) ? claveDe(blds[CONTORNO[id]] && blds[CONTORNO[id]].pr) : id);
       if (id === 'pileta') piletaPorAnio(g, obraDe);
       piv.updateMatrixWorld(true);
+      for (const [a, b, k] of ZONAS_RECETA[id] || []) (zonas[id] = zonas[id] || []).push({ obra: obraDe(k),
+        poly: [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]].map(([x, z]) => { const w = g.localToWorld(new THREE.Vector3(x, 0, z)); return [w.x, w.z]; }) });
       const puertas = [], marcas = [], A = new THREE.Vector3(), B = new THREE.Vector3(), Cq = new THREE.Vector3();
       g.traverse(o => { if (o.isMesh && o.name === '__puerta') marcas.push(o); });
       for (const m of marcas) { const p = m.geometry.attributes.position;
@@ -239,16 +289,26 @@ async function armarEscena(geo, base) {
       m.rotation.x = -Math.PI / 2; g = new THREE.Group(); g.add(m);
     }
     // un genérico con parada (p. ej. School House) abre su ficha; los sin nombre, no
-    g.userData.id = b.pr.sid || null; g.userData.obra = obraDe(claveDe(b.pr)); raiz.add(g); usados.push(bi);
+    const cg = CLAVES_GEN.find(([ll]) => { const [x, z] = P(ll); return Math.hypot(x - c[0], z - c[1]) < 3; });
+    g.userData.id = b.pr.sid || null; g.userData.obra = obraDe(cg ? cg[1] : claveDe(b.pr)); raiz.add(g); usados.push(bi);
   });
-  for (const e of EXTRA) { try { const g = crearGenerico(K, e.ring, e.pr); g.name = e.n; g.userData.id = null; g.userData.obra = obraDe(e.n === 'Flag Pole Cottage' ? 'y1924' : ''); raiz.add(g); } catch (err) { console.warn('extra', e.n, err); } }
+  // la sala de música del Kinder es de 2011 (antes quedaba "sin fecha" y aparecía recién hoy)
+  const claveExtra = n => n === 'Flag Pole Cottage' ? 'y1924' : n === 'Music SUM' ? '@2011' : '';
+  for (const e of EXTRA) { try { const g = crearGenerico(K, e.ring, e.pr); g.name = e.n; g.userData.id = null; g.userData.obra = obraDe(claveExtra(e.n)); raiz.add(g); } catch (err) { console.warn('extra', e.n, err); } }
+  // alas con año propio que en el plano son un contorno aparte y en 3D quedaron adentro de una receta
+  for (const [id, ll, k] of ZONAS_PLANO) { const [x, z] = P(ll); const b = blds.find(q => !q.pr.sid && Math.hypot(...centroDe(q.ring.slice(0, -1)).map((v, i) => v - [x, z][i])) < 1.5);
+    if (b) (zonas[id] = zonas[id] || []).push({ obra: obraDe(k), poly: b.ring }); }
+  // lo que ya no está: casa Rooke, construcción temporaria, caballerizas, Antarctic hut
+  const anilloSid = sid => blds.filter(q => q.pr.sid === sid).map(q => q.ring.slice(0, -1)).sort((a, b) => areaDe(b) - areaDe(a))[0];
+  for (const v of VIEJOS) { try { const r0 = anilloSid(v.sid); if (!r0) continue;
+    const g = crearGenerico(K, parteDe(r0, v.parte), v.pr); g.name = v.k; g.userData.id = v.id || null; g.userData.obra = obraDe(v.k); raiz.add(g); } catch (err) { console.warn('viejo', v.k, err); } }
   tiempos._resto = Math.round(performance.now() - t1);
   await pausa();
   const t2 = performance.now();
   let mallas = 0; raiz.traverse(o => { if (o.isMesh) mallas++; });
-  const fus = await fusionar(raiz);
+  const fus = await fusionar(raiz, zonas);
   tiempos._fusion = Math.round(performance.now() - t2);
-  return { fus, raiz, obras, lugares, P, lon0, lat0, MX, MZ, usados, tiempos, mallas, blds };
+  return { fus, raiz, obras, lugares, P, lon0, lat0, MX, MZ, usados, tiempos, mallas, blds, zonas };
 }
 
 /* ---------- la capa ---------- */
@@ -283,7 +343,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   } catch (e) { console.warn('3D: árboles', e); }
   // para saber si un edificio tapa el pin de otro: grilla de alturas (las cajas de los edificios girados se pisaban entre sí)
   const idx = new Map(Object.keys(lugares).map((id, i) => [id, i + 1]));
-  const tg = performance.now(), grilla = await grillaAlturas(fus, idx); E.tiempos._grilla = Math.round(performance.now() - tg);
+  const tg = performance.now(), grilla = await grillaAlturas(fus, idx, new Set(VIEJOS.map(v => obras.indexOf(v.k)))); E.tiempos._grilla = Math.round(performance.now() - tg);
   const DEV = /[?&]paradas3d\b/.test(location.search);   // ?paradas3d: se conserva la escena para regenerar la tabla P3D
   if (!DEV) { cajas = null; for (const id in lugares) { delete lugares[id].piv; delete lugares[id].g; } E.raiz = null; }
 
@@ -292,15 +352,29 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   // así los edificios crecen en su año sin rearmar las mallas fusionadas. También vale para la sombra y la sombra de contacto.
   const NV = Math.ceil(obras.length / 4), uCrece = { value: Array.from({ length: NV }, () => new THREE.Vector4(1, 1, 1, 1)) };
   const crece = new Float32Array(obras.length).fill(1);
+  // y cómo se ve cada obra en ese año (uModo): 0 normal, 1 protagonista (color y un brillo suave que late), 2 atenuada
+  // (desaturada y clara), 3 fantasma (obra en construcción o proyecto: trama translúcida naranja), 4 incendio (brasa oscura que
+  // late), 5 lo que ya no está (sepia gris, un edificio de antes)
+  const uModo = { value: Array.from({ length: NV }, () => new THREE.Vector4(0, 0, 0, 0)) }, uT = { value: 0 }, modo = new Float32Array(obras.length);
   const parche = sh => {
-    sh.uniforms.uCrece = uCrece;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float aObra;\nuniform vec4 uCrece[${NV}];`)
+    sh.uniforms.uCrece = uCrece; sh.uniforms.uModo = uModo; sh.uniforms.uT = uT;
+    const leer = n => `{ int io = int(aObra + 0.5); vec4 q = ${n}[io / 4]; int r = io - (io / 4) * 4; _v = r == 0 ? q.x : r == 1 ? q.y : r == 2 ? q.z : q.w; }`;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float aObra;\nuniform vec4 uCrece[${NV}];\nuniform vec4 uModo[${NV}];\nvarying float vModo;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-  { int io = int(aObra + 0.5); vec4 q = uCrece[io / 4]; int r = io - (io / 4) * 4;
-    float s = r == 0 ? q.x : r == 1 ? q.y : r == 2 ? q.z : q.w;
-    if (s <= 0.0) transformed = vec3(0.0, -1.0e4, 0.0); else transformed.y *= s; }`);
+  { float _v; ${leer('uModo')} vModo = _v; ${leer('uCrece')}
+    if (_v <= 0.0) transformed = vec3(0.0, -1.0e4, 0.0); else transformed.y *= _v; }`);
+    if (sh.fragmentShader.includes('#include <dithering_fragment>'))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vModo;\nuniform float uT;')
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+  { float md = floor(vModo + 0.5); vec3 c = gl_FragColor.rgb; float l = dot(c, vec3(0.299, 0.587, 0.114)), p = 0.5 + 0.5 * sin(uT * 3.2);
+    if (md == 1.0) c = c * (1.12 + 0.12 * p) + vec3(0.20, 0.13, 0.03) * (0.55 + 0.45 * p);
+    else if (md == 2.0) c = mix(c, vec3(l * 0.5 + 0.45), 0.62);
+    else if (md == 3.0) { vec2 g = floor(gl_FragCoord.xy); if (mod(g.x + 2.0 * g.y, 3.0) < 0.5) discard; c = mix(vec3(l * 0.5 + 0.3), vec3(0.95, 0.52, 0.18), 0.75) * (0.9 + 0.2 * p); }
+    else if (md == 4.0) c = mix(c * 0.25, vec3(0.20, 0.07, 0.03), 0.6) + vec3(0.55, 0.16, 0.02) * (0.35 + 0.45 * p) * (1.0 - l);
+    else if (md == 5.0) c = mix(c, vec3(l * 0.5 + 0.42) * vec3(1.04, 0.95, 0.80), 0.75);
+    gl_FragColor.rgb = c; }`);
   };
-  const conCrece = m => { m.onBeforeCompile = parche; m.customProgramCacheKey = () => 'crece' + NV; return m; };
+  const conCrece = m => { m.onBeforeCompile = parche; m.customProgramCacheKey = () => 'crece2' + NV; return m; };
   fus.children.forEach(o => {
     conCrece(o.material);
     o.customDepthMaterial = conCrece(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }));
@@ -319,10 +393,11 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   piso.rotation.x = -Math.PI / 2; piso.position.set(ctr.x, 0.05, ctr.z); piso.receiveShadow = true; piso.renderOrder = 1; mundo.add(piso);
   // piso del campus con texturas (3d/piso.js): pasto, caminos, canchas, playas y pileta, que reciben la sombra del sol de verdad.
   // Afuera del contorno del campus (calles, vecinos) sigue el piso invisible de sombra, con un hueco donde está el piso nuevo.
-  let suelo = null, pisoFuera = null;
+  let suelo = null, pisoFuera = null, baseFC = null;
   if (baseUrl) try {
     const tp = performance.now();
-    suelo = crearPiso(await fetch(baseUrl).then(r => r.json()), P);
+    baseFC = await fetch(baseUrl).then(r => r.json());
+    suelo = crearPiso(baseFC, P);
     mundo.add(suelo.grupo);
     if (suelo.contorno) {
       const sh = new THREE.Shape([[-AW / 2, -AD / 2], [AW / 2, -AD / 2], [AW / 2, AD / 2], [-AW / 2, AD / 2]].map(([a, b]) => new THREE.Vector2(ctr.x + a, -(ctr.z + b))));
@@ -335,6 +410,94 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   // sombra de contacto (oclusión ambiental barata): la huella de los edificios vista desde arriba, desenfocada, sobre el piso
   const ao = new THREE.Mesh(new THREE.PlaneGeometry(AW, AD), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
   ao.rotation.x = -Math.PI / 2; ao.position.set(ctr.x, 0.04, ctr.z); ao.renderOrder = 0; ao.visible = false; mundo.add(ao);
+
+  /* ---- viaje en el tiempo: dibujos sobre el piso (huellas punteadas, campos y terrenos resaltados con borde que corre,
+     usos de antes) y andamios. La app manda la lista de cada año con api.historia(); acá solo se dibuja. ---- */
+  const hist = new THREE.Group(); hist.name = 'historia'; mundo.add(hist);
+  let histClave = '', histAnima = false, piletaExt = true;
+  const matCinta = (c, op, corre) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uT, uC: { value: new THREE.Color(c) }, uO: { value: op }, uV: { value: corre ? 1.6 : 0 } },
+    vertexShader: 'attribute float aD; varying float vD; void main(){ vD = aD; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uT, uO, uV; uniform vec3 uC; varying float vD; void main(){ if (fract((vD - uT * uV) / 3.2) > 0.55) discard; gl_FragColor = vec4(uC, uO); }' });
+  // cinta de ancho w a lo largo de un anillo cerrado [[x, z]...] (aD = distancia recorrida, para el punteado)
+  function cinta(r, w, y) {
+    const pos = [], dd = [], idx = []; let d = 0;
+    for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue;
+      const nx = -(b[1] - a[1]) / L * w / 2, nz = (b[0] - a[0]) / L * w / 2, k = pos.length / 3;
+      pos.push(a[0] + nx, y, a[1] + nz, a[0] - nx, y, a[1] - nz, b[0] + nx, y, b[1] + nz, b[0] - nx, y, b[1] - nz); dd.push(d, d, d + L, d + L); d += L;
+      idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(dd, 1)); g.setIndex(idx); return g;
+  }
+  function relleno(r, c, op, y) {
+    const sh = new THREE.Shape(r.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: Math.min(0.8, op * 1.5), depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    m.rotation.x = -Math.PI / 2; m.position.y = y; return m;
+  }
+  const anillosDe = sid => E.blds.filter(q => q.pr.sid === sid).map(q => q.ring.slice(0, -1));
+  const anilloBase = f => (f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0]).slice(0, -1).map(P);
+  function campoBase(dep, cerca) {
+    if (!baseFC) return null; const [x, z] = P(cerca); let best = null, bd = Infinity;
+    for (const f of baseFC.features) { const pr = f.properties; if (!/Polygon/.test(f.geometry.type) || (pr.dep || pr.k) !== dep) continue;
+      const c = centroDe(anilloBase(f)), d = Math.hypot(c[0] - x, c[1] - z); if (d < bd) { bd = d; best = f; } }
+    return best && bd < 60 ? anilloBase(best) : null;
+  }
+  function andamio(r, h, grupo) {   // postes y tablones naranjas alrededor de la huella, cada ~3 m
+    const e = ejes(r), m = new THREE.MeshStandardMaterial({ color: 0xD9822B, roughness: .6, metalness: .2 }), tab = new THREE.MeshStandardMaterial({ color: 0xB8925A, roughness: .8 });
+    const esq = parteDe(r, [-0.03, 1.03, -0.06, 1.06]), geoP = new THREE.BoxGeometry(0.12, h, 0.12);
+    for (let i = 0; i < 4; i++) { const a = esq[i], b = esq[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 3));
+      for (let j = 0; j < n; j++) { const t = j / n, p = new THREE.Mesh(geoP, m); p.position.set(a[0] + (b[0] - a[0]) * t, h / 2, a[1] + (b[1] - a[1]) * t); grupo.add(p); }
+      for (let y = 2; y < h; y += 2) { const t = new THREE.Mesh(new THREE.BoxGeometry(L, 0.08, 0.5), y % 4 ? m : tab); t.position.set((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2); t.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); grupo.add(t); } }
+    void e;
+  }
+  // envolvente convexa de puntos [x, z], con un margen m (metros) hacia afuera
+  function envolvente(pts, m = 0) {
+    const q = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], hi = []; for (const p of q) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (const p of q.reverse()) { while (hi.length > 1 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+    const h = lo.slice(0, -1).concat(hi.slice(0, -1)), c = centroDe(h);
+    return m ? h.map(([x, z]) => { const d = Math.hypot(x - c[0], z - c[1]) || 1; return [x + (x - c[0]) / d * m, z + (z - c[1]) / d * m]; }) : h;
+  }
+  // eje de las canchas (el campus no está alineado al norte): el lado largo de la cancha de rugby más grande del piso
+  let ejeCampus = null;
+  const eje = () => { if (ejeCampus) return ejeCampus; let r = null, A = 0;
+    if (baseFC) for (const f of baseFC.features) if (f.properties.dep === 'rugby' && /Polygon/.test(f.geometry.type)) { const q = anilloBase(f), a = areaDe(q); if (a > A) { A = a; r = q; } }
+    return (ejeCampus = r ? ejes(r).u : [1, 0]); };
+  function anillosArea(c) {
+    if (c.ll) return [c.ll.map(P)];
+    if (c.ids) return [envolvente(c.ids.flatMap(anillosDe).flat(), c.margen || 0)];
+    if (c.campos) { const rs = c.campos.map(([d, ll]) => campoBase(d, ll)).filter(Boolean); return rs.length ? [envolvente(rs.flat(), c.margen || 0)] : []; }
+    if (c.id) { const rs = anillosDe(c.id).sort((a, b) => areaDe(b) - areaDe(a)); return rs.length ? [c.parte ? parteDe(rs[0], c.parte) : rs[0]] : []; }
+    if (c.centro) {   // rectángulo (lado [largo, ancho]) u óvalo (ovalo: [a, b]) alineado con las canchas
+      let [x, z] = P(c.centro); const u = eje(), v = [-u[1], u[0]];
+      if (c.alejar) {   // del otro lado de la calle: corrido a lo largo de las canchas (perpendicular a Guido), lejos de ese punto
+        const [ax, az] = P(c.alejar), sg = Math.sign((x - ax) * u[0] + (z - az) * u[1]) || 1, d = c.lado[0] / 2 + 14;
+        x += u[0] * sg * d; z += u[1] * sg * d; }
+      if (c.ovalo) return [Array.from({ length: 48 }, (_, i) => { const t = i / 48 * Math.PI * 2, a = Math.cos(t) * c.ovalo[0], b = Math.sin(t) * c.ovalo[1]; return [x + u[0] * a + v[0] * b, z + u[1] * a + v[1] * b]; })];
+      const [L, W] = c.lado; return [[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + u[0] * a * L / 2 + v[0] * b * W / 2, z + u[1] * a * L / 2 + v[1] * b * W / 2])];
+    }
+    return [];
+  }
+  function armarHistoria(capas) {
+    for (const o of [...hist.children]) { hist.remove(o); o.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); }
+    histAnima = false;
+    for (const c of capas || []) try {
+      let anillos = [];
+      if (c.t === 'huella' || c.t === 'andamio') anillos = anillosDe(c.id);
+      else if (c.t === 'area') anillos = anillosArea(c);
+      else if (c.t === 'campo') { const r = campoBase(c.dep, c.cerca); if (r) anillos = [r]; }
+      if (!anillos.length) continue;
+      const g = new THREE.Group(); g.userData.capa = c.t;
+      if (c.t === 'andamio') { andamio(anillos.sort((a, b) => areaDe(b) - areaDe(a))[0], c.h || 8, g); g.traverse(q => { q.castShadow = true; }); }
+      else for (const r of anillos) {
+        const corre = c.t !== 'huella', col = c.c || (c.t === 'huella' ? '#B8742E' : '#F2B544');
+        if (c.t !== 'huella' || c.lleno) g.add(relleno(r, col, c.op || (c.t === 'huella' ? 0.18 : 0.34), 0.14));
+        const ln = new THREE.Mesh(cinta(r, c.t === 'huella' ? 0.6 : 1.1, 0.16), matCinta(col, 0.95, corre)); g.add(ln); if (corre) histAnima = true;
+      }
+      if (c.t !== 'andamio') g.traverse(q => { q.renderOrder = 5; });   // con los edificios (capa 0): quedan arriba del piso, sea el de three o el de MapLibre
+      hist.add(g);
+    } catch (e) { console.warn('3D: historia', c.t, e); }
+  }
+  const piletasPiso = () => suelo ? suelo.grupo.children.filter(o => o.renderOrder === -12 || o.renderOrder === -13) : [];   // agua y borde de la pileta descubierta (3d/piso.js)
 
   const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x4a5a3a, 0.6); mundo.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true;
@@ -364,6 +527,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   }
 
   let renderer = null, gl0 = null, envRT = null, pmrem = null, envSucio = true, aoHecho = false, aoT = 0;   // aoT: cuándo cambió la planta (rehacer la sombra de contacto)
+  let modosAnima = false;
   let hora = horaPorDefecto(false), horaManual = false, nocheAnt = null, visible = false, fantasma = false, plano = false, conSuelo = true;
   let rt = null, quad = null;
   const st = { fr: 0, t: performance.now(), fps: 0, ms: 0 };
@@ -407,10 +571,10 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     cam.position.set(ctr.x, 2.5, ctr.z); cam.up.set(0, 0, -1); cam.lookAt(ctr.x, 0, ctr.z); cam.updateMatrixWorld(true);
     const blanco = conCrece(new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
     const vis = [piso.visible, ao.visible, suelo ? suelo.grupo.visible : false, pisoFuera ? pisoFuera.visible : false];
-    piso.visible = ao.visible = false; if (suelo) suelo.grupo.visible = false; if (pisoFuera) pisoFuera.visible = false;
+    piso.visible = ao.visible = hist.visible = false; if (suelo) suelo.grupo.visible = false; if (pisoFuera) pisoFuera.visible = false;
     scene.overrideMaterial = blanco; const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
     renderer.setRenderTarget(t); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null);
-    scene.overrideMaterial = null; renderer.toneMapping = tm; renderer.setClearColor(0x000000, 0); [piso.visible, ao.visible] = vis; if (suelo) suelo.grupo.visible = vis[2]; if (pisoFuera) pisoFuera.visible = vis[3];
+    scene.overrideMaterial = null; renderer.toneMapping = tm; renderer.setClearColor(0x000000, 0); [piso.visible, ao.visible] = vis; hist.visible = true; if (suelo) suelo.grupo.visible = vis[2]; if (pisoFuera) pisoFuera.visible = vis[3];
     const px = new Uint8Array(R * R * 4); renderer.readRenderTargetPixels(t, 0, 0, R, R, px); t.dispose(); blanco.dispose();
     const a = document.createElement('canvas'); a.width = a.height = R; const ax = a.getContext('2d'); const im = ax.createImageData(R, R);
     for (let y = 0; y < R; y++) im.data.set(px.subarray((R - 1 - y) * R * 4, (R - y) * R * 4), y * R * 4);   // readPixels viene de abajo hacia arriba
@@ -481,7 +645,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     },
     render(gl, a) {
       if (!visible || !renderer) return;
-      const t0 = performance.now();
+      const t0 = performance.now(); uT.value = t0 / 1000;
       const { w, h } = prepararCuadro(gl, a);
       if (fantasma) {
         // al guiar: los edificios se dibujan aparte y se apoyan semitransparentes, así la línea de la ruta se ve
@@ -493,6 +657,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
         renderer.setRenderTarget(null); renderer.setViewport(0, 0, w, h);
         renderer.render(quad.userData.sc, quad.userData.cam);
       } else renderer.render(scene, camera);
+      if (modosAnima || (histAnima && hist.children.length)) map.triggerRepaint();   // el brillo que late y los bordes que corren
       st.ms = st.ms * 0.9 + (performance.now() - t0) * 0.1; st.fr++;
       const ahora = performance.now(); if (ahora - st.t > 1000) { st.fps = st.fr * 1000 / (ahora - st.t); st.fr = 0; st.t = ahora; }
     },
@@ -520,6 +685,20 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
       if (!cambio) return;
       sombraClave = ''; aoT = performance.now(); setTimeout(() => map.triggerRepaint(), 450);
     },
+    // cómo se ve cada obra: f(clave) -> modo (0 normal, 1 protagonista, 2 atenuada, 3 fantasma, 4 incendio, 5 de antes)
+    modos(f) {
+      let cambio = false, anima = false;
+      for (let i = 0; i < obras.length; i++) { const v = f ? +f(obras[i]) || 0 : 0; if (v === 1 || v === 3 || v === 4) anima = true;
+        if (v !== modo[i]) { modo[i] = v; cambio = true; uModo.value[i >> 2].setComponent(i & 3, v); } }
+      modosAnima = anima; if (cambio && map.getLayer('m3d')) map.triggerRepaint();
+    },
+    // dibujos del año: null (fuera del viaje) o { capas: [{t:'huella'|'area'|'campo'|'andamio', ...}], pileta: la descubierta se ve }
+    historia(h) {
+      const k = JSON.stringify(h ? h.capas || [] : []);
+      if (k !== histClave) { histClave = k; armarHistoria(h ? h.capas : []); }
+      const pv = !h || h.pileta !== false; if (pv !== piletaExt) { piletaExt = pv; piletasPiso().forEach(o => { o.visible = pv; }); }
+      if (map.getLayer('m3d')) map.triggerRepaint();
+    },
     get oscuro() { return oscuro; },
     get hora() { return hora; },
     setHora(h, fin) { hora = h; horaManual = true; aplicarHora(); if (fin) envSucio = true; map.triggerRepaint(); },
@@ -543,6 +722,9 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
       const cv = map.getCanvas(); return { x: (q.x / q.w + 1) / 2 * cv.clientWidth, y: (1 - q.y / q.w) / 2 * cv.clientHeight };
     },
     techo(id) { return techos[id] || 0; },
+    // altura del techo de una parada con la escala de su obra de ese año (0 si todavía no existe): el pin se apoya ahí
+    get obras() { return obras.slice(); },
+    techoAnio(id) { const i = obras.indexOf(id); return (techos[id] || 0) * (i >= 0 ? crece[i] : 1); },
     // ¿el tramo a-b ([lon, lat]) pasa por debajo de un edificio 3D? (grilla de alturas de 1 m; deja 1,5 m libres en cada punta
     // porque las puertas están sobre la pared). Para que la ruta no atraviese edificios cerca de las puertas y al enganchar el GPS.
     cruza(a, b) {

@@ -1,4 +1,4 @@
-// Cricket Pavilion nuevo ("The Georgian Cricket Pavilion", inaugurado en 2024): pabellón moderno en la esquina
+// Cricket Pavilion nuevo ("The Georgian Cricket Pavilion", inaugurado en 2025): pabellón moderno en la esquina
 // suroeste de la cancha de cricket, con la arboleda de pinos del límite del campus detrás.
 // Fuentes (ficha en scratchpad/fichas/cricket.md):
 // - Proyecto "SGC - Quilmes, Cricket Pavilion" (FINAL DESIGN, mayo 2023): del plano se tomó SOLO el contorno,
