@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
-import { crearPiso } from './piso.js?v=12';
+import { crearPiso } from './piso.js?v=13';
 import { crearFaroles } from './faroles.js?v=1';
 
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
@@ -268,7 +268,7 @@ async function armarEscena(geo, base, SEDE) {
 export async function crear3D({ map, estado, sede = 'quilmes', geojson, preparar, alCambiarHora, pines = {}, arboles: arbolesUrl, base: baseUrl, faroles: farolesUrl }) {
   const base = new URL('./', import.meta.url);
   const T0 = performance.now();
-  const SEDE = await import(`./sede-${sede}.js?v=3`);
+  const SEDE = await import(`./sede-${sede}.js?v=4`);
   const geo = await fetch(geojson).then(r => r.json());
   if (preparar) preparar(geo);   // la app le pone a cada contorno su año (pid), igual que en el mapa
   const E = await armarEscena(geo, base, SEDE);
@@ -352,7 +352,7 @@ export async function crear3D({ map, estado, sede = 'quilmes', geojson, preparar
   if (baseUrl) try {
     const tp = performance.now();
     baseFC = await fetch(baseUrl).then(r => r.json());
-    suelo = crearPiso(baseFC, P, arboles && arboles.todos.features.filter(f => f.properties && f.properties.c).map(f => [...P(f.properties.c), f.properties.r, f.properties.hito]));
+    suelo = crearPiso(baseFC, P, arboles && arboles.todos.features.filter(f => f.properties && f.properties.c).map(f => [...P(f.properties.c), f.properties.r, f.properties.hito, f.properties.flor]));
     mundo.add(suelo.grupo);
     if (suelo.contorno) {
       const sh = new THREE.Shape([[-AW / 2, -AD / 2], [AW / 2, -AD / 2], [AW / 2, AD / 2], [-AW / 2, AD / 2]].map(([a, b]) => new THREE.Vector2(ctr.x + a, -(ctr.z + b))));
@@ -370,6 +370,14 @@ export async function crear3D({ map, estado, sede = 'quilmes', geojson, preparar
   } catch (e) { console.warn('3D: faroles', e); faroles = null; }
   // jardines, arcos y demás detalles del campus de hoy: van con los faroles (no en la vista plana ni en la sombra de contacto)
   try { if (faroles && SEDE.detalles) for (const g of SEDE.detalles({ UBIC: E.UBIC, K, P, THREE })) faroles.grupo.add(g); } catch (e) { console.warn('3D: detalles', e); }
+  // edificio en proyecto (sede.detalles lo marca con userData.proyecto): oculto hasta que se toca su cartel; ahí crece del piso
+  const proy = faroles ? faroles.grupo.children.find(g => g.userData.proyecto) || null : null; let proyOn = false; if (proy) proy.visible = false;
+  function verProyecto(on) {
+    if (!proy || on === proyOn) return proyOn; proyOn = on; const t0 = performance.now(), de = proy.visible ? proy.scale.y : 0.01; proy.visible = true;
+    const paso = () => { const t = Math.min(1, (performance.now() - t0) / 1100), e = 1 - (1 - t) ** 3; if (proyOn !== on) return;
+      proy.scale.y = Math.max(0.01, de + ((on ? 1 : 0.01) - de) * e); if (t === 1) { proy.visible = on; sombraClave = ''; } map.triggerRepaint(); if (t < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso); return on;
+  }
   // sombra de contacto (oclusión ambiental barata): la huella de los edificios vista desde arriba, desenfocada, sobre el piso
   const ao = new THREE.Mesh(new THREE.PlaneGeometry(AW, AD), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
   ao.rotation.x = -Math.PI / 2; ao.position.set(ctr.x, 0.04, ctr.z); ao.renderOrder = 0; ao.visible = false; mundo.add(ao);
@@ -724,6 +732,8 @@ export async function crear3D({ map, estado, sede = 'quilmes', geojson, preparar
     techo(id) { return techos[id] || 0; },
     // altura del techo de una parada con la escala de su obra de ese año (0 si todavía no existe): el pin se apoya ahí
     get obras() { return obras.slice(); },
+    // edificio en proyecto: { hay, puesto } y ponerlo o sacarlo
+    get proyecto() { return { hay: !!proy, puesto: proyOn }; }, verProyecto,
     // encuadre del viaje en el tiempo: caja [[oeste, sur], [este, norte]] de las obras pedidas (dónde están ese año: fantasmas,
     // partes, edificios que ya no están) más los dibujos del piso y andamios de la escena; null si no hay nada
     // soloCapas: Set con los índices de los dibujos que cuentan (los de un solo hito); sin él, todos

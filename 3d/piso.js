@@ -131,7 +131,7 @@ export function crearPiso(fc, P, copas) {
   // [clave de textura, color (tinte), aspereza, variación, orden de dibujo]
   const CLASES = {
     grass: ['pasto', '#ffffff', 0.97, 0.10, 1],
-    'court:pasto': ['pasto', '#E6F2D8', 0.95, 0.06, 2], 'court:polvo': ['polvo', '#ffffff', 0.92, 0.05, 2],
+    'court:pasto': ['pasto', '#E6F2D8', 0.95, 0.06, 2], 'court:pista': ['pasto', '#FBFFE9', 0.95, 0.05, 3], 'court:polvo': ['polvo', '#ffffff', 0.92, 0.05, 2],
     'court:cemento': ['cemento', '#ffffff', 0.7, 0.03, 2], 'court:sintetico': ['sintetico', '#ffffff', 0.85, 0.03, 2],
     'court:gomaA': ['gomaA', '#ffffff', 0.8, 0.03, 2], 'court:gomaV': ['gomaV', '#ffffff', 0.8, 0.03, 2],
     // wickets de hoy: la tira de césped sintético (foto y satélite) y el paño de carpeta gris del sur (satélite)
@@ -139,7 +139,7 @@ export function crearPiso(fc, P, copas) {
     'pitch:wicket': ['wicket', '#ffffff', 0.9, 0.03, 3], arena: ['arena', '#ffffff', 0.97, 0.06, 3],
     'parking:asfalto': ['asfalto', '#ffffff', 0.9, 0.05, 4], 'path:asfalto': ['asfalto', '#ffffff', 0.9, 0.05, 4],
     'path:ripio': ['ripio', '#ffffff', 0.97, 0.06, 5], 'path:hormigon': ['hormigon', '#ffffff', 0.9, 0.05, 6], 'path:baldosa': ['baldosa', '#ffffff', 0.85, 0.04, 7],
-    'path:adoquin': ['adoquin', '#ffffff', 0.92, 0.05, 7], 'path:ladrillo': ['adoquin', '#F5B79C', 0.92, 0.05, 7], 'path:corteza': ['ripio', '#D0A080', 0.98, 0.1, 6], 'path:chips': ['ripio', '#FFC48E', 0.98, 0.08, 6], 'path:laja': ['hormigon', '#FFF8EA', 0.95, 0.05, 6],
+    'path:adoquin': ['adoquin', '#ffffff', 0.92, 0.05, 7], 'path:ladrillo': ['adoquin', '#F5B79C', 0.92, 0.05, 7], 'path:corteza': ['ripio', '#D0A080', 0.98, 0.1, 6], 'path:chips': ['ripio', '#FFC48E', 0.98, 0.08, 6], 'path:arenero': ['ripio', '#FFF0CC', 0.98, 0.05, 5], 'path:laja': ['hormigon', '#FFF8EA', 0.95, 0.05, 6],
   };
   const geos = {}, piletas = [], arboles = []; let contorno = null;
   for (const f of fc.features) {
@@ -205,7 +205,7 @@ function crearArboles(copas) {
   const malla = new THREE.InstancedMesh(esfera, copa, N), lados = new THREE.InstancedMesh(esfera2, copa, N * 2), troncos = new THREE.InstancedMesh(tronco, new THREE.MeshStandardMaterial({ color: '#5B4632', roughness: 0.95, metalness: 0, envMapIntensity: 0.4 }), N);
   let n = 0;
   copas.forEach(([cx, cz, r], i) => {
-    const h = (4 + r * 1.15) * (0.88 + r0() * 0.28), ht = h * 0.42, v = verdes[Math.floor(r0() * verdes.length)];
+    const h = (4 + r * 1.15) * (0.88 + r0() * 0.28), ht = h * 0.42, vd = verdes[Math.floor(r0() * verdes.length)], v = copas[i][4] ? new THREE.Color(copas[i][4]) : vd;   // 5.º dato: color de la flor
     M.compose(T.set(cx, ht / 2, cz), Q.identity(), S.set(0.16 + r * 0.035, ht, 0.16 + r * 0.035)); troncos.setMatrixAt(i, M);
     const a0 = r0() * Math.PI * 2;
     for (let k = 0; k < 3; k++) {   // la copa principal y dos más chicas a los costados

@@ -978,7 +978,7 @@ body.aron #map{visibility:hidden}
 <script src="ampliado.js?v=9"></script>
 <script src="planos.js?v=1"></script>
 <script src="quilmes.js?v=15"></script>
-<script src="north.js?v=21"></script>
+<script src="north.js?v=22"></script>
 <script src="north-extra.js?v=6"></script>
 <script>
 // Un motor, dos campus. El campus se fija al cargar: ?campus= en el link, si no el que la persona eligió antes (localStorage).
@@ -1819,7 +1819,7 @@ function nacenEntre(a, b){
 function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
-  const go = () => import("./3d/mapa3d.js?v=28").then(m => m.crear3D({map, sede:CAMPUS, geojson:CAMPUS_CFG.geo, preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+  const go = () => import("./3d/mapa3d.js?v=29").then(m => m.crear3D({map, sede:CAMPUS, geojson:CAMPUS_CFG.geo, preparar:datePartsFC, alCambiarHora:() => mapaHora(),
       pines, arboles:CAMPUS_CFG.trees, faroles:CAMPUS_CFG.faroles, base:CAMPUS_CFG.base,
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
@@ -2512,7 +2512,7 @@ function buildMarkers(){
   ((CAMPUS === "north" && NORTH.EXTRAS) || []).forEach(x => {
     const t = x[LG === "en" ? "en" : "es"], el = document.createElement("button"); el.className = x.clase; el.dataset.extra = x.id;
     el.innerHTML = `<b>${esc(t.chip)}</b><span>${esc(t.name)}</span>`;
-    el.addEventListener("click", e => { e.stopPropagation(); fichaExtra(x); });
+    el.addEventListener("click", e => { e.stopPropagation(); x.obra3d && obraLista() && !M3D.proyecto.puesto ? verObra(x, true) : fichaExtra(x); });   // con proyecto en 3D: el primer toque lo muestra en el mapa; el segundo abre la ficha
     new maplibregl.Marker({element:el, anchor:"center"}).setLngLat(x.ll).addTo(map);
   });
   meEl = document.createElement("div"); meEl.className = "me"; meEl.innerHTML = '<div class="cone"></div><div class="core"></div>';
@@ -3280,12 +3280,22 @@ function tlHTML(s){
     <ul class="tl">${s.timeline.map(([y,t]) => `<li><button class="tly" data-y="${y}" aria-label="${en ? "See the campus in" : "Ver el campus en"} ${y}">${y}</button><span>${esc(t)}</span></li>`).join("")}</ul>
     <button class="link tlgo" data-y="${s.year}">${en ? "See the campus in" : "Ver el campus en"} ${s.year} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>`;
 }
+// edificio en proyecto: se levanta en el mapa, pegado al que ya existe
+const obraLista = () => !!(M3D && M3D.verProyecto && M3D.proyecto.hay && $("#b3dChk").checked && !satOn && histY === null);
+function verObra(x, on){
+  const en = LG === "en", t = x[en ? "en" : "es"], pin = document.querySelector(`[data-extra="${x.id}"] b`);
+  M3D.verProyecto(on); if (pin) pin.textContent = on ? (en ? "Tap for renders" : "Tocá: ver renders") : t.chip;
+  if (!on) return;
+  const o = x.obra3d; map.flyTo({center:o.c, zoom:o.zoom, pitch:o.pitch, bearing:o.brg, duration:1400});
+  toast(en ? "This is how it could look. Concept design: tap the sign for the renders." : "Así podría quedar. Es un diseño conceptual: tocá el cartel para ver los renders.", null, null, 6500);
+}
 let extraOn = false;   // la ficha abierta es la de un pin que no es parada
 function fichaExtra(x){
   const t = x[LG === "en" ? "en" : "es"]; stopAudio(); sheetId = null; extraOn = true; $("#toast").classList.remove("on"); clearTimeout(toastT);
   const fs = x.fotos.map((f, i) => `<figure class="slide"><img src="${f}" alt="${esc(t.title)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"><figcaption>${esc(t.cap)}</figcaption></figure>`);
   $("#sheetScroll").innerHTML = `${fs.length ? `<div class="slides"><div class="track">${fs.join("")}</div><div class="dotsnav">${fs.length > 1 ? fs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : ""}</div></div>` : `<div class="noslides"></div>`}
-    <div class="sbody"><div class="kick cond">${esc(t.kicker)}</div><h2>${esc(t.title)}</h2>${t.p.map((p, i) => `<p class="intro"${i ? ' style="margin-top:12px"' : ""}>${esc(p)}</p>`).join("")}</div>`;
+    <div class="sbody"><div class="kick cond">${esc(t.kicker)}</div><h2>${esc(t.title)}</h2>${t.p.map((p, i) => `<p class="intro"${i ? ' style="margin-top:12px"' : ""}>${esc(p)}</p>`).join("")}${x.obra3d && obraLista() ? `<button class="btn sm" id="obraBtn" style="margin-top:18px">${M3D.proyecto.puesto ? (LG === "en" ? "Remove from the map" : "Sacarlo del mapa") : (LG === "en" ? "See it on the map" : "Verlo en el mapa")}</button>` : ""}</div>`;
+  const ob = $("#obraBtn"); if (ob) ob.addEventListener("click", () => { const on = !M3D.proyecto.puesto; closeSheet(); setTimeout(() => verObra(x, on), 260); });
   const tr = $("#sheetScroll .track"), dots = $$("#sheetScroll .dotsnav i");
   if (tr) tr.addEventListener("scroll", () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); dots.forEach((d, j) => d.classList.toggle("on", i === j)); }, {passive:true});
   $("#sheetScroll").scrollTop = 0; $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); document.body.classList.add("fichaon"); track("extra", x.id);
