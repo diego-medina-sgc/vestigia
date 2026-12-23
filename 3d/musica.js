@@ -6,15 +6,15 @@
 //    bajo de techo plano con un solo ventanal corrido y una garita. Los tramos de la punta noreste salen del satélite.
 import * as THREE from 'three';
 
-const std = (name, color, o = {}) => new THREE.MeshStandardMaterial({ name, color, roughness: .85, side: THREE.DoubleSide, ...o });
-function tri(lista, mat) {
+export const std = (name, color, o = {}) => new THREE.MeshStandardMaterial({ name, color, roughness: .85, side: THREE.DoubleSide, ...o });
+export function tri(lista, mat) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lista.flat(2), 3)); g.computeVertexNormals();
   const n = g.attributes.normal, p = g.attributes.position, uv = [];
   for (let i = 0; i < p.count; i++) uv.push((Math.abs(n.getX(i)) > Math.abs(n.getZ(i)) ? p.getZ(i) : p.getX(i)) / 3, (Math.abs(n.getY(i)) > .9 ? p.getZ(i) : p.getY(i)) / 3);
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
 }
-const quad = (a, b, c, d) => [a, b, c, a, c, d];
+export const quad = (a, b, c, d) => [a, b, c, a, c, d];
 
 export function crearSalaMusica(K) {
   const G = new THREE.Group(), cx = 97.07, cz = -194.2, H = 3.7;

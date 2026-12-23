@@ -42,7 +42,9 @@ export default function ({ K, THREE, scene }) {
   const vFr = [1, 2, 3].map(i => F(cen(i)));      // frente: ventanas en los tramos 2 a 4 (el 1 es el porche, el 5 tiene puerta)
   const vBk = [0, 1, 2, 3, 4].map(i => cen(i));   // atrás (sin foto): una por tramo, como marcan las muescas del CAD
   for (const u of vFr) win(fr, u, SILL, WW, WH, { ...op, glass: K.rnd() < .4 ? 'glass' : 'glassOff' });
-  for (const u of vBk) win(bk, u, SILL, WW, WH, { ...op });
+  // atrás (foto de Diego del 23/12, rincón con el vestuario): ventanales negros altos de paños chicos, casi hasta el alero
+  const wBk = i => i === 4 ? 2.05 : 2.75, SB = 1.0, HB = 2.65;
+  vBk.forEach((u, i) => win(bk, u, SB, wBk(i), HB, { ...op, grid: [6, 6], glass: K.rnd() < .4 ? 'glass' : 'glassOff' }));
   win(no, W / 2, SILL, WW, WH, { ...op });        // hastial norte (sin foto de frente; se asume una ventana como las demás)
   // tramo sur del frente: puerta de servicio (teatro-b25), madera oscura, con escalón
   const uPs = F(cen(4));
@@ -53,7 +55,9 @@ export default function ({ K, THREE, scene }) {
 
   cuerpo('stucco', x0, x1, 0, EAVE, z0, z1);
   for (const u of vFr) marco(fr, u);
-  for (const u of vBk) marco(bk, u);
+  vBk.forEach((u, i) => { const a = u - wBk(i) / 2, b = u + wBk(i) / 2;
+    lbox('brick', bk, a - 0.15, b + 0.15, SB - 0.14, SB, 0, 0.08); lbox('brick', bk, a - 0.12, b + 0.12, SB + HB + 0.12, SB + HB + 0.18, 0, 0.04);
+    lbox('marco', bk, a, b, SB + HB / 2 - 0.09, SB + HB / 2 + 0.09, -0.2, -0.1); for (const q of [1, 2]) lbox('marco', bk, a + (b - a) * q / 3 - 0.06, a + (b - a) * q / 3 + 0.06, SB, SB + HB, -0.2, -0.1); });
   marco(no, W / 2);
   // zócalo de ladrillo: en el frente solo donde se ve en la foto (tramo 2 y el tramo del porche); atrás y norte corrido (sin foto)
   lbox('brick', fr, F(TR[2]), F(TR[1]), 0, 0.65, 0, 0.05);
@@ -62,7 +66,7 @@ export default function ({ K, THREE, scene }) {
   // pilastras de ladrillo rectas (~0,9 m en la foto), terminan bajo el alero; en los dos lados largos
   for (const n of PIL) {
     lbox('brick', fr, F(n) - 0.45, F(n) + 0.45, 0, EAVE - 0.35, 0, 0.38);
-    lbox('brick', bk, n - 0.45, n + 0.45, 0, EAVE - 0.35, 0, 0.38);
+    lbox('brick', bk, n - 0.45, n + 0.45, 0, EAVE - 0.35, 0, 0.38); lbox('brick', bk, n - 0.48, n + 0.48, 0, 2.75, 0, 0.72); lbox('brick', bk, n - 0.45, n + 0.45, 2.75, 2.95, 0, 0.55);   // escalonadas (foto)
   }
   // contrafuertes escalonados en las dos esquinas norte (CAD; el de la esquina noreste en b26 y teatro-b23):
   // salen hacia el frente/atrás, más anchos abajo y con el borde inclinado
@@ -102,6 +106,12 @@ export default function ({ K, THREE, scene }) {
     K.face('shutter', [V(x, yb, zf), V(x, yb + alto, zf), V(x, yb + alto, zf - fondo)]);
     K.face('shutter', [V(x, yb + alto, zf - fondo), V(x, yb + alto, zf), V(x, yb, zf)]);
   }
+  // buhardillas de atrás (satélite: dos; foto: la del sur, oscura, de dos hojas)
+  for (const n of [8.2, 16.2]) { const xc = X(n), zf = z0 + 1.7, yb = yR(zf) - 0.1, an = 2.7, al = 1.25;
+    box('marco', xc - an / 2, xc + an / 2, yb - 0.05, yb + al, zf, zf + 2.2); box('marco', xc - an / 2 - 0.25, xc + an / 2 + 0.25, yb + al, yb + al + 0.1, zf - 0.35, zf + 2.4);
+    for (const s of [-1, 1]) { const a = xc + s * 0.62; box('marco', a - 0.56, a + 0.56, yb + 0.15, yb + al - 0.12, zf - 0.04, zf); box(s > 0 ? 'glass' : 'glassOff', a - 0.5, a + 0.5, yb + 0.21, yb + al - 0.18, zf - 0.06, zf - 0.04); for (const q of [-0.17, 0.17]) box('marco', a + q - 0.02, a + q + 0.02, yb + 0.2, yb + al - 0.18, zf - 0.08, zf - 0.05); box('marco', a - 0.5, a + 0.5, yb + 0.62, yb + 0.66, zf - 0.08, zf - 0.05); } }
+  // hastial sur de ladrillo que asoma sobre las tejas (foto)
+  for (const s of [-1, 1]) { const len = Math.hypot(W / 2 + 0.3, RISE * (W / 2 + 0.3) / (W / 2)), b = add(new THREE.BoxGeometry(0.42, 0.5, len), M.brick, x0 + 0.05, EAVE + RISE / 2 + 0.12, s * (W / 4)); b.rotation.x = s * Math.atan(pend); }
   buhardilla(X(7.2), 2.9); buhardilla(X(15.3), 3.2);
   // claraboyas bajas en el faldón del frente: bajo la buhardilla del medio y sobre el porche (b26); atrás no hay fuente
   for (const n of [7.3, 3.8]) {

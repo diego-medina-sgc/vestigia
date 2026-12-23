@@ -42,16 +42,21 @@ export default function ({ K, THREE, scene }) {
   const ENT = 2.5;                                         // entrada norte (x), bajo el alerito
 
   // ventana de aluminio blanco corrediza (dos hojas) con cortinas blancas detrás
-  const ventana = (w, u, ancho = 1.6, sill = 1.0, alto = 1.3) => {
-    win(w, u, sill, ancho, alto, { frame: 'white', sash: false, grid: [2, 1], reveal: 'stucco', sill: true, sillKey: 'white', blinds: false, glass: 'glassOff', depth: 0.18 });
-    // cortinas blancas corridas (fotos): dos paños delante del fondo oscuro, con una abertura entre ellos
-    lbox('blind', w, u - ancho / 2 + 0.06, u - 0.08, sill + 0.06, sill + alto - 0.06, -0.15, -0.14);
-    lbox('blind', w, u + 0.12, u + ancho / 2 - 0.06, sill + 0.06, sill + alto - 0.06, -0.15, -0.14);
+  // (corregido el 23/12: las cortinas tapaban casi todo el vidrio y de lejos quedaba una rendija negra; en las fotos #91, #90 y #377
+  // la ventana se lee oscura, apaisada, de dos hojas, con un paño de cortina gris verdoso y marco de aluminio)
+  K.M.cortina = new THREE.MeshStandardMaterial({ color: 0x9FAAA3, roughness: .95, name: 'cortina', side: THREE.DoubleSide });
+  K.M.aluminio = new THREE.MeshStandardMaterial({ color: 0xF4F4F1, roughness: .45, name: 'aluminio', side: THREE.DoubleSide });
+  const ventana = (w, u, ancho = 2.1, sill = 1.0, alto = 1.15) => {
+    win(w, u, sill, ancho, alto, { frame: 'aluminio', sash: false, grid: [2, 1], reveal: 'stucco', sill: true, sillKey: 'aluminio', blinds: false, glass: 'glassOff', depth: 0.1 });
+    const mk = 0.09; lbox('aluminio', w, u - ancho / 2 - mk, u - ancho / 2, sill, sill + alto, 0, 0.03); lbox('aluminio', w, u + ancho / 2, u + ancho / 2 + mk, sill, sill + alto, 0, 0.03); lbox('aluminio', w, u - ancho / 2 - mk, u + ancho / 2 + mk, sill + alto, sill + alto + mk, 0, 0.03);
+    // cortinas juntas al medio, delante del vidrio; a los costados se ve oscuro
+    lbox('cortina', w, u - ancho * 0.24, u - 0.03, sill + 0.07, sill + alto - 0.07, -0.062, -0.055);
+    lbox('cortina', w, u + 0.03, u + ancho * 0.2, sill + 0.07, sill + alto - 0.07, -0.062, -0.055);
   };
   // puerta vidriada de dos hojas con marco de aluminio blanco y cortinas (o pasillo detrás)
   const vidriada = (w, u, ancho, alto, cortina = true) => {
     win(w, u, 0.02, ancho, alto, { frame: 'white', sash: false, grid: [2, 1], reveal: 'stucco', sill: false, blinds: false, glass: 'glassOff', depth: 0.18 });
-    if (cortina) for (const [p, q] of [[u - ancho / 2 + 0.07, u - 0.06], [u + 0.06, u + ancho / 2 - 0.07]]) lbox('blind', w, p, q, 0.12, alto - 0.1, -0.15, -0.14);
+    if (cortina) for (const [p, q] of [[u - ancho / 2 + 0.07, u - 0.06], [u + 0.06, u + ancho / 2 - 0.07]]) lbox('cortina', w, p + (q - p) * 0.12, q - (q - p) * 0.12, 0.12, alto - 0.1, -0.142, -0.135);
   };
 
   // ---- testero este (-x): puerta vidriada del lado de la pileta y tres ventanas (plano "FRENTE", fotos #377 / #90) ----
@@ -60,12 +65,12 @@ export default function ({ K, THREE, scene }) {
   for (const z of [-0.9, 2.4, 5.3]) ventana(wE, uE(z));
   // ---- frente norte (+z): cuatro ventanas del salón (plano) y la entrada con vidrio (fotos #91 / #378) ----
   const wN = wall(X0, Z1, X1, Z1, 0, 1), uN = x => x - X0;
-  for (const x of [-12.9, -9.5, -6.0, -2.4]) ventana(wN, uN(x), 1.7);
+  for (const x of [-12.9, -9.5, -6.0, -2.4]) ventana(wN, uN(x), 2.2);
   vidriada(wN, uN(ENT), 1.9, 2.4, false);
   ventana(wN, uN(10.5), 1.2, 1.2, 1.1);                                     // ala oeste (detrás del ciprés)
   // ---- atrás (-z, galería sobre la pileta): puerta del pasillo y ventanas (plano + #90) ----
   const wS = wall(X1, Z0, X0, Z0, 0, -1), uS = x => X1 - x;
-  for (const x of [-12.0, -7.6, -3.2]) ventana(wS, uS(x), 1.6);
+  for (const x of [-12.0, -7.6, -3.2]) ventana(wS, uS(x), 1.9);
   vidriada(wS, uS(2.2), 1.0, 2.2, false);                                    // salida del pasillo a la pileta (se ve por la entrada en #378)
   for (const x of [6.4, 9.6, 12.9]) ventana(wS, uS(x), 1.1, 1.2, 1.1);       // ventanas chicas del ala oeste bajo la galería (#90)
   // ---- testero oeste (+x), hacia el gimnasio: sin fotos; dos ventanas chicas ----

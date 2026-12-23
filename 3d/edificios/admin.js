@@ -14,8 +14,10 @@
 //    parante blanco en la punta. No hay otra foto del exterior en las 672 de las hojas ni en el Drive.
 //  - sanjose.pdf no lo muestra; los dwg tampoco (quincho.dwg es el Sanford Quincho).
 //  - Del plano solo contorno, medidas y fachadas.
-// Diego (22/12): la Administración ocupa solo la planta alta; la entrada está en la cara este, esquina sur, al sur de
-//   la pileta (la marcó sobre el mapa). La planta baja es de otro uso.
+// Diego (22/12 y 23/12): la Administración ocupa solo la planta alta. Se entra por la esquina SUROESTE (la de la calle interna y el
+//   estacionamiento), subiendo una ESCALERA. El plano general dibuja en ese rincón la llegada de la vereda y una franja de
+//   ~1,5 m pegada a toda la cara sur, y el satélite muestra ahí un escalón y una pasarela: escalera de un
+//   tramo que sube de este a oeste hasta la esquina y balcón pegado a la pared hasta la puerta (croquis de Diego, 23/12). Medidas estimadas.
 // Ejes: x a lo largo del lado largo: -x = fachada OESTE (sobre la calle interna, la de la foto #94), +x = fachada ESTE
 //   (hacia la Sanford Pool y el quincho); z hacia el frente: +z = fachada SUR (frente, con la galería), -z = fachada NORTE,
 //   medianera con el San José.
@@ -27,7 +29,7 @@ export default function ({ K, THREE, scene }) {
   K.M.chapaGym = new THREE.MeshStandardMaterial({ color: 0x3E4247, roughness: .55, metalness: .35, name: 'chapaNegra', side: THREE.DoubleSide });
   K.M.aleroOsc = new THREE.MeshStandardMaterial({ color: 0x2E3236, roughness: .5, metalness: .4, name: 'aleroOscuro', side: THREE.DoubleSide });
 
-  const X0 = -10.15, X1 = 10.15, Z0 = -6.0, Z1 = 6.0;   // contorno del mapa: 20,3 × 12,0 m
+  const X0 = -10.15, X1 = 10.15, Z0 = -7.1, Z1 = 6.0;   // contorno del mapa: 20,3 × 12,0 m; al norte 1,1 m más, metido en el gimnasio (está girado 3°: sin luz entre los dos)
   const H = 6.6;                                       // techo (dos plantas bajas); parapeto hasta ~7,0 (geojson h 7)
   const P1 = 3.3;                                      // entrepiso
   const G = 2.4, YG = 3.0;                             // galería del frente: fondo y altura del alero oscuro
@@ -38,13 +40,13 @@ export default function ({ K, THREE, scene }) {
   // ---- frente SUR (+z): planta baja de otro uso (puerta simple), administración arriba ----
   const sur = wall(X0, Z1, X1, Z1, 0, 1), uS = x => x - X0;
   puerta(sur, uS(0), 1.0, 2.2, 0, { key: 'frame', reveal: 'stucco', depth: 0.16, vidrio: false });
-  for (const x of [-7.6, -4.2, 4.2, 7.6]) vent(sur, uS(x), 0.95);
-  for (const x of [-7.6, -4.2, 0, 4.2, 7.6]) vent(sur, uS(x), P1 + 0.95);
-  // ---- costado ESTE (+x): ENTRADA de la Administración en la esquina sur (Diego), con alero; ventanas ----
+  const PIE = -2.3, ES1 = X0 + 1.6, DX1 = -2.6, XE = -3.75, AN = 1.5, AB = 1.4;   // escalera: pie, llegada; fin del balcón, eje de la puerta, ancho de la rampa y del balcón
+  for (const x of [4.2, 7.6]) vent(sur, uS(x), 0.95);
+  for (const x of [-7.9, 0, 4.2, 7.6]) vent(sur, uS(x), P1 + 0.95);
+  puerta(sur, uS(XE), 1.5, 2.3, P1 + 0.05, { key: 'frame', reveal: 'stucco', depth: 0.18 });   // ENTRADA de la Administración, arriba
+  // ---- costado ESTE (+x): solo ventanas (la entrada que había acá estaba mal: es por el suroeste) ----
   const este = wall(X1, Z1, X1, Z0, 1, 0), uE = z => Z1 - z;
-  const ZE = 4.3;                                       // eje de la entrada
-  puerta(este, uE(ZE), 1.8, 2.5, 0, { key: 'frame', reveal: 'stucco', depth: 0.18 });
-  for (const z of [0.4, -3.4]) vent(este, uE(z), 0.95);
+  for (const z of [3.6, 0.5, -3.4]) vent(este, uE(z), 0.95);
   for (const z of [3.6, 0.5, -3.4]) vent(este, uE(z), P1 + 0.95);
   // ---- costado OESTE (-x), sobre la calle (fondo de la foto #94): pared casi ciega, dos ventanas arriba ----
   const oeste = wall(X0, Z0, X0, Z1, -1, 0), uO = z => z - Z0;
@@ -58,13 +60,31 @@ export default function ({ K, THREE, scene }) {
   box('stucco', X0 - 0.03, X1 + 0.03, 0, 0.35, Z0 - 0.03, Z1 + 0.03, { notop: true });   // zócalo apenas saliente
 
   // ---- galería del frente: alero plano oscuro (foto #94) sobre parantes blancos, de punta a punta ----
-  box('aleroOsc', X0 - 0.6, X1 + 0.3, YG, YG + 0.22, Z1, Z1 + G);
-  for (const x of [X0 - 0.45, -6, -2, 2, 6, X1 + 0.15]) box('white', x - 0.1, x + 0.1, 0, YG, Z1 + G - 0.25, Z1 + G - 0.05);
-  box('white', X0 - 0.5, X0 - 0.4, 0, YG, Z1 + 0.3, Z1 + G - 0.3);                 // panel blanco en la punta oeste (#94)
+  box('aleroOsc', DX1 + 0.1, X1 + 0.3, YG, YG + 0.22, Z1, Z1 + G);
+  for (const x of [DX1 + 0.3, 2, 6, X1 + 0.15]) box('white', x - 0.1, x + 0.1, 0, YG, Z1 + G - 0.25, Z1 + G - 0.05);
 
-  // alero de la entrada este
-  box('aleroOsc', X1, X1 + 1.6, 2.85, 3.0, ZE - 1.6, ZE + 1.6);
-  box('stucco', X1, X1 + 1.6, 0, 0.12, ZE - 1.3, ZE + 1.3);   // escalón
+  // ---- escalera de la entrada (croquis de Diego, 23/12): arranca del lado este, sube hacia la esquina SO sobre la calle, y desde
+  //      el descanso de la esquina un balcón corrido pegado a la pared vuelve hasta la puerta de la planta alta ----
+  { K.M.escalon = new THREE.MeshStandardMaterial({ color: 0xB9B5AC, roughness: .9, name: 'losa', side: THREE.DoubleSide });
+    const n = 18, tope = P1 + 0.05, zg = Z1 + AB, zt0 = zg + 0.1, zt1 = zt0 + AN, paso = (PIE - ES1) / n, alto = tope / (n + 1);
+    for (let i = 0; i < n; i++) { const x = PIE - paso * i, y = alto * (i + 1); box('escalon', x - paso - 0.03, x, y - 0.2, y, zt0 + 0.1, zt1 - 0.1); }
+    // zancas (vigas inclinadas) a los dos lados
+    for (const z of [zt0, zt1 - 0.1]) {
+      for (const zz of [z, z + 0.1]) K.face('white', [V(PIE, 0, zz), V(PIE - 0.4, 0, zz), V(ES1, tope - 0.38, zz), V(ES1, tope + 0.02, zz)]);
+      K.face('white', [V(PIE, 0, z), V(PIE, 0, z + 0.1), V(ES1, tope + 0.02, z + 0.1), V(ES1, tope + 0.02, z)]); }
+    // descanso de la esquina y balcón hasta la puerta, sobre columnas
+    box('escalon', X0, ES1, tope - 0.2, tope, Z1, zt1); box('escalon', ES1, DX1, tope - 0.2, tope, Z1, zg);
+    for (const [x, z] of [[X0 + 0.12, zt1 - 0.12], [ES1 - 0.12, zt1 - 0.12], [-6.4, zg - 0.1], [DX1 - 0.12, zg - 0.1]]) box('white', x - 0.09, x + 0.09, 0, tope - 0.2, z - 0.09, z + 0.09);
+    // baranda oscura: descanso (oeste y sur), rampa (los dos lados), balcón (frente y punta)
+    const y = x => alto + (tope - alto) * (PIE - x) / (PIE - ES1);
+    const tramo = (p, q) => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]), m = Math.max(1, Math.round(L / 0.7));
+      for (const h of [0.5, 0.98]) tubo(V(p[0], p[1] + h, p[2]), V(q[0], q[1] + h, q[2]), 0.035, M.dark);
+      for (let k = 0; k <= m; k++) { const t = k / m, c = [0, 1, 2].map(e => p[e] + (q[e] - p[e]) * t); tubo(V(c[0], c[1] - 0.1, c[2]), V(c[0], c[1] + 0.98, c[2]), 0.025, M.dark); } };
+    const xo = X0 + 0.06, zs = zt1 - 0.06;
+    tramo([xo, tope, Z1 + 0.05], [xo, tope, zs]); tramo([xo, tope, zs], [ES1, tope, zs]);
+    tramo([ES1, tope, zs], [PIE - 0.1, y(PIE - 0.1), zs]); tramo([ES1, tope, zt0 + 0.05], [PIE - 0.1, y(PIE - 0.1), zt0 + 0.05]);
+    tramo([ES1, tope, zg - 0.05], [DX1 - 0.05, tope, zg - 0.05]); tramo([DX1 - 0.05, tope, zg - 0.05], [DX1 - 0.05, tope, Z1 + 0.05]);
+    box('aleroOsc', XE - 1.1, XE + 1.1, tope + 2.55, tope + 2.67, Z1, Z1 + 1.3); }              // alerito sobre la puerta
 
   // ---- tanque de agua en torre, cerca de la esquina noroeste (#94): blanco, baranda y escalera marinera ----
   { const tx0 = -8.6, tx1 = -5.8, tz0 = -5.4, tz1 = -2.6, y0 = H, y1 = H + 3.6;
@@ -93,7 +113,6 @@ export default function ({ K, THREE, scene }) {
   { const c = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 90), new THREE.MeshStandardMaterial({ color: 0xE3C23A, roughness: .7, name: 'cordon' })); c.position.set(X0 - 2.4, 0.075, -15); scene.add(c); }
   K.plano(scene, K.TX.concrete, 21, G, 0, Z1 + G / 2, 0.025, 'losa');              // piso de la galería
   K.camino(scene, X0 - 1.0, Z1 + 3.5, X1 + 2, Z1 + 3.5, 1.6, K.TX.concrete, 'losa'); // vereda del frente (implantación)
-  K.camino(scene, X1 + 1.6, ZE, X1 + 16, ZE - 6, 1.8, K.TX.concrete, 'losa');        // de la entrada hacia la Sanford Pool
   K.arbol(scene, X0 - 2.5, -9, 8, 4); K.arbol(scene, X1 + 6, Z1 + 9, 12, 6); K.arbol(scene, X1 + 10, -10, 11, 5);
   K.armar(scene);
 
@@ -101,11 +120,11 @@ export default function ({ K, THREE, scene }) {
     titulo: 'Administración', edificio,
     sub: 'Armado por código desde el contorno del mapa, la implantación, el satélite y la única foto (al fondo de #94). Prueba aparte: la app no cambia.',
     cams: {
-      frente: { nombre: 'Frente (sur)', p: [2, 1.7, 30], t: [0, 3.6, 0], fov: 55 },
+      frente: { nombre: 'Entrada (sur)', p: [2, 1.7, 30], t: [0, 3.6, 0], fov: 55 },
       calle: { nombre: 'Desde la calle (foto #94)', p: [-26, 1.6, -64], t: [-9, 5, -4], fov: 50, foto: 'sanjose-b41' },
       atras: { nombre: 'Atrás (norte, sobre el gimnasio)', p: [6, 22, -34], t: [0, 6, 0], fov: 50 },
       oeste: { nombre: 'Costado oeste (calle)', p: [-34, 1.7, 8], t: [0, 3.8, 0], fov: 50 },
-      este: { nombre: 'Entrada (este, hacia la pileta)', p: [28, 1.7, 14], t: [X1, 2.6, 2], fov: 50 },
+      este: { nombre: 'Costado este (hacia la pileta)', p: [28, 1.7, 14], t: [X1, 2.6, 2], fov: 50 },
       dron: { nombre: 'Dron', p: [-28, 24, 32], t: [0, 3, 0], fov: 45 },
       techo: { nombre: 'Techo', p: [0.1, 40, 0.5], t: [0, 0, 0], fov: 50 },
     },

@@ -9,7 +9,8 @@ import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
 import { crearEntradas } from './entradas.js?v=1';
 import { crearPiso } from './piso.js?v=11';
-import { crearSalaMusica, crearGalpon } from './musica.js?v=1';
+import { crearSalaMusica, crearGalpon } from './musica.js?v=2';
+import { crearOficinas, crearVestuario } from './anexos.js?v=1';
 import { crearFaroles } from './faroles.js?v=1';
 import { crearJardin } from './jardin.js?v=1';
 import { crearCanchitas } from './canchitas.js?v=2';
@@ -31,11 +32,7 @@ const CONFIRMADOS = [[216, -106], [247, -76], [255, -32], [259, -50], [-259, 19]
 // edificios de la implantación general sin contorno propio en el mapa
 const EXTRA = [
   { n: 'Computation Room', ring: [[35.25, -126.89], [37.78, -140.3], [36.12, -141.2], [33.91, -139.71], [32.15, -141.93], [29.77, -128.07]],
-    pr: { nf: 2, roof: 'auto', rc: '#8E4A38', rh: 2.2, wk: 'sash', sp: 3.6, wf: '#F4F1EA', wg: '#3E5068', h: 6.6, c: '#E6DFCF', fh: 3.3 } },
-  { n: 'Flag Pole Cottage', ring: [[20.53, -107.01], [34.86, -116.07], [33.06, -118.85], [19.64, -110.67]],
-    pr: { nf: 1, roof: 'hip', rh: 1.8, rc: '#A8452D', sp: 3.6, wk: 'sash', wf: '#F4F1EA', wg: '#3E5068', h: 3.6, c: '#E9DFC8', fh: 3.6 } },
-  { n: "Day Girls' Changing Room", ring: [[-4.2, -50.92], [15.26, -63.36], [17.31, -61.61], [18.45, -62.35], [12.31, -71.87], [10.59, -70.76], [12.87, -65.48], [4.73, -60.43], [0.96, -64.54], [-8.89, -58.18]],
-    pr: { nf: 1, roof: 'flat', rc: '#8A8D93', wk: 'sash', wf: '#F2F2EE', wg: '#587089', sp: 3.4, h: 3.4, c: '#B4553E', fh: 3.4 } }];
+    pr: { nf: 2, roof: 'auto', rc: '#8E4A38', rh: 2.2, wk: 'sash', sp: 3.6, wf: '#F4F1EA', wg: '#3E5068', h: 6.6, c: '#E6DFCF', fh: 3.3 } }];
 
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 const pausa = () => new Promise(r => setTimeout(r, 0));   // suelta el hilo entre receta y receta: el mapa sigue respondiendo
@@ -230,7 +227,7 @@ async function armarEscena(geo, base) {
   const P = ([lon, lat]) => [(lon - lon0) * MX, -(lat - lat0) * MZ];
   const blds = geo.features.filter(f => f.properties.k === 'bld').map(f => ({ pr: f.properties, ring: anillo(f.geometry).map(P) }));
 
-  const UBIC = await fetch(new URL('ubicaciones.json?v=2', base)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const UBIC = await fetch(new URL('ubicaciones.json?v=3', base)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const raiz = new THREE.Group();
   const fabrica = {}; for (const k in K.M) fabrica[k] = { m: K.M[k], map: K.M[k].map, color: K.M[k].color && K.M[k].color.clone(), ud: { ...K.M[k].userData } };
   const restaurar = () => {
@@ -251,7 +248,7 @@ async function armarEscena(geo, base) {
     try {
       const u = UBIC[id]; if (!u) { console.warn('3D: sin ubicación', id); continue; }
       restaurar();
-      const receta = (await import(`./edificios/${id}.js?v=14`)).default;
+      const receta = (await import(`./edificios/${id}.js?v=15`)).default;
       const info = receta({ K: Kp, THREE, scene: nulo });
       K.armar(nulo);   // lo que la receta agregó después de armar el edificio (su parque): si no se vacía acá, aparece en el edificio siguiente
       const g = info.edificio; propios(g); nulo.clear();
@@ -306,8 +303,7 @@ async function armarEscena(geo, base) {
     const cg = CLAVES_GEN.find(([ll]) => { const [x, z] = P(ll); return Math.hypot(x - c[0], z - c[1]) < 3; });
     g.userData.id = b.pr.sid || null; g.userData.obra = obraDe(cg ? cg[1] : claveDe(b.pr)); raiz.add(g); usados.push(bi);
   });
-  const claveExtra = n => n === 'Flag Pole Cottage' ? 'y1924' : '';
-  for (const e of EXTRA) { try { const g = crearGenerico(K, e.ring, e.pr); g.name = e.n; g.userData.id = null; g.userData.obra = obraDe(claveExtra(e.n)); raiz.add(g); } catch (err) { console.warn('extra', e.n, err); } }
+  for (const e of EXTRA) { try { const g = crearGenerico(K, e.ring, e.pr); g.name = e.n; g.userData.id = null; g.userData.obra = obraDe(''); raiz.add(g); } catch (err) { console.warn('extra', e.n, err); } }
   // alas con año propio que en el plano son un contorno aparte y en 3D quedaron adentro de una receta
   for (const [id, ll, k] of ZONAS_PLANO) { const [x, z] = P(ll); const b = blds.find(q => !q.pr.sid && Math.hypot(...centroDe(q.ring.slice(0, -1)).map((v, i) => v - [x, z][i])) < 1.5);
     if (b) (zonas[id] = zonas[id] || []).push({ obra: obraDe(k), poly: b.ring }); }
@@ -316,6 +312,8 @@ async function armarEscena(geo, base) {
   for (const v of VIEJOS) { try { const r0 = anilloSid(v.sid); if (!r0) continue;
     const g = crearGenerico(K, parteDe(r0, v.parte), v.pr); g.name = v.k; g.userData.id = v.id || null; g.userData.obra = obraDe(v.k); raiz.add(g); } catch (err) { console.warn('viejo', v.k, err); } }
   // octógono de Música y galpón del polígono de tiro, con sus medidas
+  // edificios pegados a otros: Flagpole Cottage + Senior Management (parada College) y el vestuario entre la Library y la pileta
+  for (const f of [crearOficinas, crearVestuario]) try { for (const { g, obra } of f(K, UBIC)) { g.userData.obra = obraDe(obra); raiz.add(g); } } catch (err) { console.warn('anexos', err); }
   for (const [f, k] of [[crearSalaMusica, '@2012'], [crearGalpon, '#tiro']]) try { const g = f(K); g.userData.id = null; g.userData.obra = obraDe(k); raiz.add(g); } catch (err) { console.warn('musica', k, err); }
   // garitas y portones de las entradas (no son parada ni tapan la ruta)
   const entradas = [];
@@ -433,7 +431,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     faroles.suelo.traverse(o => o.layers.set(1)); mundo.add(faroles.grupo, faroles.suelo);
   } catch (e) { console.warn('3D: faroles', e); faroles = null; }
   // jardín de Jackson: va con los faroles (campus de hoy, no en la vista plana ni en la pasada de sombra de contacto)
-  try { const u = (await fetch(new URL('ubicaciones.json?v=2', import.meta.url)).then(r => r.json())).admisiones; if (faroles && u) faroles.grupo.add(crearJardin(u).grupo); } catch (e) { console.warn('3D: jardin', e); }
+  try { const u = (await fetch(new URL('ubicaciones.json?v=3', import.meta.url)).then(r => r.json())).admisiones; if (faroles && u) faroles.grupo.add(crearJardin(u).grupo); } catch (e) { console.warn('3D: jardin', e); }
   // arcos y red de las canchitas de Prep: igual que el jardín, solo en el campus de hoy
   try { if (faroles) faroles.grupo.add(crearCanchitas().grupo); } catch (e) { console.warn('3D: canchitas', e); }
   // sombra de contacto (oclusión ambiental barata): la huella de los edificios vista desde arriba, desenfocada, sobre el piso

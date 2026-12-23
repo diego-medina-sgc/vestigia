@@ -4,7 +4,7 @@
 // Fuentes (revisadas todas; ficha en scratchpad/fichas/maths.md):
 //  - Contorno del mapa (campus.geojson, sid 'maths', 2 polígonos que juntos forman la huella): cuerpo de 7,9 × 19,7 m,
 //    torre de 6,7 × 2,9 m (0,5 m más angosta de cada lado), pórtico saliendo de la torre, y al suroeste un ala más
-//    angosta (4,5 × 11,7 m) corrida hacia el sureste.
+//    angosta (4,5 × 11,7 m) corrida hacia el sureste (corregido el 23/12 con el plano "Matematicas": ver las medidas).
 //  - Implantación general 2025: "Math Department" + "Senior Management Offices" en un solo edificio; un único pórtico,
 //    en la punta noreste. Del plano solo se usan contorno y medidas.
 //  - Fotos: maths-b32 / Buildings-32 (frente de la torre, 2026), maths-1 = IMG_20210204_133819 y IMG_20210204_134009
@@ -14,7 +14,7 @@
 //  - Lados sin foto: el frente largo sureste (se repite el del noroeste), la punta suroeste y el ala suroeste.
 // Ejes: z = a lo largo del edificio, +z hacia la punta NORESTE (frente: torre y pórtico, foto maths-b32);
 //       x = de lado a lado, +x hacia el NOROESTE (frente largo de maths-1, al patio de baldosas que da a Houses),
-//       -x = frente largo SURESTE (hacia el Language Department), -z = punta SUROESTE (ala baja, Senior Management).
+//       -x = frente largo SURESTE (hacia el Language Department), -z = punta SUROESTE (pegada a Senior Management).
 export default function ({ K, THREE, scene }) {
   const { M, V, wall, lbox, box, cuerpo, gable, win, puerta, add, tubo, face, lp } = K;
   K.tono('stucco', { revoque: '#DFD0B2', blender: {} });
@@ -26,15 +26,16 @@ export default function ({ K, THREE, scene }) {
   K.M.madera = new THREE.MeshStandardMaterial({ color: 0x2B2622, roughness: .6, name: 'madera', side: THREE.DoubleSide });      // madera del pórtico (negra en 2026)
 
   // ---- medidas (contorno del mapa) ----
-  const MX0 = -3.4, MX1 = 4.5, MZ0 = -6.0, MZ1 = 13.7;           // cuerpo de dos plantas
+  const MX0 = -3.4, MX1 = 4.5, MZ0 = -14.6, MZ1 = 13.7;           // cuerpo de dos plantas
   const TX0 = -2.9, TX1 = 3.8, TZ0 = MZ1, TZ1 = 16.6;            // torre
-  const W = [-4.9, -0.4, -17.7, MZ0];                            // ala suroeste (x0 x1 z0 z1)
+  // plano "Matematicas" de Matías (plantas, techos y cortes) y satélite: el cuerpo alto sigue derecho hasta las oficinas de Senior
+  // Management (3d/anexos.js) con todo su ancho y termina a cuatro aguas; la cola angosta que había acá no existe.
   const EAVE = 7.0, RISE = 3.6, RIDGE = EAVE + RISE, xc = (MX0 + MX1) / 2;
-  const TP = 7.3, TPAR = 8.0, EAVE_W = 6.0;                      // torre: arranque del parapeto, tope del parapeto; alero del ala
+  const TP = 7.3, TPAR = 8.0 ;                      // torre: arranque y tope del parapeto
   const SC = 3.75;                                               // faja de ladrillo entre plantas
   // pilastras del frente largo: la grande en la esquina de la torre y cuatro intermedias; cinco paños de ~3 m
-  const PIL = [[12.8, MZ1], [9.4, 10.1], [5.65, 6.35], [1.9, 2.6], [-1.85, -1.15], [MZ0, MZ0 + 0.7]];
-  const BAY = []; for (let i = 0; i < 5; i++) BAY.push([PIL[i + 1][1], PIL[i][0]]);   // paños desde la torre hacia el suroeste
+  const PIL = [[12.8, MZ1], [9.4, 10.1], [5.65, 6.35], [1.9, 2.6], [-1.85, -1.15], [-6.0, -5.3], [-10.3, -9.6], [MZ0, MZ0 + 0.7]];
+  const BAY = []; for (let i = 0; i < 7; i++) BAY.push([PIL[i + 1][1], PIL[i][0]]);   // paños desde la torre hacia el suroeste
   const GABLE_BAYS = [1, 3];                                     // el 2.º y el 4.º paño llevan hastial (maths-1, 374)
 
   // arco rebajado de ladrillo sobre un hueco (u = centro, top = dintel), en la pared w
@@ -58,8 +59,13 @@ export default function ({ K, THREE, scene }) {
   const wNW = wall(MX1, MZ0, MX1, MZ1, 1, 0), wSE = wall(MX0, MZ0, MX0, MZ1, -1, 0);   // u = z - MZ0
   for (const w of [wNW, wSE]) BAY.forEach(([a, b], i) => {
     const c = (a + b) / 2 - MZ0, alto = GABLE_BAYS.includes(i);
+    // último paño del noroeste: lo tapa el cuerpo de la escalera de Senior Management; en el rincón que queda libre, la puerta
+    // de la recepción (plano "Matematicas", planta baja) y una ventana chica arriba
+    if (w === wNW && i === 6) { const u = -10.88 - MZ0; puerta(w, u, 0.95, 2.3, 0.15, { key: 'verde', reveal: 'brick', depth: 0.25 }); arco(w, u, 2.45, 0.95, 0.05, 0.1, 0.18);
+      ventana(w, u, 4.95, 0.7, 1.35, [2, 3]); box('white', MX1, MX1 + 0.9, 0, 0.13, -11.45, -10.32);
+      box('verde', MX1, MX1 + 0.08, 0.13, 1.15, -11.36, -10.4); box('madera', MX1 + 0.08, MX1 + 0.09, 0.28, 0.95, -11.2, -10.56); return; }   // hoja por delante del zócalo de ladrillo
     for (const s of [-0.72, 0.72]) {
-      ventana(w, c + s, 1.0, 1.0, 2.25);                                     // planta baja: altas, con arco
+      ventana(w, c + s, 1.0, 1.0, 2.25);                                          // planta baja: altas, con arco
       if (alto) ventana(w, c + s * 0.85, 5.0, 0.9, 2.2, [2, 4]);              // planta alta que sube al hastial
       else ventana(w, c + s, 4.95, 0.95, 1.35, [2, 3]);
     }
@@ -78,29 +84,21 @@ export default function ({ K, THREE, scene }) {
   // costados de la torre: una ventana por planta, centradas (maths-1, maths-d1)
   for (const w of [tNW, tSE]) { ventana(w, (TZ1 - TZ0) / 2, 1.35, 0.85, 1.45, [2, 3]); ventana(w, (TZ1 - TZ0) / 2, 4.95, 0.85, 1.25, [2, 3]); }
 
-  // ---- ala suroeste (sin foto: mismo lenguaje, más baja) ----
-  const aSE = wall(W[0], W[2], W[0], W[3], -1, 0), aNW = wall(W[1], W[2], W[1], W[3], 1, 0), aSW = wall(W[1], W[2], W[0], W[2], 0, -1);
-  for (const w of [aSE, aNW]) for (const u of [1.8, 4.6, 7.4, 10.1]) { ventana(w, u, 1.0, 0.95, 1.9, [2, 3]); ventana(w, u, 4.1, 0.9, 1.2, [2, 3]); }
-  puerta(aSW, 2.25, 1.1, 2.3, 0.15, { key: 'frame', reveal: 'brick', depth: 0.25 }); arco(aSW, 2.25, 2.45, 1.1);
-  ventana(aSW, 2.25, 4.1, 0.9, 1.2, [2, 3]);
   // punta suroeste del cuerpo alto (la parte que el ala no tapa)
   const pSW = wall(MX1, MZ0, MX0, MZ0, 0, -1);                  // u = MX1 - x
-  for (const u of [1.3, 3.4]) { ventana(pSW, u, 1.0, 0.95, 2.25); ventana(pSW, u, 4.95, 0.95, 1.35, [2, 3]); }
+  for (const u of [6.2]) { ventana(pSW, u, 1.0, 0.95, 2.25); ventana(pSW, u, 4.95, 0.95, 1.35, [2, 3]); }   // el resto lo tapan las oficinas
 
   // ---- paredes (después de las aberturas) ----
   cuerpo('stucco', MX0, MX1, 0, EAVE, MZ0, MZ1);
   cuerpo('stucco', TX0, TX1, 0, TP, TZ0, TZ1, { sinFondo: true });
-  cuerpo('stucco', W[0], W[1], 0, EAVE_W, W[2], W[3], { sinFrente: true });
   // zócalo y faja de ladrillo
   K.band('brick', MX0, MX1, MZ0, MZ1, 0, 0.9, 0.05); K.band('brick', MX0, MX1, MZ0, MZ1, SC, SC + 0.2, 0.07);
   K.band('brick', TX0, TX1, TZ0, TZ1, 0, 0.65, 0.05);
   K.band('brick', TX0, TX1, TZ0, TZ1, 4.05, 4.3, 0.07); K.band('brick', TX0, TX1, TZ0, TZ1, 4.3, 4.38, 0.11);   // faja con moldura (b32)
-  K.band('brick', W[0], W[1], W[2], W[3], 0, 0.9, 0.05); K.band('brick', W[0], W[1], W[2], W[3], 3.2, 3.4, 0.07);
   // pilastras de ladrillo hasta el alero, en los dos frentes largos; esquinas del ala
   for (const w of [wNW, wSE]) for (const [a, b] of PIL) lbox('brick', w, a - MZ0, b - MZ0, 0, EAVE, 0, a === 12.8 ? 0.3 : 0.16);
   lbox('brick', pSW, -0.01, 0.6, 0, EAVE, 0, 0.16);
   lbox('brick', tNE, TX1 - TX0 - 0.55, TX1 - TX0 + 0.01, 0, TP, 0, 0.14); lbox('brick', tNW, TZ1 - TZ0 - 0.4, TZ1 - TZ0 + 0.15, 0, TP, 0, 0.14);   // esquinero norte de la torre (b32, maths-1)
-  for (const [x, z] of [[W[0], W[2]], [W[1], W[2]]]) box('brick', x - 0.3, x + 0.3, 0, EAVE_W, z - 0.3, z + 0.3);
 
   // ---- parapeto almenado de la torre: ménsulas, paño de ladrillo y merlones (b32, maths-1) ----
   { const e = 0.06;
@@ -121,8 +119,8 @@ export default function ({ K, THREE, scene }) {
     const ySE = x => EAVE + k * (x - MX0), yNW = x => EAVE + k * (MX1 - x);
     const xa = TX0 + 0.25, xb = TX1 - 0.25, zt = TZ1 - 0.25, yA = ySE(xa), yB = yNW(xb);
     const zr = zt - (RIDGE - (yA + yB) / 2) / k;                 // donde termina la cumbrera y arranca el faldón de la torre
-    const z0 = MZ0 - ovg, X0 = MX0 - ov, X1 = MX1 + ov, yo = EAVE - k * ov;
-    const A = V(xc, RIDGE, zr), B = V(xc, RIDGE, z0);
+    const z0 = MZ0 - ov, zb = MZ0 + (MX1 - MX0) / 2 * 1.2, X0 = MX0 - ov, X1 = MX1 + ov, yo = EAVE - k * ov;
+    const A = V(xc, RIDGE, zr), B = V(xc, RIDGE, zb);
     // faldón sureste
     face('roof', [A, B, V(X0, yo, z0)]); face('roof', [A, V(X0, yo, z0), V(X0, yo, MZ1)]);
     face('roof', [A, V(X0, yo, MZ1), V(xa, yA, MZ1)]); face('roof', [A, V(xa, yA, MZ1), V(xa, yA, zt)]);
@@ -131,11 +129,11 @@ export default function ({ K, THREE, scene }) {
     face('roof', [A, V(xb, yB, MZ1), V(X1, yo, MZ1)]); face('roof', [A, V(xb, yB, zt), V(xb, yB, MZ1)]);
     // faldón de la torre (el triángulo que asoma sobre el parapeto en b32)
     face('roof', [A, V(xa, yA, zt), V(xb, yB, zt)]);
+    face('roof', [B, V(X1, yo, z0), V(X0, yo, z0)]); K.cumbrera(B, V(X0, yo, z0)); K.cumbrera(B, V(X1, yo, z0));   // punta suroeste a cuatro aguas
     K.cumbrera(B, A); K.cumbrera(A, V(xa, yA, zt)); K.cumbrera(A, V(xb, yB, zt));
     for (const X of [X0, X1]) tubo(V(X, yo - 0.08, z0), V(X, yo - 0.08, MZ1), 0.09, M.verde);
     face('white', [V(X0, yo - 0.04, z0), V(MX0, yo - 0.04, z0), V(MX0, yo - 0.04, MZ1), V(X0, yo - 0.04, MZ1)]);
     face('white', [V(MX1, yo - 0.04, z0), V(X1, yo - 0.04, z0), V(X1, yo - 0.04, MZ1), V(MX1, yo - 0.04, MZ1)]);
-    K.hastial('stucco', pSW, EAVE, RISE);                         // hastial de la punta suroeste
   }
   // ---- hastiales del frente largo: tejas, tablas blancas de borde, cielorraso blanco y una viga oscura (maths-1) ----
   const hastialFrente = (lado, za, zb) => {
@@ -160,8 +158,9 @@ export default function ({ K, THREE, scene }) {
     box('brick', c0, c1, EAVE, 11.6, z - 0.45, z + 0.45); box('brick', c0 - 0.08, c1 + 0.08, 11.3, 11.45, z - 0.53, z + 0.53);
     box('brick', c0 - 0.1, c1 + 0.1, 11.6, 11.72, z - 0.55, z + 0.55); box('dark', c0 + 0.15, c1 - 0.15, 11.72, 11.74, z - 0.3, z + 0.3); }
 
-  // ---- techo del ala suroeste ----
-  gable(W[0], W[1], W[2], W[3], EAVE_W, 1.9, { eje: 'z', wall: 'stucco', ov: 0.4, ovGable: 0.35, sinFrente: true });
+  // ---- cuerpo bajo de servicio sobre el lado sureste (plano; en el satélite, techo claro) ----
+  box('stucco', MX0 - 1.95, MX0, 0, 2.8, -14.4, -8.2); box('white', MX0 - 2.1, MX0, 2.8, 2.92, -14.55, -8.05); box('brick', MX0 - 2.0, MX0, 0, 0.8, -14.45, -8.15);
+  for (const z of [-13.2, -11.3, -9.4]) { box('verde', MX0 - 1.98, MX0 - 1.94, 1.5, 2.3, z - 0.4, z + 0.4); box('glassOff', MX0 - 1.99, MX0 - 1.94, 1.57, 2.23, z - 0.33, z + 0.33); }
 
   // ---- pórtico: pilares de ladrillo con capiteles de piedra, techo de tejas a dos aguas, cercha de madera oscura ----
   { const x0 = PX - PW / 2, x1 = PX + PW / 2, z0 = TZ1, z1 = TZ1 + PD, ro = 1.55;
