@@ -154,6 +154,10 @@ const NORTH_X = {
     [
      "45 de 45",
      "En 1996 Luciano Castagnola sacó 45 puntos en el Diploma IB, el máximo posible: fue el segundo alumno de Sudamérica en lograrlo, y nadie de Quilmes ni de North lo igualó. Después fue al MIT."
+    ],
+    [
+     "El edificio de oficinas",
+     "El de adelante, de 2025, se anunció en 2024 para liberar aulas y sumar una sala de profesores pensada para el trabajo en equipo."
     ]
    ],
    "timeline": [
@@ -395,8 +399,8 @@ const NORTH_X = {
   "nadmin": {
    "bullets": [
     [
-     "Por qué se hizo",
-     "Se anunció en 2024 para liberar aulas y sumar una sala de profesores pensada para el trabajo en equipo."
+     "Dos puertas",
+     "Viniendo por la galería, la primera puerta es la del Shop. La siguiente, al final del sendero, es la de Administración."
     ]
    ]
   },
@@ -1618,6 +1622,10 @@ const NORTH_X = {
     [
      "45 out of 45",
      "In 1996 Luciano Castagnola scored 45 points in the IB Diploma, the maximum possible: he was only the second pupil in South America to do so, and no one at Quilmes or North has matched it. He went on to MIT."
+    ],
+    [
+     "The office building",
+     "The one in front, from 2025, was announced in 2024 to free up classrooms and add a staff room designed for teamwork."
     ]
    ],
    "timeline": [
@@ -1640,6 +1648,10 @@ const NORTH_X = {
     [
      2018,
      "Learners’ Space"
+    ],
+    [
+     2025,
+     "Office building"
     ]
    ],
    "stories": [
@@ -1658,7 +1670,8 @@ const NORTH_X = {
    ],
    "photoCaptions": [
     "The College in 2008",
-    "The College today, with the 2025 office building in front"
+    "The College today, with the 2025 office building in front",
+    "The office building opened in 2025"
    ],
    "fact": "The library books, shipped from Britain in January 1993, sat in the port until August."
   },
@@ -2051,17 +2064,13 @@ const NORTH_X = {
   },
   "nadmin": {
    "name": "Admin Offices & Shop",
-   "kicker": "2025 · Administration and shop",
-   "intro": "The newest building: administration and the school shop, where uniforms and kit are sold.",
+   "kicker": "Administration and shop",
+   "intro": "Administration and the School Shop, where uniforms and kit are sold. Both are on the ground floor of the Georgian Hall.",
    "more": "",
-   "photoCaptions": [
-    "The office building opened in 2025",
-    "The same building, with the College behind"
-   ],
    "bullets": [
     [
-     "Why it was built",
-     "It was announced in 2024 to free up classrooms and add a staff room designed for teamwork."
+     "Two doors",
+     "Coming along the covered way, the first door is the shop. The next one, at the end of the path, is Administration."
     ]
    ]
   },

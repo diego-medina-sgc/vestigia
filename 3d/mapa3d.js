@@ -268,7 +268,7 @@ async function armarEscena(geo, base, SEDE) {
 export async function crear3D({ map, estado, sede = 'quilmes', geojson, preparar, alCambiarHora, pines = {}, arboles: arbolesUrl, base: baseUrl, faroles: farolesUrl }) {
   const base = new URL('./', import.meta.url);
   const T0 = performance.now();
-  const SEDE = await import(`./sede-${sede}.js?v=4`);
+  const SEDE = await import(`./sede-${sede}.js?v=5`);
   const geo = await fetch(geojson).then(r => r.json());
   if (preparar) preparar(geo);   // la app le pone a cada contorno su año (pid), igual que en el mapa
   const E = await armarEscena(geo, base, SEDE);

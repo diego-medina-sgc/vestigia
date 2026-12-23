@@ -79,16 +79,21 @@ export default function ({ K, THREE, scene }) {
   for (const w of cw) muro('brick', w, -0.3, HL);
   azotea('brick', cn, HL, H - HL, { piso: 'white', remate: 'stone' });
 
-  // ---------- cuerpo sur: cocina arriba, administración y shop abajo (solo plano: sin foto de frente) ----------
+  // ---------- cuerpo sur: cocina arriba, administración y shop abajo (plano; la puerta y la ventana de Administración y la puerta del Shop, donde las marcó Diego) ----------
   const cs = [[-15.05, 5.3], [-16.55, 6.4], [-16.55, 7.75], [-10.5, 7.75], [-10.5, 15.4], [2.35, 15.4], [7.5, 10.2], [12.1, 10.2], [14.55, 7.75], [19.75, 7.75], [19.75, 7.0], [18.2, 7.0], [18.2, 5.3]];
   const sw = contorno(cs, true), sf = sw[4], dg = sw[5], sd = sw[6], sl = sw[3];
   const VS = { ...VANO, depth: 0.16 };
   for (const x of [62.88, 64.72, 66.98, 69.0, 71.0]) win(sf, x - 60.15, 3.8, 1.6, 1.4, { ...VS, grid: [2, 1] });
   win(sf, 67.3 - 60.15, 0.95, 2.2, 1.3, { ...VS, grid: [2, 1] }); win(sf, 63.4 - 60.15, 0.95, 2.6, 1.3, { ...VS, grid: [3, 1] });
   puerta(sf, 70.6 - 60.15, 1.8, 2.3, 0.02, { key: 'white', reveal: 'stucco', depth: 0.2 });
-  win(sl, 62.0 - 57.7 > 0 ? 65.35 - 62.0 : 3, 0.95, 1.6, 1.3, { ...VS, grid: [2, 1] });
+  // cara oeste: puerta de Administración al final del sendero y su ventana a la derecha; en la punta, la puerta del Shop (doble hoja con banderola, fachada del plano)
+  const uz = (w, z) => (z - w.o.z) / w.t.z, doble = (w, u, a) => {
+    puerta(w, u, a, 2.15, 0.02, { key: 'white', reveal: 'stucco', depth: 0.16 }); lbox('dark', w, u - 0.012, u + 0.012, 0.02, 2.17, -0.16, -0.145);
+    for (const d of [-0.09, 0.09]) lbox('dark', w, u + d - 0.02, u + d + 0.02, 0.95, 1.2, -0.16, -0.11);
+    win(w, u, 2.25, a, 0.6, { ...VS, grid: [2, 1] }); lbox('stone', w, u - a / 2 - 0.12, u + a / 2 + 0.12, -0.02, 0.05, 0, 0.35); };
+  doble(sl, uz(sl, 11.05), 1.7); win(sl, uz(sl, 13.75), 0.95, 1.75, 1.35, { ...VS, grid: [2, 2] });
+  doble(sw[1], sw[1].L / 2, 1.06);
   for (const y of [0.95, 3.8]) { win(dg, dg.L - 0.95, y, 1.2, 1.4, { ...VS, grid: [1, 1] }); win(sd, 0.65, y, 0.75, 1.4, { ...VS, grid: [1, 1] }); }
-  puerta(sw[2], 3.2, 1.6, 2.2, 0.02, { key: 'white', reveal: 'stucco', depth: 0.2 });
   for (const w of sw) muro('brick', w, -0.3, HL);
   azotea('brick', cs, HL, H - HL, { piso: 'lead', remate: 'stone' });
   // cañerías de cocina en los techos (aérea)

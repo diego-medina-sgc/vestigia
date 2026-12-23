@@ -3,7 +3,7 @@
 import { crearGalerias, crearCerco, crearPortones, crearMuroBajo, crearDetalles, crearPergolas, crearButterfly, crearNets, crearProyecto } from './entorno-north.js?v=4';
 
 export const SOL = [-34.497, -58.687];
-export const carpeta = 'edificios-north', version = 3, ubicaciones = 'ubicaciones-north.json?v=3';
+export const carpeta = 'edificios-north', version = 4, ubicaciones = 'ubicaciones-north.json?v=3';
 export const EDIFICIOS = [['ngeorgian', 'Georgian Hall'], ['nprep', 'Prep & Entrance Hall'], ['nkinder', 'Kinder'], ['nscience', 'Science'],
   ['ncollege', 'College'], ['nsports', 'Sports Hall'], ['nadmissions', 'Admissions'], ['npavilion', 'OG Pavilion']];
 export const sinGenerico = ['ngeorgian', 'nprep', 'nkinder', 'nscience', 'ncollege', 'nsports', 'nadmissions', 'npavilion'];
