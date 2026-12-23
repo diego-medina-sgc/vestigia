@@ -4,8 +4,8 @@
 //    Escala en metros: cornisa ~4,4 m, zócalo ~1,6 m, escalones al acceso, hastial con tablas encima de la entrada
 //    (x -128,5..-122,3 del dwg), chimenea en la esquina del bloque (x -122,7). El bloque del sanatorio va de x -139,3 a -122,4;
 //    sigue un tramo bajo de unión (-122,4..-113,6) con tejas y terraza plana atrás. Lo que sigue a la derecha en el dwg es
-//    la casa del personal (Staff Accom. en la implantación): NO se modela (regla de seguridad); el contorno del mapa
-//    (campus.geojson, ~25 m) termina justo antes.
+//    la casa del personal (Staff Accom. en la implantación): tiene receta propia, staffsan.js (mismo marco que esta,
+//    corrido 17,3 m en x; va en el mapa sin parada). El contorno del mapa (campus.geojson, ~25 m) termina justo antes.
 //  - Fotos: sanatorio-b27 y Buildings-27 (frente 2026, blanco), DSC_8153 (esquina izq.-frente, 2020, crema), DSC_8159
 //    (desde el camino, 2020: costado izquierdo liso), DSC_8151 (hastial de tablas al este, con ventana de arco y postigos,
 //    galería de pilares de ladrillo a la izquierda). En lo que se ve, mandan las fotos.

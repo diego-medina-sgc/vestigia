@@ -52,6 +52,14 @@ const NIVEL2 = [
   ['sanford', 'Sanford'], ['sanjose', 'San José'], ['hockeypav', 'Hockey Pavilion'], ['reddragon', 'Red Dragon'], ['pileta', 'La pileta']];
 const NIVEL3 = [['boarding','Boarding House'],['cricket','Cricket Pavilion'],['admin','Administración']];
 const EDIFICIOS = NIVEL1.concat(NIVEL2, NIVEL3);
+// Casas que se modelan con detalle pero NO son parada de la ruta (Diego, 22/12): se cargan y ubican igual que las demás
+// (ocupan su contorno, así el genérico no se dibuja encima), pero sin etiqueta en el mapa ni opción en "Ir a un edificio…".
+// (El "Staff Accom." de la implantación junto al Dining Room no va aparte: es la T vieja del Hockey Pavilion, reformado en 2021;
+// el satélite muestra la misma T ~10 m al suroeste, donde ya está hockeypav.js.)
+const SIN_PARADA = [['staffsan', 'Staff Accom. (Sanatorio)'], ['headhouse', 'Head’s House (Boarding)']];
+const sinParada = new Set(SIN_PARADA.map(e => e[0]));
+// contorno del mapa de las recetas cuyo contorno no tiene sid (índice entre los 'bld' de campus.geojson)
+const CONTORNO = { staffsan: 14, headhouse: 15 };
 // Ubicación de cada receta sobre el mapa: centro (x, z en metros), giro (radianes). Calculada con ?alinear=1 y revisada contra el satélite.
 const UBIC = await fetch('ubicaciones.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 const ALINEAR = new URLSearchParams(location.search).has('alinear');
@@ -87,7 +95,9 @@ const PUERTA = { capilla: [1304, 222], prep: [612, 669], hmhouse: [1452, 391], s
 // en la foto, el techo de tejas a cuatro aguas del ala baja está al oeste en el satélite y el sendero del plano llega por el norte.
 const RUMBO = { prep: 63, admisiones: 55, biblioteca: 58, houses: 325, college: 58, sanatorio: 12,
   // nivel 2: hacia dónde mira el +z de cada receta, según las fotos y el comentario de ejes de cada una
-  kinder: 32, labs: 125, maths: 45, sixth: 225, humanities: 325, sanford: 0, sanjose: 270, hockeypav: 238,   /* hockeypav: Diego eligió la opción D el 22/12 */ reddragon: 45, pileta: 238, boarding: 32.5, cricket: 348.5, admin: 180 };
+  kinder: 32, labs: 125, maths: 45, sixth: 225, humanities: 325, sanford: 0, sanjose: 270, hockeypav: 238,   /* hockeypav: Diego eligió la opción D el 22/12 */ reddragon: 45, pileta: 238, boarding: 32.5, cricket: 348.5, admin: 180,
+  // sin parada: el Staff Accom. del Sanatorio usa el mismo marco y frente (norte) que el Sanatorio
+  staffsan: 12, headhouse: 32.5 };
 const GEO = { cx: [0.0885328, 0.0557589, 91.357927], cy: [0.1443157, -0.2187291, -42.1581005] };
 const px2ll = (x, y) => { const px = x / 2175 * 100 - GEO.cx[2], py = y / 883 * 100 - GEO.cy[2], a = GEO.cx[0], b = GEO.cx[1], c = GEO.cy[0], d = GEO.cy[1], det = a * d - b * c;
   return [((d * px - b * py) / det) / 91470 - 58.24, ((-c * px + a * py) / det) / 111000 - 34.72]; };
@@ -177,7 +187,7 @@ function alinear(pts, rings, frente, puerta, rumbo) {
 const lugares = {}, etq = document.getElementById('etq'), sel = document.getElementById('sel');
 const nulo = new THREE.Group();
 const salida = {};
-for (const [id, nombre] of EDIFICIOS) {
+for (const [id, nombre] of EDIFICIOS.concat(SIN_PARADA)) {
   prog.textContent = `Cargando ${nombre}…`;
   try {
     if (!(await fetch(`edificios/${id}.js`, { method: 'HEAD', cache: 'no-cache' })).ok) continue;
@@ -190,6 +200,9 @@ for (const [id, nombre] of EDIFICIOS) {
     let u = UBIC[id];
     if (!u || ALINEAR) {
       let rings = id === 'pileta' ? piletas : blds.filter(b => b.pr.sid === id).map(b => b.ring);
+      if (!rings.length && CONTORNO[id] != null) rings = [].concat(CONTORNO[id]).map(i => blds[i].ring);   // contornos sin sid (índice entre los 'bld')
+      if (!rings.length && id !== 'college') { if (!u) { console.warn('sin contorno ni ubicación', id); continue; } }
+      else {
       if (id === 'college') {   // sin sid: el contorno sin nombre que mejor calza, cerca de la parada del College
         const st = P(px2ll(1368, 440)), cen = r => r.reduce((s, q) => [s[0] + q[0] / r.length, s[1] + q[1] / r.length], [0, 0]);
         const cand = blds.filter(b => !b.pr.sid && b.ring.length > 4).sort((p, q) => Math.hypot(...cen(p.ring).map((v, i) => v - st[i])) - Math.hypot(...cen(q.ring).map((v, i) => v - st[i]))).slice(0, 3);
@@ -198,13 +211,14 @@ for (const [id, nombre] of EDIFICIOS) {
       }
       const pu = PUERTA[id] && P(px2ll(...PUERTA[id])), fr = info.cams && info.cams.frente && info.cams.frente.p;
       const r = alinear(pts, rings, fr, pu, RUMBO[id]); salida[id] = r.slice(0, 4).map(o => ({ giro: +o.giro.toFixed(4), x: +o.x.toFixed(2), z: +o.z.toFixed(2), mc: o.mc.map(v => +v.toFixed(2)), sc: +o.sc.toFixed(3), dot: +o.dot.toFixed(2) }));
-      u = u || salida[id][0];
+      u = u || salida[id][0]; }
     }
     // la receta tiene su origen propio: se centra la huella (mc), se gira y se lleva al contorno
     const piv = new THREE.Group(); g.position.set(-u.mc[0], 0, -u.mc[1]); piv.add(g); piv.rotation.y = u.giro; piv.position.set(u.x, 0, u.z); scene.add(piv);
     piv.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
     const bb = new THREE.Box3().setFromObject(piv);
     lugares[id] = { nombre, piv, g, c: bb.getCenter(new THREE.Vector3()), r: bb.getSize(new THREE.Vector3()).length() / 2, top: bb.max.y };
+    if (sinParada.has(id)) continue;   // sin etiqueta ni opción en el selector
     const o = document.createElement('option'); o.value = id; o.textContent = nombre; sel.appendChild(o);
     const s = document.createElement('span'); s.textContent = nombre; s.onclick = () => ir(id); etq.appendChild(s); lugares[id].el = s;
   } catch (e) { console.error(id, e); }
@@ -300,13 +314,14 @@ document.getElementById('bctx').onclick = e => { const on = !e.target.classList.
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 60 : 42; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 { const g = general(); camera.position.copy(g.p); controls.target.copy(g.t); controls.update(); }
-prog.textContent = `${Object.keys(lugares).length} de ${EDIFICIOS.length} edificios cargados.`;
+{ const n = Object.keys(lugares).filter(id => !sinParada.has(id)).length, c = Object.keys(lugares).length - n;
+  prog.textContent = `${n} de ${EDIFICIOS.length} edificios cargados` + (c ? ` (+${c} ${c === 1 ? 'casa' : 'casas'} sin parada).` : '.'); }
 const v = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   if (anim) { const k = clamp((performance.now() - anim.s) / 1400, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e); if (k === 1) anim = null; }
   controls.update(); sun.target.position.copy(controls.target); sun.position.copy(U.sunPosition.value).multiplyScalar(600).add(controls.target);
   renderer.render(scene, camera);
-  for (const id in lugares) { const l = lugares[id]; v.set(l.c.x, l.top + 3, l.c.z).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; l.el.style.display = vis ? '' : 'none'; if (vis) { l.el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; l.el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; } }
+  for (const id in lugares) { const l = lugares[id]; if (!l.el) continue; v.set(l.c.x, l.top + 3, l.c.z).project(camera); const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; l.el.style.display = vis ? '' : 'none'; if (vis) { l.el.style.left = (v.x + 1) / 2 * innerWidth + 'px'; l.el.style.top = (1 - v.y) / 2 * innerHeight + 'px'; } }
 });
 window.__scene = scene; window.__lugares = lugares; window.__cam = camera; window.__ctl = controls; window.__listo = true;
 </script>

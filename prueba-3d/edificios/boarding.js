@@ -17,9 +17,11 @@
 // EJES LOCALES (x, z en metros; y arriba). Origen: eje del pórtico sobre la línea del frente del cuerpo central.
 //   +z = FRENTE (noreste: jardín, camino de adoquines, calle y la cancha de rugby).
 //   -z = ATRÁS (suroeste: patio de pasto entre las alas traseras).
-//   +x = costado DERECHO visto de frente (noroeste: ala con las dos chimeneas negras; ahí está la casa del Head, que no se detalla).
+//   +x = costado DERECHO visto de frente (noroeste: ala con las dos chimeneas negras = la Head's House, que ahora tiene receta
+//        propia, headhouse.js, sin parada; acá se arma solo para el visor, fuera del "edificio", así en el mapa no se duplica).
 //   -x = costado IZQUIERDO (sureste: anexo bajo de techo plano y galería hacia el Comedor).
 // En el mapa: +z apunta a ~57,5° (desde el norte, horario) y +x a ~327,5°. El pórtico cae en ~(-58.24363, -34.72525).
+import { armarCasa as armarHeadHouse } from './headhouse.js';
 export default function ({ K, THREE, scene }) {
   const { M, V, wall, lbox, box, cuerpo, win, puerta, add, tubo, face, spaced, D } = K;
 
@@ -43,7 +45,7 @@ export default function ({ K, THREE, scene }) {
   const RR = [15.8, 24.4, -27.7, -13.6];         // ala trasera derecha, techo a dos aguas
   const CR = [-3.8, 3.8, -22.5, -13.6];          // cuerpo trasero central, techo plano (detrás de la torre)
   const AN = [-31.6, -25.0, -24.3, -5.4];        // anexo de techo plano gris a la izquierda (aéreas)
-  const CAJA = [17.35, 23.55, 2.54, 4.92];       // caja vidriada con techo de chapa delante del ala derecha
+  // la caja vidriada delante del ala derecha (6,19 × 2,38 m) pasó a headhouse.js
   const UPS = 5.6, UPH = 1.85, UPW = 0.95, GS = 1.0, GH = 2.5, GW = 1.0;
 
   // ventana del frente: marco oscuro, travesaño alto, alféizar y dintel finos de ladrillo
@@ -74,16 +76,11 @@ export default function ({ K, THREE, scene }) {
   // frente de las alas: izquierda 4 + 4; derecha 3 arriba (la del medio bajo la buhardilla) y la caja vidriada abajo
   const wfl = wall(WL[0], WL[3], WL[1], WL[3], 0, 1);
   dosPisos(wfl, [1.65, 4.75, 7.75, 10.85]);
-  const wfr = wall(WR[0], WR[3], WR[1], WR[3], 0, 1);
-  for (const u of [2.0, 6.15, 10.3]) ventana(wfr, u, UPS, UPW, UPH);
-  ventana(wfr, 1.6, GS, GW, GH); ventana(wfr, 10.7, GS, GW, GH);
-  puerta(wfr, 6.15, 1.2, 2.4, 0.15, { key: 'frame', reveal: 'stucco', vidrio: false });             // puerta detrás de la caja vidriada
+  // (el ala derecha WR es la Head's House: sus aberturas están en headhouse.js)
 
   // costados de las alas
   const wsl = wall(WL[0], WL[2], WL[0], WL[3], -1, 0);                 // izquierdo: dos ventanas cerca del frente (1e8dea30); el resto lo tapa el anexo
   dosPisos(wsl, [11.9, 14.9]);
-  const wsr = wall(WR[1], WR[3], WR[1], WR[2], 1, 0);                  // derecho (20210430_075419): ventanas de a dos pisos
-  dosPisos(wsr, spaced(0.9, 15.2, 3.2));
   // atrás del cuerpo central (patio), a los lados del cuerpo trasero
   const wbm = wall(MID[1], MID[2], MID[0], MID[2], 0, -1), ubm = x => MID[1] - x;
   for (const s of [-1, 1]) for (const x of [6.2, 9.4, 12.4]) { ventanaAtras(wbm, ubm(s * x), 1.1, 1.0, 1.6); ventanaAtras(wbm, ubm(s * x), UPS - 0.2, 1.0, 1.6); }
@@ -108,18 +105,17 @@ export default function ({ K, THREE, scene }) {
   // ================= 2) paredes =================
   cuerpo('stucco', MID[0], MID[1], 0, EAVE, MID[2], MID[3], { sinOeste: true, sinEste: true });
   cuerpo('stucco', WL[0], WL[1], 0, EAVE, WL[2], WL[3]);
-  cuerpo('stucco', WR[0], WR[1], 0, EAVE, WR[2], WR[3]);
   cuerpo('stucco', RL[0], RL[1], 0, EAVE, RL[2], RL[3], { sinFrente: true });
   cuerpo('stucco', RR[0], RR[1], 0, EAVE, RR[2], RR[3], { sinFrente: true });
   cuerpo('stucco', CR[0], CR[1], 0, EAVE - 0.3, CR[2], CR[3], { sinFrente: true });
   cuerpo('stucco', AN[0], AN[1], 0, 6.8, AN[2], AN[3], { sinEste: true });
   // zócalo de ladrillo y banda fina de ladrillo entre pisos (todas las fotos)
-  for (const b of [MID, WL, WR, RL, RR, CR]) {
+  for (const b of [MID, WL, RL, RR, CR]) {
     K.band('brick', b[0], b[1], b[2], b[3], 0, 0.6, 0.04);
     K.band('brick', b[0], b[1], b[2], b[3], BANDA, BANDA + 0.2, 0.03);
   }
   // esquinas de ladrillo de alto completo en las alas (frente y atrás)
-  for (const [x, z, sx, sz] of [[WL[0], WL[3], 1, -1], [WL[1], WL[3], -1, -1], [WR[0], WR[3], 1, -1], [WR[1], WR[3], -1, -1], [WR[1], WR[2], -1, 1],
+  for (const [x, z, sx, sz] of [[WL[0], WL[3], 1, -1], [WL[1], WL[3], -1, -1],
     [RL[0], RL[2], 1, 1], [RL[1], RL[2], -1, 1], [RR[0], RR[2], 1, 1], [RR[1], RR[2], -1, 1]]) {
     let xa = Math.min(x, x + sx * 0.6), xb = Math.max(x, x + sx * 0.6), za = Math.min(z, z + sz * 0.6), zb = Math.max(z, z + sz * 0.6);
     if (sx > 0) xa -= 0.04; else xb += 0.04;
@@ -138,14 +134,13 @@ export default function ({ K, THREE, scene }) {
     K.flatTop(MID[0], MID[1], MID[2], zb, EAVE - 0.3, { parapeto: 0, coping: 'white' });           // franja plana blanca detrás de la cumbrera (aéreas)
   }
   K.hip(WL[0], WL[1], WL[2], WL[3], EAVE, 5.0, 0.5);
-  K.hip(WR[0], WR[1], WR[2], WR[3], EAVE, 5.0, 0.5);
   // alas traseras: dos aguas con testero atrás; el faldón entra en el techo del ala de adelante
   K.gable(RL[0], RL[1], RL[2], -9.2, EAVE, 3.7, { eje: 'z', sinFrente: true, ov: 0.45, ovGable: 0.3, wall: 'stucco' });
   K.gable(RR[0], RR[1], RR[2], -9.2, EAVE, 3.7, { eje: 'z', sinFrente: true, ov: 0.45, ovGable: 0.3, wall: 'stucco' });
   K.flatTop(CR[0], CR[1], CR[2], CR[3], EAVE - 0.3, { parapeto: 0.25, wall: 'stucco', coping: 'white' });
   K.flatTop(AN[0], AN[1], AN[2], AN[3], 6.8, { parapeto: 0.3, wall: 'stucco', coping: 'lead' });
   // buhardillas de techo plano en el faldón del frente de cada ala (blancas con tapa de plomo)
-  for (const b of [WL, WR]) {
+  for (const b of [WL]) {   // la de WR está en headhouse.js
     const xc = (b[0] + b[1]) / 2, zf = 1.55, w = 0.85, y0 = EAVE + 0.95, y1 = EAVE + 2.15;
     box('white', xc - w, xc + w, y0, y1, -0.8, zf);
     box('lead', xc - w - 0.12, xc + w + 0.12, y1, y1 + 0.12, -0.9, zf + 0.15);
@@ -154,11 +149,7 @@ export default function ({ K, THREE, scene }) {
     box('white', xc - 0.03, xc + 0.03, y0 + 0.25, y1 - 0.22, zf + 0.04, zf + 0.06);
   }
   box('lead', -21.6, -19.5, EAVE + 1.8, EAVE + 3.0, -11.2, -9.6);                                  // tapa plana de plomo arriba del ala izquierda (aérea)
-  // dos chimeneas negras altas atrás del ala derecha, a los lados de la cumbrera (aéreas, 214)
-  for (const x of [18.4, 22.5]) {
-    box('chimenea', x - 0.45, x + 0.45, EAVE + 0.8, EAVE + 6.3, -12.4, -11.5);
-    box('chimenea', x - 0.52, x + 0.52, EAVE + 6.3, EAVE + 6.45, -12.47, -11.43);
-  }
+  // (las dos chimeneas negras del ala derecha son de la Head's House: headhouse.js)
 
   // ================= 4) centro: frontón, pórtico con balcón y torre del reloj =================
   // frontón de piedra (±2,5 m, 2,4 m de alto) con techito hacia atrás, placa y ménsulas
@@ -210,25 +201,17 @@ export default function ({ K, THREE, scene }) {
     add(new THREE.BoxGeometry(0.28, 0.3, 0.03), M.dark, 0.12, yl1 + 2.65, z);                                // gallo
   }
 
-  // ================= 5) caja vidriada del ala derecha, caños y galería del anexo =================
-  { const [x0, x1, z0, z1] = CAJA, h = 2.75;
-    box('brick', x0, x1, 0, 0.45, z0, z1);
-    face('glassOff', [V(x0, 0.45, z1), V(x1, 0.45, z1), V(x1, h - 0.1, z1), V(x0, h - 0.1, z1)]);
-    face('glassOff', [V(x0, 0.45, z0), V(x0, 0.45, z1), V(x0, h - 0.1, z1), V(x0, h - 0.1, z0)]);
-    face('glassOff', [V(x1, 0.45, z1), V(x1, 0.45, z0), V(x1, h - 0.1, z0), V(x1, h - 0.1, z1)]);
-    for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / 5) box('frame', x - 0.04, x + 0.04, 0.45, h, z1 - 0.04, z1 + 0.04);
-    for (const x of [x0, x1]) for (const zz of [z0 + 1.2]) box('frame', x - 0.04, x + 0.04, 0.45, h, zz - 0.04, zz + 0.04);
-    box('frame', x0 - 0.05, x1 + 0.05, h - 0.12, h, z0, z1 + 0.05); box('frame', x0, x1, 1.35, 1.4, z1 - 0.02, z1 + 0.03);
-    const t = add(new THREE.BoxGeometry(x1 - x0 + 0.5, 0.1, z1 - z0 + 0.6), K.M.toldo, (x0 + x1) / 2, h + 0.35, (z0 + z1) / 2 + 0.2); t.rotation.x = -0.28;
-    for (let k = 0; k < 12; k++) { const x = x0 - 0.2 + k * (x1 - x0 + 0.4) / 11; const r = add(new THREE.BoxGeometry(0.04, 0.05, z1 - z0 + 0.6), M.dark, x, h + 0.42, (z0 + z1) / 2 + 0.2); r.rotation.x = -0.28; }
-  }
+  // ================= 5) caños y galería del anexo =================
+  // (la caja vidriada delante del ala derecha es de la Head's House: headhouse.js)
   for (const x of [-8.0, 8.0, -14.0, 14.0]) tubo(V(x, 0.1, 0.1), V(x, EAVE - 0.1, 0.1), 0.055, M.dark);  // caños de lluvia negros del frente
-  for (const x of [WL[0] + 0.75, WR[1] - 0.75]) tubo(V(x, 0.1, WL[3] + 0.1), V(x, EAVE - 0.1, WL[3] + 0.1), 0.055, M.dark);
+  for (const x of [WL[0] + 0.75]) tubo(V(x, 0.1, WL[3] + 0.1), V(x, EAVE - 0.1, WL[3] + 0.1), 0.055, M.dark);
   // galería techada de columnas blancas que sale del anexo hacia el Comedor (aérea)
   box('white', -37, AN[0], 3.0, 3.25, -4.6, -1.4);
   for (const x of [-36.6, -34.2, -31.9]) box('white', x - 0.13, x + 0.13, 0, 3.0, -1.75, -1.5);
 
   const edificio = K.armar(scene);
+  // la Head's House (ala derecha) solo para este visor: va aparte del "edificio", así el mapa no la duplica (tiene receta propia)
+  armarHeadHouse(K, THREE); K.armar(scene);
 
   // ================= 6) entorno: jardín, camino de adoquines, calle, faroles, bancos y árboles =================
   K.plano(scene, K.TX.grass, 1000, 1000, 0, 0, 0, 'pasto');
