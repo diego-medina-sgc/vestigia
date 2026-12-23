@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
-import { crearPiso } from './piso.js?v=11';
+import { crearPiso } from './piso.js?v=12';
 import { crearFaroles } from './faroles.js?v=1';
 
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
@@ -268,7 +268,7 @@ async function armarEscena(geo, base, SEDE) {
 export async function crear3D({ map, estado, sede = 'quilmes', geojson, preparar, alCambiarHora, pines = {}, arboles: arbolesUrl, base: baseUrl, faroles: farolesUrl }) {
   const base = new URL('./', import.meta.url);
   const T0 = performance.now();
-  const SEDE = await import(`./sede-${sede}.js?v=2`);
+  const SEDE = await import(`./sede-${sede}.js?v=3`);
   const geo = await fetch(geojson).then(r => r.json());
   if (preparar) preparar(geo);   // la app le pone a cada contorno su año (pid), igual que en el mapa
   const E = await armarEscena(geo, base, SEDE);
@@ -352,7 +352,7 @@ export async function crear3D({ map, estado, sede = 'quilmes', geojson, preparar
   if (baseUrl) try {
     const tp = performance.now();
     baseFC = await fetch(baseUrl).then(r => r.json());
-    suelo = crearPiso(baseFC, P, arboles && arboles.todos.features.filter(f => f.properties && f.properties.c).map(f => [...P(f.properties.c), f.properties.r]));
+    suelo = crearPiso(baseFC, P, arboles && arboles.todos.features.filter(f => f.properties && f.properties.c).map(f => [...P(f.properties.c), f.properties.r, f.properties.hito]));
     mundo.add(suelo.grupo);
     if (suelo.contorno) {
       const sh = new THREE.Shape([[-AW / 2, -AD / 2], [AW / 2, -AD / 2], [AW / 2, AD / 2], [-AW / 2, AD / 2]].map(([a, b]) => new THREE.Vector2(ctr.x + a, -(ctr.z + b))));

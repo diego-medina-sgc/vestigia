@@ -1,25 +1,28 @@
-// Admissions (casita de techo oscuro) y Marketing & Alumni (la angosta), junto a la rotonda, North Campus.
-// Fuentes: solo el satelital (contorno, cumbrera y color de los techos) y la ubicación dada por Diego (18/12).
-// Supuestos (NO hay foto ni plano): alturas, paredes blancas, ventanas, puertas y aleros. Rehacer cuando haya fotos.
-// Ejes: los del mapa (giro 0). Origen = centro de la casita de Admissions (-213,2; 103,6).
+// Admissions y Marketing & Alumni, junto a la rotonda, North Campus: dos módulos tipo container, negros, de chapa acanalada y techo plano.
+// Fuentes: Diego (23/12: "son tipo containers negros"), satelital (contorno, techo negro y franja clara del frente) y su ubicación (18/12).
+// Supuestos (NO hay foto ni plano): alto de 2,8 m, dónde van los ventanales y las puertas, y que la franja clara del frente sea una vereda. No tiene galería (Diego, 23/12).
+// Ejes: los del mapa (giro 0). Origen = (-213,2; 103,6).
 export default function ({ K, THREE, scene }) {
-  const { M, V, puerta, win, muro, contorno, lbox, face } = K;
-  M.naChapa = new THREE.MeshStandardMaterial({ color: 0x35383C, roughness: .5, metalness: .3, side: THREE.DoubleSide, name: 'naChapa' });
-  M.naPared = new THREE.MeshStandardMaterial({ map: K.texRevoque('#EFEBE0'), roughness: .9, side: THREE.DoubleSide, name: 'naPared' });
-  const o = { frame: 'white', reveal: 'white', sash: false, blinds: false, depth: .12, grid: [2, 2] };
-  function casa(cx, cz, a, L, A, H, R, vanos, pu) {   // a = rumbo de la cumbrera; frente hacia +v
-    const u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]], P = (s, t) => [cx + u[0] * s + v[0] * t, cz + u[1] * s + v[1] * t], q = (s, y, t) => { const p = P(s, t); return V(p[0], y, p[1]); };
-    const l = L / 2, w = A / 2, [f, e, t, oe] = contorno([P(-l, w), P(l, w), P(l, -w), P(-l, -w)]);
-    for (const x of vanos) win(f, x, .95, 1.3, 1.25, o); puerta(f, pu, 1.1, 2.1, .02, { key: 'white', reveal: 'white', depth: .12 });
-    for (const x of vanos) win(t, L - x, .95, 1.1, 1.1, o); win(e, w, .95, 1.1, 1.2, o); win(oe, w, .95, 1.1, 1.2, o);
-    for (const x of [f, e, t, oe]) muro('naPared', x, 0, H);
-    for (const s of [-1, 1]) { face('naPared', [q(s * l, H, w), q(s * l, H, -w), q(s * l, H + R, 0)]);
-      const k = .45, y = H - k * R / w; face('naChapa', [q(-l - k, y, s * (w + k)), q(l + k, y, s * (w + k)), q(l + k, H + R, 0), q(-l - k, H + R, 0)]);
-      face('white', [q(-l - k, y, s * (w + k)), q(l + k, y, s * (w + k)), q(l + k, y - .16, s * (w + k)), q(-l - k, y - .16, s * (w + k))]); }
-    lbox('stone', f, pu - .9, pu + .9, 0, .08, 0, 1.1);
+  const { M, puerta, win, muro, contorno, lbox, losa } = K;
+  { const s = 128, c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d'), n = 8, b = s / n;
+    for (let i = 0; i < n; i++) { const d = g.createLinearGradient(i * b, 0, (i + 1) * b, 0); for (const [p, k] of [[0, '#1c1e21'], [.25, '#3b3f44'], [.5, '#33373b'], [.75, '#17181b'], [1, '#1c1e21']]) d.addColorStop(p, k); g.fillStyle = d; g.fillRect(i * b, 0, b, s); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.m = 1.6;
+    M.naChapa = new THREE.MeshStandardMaterial({ map: t, roughness: .55, metalness: .25, side: THREE.DoubleSide, name: 'naChapa' }); }
+  M.naNegro = new THREE.MeshStandardMaterial({ color: 0x1B1D20, roughness: .6, metalness: .2, side: THREE.DoubleSide, name: 'naNegro' });
+  M.naTarima = new THREE.MeshStandardMaterial({ color: 0xB59A78, roughness: .9, side: THREE.DoubleSide, name: 'naTarima' });
+  const o = { frame: 'naNegro', reveal: 'naNegro', sash: false, sill: false, blinds: false, depth: .1 }, H = 2.8;
+  function modulo(cx, cz, a, L, A, tar, vanos, pu) {   // a = rumbo del lado largo; frente hacia +v
+    const u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]], P = (s, t) => [cx + u[0] * s + v[0] * t, cz + u[1] * s + v[1] * t], l = L / 2, w = A / 2;
+    const pts = [P(-l, w), P(l, w), P(l, -w), P(-l, -w)], W = contorno(pts), [f, e, t, oe] = W;
+    for (const [x, an] of vanos) win(f, x, .15, an, 2.25, { ...o, grid: [Math.max(1, Math.round(an / 1.1)), 1], glass: 'glass' });
+    puerta(f, pu, 1.0, 2.25, .15, { key: 'glassOff', reveal: 'naNegro', depth: .1, vidrio: false }); for (const d of [-.5, .44]) lbox('naNegro', f, pu + d, pu + d + .06, .15, 2.4, -.1, 0);
+    win(e, w, .6, 1.6, 1.6, { ...o, grid: [2, 1] }); win(oe, w, .6, 1.6, 1.6, { ...o, grid: [2, 1] }); win(t, L * .3, 1.2, 1.4, .9, { ...o, grid: [2, 1] }); win(t, L * .72, 1.2, 1.4, .9, { ...o, grid: [2, 1] });
+    for (const x of W) { muro('naChapa', x, 0, H); lbox('naNegro', x, -.04, x.L + .04, H - .16, H + .06, -.04, .05); lbox('naNegro', x, -.04, x.L + .04, 0, .15, -.04, .05); for (const s of [0, x.L]) lbox('naNegro', x, s - .07, s + .07, 0, H, -.05, .05); }   // vigas y parantes del container
+    losa('naNegro', pts, H - .02);
+    lbox('naTarima', f, 0, L, 0, .05, 0, tar);   // vereda clara del frente, a ras del piso (no tiene galería: Diego, 23/12)
   }
-  casa(0, 0, -.13, 11.3, 6.2, 2.9, 1.7, [2, 4.3, 9.2], 6.8);
-  casa(17.4, -6.9, -.93, 8, 4, 2.6, 1.1, [1.8, 6.2], 4);
+  modulo(.35, -1.4, -.16, 12.4, 4.9, 2.5, [[2.2, 3.3], [9.6, 4.2]], 5.6);
+  modulo(15.1, -7.2, -1.04, 9.8, 3.9, 1.3, [[2.3, 3.2], [7.6, 3.2]], 4.9);
   const edificio = K.armar(scene); K.plano(scene, K.TX.grass, 300, 300, 0, 0, -.02, 'pasto');
-  return { titulo: 'Admissions', edificio, sub: 'North Campus. Volumen del satelital; fachadas supuestas (faltan fotos).', cams: { frente: { nombre: 'Frente', p: [4, 6, 24], t: [5, 1.5, 0], fov: 46 }, aerea: { nombre: 'Aérea', p: [-14, 22, 20], t: [6, 0, -2], fov: 46 } } };
+  return { titulo: 'Admissions', edificio, sub: 'North Campus. Módulos negros tipo container; contorno del satelital, aberturas supuestas (faltan fotos).', cams: { frente: { nombre: 'Frente', p: [6, 5, 22], t: [6, 1.2, -2], fov: 50 }, aerea: { nombre: 'Aérea', p: [-14, 20, 20], t: [6, 0, -3], fov: 46 } } };
 }

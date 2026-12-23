@@ -580,7 +580,9 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .dpin{display:flex;flex-direction:column;align-items:center;padding:3px 8px;border-radius:8px;background:#fff;border:2px solid #C0272D;box-shadow:0 2px 8px rgba(0,0,0,.3);font:600 11px/1.15 Asap,sans-serif;color:#19164A;pointer-events:none;white-space:nowrap}
 .dpin.combi{border-color:#1E9E5A}
 .spin{display:flex;flex-direction:column;align-items:center;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.92);border:2px dashed #C0272D;box-shadow:0 2px 8px rgba(0,0,0,.25);font:600 11px/1.15 Asap,sans-serif;color:#19164A;cursor:pointer;white-space:nowrap}
+.spin.lugar{border:2px solid #1E9E5A}
 .spin b{font:700 10px "Asap Condensed",Asap,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#C0272D}
+.spin.lugar b{color:#1E7A48}
 .dpin b{font:700 10px "Asap Condensed",Asap,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#C0272D}
 .dpin.combi b{color:#1E9E5A}
 .ppin{width:30px;height:30px;border-radius:8px;background:#2B5BA8;color:#fff;border:2px solid #fff;display:grid;place-items:center;font:700 16px Asap,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
@@ -976,7 +978,7 @@ body.aron #map{visibility:hidden}
 <script src="ampliado.js?v=9"></script>
 <script src="planos.js?v=1"></script>
 <script src="quilmes.js?v=15"></script>
-<script src="north.js?v=20"></script>
+<script src="north.js?v=21"></script>
 <script src="north-extra.js?v=6"></script>
 <script>
 // Un motor, dos campus. El campus se fija al cargar: ?campus= en el link, si no el que la persona eligió antes (localStorage).
@@ -1817,7 +1819,7 @@ function nacenEntre(a, b){
 function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
-  const go = () => import("./3d/mapa3d.js?v=27").then(m => m.crear3D({map, sede:CAMPUS, geojson:CAMPUS_CFG.geo, preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+  const go = () => import("./3d/mapa3d.js?v=28").then(m => m.crear3D({map, sede:CAMPUS, geojson:CAMPUS_CFG.geo, preparar:datePartsFC, alCambiarHora:() => mapaHora(),
       pines, arboles:CAMPUS_CFG.trees, faroles:CAMPUS_CFG.faroles, base:CAMPUS_CFG.base,
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
@@ -2506,15 +2508,13 @@ function buildMarkers(){
     el.addEventListener("click", e => { e.stopPropagation(); if (atStop === s.id) return openStop(s.id); showCallout(s.id); });   // al llegar, el pin abre la ficha directo
     markers[s.id] = new maplibregl.Marker({element:el, anchor:"center"}).setLngLat([s.lon, s.lat]).addTo(map);
   });
-  // North: el próximo proyecto, con pin propio (no es parada). Fuente: presentación "Community Centre" (Admisiones/Headmaster, dic. 2026)
-  if (CAMPUS === "north"){
-    const en = LG === "en", el = document.createElement("button"); el.className = "spin";
-    el.innerHTML = `<b>${en ? "Coming soon" : "Próximamente"}</b><span>Community Centre</span>`;
-    el.addEventListener("click", e => { e.stopPropagation(); toast(en
-      ? "The Georgian Community Centre (2026-2027): a meeting place for families, pupils, staff and Old Georgians, next to the Georgian Hall and the Pergola. About 224 m², with a main hall and kitchen."
-      : "The Georgian Community Centre (2026-2027): un lugar de encuentro para familias, alumnos, docentes y Old Georgians, junto al Georgian Hall y la Pérgola. Unos 224 m², con salón principal y cocina.", null, null, 9000); });
-    new maplibregl.Marker({element:el, anchor:"center"}).setLngLat([-58.68668, -34.49628]).addTo(map);
-  }
+  // pines con ficha corta que no son paradas (North: Community Centre y Butterfly Garden)
+  ((CAMPUS === "north" && NORTH.EXTRAS) || []).forEach(x => {
+    const t = x[LG === "en" ? "en" : "es"], el = document.createElement("button"); el.className = x.clase; el.dataset.extra = x.id;
+    el.innerHTML = `<b>${esc(t.chip)}</b><span>${esc(t.name)}</span>`;
+    el.addEventListener("click", e => { e.stopPropagation(); fichaExtra(x); });
+    new maplibregl.Marker({element:el, anchor:"center"}).setLngLat(x.ll).addTo(map);
+  });
   meEl = document.createElement("div"); meEl.className = "me"; meEl.innerHTML = '<div class="cone"></div><div class="core"></div>';
   meMarker = new maplibregl.Marker({element:meEl, anchor:"center", rotationAlignment:"map", pitchAlignment:"map"});
 }
@@ -3280,8 +3280,18 @@ function tlHTML(s){
     <ul class="tl">${s.timeline.map(([y,t]) => `<li><button class="tly" data-y="${y}" aria-label="${en ? "See the campus in" : "Ver el campus en"} ${y}">${y}</button><span>${esc(t)}</span></li>`).join("")}</ul>
     <button class="link tlgo" data-y="${s.year}">${en ? "See the campus in" : "Ver el campus en"} ${s.year} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>`;
 }
+let extraOn = false;   // la ficha abierta es la de un pin que no es parada
+function fichaExtra(x){
+  const t = x[LG === "en" ? "en" : "es"]; stopAudio(); sheetId = null; extraOn = true; $("#toast").classList.remove("on"); clearTimeout(toastT);
+  const fs = x.fotos.map((f, i) => `<figure class="slide"><img src="${f}" alt="${esc(t.title)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"><figcaption>${esc(t.cap)}</figcaption></figure>`);
+  $("#sheetScroll").innerHTML = `${fs.length ? `<div class="slides"><div class="track">${fs.join("")}</div><div class="dotsnav">${fs.length > 1 ? fs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : ""}</div></div>` : `<div class="noslides"></div>`}
+    <div class="sbody"><div class="kick cond">${esc(t.kicker)}</div><h2>${esc(t.title)}</h2>${t.p.map((p, i) => `<p class="intro"${i ? ' style="margin-top:12px"' : ""}>${esc(p)}</p>`).join("")}</div>`;
+  const tr = $("#sheetScroll .track"), dots = $$("#sheetScroll .dotsnav i");
+  if (tr) tr.addEventListener("scroll", () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); dots.forEach((d, j) => d.classList.toggle("on", i === j)); }, {passive:true});
+  $("#sheetScroll").scrollTop = 0; $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); document.body.classList.add("fichaon"); track("extra", x.id);
+}
 function openStop(id){
-  const s = BY_ID[id]; if (!s) return; sheetId = id; stopAudio();
+  const s = BY_ID[id]; if (!s) return; sheetId = id; extraOn = false; stopAudio();
   const near = !!(myPx && Math.min(dist(myPx, [s.x, s.y]), doorDist(myPx, s)) * M_PER_PX < 40);
   // en el campus el sello lo pone la llegada física (GPS); desde la web, la caminata simulada
   const first = freshArrive.has(id) || (S.mode !== "campus" && !S.visited.includes(id) && S.route.includes(id) && near);
@@ -3569,6 +3579,7 @@ document.addEventListener("click", e => {
 function closeSheet(){ stopAudio();
   document.querySelectorAll("#sheetScroll .rbox iframe").forEach(f => f.remove());   // que no siga sonando
   sheetId = null; $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); document.body.classList.remove("fichaon");
+  if (extraOn){ extraOn = false; return; }   // no era una parada: el recorrido queda como estaba
   if (S.mode === "campus" && myPx) reorderFrom(myPx);
   refresh();
   if (!nextStop() && S.route.length && S.prof !== "visitante") setTimeout(openPassport, 380);

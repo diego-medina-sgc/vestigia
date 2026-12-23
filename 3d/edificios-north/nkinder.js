@@ -113,7 +113,7 @@ export default function ({ K, THREE, scene }) {
   // ---------- paso y oficinas (techo bajo que une todo) ----------
   const LT = 3.35, PT = 3.65;
   losa(BL, [[18.22, 99.7], [27.71, 99.7], [30.55, 102.69], [35.25, 102.69], [38.09, 99.85], [38.09, 95.3], [40.3, 95.3], [40.3, 102], [37.4, 104.9], [28.4, 104.9], [24.7, 108.62], [21.85, 111.5], [20.85, 110.5], [18.5, 108.2], [22.5, 104.2]].map(C), LT);
-  { // muro sur de los docentes, que sigue 4,5 m como pantalla sobre la Covered Way (aérea)
+  { // muro sur de los docentes, que sigue 4,5 m como pantalla al costado de la Covered Way, no la cruza (aérea y plano 2025)
     const s = W([18.22, 99.7], [27.71, 99.7]); win(s, uu(s, 24.25, 99.7), 0.95, 1.65, 1.3, { ...WH, grid: [2, 1], glass: 'glass' }); lbox('kCenefa', s, 1.1, 2.5, 0, 2.05, 0.01, 0.05);
     pano('brick', s, PT, PT, LT, LT); const [a] = C([13.7, 0]), [b] = C([18.22, 0]), z = 97.5 - 99.7; box('brick', a, b, -0.3, PT, z - 0.28, z); box(BL, a - 0.03, b, PT, PT + 0.05, z - 0.31, z + 0.03);
     const m = W([22.5, 104.2], [18.22, 99.7]); win(m, uu(m, 20.62, 102.22), 0.95, 1.85, 1.3, { ...WH, grid: [2, 1] }); pano('brick', m, PT, PT, LT, LT);
@@ -149,7 +149,8 @@ export default function ({ K, THREE, scene }) {
 
   // ---------- sala de 2 años (2010): paso torcido, baño y entrada, y el aula cuadrada ----------
   { const p = [[8.75, 118.3], [13.1, 117.35], [16.35, 120.6], [17.05, 123.6], [10.3, 125.1]], [s, d, e, n, o] = cont(p);
-    for (const [X, Y] of [[9.17, 120.1], [9.56, 121.8], [9.9, 123.25]]) vent(o, X, Y, 1.55); vent(e, 16.62, 121.75, 1.75);
+    for (const [X, Y] of [[9.05, 119.55], [10.07, 124.05]]) vent(o, X, Y, 1.0); acceso(o, uu(o, 9.56, 121.8), 2.6, 1.6, 2.35, 0.12); lbox('stone', o, uu(o, 9.56, 121.8) - 1.4, uu(o, 9.56, 121.8) + 1.4, 0, 0.1, 0, 1.2);   // entrada por la pérgola (Diego, 23/12; ancho supuesto)
+     vent(e, 16.62, 121.75, 1.75);
     pano('kRojo', s, 4, 4, RR, RR); pano('kRojo', d, 4, 4, RR, RR); pano('kRojo', e, 4, 5.2, RR, RR); pano('kRojo', n, 5.2, 5.2, RR, RR); pano('kRojo', o, 5.2, 4, RR, RR); losa(BL, p.map(C), RR); }
   { const p = [[10.48, 125], [16.08, 123.75], [16.08, 128.1], [10.48, 128.1]], [, e, n, o] = cont(p);
     const u = uu(e, 16.08, 126.3); acceso(e, u, 4.0, 1.6, 2.1, 0.12); for (const Y of [126.05, 127]) win(o, uu(o, 10.48, Y), 1.5, 0.5, 0.75, { ...WH, glass: 'glassOff' }); win(n, uu(n, 12.6, 128.1), 1.5, 0.55, 0.75, { ...WH, glass: 'glassOff' });

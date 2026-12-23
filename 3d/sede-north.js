@@ -1,12 +1,12 @@
 // Sede North: todo lo que el motor 3D (mapa3d.js) necesita saber de este campus. Quilmes: sede-quilmes.js.
 // Recetas en 3d/edificios-north/, lugares en ubicaciones-north.json, entorno (galerías, muro, portones, arcos) en entorno-north.js.
-import { crearGalerias, crearCerco, crearPortones, crearMuroBajo, crearDetalles } from './entorno-north.js?v=2';
+import { crearGalerias, crearCerco, crearPortones, crearMuroBajo, crearDetalles, crearPergolas, crearButterfly } from './entorno-north.js?v=3';
 
 export const SOL = [-34.497, -58.687];
-export const carpeta = 'edificios-north', version = 1, ubicaciones = 'ubicaciones-north.json?v=1';
+export const carpeta = 'edificios-north', version = 2, ubicaciones = 'ubicaciones-north.json?v=2';
 export const EDIFICIOS = [['ngeorgian', 'Georgian Hall'], ['nprep', 'Prep & Entrance Hall'], ['nkinder', 'Kinder'], ['nscience', 'Science'],
-  ['ncollege', 'College'], ['nsports', 'Sports Hall'], ['nadmissions', 'Admissions']];
-export const sinGenerico = ['ngeorgian', 'nprep', 'nkinder', 'nscience', 'ncollege', 'nsports', 'nadmissions'];
+  ['ncollege', 'College'], ['nsports', 'Sports Hall'], ['nadmissions', 'Admissions'], ['npavilion', 'OG Pavilion']];
+export const sinGenerico = ['ngeorgian', 'nprep', 'nkinder', 'nscience', 'ncollege', 'nsports', 'nadmissions', 'npavilion'];
 // edificios con detalle que NO son parada (no abren ficha)
 export const SIN_PARADA = [['collegeoffices', 'College Offices'], ['mantenimiento', 'Mantenimiento'], ['casita', 'Casita del fondo']];
 // contornos del plano sin receta propia que sí existen: los dos depósitos del fondo
@@ -23,7 +23,7 @@ export function sueltos(K, UBIC, { THREE, geo, P }) {
   return out;
 }
 export function entradas(K, THREE) { crearPortones(K, THREE); return [{ obra: 'entrada', g: K.armar(new THREE.Group()) }]; }
-export function detalles({ K, THREE }) { crearDetalles(K, THREE); return [K.armar(new THREE.Group())]; }
+export function detalles({ K, THREE }) { crearDetalles(K, THREE); crearPergolas(K, THREE); crearButterfly(K, THREE); return [K.armar(new THREE.Group())]; }
 // partes de un edificio que son otra parada: el ala sur del Georgian Hall, planta baja (Admin Offices & Shop, plano aprobado). Metros del mapa
 export const TOQUES = [{ de: 'ngeorgian', id: 'nadmin', poly: [[-38.4, 143.2], [-2, 143.2], [-2, 154], [-38.4, 154]] }];
 // se camina por debajo (galerías): no cuentan como edificio en el camino ni tapan los pines

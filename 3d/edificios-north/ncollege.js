@@ -8,13 +8,14 @@
 // Alturas: d = cota del plano (0,00 = vereda de la galería, al oeste). El terreno real baja unos 2 m hacia el este y la app es plana:
 // y = 0 es el césped del este (cota -1,95), para que se vean el subsuelo y la escalinata; al oeste un talud de pasto con escalones
 // llega a la cota de las puertas. S es ese desnivel (con S = 0 queda apoyado en la cota de la galería).
-// Supuestos: el talud y sus escalones; color del mirador curvo (tapado por árboles en todas las fotos); alto del muro que acompaña la
-// escalera sur (tapado por arbustos); la fachada del hall este entre las dos alas (solo plano).
+// Supuestos: el talud y sus escalones; color del mirador curvo (tapado por árboles en todas las fotos); alto exacto del muro que acompaña la
+// escalera sur (en la foto de 2025 se ve alto y macizo, sin el remate); la fachada del hall este entre las dos alas (solo plano).
 export default function ({ K, THREE, scene }) {
   const { M, V, lbox, lp, box, win, puerta, tubo, contorno, pared, muro, losa, face, add } = K, S = 1.95;
   K.tono('brick', { ladrillo: ['#A34E38', '#B25C43', '#94442F', '#BB664B', '#8A3E2C'], mortero: '#A98672', blender: {} });
   K.tono('stucco', { revoque: '#EDEBE4', blender: {} });
   M.cesped = new THREE.MeshStandardMaterial({ map: K.TX.grass, roughness: 1, side: THREE.DoubleSide, name: 'cesped' });
+  M.hormigonC = new THREE.MeshStandardMaterial({ color: 0xB4AFA3, roughness: 0.95, side: THREE.DoubleSide, name: 'hormigonC' });
   M.escalon = new THREE.MeshStandardMaterial({ color: 0x8E4A3A, roughness: 0.85, side: THREE.DoubleSide, name: 'escalon' });
   const P = (px, py) => [10.37 - py, 58.97 - px], pw = (a, b) => pared(...P(...a), ...P(...b));
   const bx = (k, px0, px1, py0, py1, d0, d1) => box(k, 10.37 - py1, 10.37 - py0, S + d0, S + d1, 58.97 - px1, 58.97 - px0);
@@ -58,13 +59,15 @@ export default function ({ K, THREE, scene }) {
 
   // ---------- terraza y escalera sur, torre del tanque ----------
   bx('white', 37, 42.2, 14.17, 16.95, 3.45, 3.65);
-  for (let i = 0; i < 16; i++) { const h = 2.77 / 16; bx('stone', 30.5 + i * 0.256, 34.7, 15.27, 16.95, -1.95 + i * h, -1.95 + (i + 1) * h); bx('stone', 36.2 + i * 0.256, 40.35, 15.27, 16.95, 0.85 + i * h, 0.85 + (i + 1) * h); }
-  bx('stone', 34.6, 40.3, 15.27, 16.95, -2.2, 0.85);
+  // escalera pegada al muro alto de ladrillo, maciza hasta el piso, y al lado la rampa de hormigón que sube al edificio (plano 2025 y foto de 2025)
+  for (let i = 0; i < 16; i++) { const h = 2.77 / 16; bx('escalon', 30.5 + i * 0.256, 34.7, 15.27, 16.95, -1.95 + i * h, -1.95 + (i + 1) * h); bx('escalon', 36.2 + i * 0.256, 40.35, 15.27, 16.95, 0.85 + i * h, 0.85 + (i + 1) * h); }
+  bx('hormigonC', 30.75, 40.3, 15.2, 15.27, -2.2, -1.2); bx('hormigonC', 34.6, 40.3, 15.2, 16.95, -2.2, 0.8); bx('escalon', 34.6, 36.3, 15.27, 16.95, 0.8, 0.86);
+  { const Q = (px, py, d) => { const [x, z] = P(px, py); return V(x, S + d, z); }, y0 = -1.93, y1 = -0.85, a = 30.3, b = 36.9; face('hormigonC', [Q(a, 15.2, y0), Q(b, 15.2, y1), Q(b, 13.2, y1), Q(a, 13.2, y0)]); face('hormigonC', [Q(a, 13.2, -2.2), Q(a, 13.2, y0), Q(b, 13.2, y1), Q(b, 13.2, -2.2)]); }
   const reja = (a, da, b, db) => { const [x0, z0] = P(...a), [x1, z1] = P(...b), n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.32));
     for (const h of [0.95, 0.12]) tubo(V(x0, S + da + h, z0), V(x1, S + db + h, z1), 0.035, M.white, 5);
     for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = S + da + (db - da) * t; box('white', x - 0.018, x + 0.018, y, y + 0.95, z - 0.018, z + 0.018); } };
-  reja([30.5, 15.25], -1.9, [34.6, 15.25], 0.87); reja([34.6, 15.25], 0.87, [36.2, 15.25], 0.87); reja([36.2, 15.25], 0.87, [40.3, 15.25], 3.65); reja([38.2, 17.2], 3.5, [41.95, 17.2], 3.5);
-  bx('brick', 34.2, 37, 16.95, 17.37, -2.2, 2.3); bx('brick', 28.06, 34.2, 16.95, 17.37, -2.2, 1.5);
+  reja([30.5, 13.25], -1.93, [36.85, 13.25], -0.85); reja([30.5, 15.25], -1.9, [34.6, 15.25], 0.87); reja([34.6, 15.25], 0.87, [36.2, 15.25], 0.87); reja([36.2, 15.25], 0.87, [40.3, 15.25], 3.65); reja([38.2, 17.2], 3.5, [41.95, 17.2], 3.5);
+  bx('brick', 36.9, 37.1, 16.95, 17.37, -2.2, 3.5); bx('brick', 33.4, 37, 16.95, 17.37, -2.2, 3.5); bx('brick', 28.06, 33.4, 16.95, 17.37, -2.2, 1.75); bx('white', 33.35, 37, 16.9, 17.42, 3.5, 3.58); bx('white', 28.0, 33.4, 16.9, 17.42, 1.75, 1.83);
   vent(pw([42.2, 14.17], [42.2, 16.95]), 0.4, 2.4, 3.65, 6.2, [2, 3]); { const w = pw([42.2, 17.0], [42.2, 8.77]); muro('white', w, S + 3.6, S + DINT); lbox('glassOff', w, 0.4, 2.5, S + 3.7, S + 6.2, 0.02, 0.05); for (const u of [0.4, 1.45, 2.5]) lbox('white', w, u - 0.05, u + 0.05, S + 3.65, S + 6.2, 0.02, 0.1); }
   { const T = [[36.9, 14.17], [36.9, 8.77], [42.4, 8.77], [42.4, 14.17]].map(p => P(...p)), t = contorno(T), ALTO = 9.95;
     for (const d of [0.95, 4.45]) vent(t[1], 1.0, 4.4, d + 0.9, d + 1.55, [4, 1]);
@@ -124,11 +127,10 @@ export default function ({ K, THREE, scene }) {
       muro('stucco', w, ABAJO, S + 3.65); caja('white', w, -0.05, w.L + 0.05, 3.6, 4.05, -0.2, 0.08); }
     losa('white', pts.map(p => P(...p)), S + 3.7); }
 
-  // ---------- muro diagonal del noroeste, contra la galería; sigue como muro bajo ----------
-  { const a = [82.97, 17.37], b = [87.3, 13.04], c = [91.7, 8.64], e = 0.22, f = p => [p[0] - e, p[1] - e];
+  // ---------- muro diagonal del noroeste, contra la galería (sin muro bajo a continuación: ahí va el pasillo, plano 2025 y Diego 23/12) ----------
+  { const a = [82.97, 17.37], b = [87.3, 13.04];
     const w = pw(b, a); muro('brick', w, ABAJO, S + PRETIL); caja('white', w, 0.03, w.L - 0.03, 4.6, PRETIL, -0.3, -0.01); caja('white', w, 0, w.L, PRETIL, PRETIL + 0.05, -0.33, 0.03);
-    { const s = pw([87.35, 12.6], b); muro('brick', s, ABAJO, S + PRETIL); }
-    for (const s of contorno([f(b), f(c), c, b].map(p => P(...p)))) { muro('brick', s, ABAJO, S + 3.9); } losa('white', [f(b), f(c), c, b].map(p => P(...p)), S + 3.92); }
+    { const s = pw([87.35, 12.6], b); muro('brick', s, ABAJO, S + PRETIL); } }
 
   // ---------- techo bajo y equipos ----------
   losa('white', [[37.97, 17.3], [37.97, 14.17], [42.4, 14.17], [42.4, 8.8], [65.37, 8.8], [65.37, 9.15], [74.67, 9.15], [74.67, 8], [86.1, 11.0], [87.3, 12.6], [87.2, 13.1], [82.97, 17.3]].map(p => P(...p)), S + 6.72);

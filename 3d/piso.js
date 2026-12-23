@@ -252,7 +252,8 @@ function crearArboles(copas) {
     for (let i = 0; i < N; i++) {
       const x = copas[i][0] - foco[0], z = copas[i][1] - foco[1], r = copas[i][2], t = Math.max(0, Math.min(1, (x * dx + z * dz) / L2));
       const margen = meta[i] ? 0 : 3;   // el que ya se retiró vuelve recién 3 m más lejos: en el borde no titila
-      meta[i] = k > 0.02 && (Math.hypot(x, z) - r < R + margen || Math.hypot(x - dx * t, z - dz * t) - r < A + margen) ? 0 : 1;
+      meta[i] = !copas[i][3] && k > 0.02 && (   // el árbol que es una parada (4.º dato) no se retira nunca
+        Math.hypot(x, z) - r < R + margen || Math.hypot(x - dx * t, z - dz * t) - r < A + margen) ? 0 : 1;
       if (!meta[i]) ocultos++;
       if (vista[i] === meta[i]) continue;
       vista[i] = meta[i] ? Math.min(1, vista[i] + dt / 0.4) : Math.max(0, vista[i] - dt / 0.4);
