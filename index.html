@@ -19,6 +19,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Asap:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Asap+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<!-- three.js para el 3D nuevo de los edificios (3d/mapa3d.js), que se carga después de que el mapa está listo -->
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{
   /* Manual de marca 2025 */
@@ -190,6 +192,11 @@ input,select{font:inherit;font-size:16px}
 .layers .opt.on{box-shadow:inset 0 0 0 2px var(--red)}
 .layers label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--navy);padding:4px 2px}
 .layers label input{width:20px;height:20px;accent-color:var(--red)}
+.horaRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;color:var(--navy);padding:2px 2px 4px 32px}
+.horaRow[hidden]{display:none}
+.horaRow input{order:9;flex:1 1 100%;min-width:0;margin:0;accent-color:var(--red)}
+.horaRow b{flex:1;font-size:13px;font-variant-numeric:tabular-nums}
+.horaRow button{border-radius:999px;padding:4px 9px;font-size:12px;font-weight:600;color:var(--navy);box-shadow:inset 0 0 0 1.5px #E2E3EC}
 .timebar{position:absolute;left:10px;right:66px;top:calc(98px + var(--safe-t));z-index:9;background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 3px 14px rgba(25,22,74,.18);display:none;align-items:center;gap:14px}
 .timebar.on{display:flex;animation:rise .25s var(--ease-out)}
 .timebar .yr{font-size:30px;font-weight:700;color:var(--red);min-width:76px;font-variant-numeric:tabular-nums}
@@ -768,6 +775,7 @@ body.aron #map{visibility:hidden}
       <button class="opt" data-base="satelite"><i style="background:linear-gradient(135deg,#3D5A3A,#6E8B5B 45%,#8C8A7A)"></i>Satélite</button>
     </div>
     <label id="b3dRow"><input type="checkbox" id="b3dChk" checked> Edificios en 3D</label>
+    <div class="horaRow" id="horaRow" hidden><span>Hora</span><input type="range" id="horaRng" min="5" max="23.5" step="0.1" aria-label="Hora del día"><b id="horaTx"></b><button id="horaPlay" title="Pasar el día" aria-label="Pasar el día">▶</button><button id="horaNow" title="Hora real (17 h si ya es de noche)" aria-label="Hora real">Auto</button></div>
     <label id="treeRow"><input type="checkbox" id="treeChk" checked> Árboles</label>
     <label id="dropRow"><input type="checkbox" id="dropChk"> Dónde dejar a los chicos</label>
   </div>
@@ -1787,7 +1795,7 @@ function initMap(){
   if (map){ setStyleKey(want); map.resize(); refresh(); start(); overview(false); return; }
   styleKey = want;
   map = new maplibregl.Map({
-    container:"mapgl", style:STYLES[styleKey], attributionControl:false, maxZoom:20.5, minZoom:13.5, maxPitch:65,
+    container:"mapgl", style:STYLES[styleKey], attributionControl:false, antialias:true, maxZoom:20.5, minZoom:13.5, maxPitch:65,
     center:[BY_ID.entrada.lon, BY_ID.entrada.lat], zoom:16, bearing:-32
   });
   drawTray();
@@ -1796,13 +1804,16 @@ function initMap(){
   setTimeout(() => { if (!mapReady){ styleKey = "local"; map.setStyle(localStyle(), {diff:false}); paintAttr(); } }, 7000);
   map.on("style.load", () => {
     addCustom(); gateSigns(); drawDrops();
-    if (!mapReady){ mapReady = true; buildMarkers(); refresh(); overview(false); start(); restoreSnap(); } else { refresh(); paintAcc(); }
+    if (!mapReady){ mapReady = true; buildMarkers(); refresh(); overview(false); start(); restoreSnap(); load3D(); } else { refresh(); paintAcc(); }
   });
   map.on("dragstart", () => setFollow(false));
   map.on("movestart", e => { if (e.originalEvent) panHide(true); });   // solo gestos de la persona, no las animaciones
   map.on("moveend", e => { if ($("#map").classList.contains("panning")) panHide(false); });
   map.on("rotatestart", e => { if (e.originalEvent) setFollow(false); });
   map.on("zoom", () => $("#map").classList.toggle("near", map.getZoom() >= 17.3));
+  // tocar un edificio del 3D abre su parada, como su pin (las casas de personal y los genéricos sin parada no hacen nada)
+  map.on("click", e => { if (!new3d()) return; const id = M3D.tocar(e.point); if (!id || !BY_ID[id] || !markers[id]) return;
+    if (atStop === id) openStop(id); else showCallout(id); });
   paintAttr();
 }
 function bldColor(){
@@ -1824,10 +1835,45 @@ function bldHeight(){
   m.push(["get","h"]); return m;
 }
 function paintBld(){ if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn ? "visible" : "none");   // al guiar se esconden para no tapar la línea
-  if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none");
+  if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn && !new3d() ? "visible" : "none");
     if (histY === null) map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null);
     else { const show = [...histProt, ...histFresh].filter(id => !fut.includes(id) && !(id in histGrow)); map.setFilter("c-det", ["in", ["get","sid"], ["literal", show.length ? show : ["-"]]]); } map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
-  if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", 0.96); } }   // al navegar, los edificios dejan ver la ruta
+  if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", 0.96);
+    map.setLayoutProperty("c-bld", "visibility", satOn || new3d() ? "none" : "visible"); }   // con el 3D nuevo, los bloques viejos no se dibujan
+  if (M3D){ M3D.refrescar(); $("#horaRow").hidden = !$("#b3dChk").checked; if (window.__horaPinta && !horaRun) __horaPinta(); } }   // al navegar, los edificios dejan ver la ruta
+/* ---- 3D nuevo (three.js, 3d/mapa3d.js): los edificios modelados uno por uno, con el sol real de Quilmes y sombras,
+   dibujados dentro del mapa. Es "el campus de hoy": en el viaje en el tiempo, antes de HNOW, vuelven los bloques que crecen.
+   Se carga después de que el mapa está listo, sin trabar la app; si falla, quedan los bloques de siempre. ---- */
+let M3D = null, m3dPend = false;
+const want3d = () => $("#b3dChk").checked && (histY === null || (histY >= HNOW && !Object.keys(histGrow).length));
+function new3d(){ return !!M3D && want3d(); }
+function load3D(){
+  if (M3D || m3dPend || !window.WebGL2RenderingContext) return; m3dPend = true;
+  const go = () => import("./3d/mapa3d.js?v=1").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49",
+      estado:() => ({visible:want3d(), nav:navOn && S.mode === "campus", noche:nightMode()})}))
+    .then(api => { M3D = api; window.M3D = api; M3D.agregar(); paintBld(); horaUI(); })
+    .catch(e => { m3dPend = false; console.warn("3D nuevo no disponible", e); });
+  map.once("idle", go);
+}
+const fmtHora = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60) % 60; return `${hh}:${String(mm).padStart(2, "0")}`; };
+let horaRun = null;
+function horaUI(){
+  const row = $("#horaRow"), rng = $("#horaRng"); row.hidden = false;
+  const pinta = () => { rng.value = Math.max(5, Math.min(23.5, M3D.hora)); $("#horaTx").textContent = fmtHora(M3D.hora); };
+  pinta();
+  const parar = () => { if (horaRun){ cancelAnimationFrame(horaRun.id); horaRun = null; $("#horaPlay").textContent = "▶"; M3D.setHora(+rng.value, true); } };
+  rng.addEventListener("input", () => { parar(); M3D.setHora(+rng.value, false); $("#horaTx").textContent = fmtHora(+rng.value); });
+  rng.addEventListener("change", () => M3D.setHora(+rng.value, true));
+  // ▶ pasar el día: una hora cada 2 segundos, hasta las 23:30
+  $("#horaPlay").addEventListener("click", () => { if (horaRun) return parar(); if (+rng.value >= 23.4) rng.value = 6;
+    horaRun = {t:performance.now(), h:+rng.value, env:+rng.value}; $("#horaPlay").textContent = "❚❚";
+    const paso = now => { if (!horaRun) return; const h = Math.min(horaRun.h + (now - horaRun.t) / 2000, 23.5); rng.value = h; $("#horaTx").textContent = fmtHora(h);
+      const env = Math.abs(h - horaRun.env) > 0.5; if (env) horaRun.env = h; M3D.setHora(h, env);
+      if (h >= 23.5) return parar(); horaRun.id = requestAnimationFrame(paso); };
+    horaRun.id = requestAnimationFrame(paso); });
+  $("#horaNow").addEventListener("click", () => { parar(); M3D.volverHoraReal(); pinta(); });
+  window.__horaPinta = pinta;
+}
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
    Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
 // portones: centro lon/lat, rumbo paralelo a la calle, medio ancho; booth = garita blanca con franja roja
@@ -2211,6 +2257,7 @@ function addCustom(){
   map.addLayer(lineLayer("rDone","rDone","#1E9E5A",3,9), "c-bld");
   map.addLayer(lineLayer("rNextCase","rNext","#ffffff",7,22), "c-bld");
   map.addLayer(lineLayer("rNext","rNext","#C0272D",4,13), "c-bld");
+  if (M3D){ M3D.agregar(); M3D.refrescar(); }   // el cambio de estilo (modo noche) saca la capa del 3D: se vuelve a poner arriba de todo
 }
 // círculo de precisión del GPS (como Google Maps): radio = precisión informada por el celular
 function paintAcc(){
