@@ -202,9 +202,6 @@ export default function ({ K, THREE, scene }) {
     const tob = add(new THREE.BoxGeometry(2.8, 0.05, 0.6), M.juegoMadera, x - 2.1, 0.68, z + 0.4); tob.rotation.z = 0.48;
     add(new THREE.BoxGeometry(1.6, 0.7, 0.5), M.juegoMadera, x + 2.6, 0.35, z - 1.0); }
 
-  // cerco de postes y travesaños de madera frente a la cara este (prep-1, 586, 588)
-  { const xf = 80; for (let z = -40; z <= 14; z += 2.6) box('wood', xf - 0.07, xf + 0.07, 0, 1.1, z - 0.07, z + 0.07);
-    for (const y of [0.5, 0.9]) box('wood', xf - 0.04, xf + 0.04, y, y + 0.12, -40, 14); }
 
   const edificio = K.armar(scene);
 

@@ -120,13 +120,13 @@ export default function ({ K, THREE, scene }) {
   // cuerpo de 23,7 m de largo × 9,9 m (aulas de 8 m + depósito corrido de 1,8 m atrás), galería de 2,5 m del lado del patio
   // y la cancha (−x), patio abierto de 4,3 × 3,9 m entre K3S y K3G. Arranca en la esquina este del ala K2 (en el plano,
   // el frente de K3 sigue la línea de esa esquina) y su fondo corre por la medianera hasta detrás de la sala de música (K2C).
-  // Largo: 28,2 m, como el techo del satélite (el plano da 23,7 m: Diego eligió el satélite el 22/12; tramo final supuesto).
+  // Largo: 21,9 m, hasta el cordón del estacionamiento (Diego lo marcó el 23/12: con 28,2 m la punta quedaba encima de los autos).
   // Satélite: techo de tejas de ≈12 × 28 m con el hueco oscuro del patio. Fotos #544/#570 (galería con postes de madera,
   // faldón largo que baja hasta la galería, hastial blanco más alto a la izquierda) y #545/#572 (la galería desde el patio).
   const T2 = 0.811, S2 = [26.2, 0.3], L2 = 18.7, P2 = 11.5;                 // ala K2: giro, esquina sur, largo, fondo
   const E2 = [S2[0] + L2 * Math.sin(T2), S2[1] + L2 * Math.cos(T2)];          // esquina este del ala K2 (de ahí sale K3)
   {
-    const XF = E2[0], ZS = E2[1], XG = XF - 2.5, XB = XF + 9.9, ZE = ZS + 28.2, ZB = ZS - 12.1, XK = XB - 2.05;
+    const XF = E2[0], ZS = E2[1], XG = XF - 2.5, XB = XF + 9.9, ZE = ZS + 21.9, ZB = ZS - 12.1, XK = XB - 2.05;
     const XGe = XG - 0.4, XBe = XB + 0.35, xr = XF + 4.95, yr = YE + PEND * (xr - XGe), yb = yr - PEND * (XBe - xr);
     const yf = x => YE + PEND * (x - XGe), yt = x => yr - PEND * (x - xr), HK = yt(XB);     // faldón del frente / de atrás
     const tg = Math.tan(T2), zd = x => ZS - (x - XF) * tg;                     // línea de la cara noreste del ala K2
@@ -134,9 +134,9 @@ export default function ({ K, THREE, scene }) {
     const fw = wall(XF, ZS, XF, ZE, -1, 0), bw = wall(XB, ZE, XB, ZB, 1, 0), ew = wall(XF, ZE, XB, ZE, 0, 1);
     // frente a la galería: K3S (puerta), portón del patio, K3G (puerta y ventanal), K3C (ventanal y puerta)
     pDoble(fw, 3.6); puerta(fw, 6.7, 1.2, 2.1, 0, { key: 'wood', reveal: 'stucco', depth: 0.18, vidrio: false });
-    pDoble(fw, 10.2); ventana(fw, 14.5, 2.3); ventana(fw, 18.4, 2.3); pDoble(fw, 22.0); ventana(fw, 25.4, 2.3);
+    pDoble(fw, 10.2); ventana(fw, 14.5, 2.3); ventana(fw, 17.5, 2.3); pDoble(fw, 20.2);
     // fondo (medianera, sin foto): ventanas altas por aula; punta noreste: dos ventanas (plano)
-    for (const z of [ZS + 4.3, ZS + 12.4, ZS + 20.1, ZS + 25.6]) win(bw, ZE - z, 1.7, 2.0, 0.75, { ...opV, grid: [3, 1] });
+    for (const z of [ZS + 4.3, ZS + 12.4, ZS + 19.4]) win(bw, ZE - z, 1.7, 2.0, 0.75, { ...opV, grid: [3, 1] });
     for (const u of [3.0, 6.6]) win(ew, u, 1.0, 1.6, 1.2, opV);
     holed('stucco', 'x', XF, ZS, ZE, 0, HK, (u, y) => V(XF, y, u));
     holed('stucco', 'x', XB, ZB, ZE, 0, HK, (u, y) => V(XB, y, u));
@@ -165,9 +165,9 @@ export default function ({ K, THREE, scene }) {
     box('baldosa', XG, XF, 0, 0.1, ZS + 0.6, ZE);
     box('baldosa', XF - 0.03, XF, 0, 0.14, ZS, ZE);
     face('cielo', [V(XGe + 0.3, YE + PEND * 0.3 - 0.06, ZS + 2.4), V(XGe + 0.3, YE + PEND * 0.3 - 0.06, ZE + 0.1), V(XF, yf(XF) - 0.06, ZE + 0.1), V(XF, yf(XF) - 0.06, ZS + 0.6)]);
-    for (const d of [0, 4.06, 9.3, 13.87, 17.9, 22.55, 27.05]) { const z = ZS + 1.13 + d; box('frame', XG + 0.09, XG + 0.25, 0.1, yf(XG + 0.17) - 0.05, z - 0.08, z + 0.08); }
+    for (const d of [0, 4.06, 9.3, 13.87, 17.9, 20.5]) { const z = ZS + 1.13 + d; box('frame', XG + 0.09, XG + 0.25, 0.1, yf(XG + 0.17) - 0.05, z - 0.08, z + 0.08); }
     box('frame', XG + 0.07, XG + 0.27, yf(XG + 0.17) - 0.22, yf(XG + 0.17) - 0.04, ZS + 1.0, ZE);
-    for (const z of [ZS + 12.6, ZS + 20.2]) { box('wood', XF - 0.55, XF - 0.15, 0.45, 0.5, z - 0.8, z + 0.8); box('wood', XF - 0.17, XF - 0.12, 0.5, 0.95, z - 0.8, z + 0.8); }   // bancos (#544)
+    for (const z of [ZS + 12.6, ZS + 17.5]) { box('wood', XF - 0.55, XF - 0.15, 0.45, 0.5, z - 0.8, z + 0.8); box('wood', XF - 0.17, XF - 0.12, 0.5, 0.95, z - 0.8, z + 0.8); }   // bancos (#544)
   }
   const cuerpoPrincipal = K.armar(scene);
 
