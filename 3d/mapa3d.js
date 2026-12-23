@@ -62,11 +62,13 @@ function firma(m) {
   const c = x => x ? x.getHexString() : '-';
   return [m.type, m.name, c(m.color), m.map ? m.map.uuid : '-', c(m.emissive), m.emissiveIntensity, m.roughness, m.metalness, m.side, m.transparent, m.opacity].join('|');
 }
-function fusionar(raiz) {
+async function fusionar(raiz) {
   raiz.updateMatrixWorld(true);
-  const baldes = new Map(), nm = new THREE.Matrix3();
-  raiz.traverse(o => {
-    if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+  const baldes = new Map(), nm = new THREE.Matrix3(), lista = [];
+  raiz.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position) lista.push(o); });
+  let tp = performance.now();
+  for (const o of lista) {
+    if (performance.now() - tp > 12) { await pausa(); tp = performance.now(); }   // en tandas cortas: el mapa no se traba
     let id = null; for (let p = o; p; p = p.parent) if (p.userData.id !== undefined) { id = p.userData.id; break; }
     let obra = 0; for (let p = o; p; p = p.parent) if (p.userData.obra !== undefined) { obra = p.userData.obra; break; }
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
@@ -85,7 +87,7 @@ function fusionar(raiz) {
     }
     if (g !== o.geometry) g.dispose();
     b.partes.push({ P, N, U, id, obra, t0: b.n / 3, nor: !!nor }); b.n += cnt;
-  });
+  }
   const out = new THREE.Group();
   for (const b of baldes.values()) {
     const P = new Float32Array(b.n * 3), N = new Float32Array(b.n * 3), U = new Float32Array(b.n * 2), O = new Float32Array(b.n); let o = 0; const rangos = [];
@@ -102,7 +104,58 @@ function fusionar(raiz) {
   }
   return out;
 }
+// grilla de 1 m con la altura máxima de los edificios y de qué parada es cada celda (0 = de ninguna): para saber si un
+// edificio tapa el pin de otro desde la cámara. Se arma una vez con las mallas fusionadas, en tandas cortas.
+async function grillaAlturas(fus, idx) {
+  const bb = new THREE.Box3().setFromObject(fus);
+  const X0 = Math.floor(bb.min.x), Z0 = Math.floor(bb.min.z), NX = Math.ceil(bb.max.x) - X0 + 1, NZ = Math.ceil(bb.max.z) - Z0 + 1;
+  const H = new Float32Array(NX * NZ), Q = new Uint8Array(NX * NZ);
+  const marca = (x, z, y, q) => { const i = Math.floor(x) - X0, k = Math.floor(z) - Z0; if (i < 0 || k < 0 || i >= NX || k >= NZ) return;
+    const c = k * NX + i; if (y > H[c]) { H[c] = y; Q[c] = q; } };
+  let tp = performance.now();
+  for (const m of fus.children) {
+    if (m.material.transparent) continue;
+    const A = m.geometry.attributes.position.array, R = m.userData.rangos, nt = A.length / 9; let ri = 0;
+    for (let t = 0; t < nt; t++) {
+      if ((t & 4095) === 0 && performance.now() - tp > 12) { await pausa(); tp = performance.now(); }
+      while (ri + 1 < R.length && R[ri + 1][0] <= t) ri++;
+      const a = t * 9, ax = A[a], ay = A[a + 1], az = A[a + 2], bx = A[a + 3], by = A[a + 4], bz = A[a + 5], cx = A[a + 6], cy = A[a + 7], cz = A[a + 8];
+      const ym = Math.max(ay, by, cy); if (ym < 1.5) continue;
+      const q = idx.get(R[ri][1]) || 0;
+      marca(ax, az, ay, q); marca(bx, bz, by, q); marca(cx, cz, cy, q);
+      const i0 = Math.floor(Math.min(ax, bx, cx)), i1 = Math.floor(Math.max(ax, bx, cx)), k0 = Math.floor(Math.min(az, bz, cz)), k1 = Math.floor(Math.max(az, bz, cz));
+      if (i0 === i1 && k0 === k1) continue;
+      const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+      if (Math.abs(det) < 0.05) {   // pared (vertical): se marca la línea que proyecta, con su altura máxima
+        const pts = [[ax, az], [bx, bz], [cx, cz]]; let u = pts[0], v = pts[1], L = 0;
+        for (let x = 0; x < 3; x++) for (let y = x + 1; y < 3; y++) { const d = Math.hypot(pts[x][0] - pts[y][0], pts[x][1] - pts[y][1]); if (d > L) { L = d; u = pts[x]; v = pts[y]; } }
+        const n = Math.ceil(L / 0.5); for (let j = 0; j <= n; j++) marca(u[0] + (v[0] - u[0]) * j / n, u[1] + (v[1] - u[1]) * j / n, ym, q);
+        continue;
+      }
+      for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) {   // techo o plano inclinado: altura en el centro de la celda
+        const px = i + 0.5, pz = k + 0.5, l1 = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / det, l2 = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / det, l3 = 1 - l1 - l2;
+        if (l1 >= -0.02 && l2 >= -0.02 && l3 >= -0.02) marca(px, pz, l1 * ay + l2 * by + l3 * cy, q);
+      }
+    }
+  }
+  let max = 0; for (let i = 0; i < H.length; i++) if (H[i] > max) max = H[i];
+  return { H, Q, X0, Z0, NX, NZ, max };
+}
 const rangoDeCara = (rangos, tri) => { let lo = 0, hi = rangos.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (rangos[mid][0] <= tri) lo = mid; else hi = mid - 1; } return rangos[lo]; };
+
+// entradas que la receta no arma con puerta() (coordenadas locales de la receta: afuera x, z y el punto en la pared x, z)
+const ESPECIALES = {
+  teatro: [[13.1, 5.0, 13.1, 3.8]],          // entrada en arco rebajado del podio (E0..E1 = 10,6..15,6; frente del podio z = 3,8)
+  sanjose: [[-21.05, -7.65, -19.85, -7.65]],  // portón corredizo de la esquina noreste (testero norte, u = 2,55)
+};
+// la pileta en el viaje en el tiempo: el vaso de la cubierta es la pileta de 1928 (la parada), la carpa que la techa es de 2019
+// y la pileta exterior (Sanford Pool) es de 1996 (línea de tiempo de la parada: 1928 pileta nueva, 1996 la del Sanford, 2019 techada)
+const VASO = new Set(['pisoint', 'bordeint', 'aguaint', 'azulejo', 'linea']);
+function piletaPorAnio(g, obraDe) {
+  const [carpa, exterior] = g.children;
+  if (exterior) exterior.userData.obra = obraDe('@1996');
+  if (carpa) { carpa.userData.obra = obraDe('@2019'); carpa.traverse(o => { if (o.isMesh && VASO.has(o.name)) o.userData.obra = obraDe('pileta'); }); }
+}
 
 /* ---------- armado de la escena ---------- */
 async function armarEscena(geo, base) {
@@ -124,6 +177,10 @@ async function armarEscena(geo, base) {
   };
   const propios = g => g.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });
   const lugares = {}, nulo = new THREE.Group(), ids1 = new Set(['maths-college']), tiempos = {};
+  // las puertas de cada receta: se envuelve puerta() del kit para dejar una marca (un triángulo '__puerta': centro del vano en la
+  // pared, 1,2 m afuera, esquina de arriba) que después se lee ya ubicada y se saca de la escena. Las recetas no cambian.
+  const Kp = Object.assign({}, K, { puerta(w, u, ww, hh, y0 = 0, o = {}) {
+    K.puerta(w, u, ww, hh, y0, o); K.face('__puerta', [K.lp(w, u, y0, 0), K.lp(w, u, y0, 1.2), K.lp(w, u + ww / 2, y0 + hh, 0)]); } });
   const CONTORNO = { staffsan: 14, headhouse: 15 };   // contornos sin sid de las casas sin parada (como en la prueba)
   const claveDe = pr => pr ? (pr.pid || pr.sid || '') : '';
   for (const [id, nombre] of EDIFICIOS.concat(SIN_PARADA)) {
@@ -133,14 +190,24 @@ async function armarEscena(geo, base) {
       const u = UBIC[id]; if (!u) { console.warn('3D: sin ubicación', id); continue; }
       restaurar();
       const receta = (await import(`./edificios/${id}.js`)).default;
-      const info = receta({ K, THREE, scene: nulo });
+      const info = receta({ K: Kp, THREE, scene: nulo });
       const g = info.edificio; propios(g); nulo.clear();
       ids1.add(id);
       const piv = new THREE.Group(); g.position.set(-u.mc[0], 0, -u.mc[1]); piv.add(g); piv.rotation.y = u.giro; piv.position.set(u.x, 0, u.z);
       piv.userData.id = sinParada.has(id) ? null : id; raiz.add(piv);
       piv.userData.obra = obraDe(sinParada.has(id) ? claveDe(blds[CONTORNO[id]] && blds[CONTORNO[id]].pr) : id);
+      if (id === 'pileta') piletaPorAnio(g, obraDe);
+      piv.updateMatrixWorld(true);
+      const puertas = [], marcas = [], A = new THREE.Vector3(), B = new THREE.Vector3(), Cq = new THREE.Vector3();
+      g.traverse(o => { if (o.isMesh && o.name === '__puerta') marcas.push(o); });
+      for (const m of marcas) { const p = m.geometry.attributes.position;
+        for (let i = 0; i + 2 < p.count; i += 3) { A.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); B.fromBufferAttribute(p, i + 1).applyMatrix4(m.matrixWorld); Cq.fromBufferAttribute(p, i + 2).applyMatrix4(m.matrixWorld);
+          puertas.push({ x: B.x, z: B.z, wx: A.x, wz: A.z, y0: A.y, ww: 2 * Math.hypot(Cq.x - A.x, Cq.z - A.z), hh: Cq.y - A.y }); }
+        m.parent.remove(m); m.geometry.dispose(); }
+      for (const [xo, zo, xw, zw] of ESPECIALES[id] || []) { const o = g.localToWorld(new THREE.Vector3(xo, 0, zo)), w = g.localToWorld(new THREE.Vector3(xw, 0, zw));
+        puertas.push({ x: o.x, z: o.z, wx: w.x, wz: w.z, y0: 0, ww: 2, hh: 2.4, especial: true }); }
       const bb = new THREE.Box3().setFromObject(piv);
-      lugares[id] = { nombre, piv, g, cams: info.cams, c: bb.getCenter(new THREE.Vector3()), top: bb.max.y, parada: !sinParada.has(id) };
+      lugares[id] = { nombre, piv, g, cams: info.cams, puertas, caja: bb, c: bb.getCenter(new THREE.Vector3()), top: bb.max.y, parada: !sinParada.has(id) };
     } catch (e) { console.error('3D', id, e); }
     tiempos[id] = Math.round(performance.now() - t);
   }
@@ -178,13 +245,13 @@ async function armarEscena(geo, base) {
   await pausa();
   const t2 = performance.now();
   let mallas = 0; raiz.traverse(o => { if (o.isMesh) mallas++; });
-  const fus = fusionar(raiz);
+  const fus = await fusionar(raiz);
   tiempos._fusion = Math.round(performance.now() - t2);
   return { fus, raiz, obras, lugares, P, lon0, lat0, MX, MZ, usados, tiempos, mallas, blds };
 }
 
 /* ---------- la capa ---------- */
-export async function crear3D({ map, estado, geojson, preparar, alCambiarHora }) {
+export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, pines = {}, arboles: arbolesUrl }) {
   const base = new URL('./', import.meta.url);
   const T0 = performance.now();
   const geo = await fetch(geojson).then(r => r.json());
@@ -192,6 +259,32 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora })
   const E = await armarEscena(geo, base);
   const { fus, lugares, P, lon0, lat0, MX, MZ, obras } = E;
   const movil = matchMedia('(pointer:coarse)').matches || innerWidth < 800;
+
+  // ---- lo que se calcula con la escena sin fusionar; después se suelta (en el celular eran ~120 MB) ----
+  const rayo = new THREE.Raycaster(), abajo = new THREE.Vector3(0, -1, 0);
+  E.raiz.updateMatrixWorld(true);
+  let cajas = E.raiz.children.map(o => ({ o, id: o.userData.id, b: new THREE.Box3().setFromObject(o) }));
+  const enPunto = (x, z) => cajas.filter(c => x >= c.b.min.x && x <= c.b.max.x && z >= c.b.min.z && z <= c.b.max.z);
+  const alturaEn = (x, z) => { rayo.set(new THREE.Vector3(x, 150, z), abajo); rayo.far = Infinity; let y = 0;
+    for (const c of enPunto(x, z)) { const h = rayo.intersectObject(c.o, true).find(q => q.point.y > 1.5); if (h && h.point.y > y) y = h.point.y; } return y; };
+  // altura del techo debajo de cada pin (el pin se dibuja arriba del techo)
+  const techos = {}; for (const id in pines) { const [x, z] = P(pines[id]); techos[id] = alturaEn(x, z); }
+  // árboles del plano que tocan un edificio modelado: se sacan (sus copas verdes translúcidas tapaban o lavaban el edificio)
+  let arboles = null;
+  if (arbolesUrl) try {
+    const fc = await fetch(arbolesUrl).then(r => r.json());
+    arboles = { todos: fc, libres: { type: 'FeatureCollection', features: fc.features.filter(f => {
+      const r = anillo(f.geometry).slice(0, -1).map(P); if (!r.length) return true;
+      const c = r.reduce((s, q) => [s[0] + q[0] / r.length, s[1] + q[1] / r.length], [0, 0]);
+      const borde = r.filter((q, i) => i % Math.max(1, Math.floor(r.length / 12)) === 0);   // la copa y un margen de 25 % alrededor
+      return ![c].concat(borde, borde.map(q => [c[0] + (q[0] - c[0]) * 1.25, c[1] + (q[1] - c[1]) * 1.25])).some(q => alturaEn(q[0], q[1]) > 1.5);
+    }) } };
+  } catch (e) { console.warn('3D: árboles', e); }
+  // para saber si un edificio tapa el pin de otro: grilla de alturas (las cajas de los edificios girados se pisaban entre sí)
+  const idx = new Map(Object.keys(lugares).map((id, i) => [id, i + 1]));
+  const tg = performance.now(), grilla = await grillaAlturas(fus, idx); E.tiempos._grilla = Math.round(performance.now() - tg);
+  const DEV = /[?&]paradas3d\b/.test(location.search);   // ?paradas3d: se conserva la escena para regenerar la tabla P3D
+  if (!DEV) { cajas = null; for (const id in lugares) { delete lugares[id].piv; delete lugares[id].g; } E.raiz = null; }
 
   const scene = new THREE.Scene(), mundo = new THREE.Group(); scene.add(mundo); mundo.add(fus);
   // viaje en el tiempo: cada obra tiene una escala de altura (0 = todavía no existe, 1 = completa) que se aplica en la GPU,
@@ -255,7 +348,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora })
   }
 
   let renderer = null, gl0 = null, envRT = null, pmrem = null, envSucio = true, aoHecho = false, aoT = 0;   // aoT: cuándo cambió la planta (rehacer la sombra de contacto)
-  let hora = horaPorDefecto(false), horaManual = false, nocheAnt = null, visible = false, fantasma = false;
+  let hora = horaPorDefecto(false), horaManual = false, nocheAnt = null, visible = false, fantasma = false, plano = false;
   let rt = null, quad = null;
   const st = { fr: 0, t: performance.now(), fps: 0, ms: 0 };
 
@@ -276,14 +369,16 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora })
 
   // la sombra cubre solo la zona que se mira (de cerca, nítida); se recalcula solo si cambia el sol o la zona
   let sombraClave = '';
+  const RMAX = Math.ceil(Math.max(AW, AD) / 20) * 10 + 20;   // de lejos (zoom 15) la sombra alcanza todo el campus
   function ajustarSombra() {
     const c = map.getCenter(), [cx, cz] = lngLatALocal(c.lng, c.lat);
-    const d = Math.hypot(C.x - cx, C.y, C.z - cz), r = clamp(Math.round(d * 0.9 / 10) * 10, 40, 320), paso = r / 4;
+    const d = Math.hypot(C.x - cx, C.y, C.z - cz), r = clamp(Math.round(d * 0.9 / 10) * 10, 40, RMAX), paso = r / 4;
     const sx = Math.round(cx / paso) * paso, sz = Math.round(cz / paso) * paso, k = r + ',' + sx + ',' + sz;
     if (k === sombraClave) return; sombraClave = k;
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.normalBias = 0.04 + r / 1200;
-    sun.target.position.set(sx, 0, sz); sun.position.copy(sun.userData.dir).multiplyScalar(600).add(sun.target.position);
+    sun.shadow.camera.far = Math.max(1400, r * 4);
+    sun.target.position.set(sx, 0, sz); sun.position.copy(sun.userData.dir).multiplyScalar(Math.max(600, r * 2)).add(sun.target.position);
     sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
     if (renderer) renderer.shadowMap.needsUpdate = true;
   }
@@ -341,6 +436,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora })
       const m = a && a.defaultProjectionData ? a.defaultProjectionData.mainMatrix : a;
       const t0 = performance.now();
       ponerCamara(m); ajustarSombra();
+      piso.visible = !plano; ao.visible = aoHecho && !plano;   // con "Edificios en 3D" apagado: plantas chatas, sin sombras
       renderer.resetState();
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
       renderer.setViewport(0, 0, w, h);
@@ -373,21 +469,22 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora })
     refrescar() {
       const s = estado();
       if (s.noche !== nocheAnt) { nocheAnt = s.noche; horaManual = false; hora = horaPorDefecto(s.noche); aplicarHora(); envSucio = true; }   // al prender o apagar el modo noche manda la hora de ese modo (el mapa base cambia de estilo)
-      visible = !!s.visible; fantasma = !!s.nav;
+      visible = !!s.visible; fantasma = !!s.nav; plano = !!s.plano;
       if (s.crece) api.crecer(s.crece);
       if (map.getLayer('m3d')) map.triggerRepaint();
     },
     // viaje en el tiempo: f(clave) -> escala de altura de cada obra (0 = no existe todavía)
     crecer(f) {
       let cambio = false;
-      for (let i = 1; i < obras.length; i++) { const v = Math.max(0, Math.min(1, +f(obras[i]))); if (Math.abs(v - crece[i]) > 1e-4) { crece[i] = v; cambio = true; uCrece.value[i >> 2].setComponent(i & 3, v); } }
+      for (let i = 0; i < obras.length; i++) { const v = Math.max(0, Math.min(1, +f(obras[i]))); if (Math.abs(v - crece[i]) > 1e-4) { crece[i] = v; cambio = true; uCrece.value[i >> 2].setComponent(i & 3, v); } }
       if (!cambio) return;
       sombraClave = ''; aoT = performance.now(); setTimeout(() => map.triggerRepaint(), 450);
     },
     get oscuro() { return oscuro; },
     get hora() { return hora; },
     setHora(h, fin) { hora = h; horaManual = true; aplicarHora(); if (fin) envSucio = true; map.triggerRepaint(); },
-    volverHoraReal() { horaManual = false; nocheAnt = null; api.refrescar(); return hora; },
+    // "Auto": la hora real de Quilmes, también de noche
+    volverHoraReal() { hora = horaReal(); horaManual = false; aplicarHora(); envSucio = true; map.triggerRepaint(); return hora; },
     // tocar el mapa: qué edificio con parada está bajo el dedo (null si ninguno o si es una casa sin parada / genérico)
     tocar(pt) {
       if (!visible || !renderer) return null;
@@ -400,15 +497,36 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora })
     },
     // para comparar con la prueba: lugar de un punto local en el mapa
     localALngLat(x, z) { return [lon0 + x / MX, lat0 - z / MZ]; },
-    // pin y puerta de cada parada según el edificio modelado: el pin en el centro de la caja del edificio y la puerta en el
-    // frente de la receta (la cámara "frente" mira la entrada: se tira un rayo horizontal desde ahí hasta la fachada).
-    // Sirve para regenerar la tabla P3D de index.html si cambia ubicaciones.json.
-    paradas() {
+    // pantalla (px CSS) de un punto [lon, lat] a una altura en metros, con la cámara del último cuadro (null si queda detrás)
+    aPantalla(lon, lat, alt) {
+      const [x, z] = P([lon, lat]), q = new THREE.Vector4(x, alt, z, 1).applyMatrix4(full); if (q.w <= 0) return null;
+      const cv = map.getCanvas(); return { x: (q.x / q.w + 1) / 2 * cv.clientWidth, y: (1 - q.y / q.w) / 2 * cv.clientHeight };
+    },
+    techo(id) { return techos[id] || 0; },
+    // pines que tapa otro edificio desde donde está la cámara: [{id, lon, lat, alt}] -> Set de ids
+    tapados(lista) {
+      const out = new Set(), { H, Q, X0, Z0, NX, NZ, max } = grilla;
+      for (const p of lista) {
+        const [x, z] = P([p.lon, p.lat]), dx = C.x - x, dz = C.z - z, Lh = Math.hypot(dx, dz), propio = idx.get(p.id) || 0;
+        if (Lh < 1) continue;
+        // se camina desde el pin hacia la cámara: si en algún punto hay un edificio (de otra parada) más alto que la visual, lo tapa
+        for (let s = 1.5; s < Lh; s += 0.7) {
+          const y = p.alt + (C.y - p.alt) * s / Lh; if (y > max) break;
+          const i = Math.floor(x + dx * s / Lh) - X0, k = Math.floor(z + dz * s / Lh) - Z0; if (i < 0 || k < 0 || i >= NX || k >= NZ) break;
+          const c = k * NX + i; if (H[c] > y + 0.8 && Q[c] !== propio) { out.add(p.id); break; }
+        }
+      }
+      return out;
+    },
+    arboles,
+    // solo con ?paradas3d en la dirección: pin (centro de la planta techada) y puertas reales de la receta de cada parada,
+    // para regenerar la tabla P3D de index.html si cambia ubicaciones.json. elegir = { id: [índices de puertas] } fuerza la elección.
+    paradas(elegir = {}) {
+      if (!E.raiz) return null;
       const out = {}, ray = new THREE.Raycaster(), red = v => +v.toFixed(7);
       E.raiz.updateMatrixWorld(true);
       for (const id in lugares) {
         const l = lugares[id]; if (!l.parada) continue;
-        // pin: el centro de la planta techada (muestreo desde arriba); si cae afuera (edificio en L), el punto techado más cercano
         const bb = new THREE.Box3().setFromObject(l.piv), techo = [], abajo = new THREE.Vector3(0, -1, 0);
         for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
           const x = bb.min.x + (bb.max.x - bb.min.x) * (i + .5) / 16, z = bb.min.z + (bb.max.z - bb.min.z) * (j + .5) / 16;
@@ -417,36 +535,24 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora })
         let cen = techo.length ? techo.reduce((s, q) => [s[0] + q[0] / techo.length, s[1] + q[1] / techo.length], [0, 0]) : [l.c.x, l.c.z];
         const paso = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 16;
         if (techo.length && !techo.some(q => Math.hypot(q[0] - cen[0], q[1] - cen[1]) < paso * 0.75)) cen = techo.reduce((m, q) => Math.hypot(q[0] - cen[0], q[1] - cen[1]) < Math.hypot(m[0] - cen[0], m[1] - cen[1]) ? q : m);
-        const pin = api.localALngLat(cen[0], cen[1]); let puerta = null;
-        const f = l.cams && l.cams.frente;
-        if (f && f.p && f.t) {
-          const a = l.g.localToWorld(new THREE.Vector3(f.p[0], 1.2, f.p[2])), b = l.g.localToWorld(new THREE.Vector3(f.t[0], 1.2, f.t[2]));
-          for (const hacia of [b, new THREE.Vector3(l.c.x, 1.2, l.c.z)]) {
-            const d = hacia.clone().sub(a); d.y = 0; d.normalize(); ray.set(a, d); ray.far = 120;
-            const hit = ray.intersectObject(l.piv, true).find(h => h.distance > 0.3);
-            if (hit) { const q = hit.point.clone().addScaledVector(d, -1.2); puerta = api.localALngLat(q.x, q.z); break; }
-          }
+        // puerta: entre las puertas de planta baja de la receta, la más cercana a donde pega el rayo de la cámara de la entrada
+        // (o "frente"); si la receta no tiene puertas, ese punto
+        const cam = Object.values(l.cams || {}).find(c => /entrada|acceso/i.test(c.nombre || '')) || (l.cams || {}).frente;
+        let H = null;
+        if (cam && cam.p && cam.t) {
+          const a = l.g.localToWorld(new THREE.Vector3(cam.p[0], 1.2, cam.p[2])), b = l.g.localToWorld(new THREE.Vector3(cam.t[0], 1.2, cam.t[2]));
+          const d = b.clone().sub(a); d.y = 0; d.normalize(); ray.set(a, d); ray.far = 120;
+          const hit = ray.intersectObject(l.piv, true).find(h => h.distance > 0.3); if (hit) H = hit.point.clone().addScaledVector(d, -1.2);
         }
-        out[id] = { pin: pin.map(red), puertas: puerta ? [puerta.map(red)] : [] };
+        const cand = l.puertas.filter(q => q.y0 < 1.3 && q.hh > 1.7);
+        let elegidas = elegir[id] ? elegir[id].map(i => cand[i]).filter(Boolean) : [];
+        if (!elegidas.length && cand.length) elegidas = [H ? cand.reduce((m, q) => Math.hypot(q.x - H.x, q.z - H.z) < Math.hypot(m.x - H.x, m.z - H.z) ? q : m) : cand[0]];
+        const puertas = elegidas.length ? elegidas.map(q => api.localALngLat(q.x, q.z).map(red)) : H ? [api.localALngLat(H.x, H.z).map(red)] : [];
+        out[id] = { pin: api.localALngLat(cen[0], cen[1]).map(red), puertas,
+          candidatas: cand.map((q, i) => ({ i, ll: api.localALngLat(q.x, q.z).map(red), ancho: +q.ww.toFixed(2), alto: +q.hh.toFixed(2), aRayo: H ? +Math.hypot(q.x - H.x, q.z - H.z).toFixed(1) : null })) };
       }
       return out;
     },
-    // árboles del plano que tocan un edificio modelado (en el 3D nuevo los edificios se corrieron): se sacan,
-    // porque sus copas verdes tapaban o lavaban el edificio. Devuelve el FeatureCollection sin esos árboles.
-    arbolesLibres(fc) {
-      const ray = new THREE.Raycaster(), abajo = new THREE.Vector3(0, -1, 0), o3 = new THREE.Vector3(); E.raiz.updateMatrixWorld(true);
-      const piezas = E.raiz.children;
-      const adentro = (x, z) => { ray.set(o3.set(x, 80, z), abajo); return ray.intersectObjects(piezas, true).some(h => h.point.y > 1.5); };
-      return { type: 'FeatureCollection', features: fc.features.filter(f => {
-        const r = anillo(f.geometry).slice(0, -1).map(P); if (!r.length) return true;
-        const c = r.reduce((s, q) => [s[0] + q[0] / r.length, s[1] + q[1] / r.length], [0, 0]);
-        // la copa entera y un margen de 25 % alrededor: si toca un edificio, se saca (la copa translúcida lo lavaba de verde)
-        const borde = r.filter((q, i) => i % Math.max(1, Math.floor(r.length / 12)) === 0);
-        const pts = [c].concat(borde, borde.map(q => [c[0] + (q[0] - c[0]) * 1.25, c[1] + (q[1] - c[1]) * 1.25]));
-        return !pts.some(q => adentro(q[0], q[1]));
-      }) };
-    },
-    _dbg() { return { renderer, sun, piso, ao, camera, scene, C, sombraClave }; },
   };
   return api;
 }
