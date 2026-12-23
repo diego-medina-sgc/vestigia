@@ -304,22 +304,37 @@ AMPLIADO.comedor = {
   }
 };
 
+AMPLIADO.collegehoy = {
+  es: {
+    more: "",
+    bullets: [["El IB llegó temprano", "En 1984 St George’s fue el segundo colegio de Argentina autorizado para el Diploma IB. En 1986 se rindieron los primeros exámenes: diez alumnos obtuvieron el Diploma completo."]],
+    stories: [],
+    timeline: [[1984, "Autorización para el Diploma IB"]]
+  },
+  en: {
+    more: "",
+    bullets: [["The IB came early", "In 1984 St George’s became the second school in Argentina authorised for the IB Diploma. The first exams were sat in 1986: ten pupils obtained the full Diploma."]],
+    stories: [],
+    timeline: [[1984, "Authorised for the IB Diploma"]]
+  }
+};
+
 AMPLIADO.college = {
   es: {
     more: "Durante medio siglo convivieron acá dos colegios: el lado inglés y el Colegio Nacional, que Heriz-Smith puso en marcha a mediados de los 30 y que tuvo su primera promoción completa en 1944, con 14 alumnos. Antonio “Iggy” Iglesias fue su primer director, y Juan Carlos Lombán lo condujo de 1954 a 1982: en 1977 había 190 alumnos en el lado Nacional y 56 en el inglés. Hubo clases de A-level con uno o dos alumnos, hasta que la integración, completada en 1992, permitió estudiar IGCSE e IB y obtener a la vez el título nacional. La regla de la época: nada de castellano después del almuerzo.",
-    bullets: [["El IB llegó temprano", "En 1984 St George’s fue el segundo colegio de Argentina autorizado para el Diploma IB. En 1986 se rindieron los primeros exámenes: diez alumnos obtuvieron el Diploma completo."]],
+    bullets: [],
     stories: [
       ["La Copa Ricagno", "Desde 1947, alumnos y profesores se enfrentaban al fútbol por la Copa Ricagno, en honor a Luis Ricagno, el primer director argentino de Primaria. En 1950 la revista sugería que Iglesias entrenara a sus profesores para que “recuperaran la habilidad que alguna vez tuvieron con la pelota”. En 1952 terminó 4 a 4, y en el almuerzo el señor Pardo cantó una milonga con guitarra."]
     ],
-    timeline: [[1944, "Primera promoción del Colegio Nacional"], [1984, "Autorización para el Diploma IB"], [1992, "Integración de los dos lados"]]
+    timeline: [[1944, "Primera promoción del Colegio Nacional"], [1992, "Integración de los dos lados"]]
   },
   en: {
     more: "For half a century two schools shared these classrooms: the English side and the National College, which Heriz-Smith set up in the mid-1930s and whose first full year group graduated in 1944, 14 pupils strong. Antonio “Iggy” Iglesias was its first Director, and Juan Carlos Lombán led it from 1954 to 1982: in 1977 there were 190 pupils on the National side and 56 on the English side. Some A-level classes had only one or two pupils, until integration, completed in 1992, let pupils take IGCSE and the IB while also earning the Argentine diploma. The rule of the day: no Spanish after lunch.",
-    bullets: [["The IB came early", "In 1984 St George’s became the second school in Argentina authorised for the IB Diploma. The first exams were sat in 1986: ten pupils obtained the full Diploma."]],
+    bullets: [],
     stories: [
       ["The Ricagno Cup", "From 1947, pupils and staff played football for the Copa Ricagno, named after Luis Ricagno, the first Argentine head of the Primary. In 1950 the magazine suggested Iglesias should put his teachers into training so that they might “regain the skills they once had in the control of the ball”. In 1952 it ended 4-4, and at lunch Mr Pardo sang a milonga to the guitar."]
     ],
-    timeline: [[1944, "First National College year group"], [1984, "Authorised for the IB Diploma"], [1992, "The two sides are integrated"]]
+    timeline: [[1944, "First National College year group"], [1992, "The two sides are integrated"]]
   }
 };
 

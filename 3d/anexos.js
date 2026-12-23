@@ -53,7 +53,7 @@ export function crearOficinas(K, UBIC) {
     ventana('x', X0, -1, -24.4, .95, 1.1, 1.3, verde, O); puerta('x', X0, -1, -22.1, .85, 2.1, verde);   // lado de la escalera: casi ciego
     ventana('z', Z0 - 1.6, -1, X0 + 1.6, 3.5, .7, .8, verde, O); puerta('z', Z0 - 1.6, -1, X0 + 1.6, .85, 2.1, verde); }
   /* ---- Senior Management Offices ---- */
-  const S = marco(UBIC.maths, 'college'); { const { caja, cara, ventana, puerta, dosAguas } = util(S.g, K), X0 = -.1, X1 = 12.35, Z0 = -21.2, Z1 = -14.65, H = 6.0;
+  const S = marco(UBIC.maths, 'collegehoy'); { const { caja, cara, ventana, puerta, dosAguas } = util(S.g, K), X0 = -.1, X1 = 12.35, Z0 = -21.2, Z1 = -14.65, H = 6.0;
     caja(X0, X1, 0, H, Z0, Z1, crema); caja(X0 - .05, X1 + .05, 0, .8, Z0 - .05, Z1 + .05, lad); caja(X0 - .05, X1 + .05, 3.1, 3.28, Z0 - .05, Z1 + .05, lad);
     dosAguas(X0, X1, Z0, Z1, H, 2.9, 'x', teja, crema, .45);
     for (const [p, s] of [[X1, 1], [X0, -1]]) { ventana('x', p, s, -17.95, 1.0, 1.5, 1.6, verde, { ...O, luz: s > 0, cols: 3, filas: 3 }); ventana('x', p, s, -17.95, 3.95, 1.5, 1.3, verde, { ...O, cols: 3 }); }
