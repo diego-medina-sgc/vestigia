@@ -232,7 +232,7 @@ AMPLIADO.houses = {
       ["El Gran Incendio", "Fue un domingo de vacaciones de invierno de 1959. El fuego empezó, probablemente, por unos leños que quedaron en la chimenea del departamento de un profesor. Los bomberos tardaron, no había presión de agua y la pileta estaba vacía por limpieza. Con viento sur, el entretecho donde se guardaban los baúles funcionó como chimenea y el incendio duró más de siete horas. Jugadores y público de un partido de rugby de los OGs hicieron cadenas para salvar libros; los escudos de plata de los deportes se derritieron. Se perdieron seis dormitorios y el comedor; solo se salvó Agar. En dos semanas el colegio volvió a abrir."],
       ["Dólares chamuscados", "Entre los escombros del incendio, el profesor Porter encontró la valijita donde guardaba sus ahorros en dólares, con los billetes chamuscados. El banco igual se los aceptó. La hija de Jackson, Una, estaba de luna de miel: sus regalos de boda se habían guardado a último momento en los laboratorios y se salvaron."]
     ],
-    timeline: [[1908, "Primer piso con seis dormitorios"], [1959, "El Gran Incendio"], [1992, "Primer externo house captain"]]
+    timeline: [[1908, "Primer piso con seis dormitorios"], [1959, "El Gran Incendio"], [1992, "Primer externo house captain"], [2001, "Planta baja del Art Building, donde estuvo la casa Rooke"], [2006, "Aulas de arte en el piso de arriba"]]
   },
   en: {
     more: "In 1908 the single-storey Quinta Rooke house gained a first floor with six dormitories, and it was the heart of boarding life until Sunday 12 July 1959. The Houses changed with the times: in 1992 boarding was organised by age rather than by house, and that year Gabriel Sussman became the first day pupil elected house captain. Today the art rooms are upstairs (2006) and the Lecture Theatre downstairs (2008).",
@@ -241,7 +241,7 @@ AMPLIADO.houses = {
       ["The Great Fire", "It happened on a Sunday in the 1959 winter holidays. The fire probably started from logs left in the fireplace of a teacher’s flat. The fire brigade was slow, the water pressure was poor and the pool had been emptied for cleaning. With a south wind blowing, the roof space where trunks were stored acted as a chimney and the fire burned for more than seven hours. Players and spectators at an OG rugby match formed chains to save books; the silver sports shields melted. Six dormitories and the dining room were lost; only Agar survived. Within two weeks the school had reopened."],
       ["Singed dollars", "In the ashes, teacher Porter found the little case where he kept his savings in dollars, the notes singed. The bank accepted them all the same. Una, Jackson’s daughter, was on honeymoon: her wedding presents had been moved to the laboratories at the last minute and were saved."]
     ],
-    timeline: [[1908, "First floor with six dormitories"], [1959, "The Great Fire"], [1992, "First day pupil as house captain"]]
+    timeline: [[1908, "First floor with six dormitories"], [1959, "The Great Fire"], [1992, "First day pupil as house captain"], [2001, "Art Building ground floor, where the Rooke house stood"], [2006, "Art rooms on the upper floor"]]
   }
 };
 
