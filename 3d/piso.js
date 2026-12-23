@@ -41,6 +41,9 @@ const TEX = {
   polvo: [4, (x, n, r) => grano(x, n, r, '#C2653D', 8000, ['#B85C36', '#CC7148', '#AE5532', '#D27A50'], [1, 2])],
   cemento: [4, (x, n, r) => grano(x, n, r, '#4C7DA3', 6000, ['#45749A', '#5586AC', '#4A7AA0'], [1, 2])],
   sintetico: [2, (x, n, r) => grano(x, n, r, '#5A9446', 9000, ['#52893F', '#63A04E', '#4E833C', '#6AA754'], [1, 1.6])],
+  // piso de goma de las canchitas de Prep: grano fino y parejo
+  gomaA: [2, (x, n, r) => grano(x, n, r, '#3F70CC', 9000, ['#3967BE', '#4779D6', '#3C6BC4', '#4F80DB'], [1, 1.6])],
+  gomaV: [2, (x, n, r) => grano(x, n, r, '#3FA669', 9000, ['#389A60', '#47B073', '#3BA064', '#50B87B'], [1, 1.6])],
   // wicket de cricket: pasto cortado al ras y apisonado, beige con franjas de corte
   wicket: [3, (x, n, r) => { grano(x, n, r, '#CDBF8E', 7000, ['#C2B482', '#D6CA9C', '#BBAE7C', '#DDD2A8'], [1, 2]);
     for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(80,70,30,.05)'; x.fillRect(i * n / 4, 0, n / 4, n); } }],
@@ -130,6 +133,7 @@ export function crearPiso(fc, P, copas) {
     grass: ['pasto', '#ffffff', 0.97, 0.10, 1],
     'court:pasto': ['pasto', '#E6F2D8', 0.95, 0.06, 2], 'court:polvo': ['polvo', '#ffffff', 0.92, 0.05, 2],
     'court:cemento': ['cemento', '#ffffff', 0.7, 0.03, 2], 'court:sintetico': ['sintetico', '#ffffff', 0.85, 0.03, 2],
+    'court:gomaA': ['gomaA', '#ffffff', 0.8, 0.03, 2], 'court:gomaV': ['gomaV', '#ffffff', 0.8, 0.03, 2],
     // wickets de hoy: la tira de césped sintético (foto y satélite) y el paño de carpeta gris del sur (satélite)
     'pitch:sintetico': ['sintetico', '#F2FFD8', 0.85, 0.03, 3], 'pitch:cemento': ['hormigon', '#8F999E', 0.9, 0.05, 3],
     'pitch:wicket': ['wicket', '#ffffff', 0.9, 0.03, 3], arena: ['arena', '#ffffff', 0.97, 0.06, 3],
