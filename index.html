@@ -1908,8 +1908,9 @@ function bldHeight(){
 }
 // piso de MapLibre: con satélite no; con el 3D nuevo y "Edificios en 3D" prendido lo dibuja three (3d/piso.js)
 function pisoVis(){ if (!map) return; const three = !!(M3D && M3D.piso && $("#b3dChk").checked);
-  campusLayers.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", satOn || (three && id !== "c-bld") ? "none" : "visible")); }
-function paintBld(){ pisoVis(); if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn ? "visible" : "none");   // al guiar se esconden para no tapar la línea
+  const LINEAS = ["c-line","c-pline","c-pedge","c-hedge"];   // cal, cajones, cordones y cerco: MapLibre las dibuja arriba del piso de three
+  campusLayers.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", satOn || (three && id !== "c-bld" && !LINEAS.includes(id)) ? "none" : "visible")); }
+function paintBld(){ pisoVis(); if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn && !(M3D && M3D.piso) ? "visible" : "none");   // al guiar se esconden para no tapar la línea
   // con el 3D nuevo, sin los árboles del plano que quedaron adentro de un edificio modelado (sus copas lo tapaban)
   if (map && treesAll && map.getSource("trees")){ const k = M3D ? "libres" : "todos"; if (treesModo !== k){ treesModo = k; map.getSource("trees").setData(k === "libres" ? treesLibres : treesAll); } }
   if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn && m3dFallo && M3D === null ? "visible" : "none");   // el detalle viejo solo si el 3D nuevo no anda
@@ -1941,7 +1942,7 @@ function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
   const go = () => import("./3d/mapa3d.js?v=7").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
-      pines, arboles:"assets/arboles-base.geojson?v=1", base:"assets/campus-base.geojson?v=2",
+      pines, arboles:"assets/arboles-base.geojson?v=1", base:"assets/campus-base.geojson?v=3",
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
       if (api.arboles){ treesAll = api.arboles.todos; treesLibres = api.arboles.libres; }
@@ -1952,20 +1953,20 @@ function load3D(){
 /* ---- la hora también oscurece el mapa: pasto, caminos, canchas, pileta y árboles van del color de día al de noche con la
    misma curva que las luces del 3D, y un velo azul oscuro baja el mapa de calles y el satélite. Sin 3D, manda el modo noche. ---- */
 // colores de la base nueva (assets/campus-base.geojson): uno por superficie, de día y de noche
-const PAL_DIA = {grass:"#8FC4A0", courtP:"#7DBB86", polvo:"#D9824F", cemento:"#5B86B5", sint:"#5E9C55", pitchC:"#B9BCB8", pitchP:"#5F8F55", arena:"#C27A55",
-        asfalto:"#B7B6B2", hormigon:"#EEEBE2", baldosa:"#E3CDB2", ripio:"#DCD2BE", pool:"#9FDCEB", line:"rgba(255,255,255,.9)", edge:"#B9B4A6", pline:"#FFFFFF", fence:"#5E6A60", tree:"#5B8A52"},
-      PAL_NOCHE = {grass:"#24413A", courtP:"#2B4A3B", polvo:"#6A4034", cemento:"#2D4058", sint:"#244233", pitchC:"#3E4448", pitchP:"#22392C", arena:"#5A3B33",
-        asfalto:"#3A3D52", hormigon:"#4A4E68", baldosa:"#55506A", ripio:"#4D4C60", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"rgba(255,255,255,.25)", pline:"rgba(255,255,255,.3)", fence:"#141233", tree:"#2E4A35"};
+const PAL_DIA = {grass:"#8FC4A0", courtP:"#7DBB86", polvo:"#D9824F", cemento:"#5B86B5", sint:"#5E9C55", pitchC:"#B9BCB8", pitchP:"#5F8F55", wicket:"#D8CB9C", arena:"#C27A55",
+        asfalto:"#9C9B97", hormigon:"#EEEBE2", baldosa:"#EAD9BF", ripio:"#DCD2BE", pool:"#9FDCEB", line:"rgba(255,255,255,.9)", edge:"#B9B4A6", cordon:"#F1EFEA", edgeB:"#BFA27E", pline:"#FFFFFF", fence:"#5E6A60", tree:"#5B8A52"},
+      PAL_NOCHE = {grass:"#24413A", courtP:"#2B4A3B", polvo:"#6A4034", cemento:"#2D4058", sint:"#244233", pitchC:"#3E4448", pitchP:"#22392C", wicket:"#4E4A3C", arena:"#5A3B33",
+        asfalto:"#33364A", hormigon:"#4A4E68", baldosa:"#55506A", ripio:"#4D4C60", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"rgba(255,255,255,.25)", cordon:"rgba(255,255,255,.3)", edgeB:"rgba(255,255,255,.22)", pline:"rgba(255,255,255,.3)", fence:"#141233", tree:"#2E4A35"};
 // expresiones de color de las capas del piso de MapLibre según la superficie (con "Edificios en 3D" apagado o sin 3D)
 function colPiso(col){
   return {
     "c-grass":["fill-color", col("grass")],
     "c-court":["fill-color", ["case", ["==",["get","k"],"arena"], col("arena"),
-      ["==",["get","k"],"pitch"], ["match",["get","sup"],"cemento",col("pitchC"),col("pitchP")],
+      ["==",["get","k"],"pitch"], ["match",["get","sup"],"wicket",col("wicket"),"cemento",col("pitchC"),col("pitchP")],
       ["match",["get","sup"],"polvo",col("polvo"),"cemento",col("cemento"),"sintetico",col("sint"),col("courtP")]]],
     "c-pool":["fill-color", col("pool")],
     "c-path":["fill-color", ["match",["get","m"],"asfalto",col("asfalto"),"baldosa",col("baldosa"),"ripio",col("ripio"),col("hormigon")]],
-    "c-line":["line-color", col("line")], "c-pedge":["line-color", col("edge")], "c-pline":["line-color", col("pline")],
+    "c-line":["line-color", col("line")], "c-pedge":["line-color", ["match",["get","m"],"asfalto",col("cordon"),"baldosa",col("edgeB"),col("edge")]], "c-pline":["line-color", col("pline")],
     "c-hedge":["line-color", col("fence")], "c-tree":["fill-extrusion-color", col("tree")]};
 }
 const rgbaDe = c => c[0] === "#" ? [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16), 1] : c.match(/[\d.]+/g).map(Number);
@@ -2350,7 +2351,7 @@ function addCustom(){
   const night = styleKey === "noche";
   const PAL = night ? PAL_NOCHE : PAL_DIA, CP = colPiso(n => PAL[n]);
   map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=49"});
-  map.addSource("base", {type:"geojson", data:"assets/campus-base.geojson?v=2"});
+  map.addSource("base", {type:"geojson", data:"assets/campus-base.geojson?v=3"});
   const K = k => ["==", ["get","k"], k], KS = (...ks) => ["in", ["get","k"], ["literal", ks]];
   map.addLayer({id:"c-grass", type:"fill", source:"base", filter:K("grass"), paint:{"fill-color":CP["c-grass"][1], "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"base", filter:KS("court","pitch","arena"), paint:{"fill-color":CP["c-court"][1]}}, firstSymbol);
@@ -2366,7 +2367,7 @@ function addCustom(){
   }
   const PEAT = ["all", K("path"), ["in", ["get","m"], ["literal", ["baldosa","hormigon"]]]];
   map.addLayer({id:"c-ptex", type:"fill", source:"base", filter:PEAT, minzoom:17.2, paint:{"fill-pattern":"ptex", "fill-opacity":["interpolate",["linear"],["zoom"],17.2,0,18.5,1]}}, firstSymbol);
-  map.addLayer({id:"c-pedge", type:"line", source:"base", filter:PEAT, minzoom:16.5, paint:{"line-color":CP["c-pedge"][1], "line-width":["interpolate",["linear"],["zoom"],16.5,0.4,19,1.2]}}, firstSymbol);
+  map.addLayer({id:"c-pedge", type:"line", source:"base", filter:KS("path","parking"), minzoom:15.5, paint:{"line-color":CP["c-pedge"][1], "line-width":["interpolate",["exponential",2],["zoom"],15.5,0.5,18,1.2,20,3]}}, firstSymbol);   // cordón de cada camino
   map.addLayer({id:"c-pline", type:"line", source:"base", filter:K("pmark"), minzoom:16.5, paint:{"line-color":CP["c-pline"][1], "line-width":["interpolate",["linear"],["zoom"],16.5,0.5,19,1.4]}}, firstSymbol);
   map.addLayer({id:"c-hedge", type:"line", source:"base", filter:K("fence"), paint:{"line-color":CP["c-hedge"][1], "line-width":["interpolate",["linear"],["zoom"],15,0.6,19,2]}}, firstSymbol);   // el cerco perimetral
   map.addLayer({id:"c-bld", type:"fill-extrusion", source:"campus", filter:K("bld"),

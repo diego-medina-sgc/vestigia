@@ -10,7 +10,8 @@ function azar(semilla) { let s = semilla >>> 0; return () => ((s = (s * 1664525 
 function tex(n, dibujar, semilla = 1) {
   const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); dibujar(x, n, azar(semilla));
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
+  // anisotropía alta (three la limita al máximo de la placa): el piso inclinado no se borronea
+  t.anisotropy = 16; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
 }
 const grano = (x, n, r, base, puntos, cols, tam = [1, 2]) => {
   x.fillStyle = base; x.fillRect(0, 0, n, n);
@@ -22,19 +23,22 @@ const TEX = {
     for (let i = 0; i < 5200; i++) { const a = r() * Math.PI, l = 2 + r() * 4, px = r() * n, py = r() * n;
       x.strokeStyle = ['#76A35A', '#93BD74', '#7FAB62', '#9CC47C', '#6E9852'][Math.floor(r() * 5)]; x.lineWidth = 1;
       x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l * 0.4, py - l); x.stroke(); } }],
-  asfalto: [4, (x, n, r) => grano(x, n, r, '#A3A29E', 9000, ['#8F8E8A', '#B3B2AE', '#9A9995', '#85847F', '#C0BEB8'], [1, 2.2])],
+  asfalto: [4, (x, n, r) => grano(x, n, r, '#7C7C7A', 9000, ['#6C6C6A', '#8A8A87', '#747472', '#62625F', '#959591'], [1, 2.2])],
   hormigon: [3, (x, n, r) => { grano(x, n, r, '#D8D3C8', 6000, ['#CFC9BD', '#E0DCD2', '#C8C2B6', '#D3CEC3'], [1, 2]);
     x.strokeStyle = 'rgba(120,110,95,.45)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(0, 0.7); x.lineTo(n, 0.7); x.moveTo(0, n / 2); x.lineTo(n, n / 2);
     x.moveTo(0.7, 0); x.lineTo(0.7, n); x.moveTo(n / 2, 0); x.lineTo(n / 2, n); x.stroke(); }],
   // baldosas de 40 cm (4 x 4 en 1,6 m) con junta y algo de variación por pieza
   baldosa: [1.6, (x, n, r) => { const k = n / 4;
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = Math.floor(r() * 18) - 9; x.fillStyle = `rgb(${200 + v},${172 + v},${142 + v})`; x.fillRect(i * k, j * k, k, k);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = Math.floor(r() * 18) - 9; x.fillStyle = `rgb(${232 + v},${214 + v},${188 + v})`; x.fillRect(i * k, j * k, k, k);
       for (let q = 0; q < 120; q++) { x.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '90,60,40'},.08)`; x.fillRect(i * k + r() * k, j * k + r() * k, 1.5, 1.5); } }
-    x.strokeStyle = 'rgba(110,92,74,.7)'; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * k, 0); x.lineTo(i * k, n); x.moveTo(0, i * k); x.lineTo(n, i * k); x.stroke(); } }],
+    x.strokeStyle = 'rgba(150,120,92,.8)'; x.lineWidth = 3; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * k, 0); x.lineTo(i * k, n); x.moveTo(0, i * k); x.lineTo(n, i * k); x.stroke(); } }],
   ripio: [2, (x, n, r) => grano(x, n, r, '#BDB09A', 7000, ['#A89A82', '#CFC4B0', '#968A74', '#DAD0BE', '#B3A68E'], [1.5, 3.5])],
   polvo: [4, (x, n, r) => grano(x, n, r, '#C2653D', 8000, ['#B85C36', '#CC7148', '#AE5532', '#D27A50'], [1, 2])],
   cemento: [4, (x, n, r) => grano(x, n, r, '#4C7DA3', 6000, ['#45749A', '#5586AC', '#4A7AA0'], [1, 2])],
   sintetico: [2, (x, n, r) => grano(x, n, r, '#5A9446', 9000, ['#52893F', '#63A04E', '#4E833C', '#6AA754'], [1, 1.6])],
+  // wicket de cricket: pasto cortado al ras y apisonado, beige con franjas de corte
+  wicket: [3, (x, n, r) => { grano(x, n, r, '#CDBF8E', 7000, ['#C2B482', '#D6CA9C', '#BBAE7C', '#DDD2A8'], [1, 2]);
+    for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(80,70,30,.05)'; x.fillRect(i * n / 4, 0, n / 4, n); } }],
   arena: [3, (x, n, r) => grano(x, n, r, '#B2643F', 8000, ['#A65A37', '#BE6E48', '#9C5232'], [1, 2.5])],
 };
 // variación de baja frecuencia (manchas del pasto, desgaste): ruido suave que se repite cada 90 m
@@ -77,22 +81,6 @@ function geoPoligono(coords, P, alto) {
   const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(pos, 3)); o.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   o.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); o.setIndex(g.index ? [...g.index.array] : null); g.dispose(); return o;
 }
-// líneas -> cintas de ancho fijo (las líneas de cal de las canchas, los cajones de la playa)
-function geoCintas(lineas, P, ancho, alto) {
-  const pos = [], idx = []; let n = 0;
-  for (const l of lineas) {
-    const q = l.map(P);
-    for (let i = 1; i < q.length; i++) {
-      const [ax, az] = q[i - 1], [bx, bz] = q[i], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 1e-3) continue;
-      const nx = -dz / L * ancho / 2, nz = dx / L * ancho / 2, ex = dx / L * ancho / 2, ez = dz / L * ancho / 2;   // un poco más largas: juntas sin huecos
-      pos.push(ax - ex + nx, alto, az - ez + nz, ax - ex - nx, alto, az - ez - nz, bx + ex - nx, alto, bz + ez - nz, bx + ex + nx, alto, bz + ez + nz);
-      idx.push(n, n + 1, n + 2, n, n + 2, n + 3); n += 4;
-    }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(pos.length).fill(0).map((v, i) => i % 3 === 1 ? 1 : 0), 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0), 2)); g.setIndex(idx); return g;
-}
 function juntar(geos) {
   // juntar geometrías indexadas con position/normal/uv (todas iguales): una sola llamada de dibujo por material
   let nv = 0, ni = 0; for (const g of geos) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
@@ -122,14 +110,15 @@ export function crearPiso(fc, P) {
     grass: ['pasto', '#ffffff', 0.97, 0.10, 1],
     'court:pasto': ['pasto', '#E6F2D8', 0.95, 0.06, 2], 'court:polvo': ['polvo', '#ffffff', 0.92, 0.05, 2],
     'court:cemento': ['cemento', '#ffffff', 0.7, 0.03, 2], 'court:sintetico': ['sintetico', '#ffffff', 0.85, 0.03, 2],
-    'pitch:cemento': ['hormigon', '#C9CDD0', 0.85, 0.04, 3], 'pitch:pasto': ['pasto', '#9DB98A', 0.95, 0.04, 3], arena: ['arena', '#ffffff', 0.97, 0.06, 3],
+    'pitch:wicket': ['wicket', '#ffffff', 0.9, 0.03, 3], arena: ['arena', '#ffffff', 0.97, 0.06, 3],
     'parking:asfalto': ['asfalto', '#ffffff', 0.9, 0.05, 4], 'path:asfalto': ['asfalto', '#ffffff', 0.9, 0.05, 4],
     'path:ripio': ['ripio', '#ffffff', 0.97, 0.06, 5], 'path:hormigon': ['hormigon', '#ffffff', 0.9, 0.05, 6], 'path:baldosa': ['baldosa', '#ffffff', 0.85, 0.04, 7],
   };
-  const geos = {}, lineas = { mark: [], pmark: [] }, piletas = []; let contorno = null;
+  const geos = {}, piletas = [], arboles = []; let contorno = null;
   for (const f of fc.features) {
     const pr = f.properties, g = f.geometry;
-    if (g.type === 'LineString') { if (lineas[pr.k]) lineas[pr.k].push(g.coordinates); continue; }
+    if (g.type === 'LineString') continue;
+    if (pr.k === 'tree') { arboles.push(g.coordinates[0]); continue; }
     if (g.type !== 'Polygon') continue;
     if (pr.k === 'grass') contorno = g.coordinates[0].slice(0, -1).map(P);
     if (pr.k === 'pool') { piletas.push(g.coordinates); continue; }
@@ -156,17 +145,64 @@ export function crearPiso(fc, P) {
     const ma = new THREE.Mesh(g, agua); ma.renderOrder = -12; ma.receiveShadow = true; ma.frustumCulled = false; mb.frustumCulled = false; grupo.add(ma);
     tri += (g.index.count + b.index.count) / 3;
   }
-  const cal = new THREE.MeshStandardMaterial({ color: '#FAFAF6', roughness: 0.75, metalness: 0, envMapIntensity: 0.4, side: THREE.FrontSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  for (const [k, ancho, orden] of [['mark', 0.1, 9], ['pmark', 0.12, 9]]) {
-    if (!lineas[k].length) continue;
-    const mesh = new THREE.Mesh(juntar([geoCintas(lineas[k], P, ancho, 0)]), cal); mesh.receiveShadow = true; mesh.renderOrder = -20 + orden; mesh.frustumCulled = false; grupo.add(mesh);
-    tri += mesh.geometry.index.count / 3;
-  }
+  // las líneas de cal, los cajones y los cordones los dibuja MapLibre arriba de este piso (ancho en píxeles: nítidas a cualquier zoom)
+  const arb = crearArboles(arboles, P); if (arb) { grupo.add(arb.grupo); tri += arb.triangulos; }
   // de noche el piso no queda negro: un resplandor parejo (luna y faroles) con el color de cada superficie, como el plano de noche
-  const todos = [...Object.values(mats), cal];
+  const todos = Object.values(mats);
   function noche(n) {
-    for (const m of todos) { if (m.emissiveMap) m.emissive.setRGB(0.07, 0.09, 0.15).multiplyScalar(n); else m.emissive.setRGB(0.14, 0.15, 0.2).multiplyScalar(n); }
-    if (piletas.length) grupo.children.filter(o => o.material.color && !o.material.map).forEach(o => o.material !== cal && o.material.emissive.setRGB(0.06, 0.1, 0.14).multiplyScalar(n));
+    for (const m of todos) m.emissive.setRGB(0.07, 0.09, 0.15).multiplyScalar(n);
+    if (arb) arb.copa.emissive.setRGB(0.02, 0.04, 0.05).multiplyScalar(n);
   }
-  return { grupo, contorno, noche, mallas: grupo.children.length, triangulos: Math.round(tri), uVar, materiales: [...Object.values(mats), cal] };
+  return { grupo, contorno, noche, mallas: grupo.children.length, triangulos: Math.round(tri), uVar, materiales: Object.values(mats) };
+}
+
+/* ---------- árboles ---------- */
+// copas del plano (assets/campus-base.geojson, k = tree): tronco + tres esferas facetadas por árbol, todo en una malla, con su
+// sombra de contacto. Se ven con la casilla "Árboles" del menú (#treeChk), igual que las copas de antes.
+function crearArboles(anillos, P) {
+  if (!anillos.length) return null;
+  const r0 = azar(11), pos = [], nor = [], col = [], sombras = [];
+  const esfera = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(), tronco = new THREE.CylinderGeometry(0.7, 1, 1, 6, 1, true).toNonIndexed();
+  esfera.computeVertexNormals();
+  const meter = (g, m, c) => {
+    const p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m);
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); w.fromBufferAttribute(n, i).applyMatrix3(nm).normalize();
+      pos.push(v.x, v.y, v.z); nor.push(w.x, w.y, w.z); col.push(c.r, c.g, c.b); }
+  };
+  const verdes = ['#4F7A3A', '#5A8540', '#466F35', '#628C45'].map(h => new THREE.Color(h)), marron = new THREE.Color('#5B4632');
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), T = new THREE.Vector3();
+  for (const a of anillos) {
+    const q = a.slice(0, -1).map(P); let cx = 0, cz = 0; q.forEach(([x, z]) => { cx += x / q.length; cz += z / q.length; });
+    let area = 0; for (let i = 0; i < q.length; i++) { const [x1, z1] = q[i], [x2, z2] = q[(i + 1) % q.length]; area += x1 * z2 - x2 * z1; }
+    const r = Math.min(9, Math.max(2.2, Math.sqrt(Math.abs(area) / 2 / Math.PI))), h = 5 + r * 0.9, ht = h * 0.42;
+    M.compose(T.set(cx, ht / 2, cz), Q.identity(), S.set(0.18 + r * 0.035, ht, 0.18 + r * 0.035)); meter(tronco, M, marron);
+    for (let k = 0; k < 3; k++) {
+      const ang = r0() * Math.PI * 2, d = k ? r * 0.38 : 0, rr = r * (k ? 0.68 : 0.82);
+      Q.setFromAxisAngle(T.set(0, 1, 0), r0() * 6.3);
+      M.compose(T.set(cx + Math.cos(ang) * d, ht + rr * 0.85 + (k ? -0.4 : 0.6), cz + Math.sin(ang) * d), Q, S.set(rr, rr * 0.82, rr));
+      const c = verdes[Math.floor(r0() * verdes.length)].clone().multiplyScalar(0.92 + r0() * 0.16); meter(esfera, M, c);
+    }
+    sombras.push([cx, cz, r * 1.05]);
+  }
+  esfera.dispose(); tronco.dispose();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const copa = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, flatShading: true, envMapIntensity: 0.5 });
+  const malla = new THREE.Mesh(g, copa); malla.frustumCulled = false; malla.renderOrder = 0; malla.castShadow = true;
+  // las copas van en la pasada de los edificios (capa 0 de three), no en la del piso: así quedan arriba de las líneas de MapLibre,
+  // se vuelven transparentes al guiar como los edificios y proyectan sombra con el sol. La capa queda fija (no la cambia mapa3d).
+  malla.layers.set(0); malla.layers.set = () => {};
+  // sombra de contacto: un disco difuso debajo de cada copa
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(0,0,0,0.4)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  const sp = [], su = [], si = [];
+  sombras.forEach(([cx, cz, r], i) => { sp.push(cx - r, 0.03, cz - r, cx + r, 0.03, cz - r, cx + r, 0.03, cz + r, cx - r, 0.03, cz + r); su.push(0, 0, 1, 0, 1, 1, 0, 1);
+    const o = i * 4; si.push(o, o + 2, o + 1, o, o + 3, o + 2); });
+  const gs = new THREE.BufferGeometry(); gs.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); gs.setAttribute('uv', new THREE.Float32BufferAttribute(su, 2)); gs.setIndex(si);
+  const ms = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false });
+  const somb = new THREE.Mesh(gs, ms); somb.renderOrder = -5; somb.frustumCulled = false;
+  const grupo = new THREE.Group(); grupo.add(somb, malla);
+  // visible según la casilla "Árboles" (se lee en cada cuadro, sin tener que avisarle a la escena)
+  Object.defineProperty(grupo, 'visible', { get() { const k = document.getElementById('treeChk'); return !k || k.checked; }, set() {} });
+  return { grupo, copa, triangulos: pos.length / 9 + si.length / 3 };
 }
