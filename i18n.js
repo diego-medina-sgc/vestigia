@@ -67,9 +67,9 @@ const DICT_EN = {
   "Desde casa":"From home","Recorrido guiado: avanzás parada por parada.":"Guided tour: you move on stop by stop.",
   "Armar mi recorrido":"Build my tour",
   // mapa
-  "Herramientas":"Tools","Capas":"Layers","Pasaporte":"Passport","Mirar con la cámara":"Look through the camera","Cámara":"Camera",
+  "Herramientas":"Tools","Cargando el campus en 3D…":"Loading the 3D campus…","Inclinar el mapa":"Tilt the map","Ver desde arriba":"View from above","Ver de noche":"See it at night","Ver de día":"See it by day","Capas":"Layers","Pasaporte":"Passport","Mirar con la cámara":"Look through the camera","Cámara":"Camera",
   "Viajar en el tiempo":"Travel in time","Viaje en el tiempo":"Time travel","Idioma":"Language",
-  "Mapa":"Map","Satélite":"Satellite","Plano del colegio":"School plan","Edificios en 3D":"3D buildings","Árboles":"Trees","Dónde dejar a los chicos":"School drop-off points",
+  "Mapa":"Map","Satélite":"Satellite","Plano del colegio":"School plan","Edificios en 3D":"3D buildings","Hora":"Time","Hora del día":"Time of day","Pasar el día":"Play the day","Hora real (17 h si ya es de noche)":"Real time (5 pm if it is already dark)","Hora real":"Real time","Auto":"Auto","Árboles":"Trees","Dónde dejar a los chicos":"School drop-off points",
   "Salir del viaje en el tiempo":"Leave time travel","Anterior":"Previous","Siguiente":"Next",
   "Centrar":"Centre","Ver todo el recorrido":"See the whole tour",
   "Próxima parada":"Next stop","Vas a · fuera del orden sugerido":"Heading to · off the suggested order","Tocá el edificio para abrir la ficha":"Tap the building to open its details","Salir":"Exit","Ir hasta acá":"Go here","Caminar hasta acá":"Walk here","Ficha":"Details","Ir":"Go","Abrir":"Open","Caminar":"Walk","Empezar":"Start",

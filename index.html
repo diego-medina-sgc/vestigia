@@ -19,6 +19,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Asap:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Asap+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<!-- three.js para el 3D nuevo de los edificios (3d/mapa3d.js), que se carga después de que el mapa está listo -->
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{
   /* Manual de marca 2025 */
@@ -156,6 +158,7 @@ input,select{font:inherit;font-size:16px}
 .pin.off{transition:opacity .25s}
 #map:not(.near) .pin.off{opacity:0;pointer-events:none}   /* de lejos solo las paradas del recorrido: sin amontonar los pines que no son del recorrido */
 .pin.future{opacity:0;pointer-events:none;transition:opacity .3s}
+.pin.tapado:not(.next):not(.arrive),.pin.apilado:not(.next):not(.arrive){opacity:0;pointer-events:none}   /* tapado por otro edificio o encimado con un pin más importante */
 .pin .tag{position:absolute;left:50%;top:41px;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.96);color:var(--navy);font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.14);opacity:0;transition:opacity .18s;pointer-events:none}
 #map.near .pin.inroute .tag,#map .pin.next .tag{opacity:1}
 @media (hover:hover){.pin:hover .tag{opacity:1}.pin:hover .dot{transform:scale(1.1)}}
@@ -167,6 +170,7 @@ input,select{font:inherit;font-size:16px}
 
 .navb{position:absolute;left:10px;right:10px;top:calc(10px + var(--safe-t));z-index:10;background:var(--navy);color:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 26px rgba(25,22,74,.35);transition:background .3s}
 .navb.arrived{background:var(--teal);cursor:pointer}
+.navb[hidden]{display:none}
 .navb .arrow{width:50px;height:50px;flex:none;display:grid;place-items:center;border-radius:13px;background:rgba(255,255,255,.12)}
 .navb .arrow svg{width:30px;height:30px;transition:transform .3s var(--ease-out)}
 .navb .tx{min-width:0;flex:1}
@@ -191,6 +195,14 @@ input,select{font:inherit;font-size:16px}
 .layers .opt.on{box-shadow:inset 0 0 0 2px var(--red)}
 .layers label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--navy);padding:4px 2px}
 .layers label input{width:20px;height:20px;accent-color:var(--red)}
+.horaRow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;color:var(--navy);padding:2px 2px 4px 32px}
+.horaRow[hidden]{display:none}
+.formWhy{margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--red)}
+.formWhy[hidden]{display:none}
+#formNext:disabled{pointer-events:none}
+.horaRow input{order:9;flex:1 1 100%;min-width:0;margin:0;accent-color:var(--red)}
+.horaRow b{flex:1;font-size:13px;font-variant-numeric:tabular-nums}
+.horaRow button{border-radius:999px;padding:4px 9px;font-size:12px;font-weight:600;color:var(--navy);box-shadow:inset 0 0 0 1.5px #E2E3EC}
 .timebar{position:absolute;left:10px;right:66px;top:calc(98px + var(--safe-t));z-index:9;background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 3px 14px rgba(25,22,74,.18);display:none;align-items:center;gap:14px}
 .timebar.on{display:flex;animation:rise .25s var(--ease-out)}
 .timebar .yr{font-size:30px;font-weight:700;color:var(--red);min-width:76px;font-variant-numeric:tabular-nums}
@@ -229,6 +241,24 @@ input,select{font:inherit;font-size:16px}
 #map.panning .tray > *,#map.panning .trayrow > *{pointer-events:none}
 #map.panning .timebar{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){#map .fabs,#map .tray,#map .timebar{transition:opacity .15s}#map.panning .fabs,#map.panning .tray{translate:none}}
+/* aviso mientras llega el 3D */
+.carga3d{position:absolute;left:50%;top:calc(104px + var(--safe-t));translate:-50% 0;z-index:8;display:flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;color:var(--navy);font-size:13px;font-weight:600;border-radius:999px;padding:9px 14px 9px 11px;box-shadow:0 3px 14px rgba(25,22,74,.18);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s}
+.carga3d.on{opacity:1;visibility:visible}
+.carga3d i{width:15px;height:15px;border-radius:50%;border:2.5px solid #E2E3EC;border-top-color:var(--red);animation:gira3d .8s linear infinite}
+@keyframes gira3d{to{rotate:360deg}}
+@media (prefers-reduced-motion: reduce){.carga3d i{animation-duration:3s}}
+/* inclinar el mapa: en la computadora (en el celular se inclina con dos dedos) */
+.fabcol{display:flex;flex-direction:column;gap:10px}
+#btnTilt{display:none;font:700 15px/1 Asap,system-ui,sans-serif}
+@media (hover:hover) and (pointer:fine),(min-width:900px){#btnTilt{display:grid}}
+/* atajo día/noche, arriba a la izquierda: muestra a qué se cambia (la luna de día, el sol de noche) */
+#btnDia{position:absolute;left:10px;top:calc(98px + var(--safe-t));z-index:9;transition:translate .26s var(--ease-out),opacity .26s var(--ease-out),transform .12s,background .3s,color .3s}
+#btnDia[hidden]{display:none}
+#btnDia svg{grid-area:1/1;transition:opacity .25s,rotate .35s var(--ease-out),scale .35s var(--ease-out)}
+#btnDia .sol,#btnDia.on .luna{opacity:0;rotate:-60deg;scale:.5}
+#btnDia.on .sol{opacity:1;rotate:none;scale:1}
+#map.panning #btnDia{translate:-76px 0;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){#btnDia,#btnDia svg{transition:opacity .15s}#map.panning #btnDia{translate:none}}
 /* botonera agrupada */
 .fabs{align-items:flex-end;pointer-events:none}   /* la columna no ataja toques: solo sus botones (con el menú cerrado tapaba el + del globito) */
 .fabs > *{pointer-events:auto}
@@ -239,11 +269,21 @@ input,select{font:inherit;font-size:16px}
 .fabs:not(.closed) .fabtog .i-dots{display:none}
 .fab .cnt:empty{display:none}
 .fabs:not(.closed) .fabtog .cnt{display:none}
+/* Nombres de los botones: aparecen cuando terminan de desplegarse, quedan unos segundos y se van (cada vez que se abre el menú) */
+.fabgroup .fab::before{content:attr(title);position:absolute;right:56px;top:50%;translate:6px -50%;opacity:0;pointer-events:none;white-space:nowrap;background:var(--navy);color:#fff;font:600 13px/1 Asap,system-ui,sans-serif;letter-spacing:.01em;padding:7px 11px;border-radius:999px;box-shadow:0 3px 12px rgba(25,22,74,.25);transition:opacity .3s var(--ease-out),translate .3s var(--ease-out)}
+.fabs.lbls .fabgroup .fab::before{opacity:1;translate:0 -50%}
+.fabs.lbls .fabgroup .fab:nth-child(1)::before{transition-delay:.22s}
+.fabs.lbls .fabgroup .fab:nth-child(2)::before{transition-delay:.28s}
+.fabs.lbls .fabgroup .fab:nth-child(3)::before{transition-delay:.34s}
+.fabs.lbls .fabgroup .fab:nth-child(4)::before{transition-delay:.40s}
+.fabs.lbls .fabgroup .fab:nth-child(5)::before{transition-delay:.46s}
+@media (prefers-reduced-motion: reduce){.fabgroup .fab::before{transition:opacity .15s;translate:0 -50%}.fabs.lbls .fabgroup .fab::before{transition-delay:0s}}
 #b3dRow{display:flex}
 .layers.sat #b3dRow{display:none}
 /* etiqueta de parada (callout) */
 .maplibregl-popup.callout{z-index:8}
 #map .pin.called .tag{opacity:0!important}
+#map .pin.tagoff:not(.next):not(.arrive) .tag{opacity:0!important}
 .maplibregl-popup.callout .maplibregl-popup-content{padding:7px 7px 7px 8px;border-radius:14px;box-shadow:0 6px 22px rgba(25,22,74,.28);display:flex;align-items:center;gap:10px;font-family:Asap,sans-serif}
 .callout .cn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
 .callout .cn.r{background:var(--red)} .callout .cn.v{background:var(--green)}
@@ -354,6 +394,7 @@ body.night .pin .tag{background:rgba(14,12,44,.92);color:#fff}
 .sheet{position:fixed;left:0;right:0;bottom:0;height:88dvh;z-index:21;background:#fff;border-radius:22px 22px 0 0;transform:translateY(102%);transition:transform .34s var(--ease-sheet);display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(14,12,44,.25)}
 .sheet.on{transform:none}
 @media (min-width:900px){.sheet{left:auto;top:0;height:auto;width:460px;border-radius:0;transform:translateX(102%)}.sheet.on{transform:none}}
+@media (min-width:900px){body.fichaon .tray,body.fichaon .navb{left:calc((100% - 460px) / 2)}}   /* con la ficha abierta, la tarjeta y el cartel se corren al centro de lo que queda del mapa */
 .sheet .grab{position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(255,255,255,.75);z-index:3}
 .sheet .close{position:absolute;top:14px;right:14px;z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(14,12,44,.55);color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}
 .sheet .close svg{width:18px;height:18px}
@@ -738,6 +779,7 @@ body.aron #map{visibility:hidden}
       <div class="q" data-q="consent"><h3 class="qh" data-notr></h3>
       <label class="check"><input type="checkbox" name="consent" required><span id="consentTx">Acepto que St George’s College guarde estos datos y me contacte por el recorrido y por admisiones.</span></label></div>
     </form>
+    <p class="formWhy" id="formWhy" aria-live="polite" hidden></p>
   </div></div>
   <div class="foot"><button class="btn ghost" id="formBack" style="flex:0 0 auto">Volver</button><button class="btn" id="formNext" disabled>Continuar</button></div>
 </section>
@@ -780,7 +822,7 @@ body.aron #map{visibility:hidden}
 
 <!-- ============ PASO 2: LENTES ============ -->
 <section id="lenses" class="screen step">
-  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)">Paso 2 de 3</span><div class="prog"><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="top"><img src="assets/logo-white.png" alt=""><span class="cond" style="font-size:11px;color:var(--navy)" id="lensStep">Paso 2 de 3</span><div class="prog" id="lensProg"><i class="on"></i><i class="on"></i><i></i></div></div>
   <div class="body"><div class="inner">
     <h2>¿Qué te gustaría <b>descubrir</b>?</h2>
     <p class="sub">Elegí uno o varios. Armamos el recorrido mezclando lo que marques.</p>
@@ -822,6 +864,11 @@ body.aron #map{visibility:hidden}
     <div class="arrow" id="navArrow"><img class="crest" src="assets/logo-white.png" alt=""></div>
     <div class="tx"><div class="main" id="navMain">Vestigia</div><div class="sub" id="navSub"></div></div>
   </div>
+  <button class="fab" id="btnDia" title="Ver de noche" aria-label="Ver de noche" hidden>
+    <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+    <svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>
+  </button>
+  <div class="carga3d" id="carga3d" role="status"><i></i>Cargando el campus en 3D…</div>
   <div class="fabs" id="fabs">
     <button class="fab fabtog" id="btnTools" title="Herramientas" aria-label="Herramientas" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path class="i-open" d="M6 9l6 6 6-6"/><circle class="i-dots" cx="12" cy="5" r="1.6" fill="currentColor"/><circle class="i-dots" cx="12" cy="12" r="1.6" fill="currentColor"/><circle class="i-dots" cx="12" cy="19" r="1.6" fill="currentColor"/></svg><span class="cnt" id="passCnt2"></span></button>
     <div class="fabgroup" id="fabgroup">
@@ -838,6 +885,7 @@ body.aron #map{visibility:hidden}
       <button class="opt" data-base="satelite"><i style="background:linear-gradient(135deg,#3D5A3A,#6E8B5B 45%,#8C8A7A)"></i>Satélite</button>
     </div>
     <label id="b3dRow"><input type="checkbox" id="b3dChk" checked> Edificios en 3D</label>
+    <div class="horaRow" id="horaRow" hidden><span>Hora</span><input type="range" id="horaRng" min="0" max="24" step="0.1" aria-label="Hora del día"><b id="horaTx"></b><button id="horaPlay" title="Pasar el día" aria-label="Pasar el día">▶</button><button id="horaNow" title="Hora real" aria-label="Hora real">Auto</button></div>
     <label id="treeRow"><input type="checkbox" id="treeChk" checked> Árboles</label>
     <label id="dropRow"><input type="checkbox" id="dropChk"> Dónde dejar a los chicos</label>
   </div>
@@ -856,7 +904,8 @@ body.aron #map{visibility:hidden}
   <div class="tray">
     <div class="trayrow">
       <button class="pillbtn" id="btnRecenter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7Z"/></svg>Centrar</button>
-      <button class="fab" id="btnFit" title="Ver todo el recorrido" aria-label="Ver todo el recorrido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <div class="fabcol"><button class="fab" id="btnTilt" title="Inclinar el mapa" aria-label="Inclinar el mapa" aria-pressed="false"><span data-notr>3D</span></button>
+      <button class="fab" id="btnFit" title="Ver todo el recorrido" aria-label="Ver todo el recorrido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     </div>
     <div class="card">
       <div class="nextrow">
@@ -921,12 +970,12 @@ body.aron #map{visibility:hidden}
 <div class="feat" id="feat" role="dialog" aria-modal="true" data-notr><div class="fc" id="featCard"></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
-<script src="i18n.js?v=13"></script>
-<script src="i18n-content.js?v=23"></script>
-<script src="perfiles.js?v=6"></script>
-<script src="ampliado.js?v=7"></script>
+<script src="i18n.js?v=15"></script>
+<script src="i18n-content.js?v=25"></script>
+<script src="perfiles.js?v=7"></script>
+<script src="ampliado.js?v=9"></script>
 <script src="planos.js?v=1"></script>
-<script src="quilmes.js?v=4"></script>
+<script src="quilmes.js?v=14"></script>
 <script src="north.js?v=18"></script>
 <script src="north-extra.js?v=6"></script>
 <script>
@@ -1062,7 +1111,7 @@ const NET = CAMPUS === "north" ? NORTH.NET : QUILMES.NET;
 const NODES = NET.N, EDGES = NET.E;
 const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
 const ADJ = NODES.map(() => []);
-for (const [a,b] of EDGES){ const d = dist(NODES[a],NODES[b]); ADJ[a].push([b,d]); ADJ[b].push([a,d]); }
+for (const [a,b,w] of EDGES){ const d = dist(NODES[a],NODES[b]) * (w || 1); ADJ[a].push([b,d]); ADJ[b].push([a,d]); }
 const ADJ_CAR = ADJ.map(a => a.slice());   // para ir en auto al estacionamiento: sin los atajos por el pasto
 // Red vial para autos (plano "Circulación vehicular Quilmes 2023", vigente): calles internas con su mano.
 // E: [a, b, modo]; modo 1 = solo de a hacia b, 0 = doble mano. P: nodo de cada estacionamiento. G: portones de entrada.
@@ -1076,6 +1125,13 @@ for (const [a,b,w] of (NET.X || [])){ ADJ[a].push([b,w]); ADJ[b].push([a,w]); } 
 function nearestNode(p){ let best=0, bd=1e9; NODES.forEach((q,i) => { const d = dist(p,q); if (d<bd){bd=d;best=i;} }); return best; }
 // puerta de cada edificio (planos AutoCAD); sin puerta, el pin
 // puertas de cada edificio (planos AutoCAD + correcciones de Diego); puede haber más de una (Dining Room)
+// 3D: pin y puertas de cada edificio modelado, por sede (P3D en quilmes.js y north.js) [lon, lat]
+const P3D = CAMPUS_DATA.P3D;
+STOPS.forEach(s => { const q = P3D[s.id]; if (!q) return;
+  const g = geoToPx(q.pin[1], q.pin[0]); s.x = g.x; s.y = g.y;
+  if (q.puertas && q.puertas.length){ const D = q.puertas.map(p => { const d = geoToPx(p[1], p[0]); return [d.x, d.y]; }), R = NET.D[s.id];
+    // la red trae las puertas de P3D ya conectadas (D/S): solo si no coinciden se usa P3D con el nodo más cercano
+    if (!R || R.length !== D.length || D.some((d, i) => dist(d, R[i]) > 2)){ NET.D[s.id] = D; if (NET.S) delete NET.S[s.id]; console.warn("red: las puertas de", s.id, "no coinciden con NET.D (regenerar la red)"); } } });
 STOPS.forEach(s => {
   s.doors = NET.D[s.id] || [[s.x, s.y]];
   s.nodes = s.doors.map((d, i) => (NET.S[s.id] && NET.S[s.id][i] !== undefined && dist(NODES[NET.S[s.id][i]], d) < 4) ? NET.S[s.id][i] : nearestNode(d));
@@ -1248,8 +1304,27 @@ function paintForm(){
   $("#formProg").innerHTML = '<i class="on"></i>' + "<i></i>".repeat(n - 1);
 }
 F.who.addEventListener("change", paintForm);
-F.addEventListener("input", () => qPaint());
-F.addEventListener("change", () => qPaint());
+// por qué "Continuar" sigue apagado: solo de los campos que la persona ya tocó (o de todo, si tocó el botón apagado)
+const formTocado = new Set();
+function formWhy(todo){
+  const d = new FormData(F), en = LG === "en", T = (es, e) => en ? e : es, who = d.get("who"), mal = [];
+  const ve = k => todo || formTocado.has(k);
+  if (ve("first") && !d.get("first").trim()) mal.push(T("falta el nombre", "your first name is missing"));
+  if (ve("last") && !d.get("last").trim()) mal.push(T("falta el apellido", "your surname is missing"));
+  const mail = d.get("email").trim(), mailOk = /\S+@\S+\.\S+/.test(mail), phoneOk = d.get("phone").replace(/\D/g, "").length >= 6;
+  if (who === "visitante"){ if ((ve("email") || ve("phone")) && !mailOk && !phoneOk) mal.push(T("dejá un mail o un teléfono (6 números o más)", "leave an email or a phone number (6 digits or more)")); }
+  else if (ve("email") && !mailOk) mal.push(mail ? T("el mail no parece válido (tiene que tener @ y un dominio, como nombre@mail.com)", "the email doesn’t look right (it needs an @ and a domain, like name@mail.com)") : T("falta el mail", "your email is missing"));
+  if (ve("who") && !who) mal.push(T("elegí quién sos", "choose who you are"));
+  if (who === "og" && ve("camada") && !/^(19|20)\d\d$/.test(d.get("camada").trim())) mal.push(T("la camada va con 4 cifras, por ejemplo 1998", "your year group needs 4 digits, for example 1998"));
+  if (ve("consent") && !F.consent.checked) mal.push(T("falta aceptar que guardemos los datos", "please accept that we keep your details"));
+  const w = $("#formWhy"); w.hidden = !mal.length || formOk();
+  if (!w.hidden) w.textContent = (en ? "To continue: " : "Para seguir: ") + mal.join(" · ");
+}
+const formPinta = e => { if (e && e.target && e.target.name) formTocado.add(e.target.name); $("#formNext").disabled = !formOk(); formWhy(false); qPaint(); };
+F.addEventListener("input", formPinta);
+F.addEventListener("change", formPinta);
+// un botón apagado no recibe toques: se escucha en el pie para explicar qué falta
+$("#formNext").parentElement.addEventListener("click", e => { if ($("#formNext").disabled && (e.target.id === "formNext" || e.target.classList.contains("foot"))) formWhy(true); });
 if (S.lead){ for (const k in S.lead){ if (F[k]) { if (F[k].type === "checkbox") F[k].checked = !!S.lead[k]; else F[k].value = S.lead[k]; } } $("#formNext").disabled = !formOk(); }
 paintForm();
 if (VISITA){
@@ -1354,7 +1429,7 @@ $("#brdChips").addEventListener("click", e => { const b = e.target.closest(".chi
 $("#lvlNext").addEventListener("click", () => { S.lenses = ["adm"]; save(); go("time"); paintTime(); });
 
 /* -------------------------- VISITANTE: DESTINO ------------------------ */
-const DEST_ALIAS = QUILMES.DEST_ALIAS;
+const DEST_ALIAS = CAMPUS_DATA.DEST_ALIAS || QUILMES.DEST_ALIAS;
 function paintDest(){
   const q = $("#destQ").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const list = STOPS.filter(s => s.id !== "entrada" && s.id !== "rugby" && s.id !== "hockey")
@@ -1406,10 +1481,10 @@ function drawPark(){
 function navPark(){
   const p = parkOf(S.park); setNext("Ya estacioné");
   if (!myPx){
-    map.getSource("rNext").setData(FC()); $("#nextEta").textContent = "";
+    srcSet("rNext", FC()); $("#nextEta").textContent = "";
     return setBanner("crest", 0, "Buscando tu ubicación…", `Primero, ${p.name}`);
   }
-  const pts = pathFrom(myPx, p, true); map.getSource("rNext").setData(FC([line(pts)]));
+  const pts = pathFrom(myPx, p, true); srcSet("rNext", FC([line(pts)]));
   const m = plen(pts) * M_PER_PX; $("#nextEta").textContent = fmtM(m);
   const ah = ahead(pts, 20 / M_PER_PX); if (ah && dist(pts[0], ah) > 2) navTravel = bearing(pxToGeo(...pts[0]), pxToGeo(...ah));
   if (m < 25) return setBanner("pin", 0, "Llegaste al estacionamiento", "Cuando estaciones, tocá «Ya estacioné»", true);
@@ -1427,7 +1502,7 @@ $("#lensGrid").innerHTML = LENSES.map(l => `
     <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${l.ic}</svg></span>
     <span class="tick">${tick}</span><h3>${l.name}</h3><p>${l.d}</p></button>`).join("");
 $("#secChips").innerHTML = SECTIONS.map(([k,n]) => `<button class="chip" data-s="${k}">${n}</button>`).join("");
-function paintLenses(){
+function paintLenses(){ paintTimeSteps();
   $$(".lens").forEach(b => b.classList.toggle("on", S.lenses.includes(b.dataset.k)));
   $$("#secChips .chip").forEach(b => b.classList.toggle("on", S.secs.includes(b.dataset.s)));
   $("#lensNext").disabled = !S.lenses.length;
@@ -1461,7 +1536,11 @@ let modeOpen = false;
 $("#modeNote").addEventListener("click", e => { if (e.target.id === "modeChange"){ modeOpen = true; paintTime(); } });
 $("#timeBack").addEventListener("click", () => go(S.prof === "interesada" ? "levels" : S.prof && PERFILES[S.prof] ? "form" : "lenses"));
 $("#customize").addEventListener("click", () => { paintLenses(); go("lenses"); });
-function paintTimeSteps(){ const n = prof().steps || 3; $("#timeStep").textContent = `Paso ${n} de ${n}`; $("#timeProg").innerHTML = '<i class="on"></i>'.repeat(n); }
+// con 3 pasos (datos, intereses, tiempo) los intereses son el 2; con 2 pasos los intereses no son un paso propio (se abren
+// desde "Personalizar"): llevan el mismo número que la pantalla del tiempo, así nunca dice "2 de 3" a quien tiene 2
+function paintTimeSteps(){ const n = prof().steps || 3, bar = k => '<i class="on"></i>'.repeat(k) + '<i></i>'.repeat(n - k);
+  $("#timeStep").textContent = `Paso ${n} de ${n}`; $("#timeProg").innerHTML = bar(n);
+  const k = n === 3 ? 2 : n; $("#lensStep").textContent = `Paso ${k} de ${n}`; $("#lensProg").innerHTML = bar(k); }
 $("#seg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.minutes = +b.dataset.min; save(); paintTime(); });
 $$(".mode").forEach(b => b.addEventListener("click", () => {
   S.mode = b.dataset.mode; S.prefMode = S.mode; save(); paintTime();
@@ -1567,7 +1646,10 @@ function routeBounds(){
   return b;
 }
 let toolsT = null;
+let lblT = null;
 function setTools(open){ $("#fabs").classList.toggle("closed", !open); $("#btnTools").setAttribute("aria-expanded", String(open));
+  clearTimeout(lblT); $("#fabs").classList.remove("lbls");   // nombres de los botones: ~3 s cada vez que se abre
+  if (open){ void $("#fabs").offsetWidth; $("#fabs").classList.add("lbls"); lblT = setTimeout(() => $("#fabs").classList.remove("lbls"), 3200); }
   if (!open){ $("#layersPop").classList.remove("on"); $("#btnLayers").classList.remove("on"); } }  // al colapsar el menú se cierra también Capas
 function introTools(){
   let seen = false; try { seen = localStorage.getItem("vestigia.tools") === "1"; localStorage.setItem("vestigia.tools", "1"); } catch(e){}
@@ -1584,27 +1666,40 @@ function panHide(on){
 function initMap(){
   if (!S.route.length) S.route = buildRoute().map(s => s.id);
   document.body.classList.toggle("night", nightMode());
-  const want = nightMode() ? "noche" : "mapa";
+  const want = estiloBase();
   introTools();
-  if (map){ setStyleKey(want); map.resize(); refresh(); start(); overview(false); return; }
+  if (map){ setStyleKey(want); map.resize(); refresh(); start(); vistaInicial(); return; }
   styleKey = want;
   map = new maplibregl.Map({
-    container:"mapgl", style:STYLES[styleKey], attributionControl:false, maxZoom:20.5, minZoom:13.5, maxPitch:65,
+    container:"mapgl", style:STYLES[styleKey], attributionControl:false, antialias:true, maxZoom:20.5, minZoom:13.5, maxPitch:65,
     center:CAMPUS_CFG.center || [BY_ID.entrada.lon, BY_ID.entrada.lat], zoom:CAMPUS === "north" ? 16.6 : 16, bearing:CAMPUS_CFG.brg
   });
   drawTray();
   // Con conexión floja, el mapa base (OpenFreeMap) puede tardar o no llegar. La navegación no lo necesita:
   // a los 7 s seguimos con un fondo liso y el plano propio del campus, que se sirve desde acá.
   setTimeout(() => { if (!mapReady){ styleKey = "local"; map.setStyle(localStyle(), {diff:false}); paintAttr(); } }, 7000);
+  // el primer estilo entra por el constructor (sin transformStyle): se arregla apenas llega, antes de que se pidan mosaicos
+  map.once("styledata", () => { const st = map.getStyle(); if (!st) return;
+    st.layers.forEach(l => { if (l.filter){ const f = filtroSeguro(l.filter); if (JSON.stringify(f) !== JSON.stringify(l.filter)) map.setFilter(l.id, f); }
+      if (l.type === "fill-extrusion" && !/^c-/.test(l.id)) map.setLayoutProperty(l.id, "visibility", "none"); }); });
   map.on("style.load", () => {
     addCustom(); gateSigns(); drawDrops();
-    if (!mapReady){ mapReady = true; buildMarkers(); refresh(); overview(false); start(); restoreSnap(); } else { refresh(); paintAcc(); }
+    if (!mapReady){ mapReady = true; buildMarkers(); refresh(); vistaInicial(); start(); restoreSnap(); load3D(); } else { refresh(); paintAcc(); }
   });
+  map.on("pitchend", tiltUI); map.on("moveend", tiltUI);
   map.on("dragstart", () => setFollow(false));
   map.on("movestart", e => { if (e.originalEvent) panHide(true); });   // solo gestos de la persona, no las animaciones
   map.on("moveend", e => { if ($("#map").classList.contains("panning")) panHide(false); });
   map.on("rotatestart", e => { if (e.originalEvent) setFollow(false); });
   map.on("zoom", () => $("#map").classList.toggle("near", map.getZoom() >= 17.3));
+  // el estilo de noche pide imágenes que no trae (p. ej. "wood-pattern"): una transparente evita el aviso
+  map.on("styleimagemissing", e => { if (!map.hasImage(e.id)) map.addImage(e.id, {width:1, height:1, data:new Uint8Array(4)}); });
+  map.on("render", () => pinesAltura(false));
+  map.on("move", despejarPronto);
+  map.on("moveend", () => { pinesTapados(); despejar(); });
+  // tocar un edificio del 3D abre su parada, como su pin (las casas de personal y los genéricos sin parada no hacen nada)
+  map.on("click", e => { if (!new3d()) return; const id = M3D.tocar(e.point); if (!id || !BY_ID[id] || !markers[id]) return;
+    if (atStop === id) openStop(id); else showCallout(id); });
   paintAttr();
 }
 function bldColor(){
@@ -1627,11 +1722,183 @@ function bldHeight(){
   Object.entries(histGrow).forEach(([id, k]) => m.push(id, ["*", ["get","h"], +k.toFixed(3)]));
   m.push(["get","h"]); return m;
 }
-function paintBld(){ if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn ? "visible" : "none");   // al guiar se esconden para no tapar la línea
-  if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn ? "visible" : "none");
+// piso de MapLibre: con satélite no; con el 3D nuevo y "Edificios en 3D" prendido lo dibuja three (3d/piso.js)
+function pisoVis(){ if (!map) return; const three = !!(M3D && M3D.piso && $("#b3dChk").checked);
+  const LINEAS = ["c-line","c-pline","c-pedge","c-hedge"];   // cal, cajones, cordones y cerco: MapLibre las dibuja arriba del piso de three
+  campusLayers.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", satOn || (three && id !== "c-bld" && !LINEAS.includes(id)) ? "none" : "visible")); }
+// piso de MapLibre según el año (campus-base.geojson: y = desde, h = hasta): canchas, caminos, pileta, líneas, cajones y cordones
+const PISO_ANIO = ["c-court","c-line","c-path","c-pool","c-ptex","c-pedge","c-pline"], pisoFiltro0 = {}; let pisoAnioK = null;
+function pisoAnio(){
+  if (!map) return; const y = histY === null ? 9999 : histY; if (y === pisoAnioK) return;
+  const f = ["all", ["<=", ["coalesce", ["get","y"], 0], y], [">", ["coalesce", ["get","h"], 99999], y]];
+  PISO_ANIO.forEach(id => { if (!map.getLayer(id)) return; if (!(id in pisoFiltro0)) pisoFiltro0[id] = map.getFilter(id) || null;
+    map.setFilter(id, pisoFiltro0[id] ? ["all", pisoFiltro0[id], f] : f); });
+  pisoAnioK = y;
+}
+function paintBld(){ pisoVis(); pisoAnio(); if (map && map.getLayer("c-tree")) map.setLayoutProperty("c-tree", "visibility", $("#treeChk").checked && $("#b3dChk").checked && !satOn && !navOn && !(M3D && M3D.piso) ? "visible" : "none");   // al guiar se esconden para no tapar la línea
+  // con el 3D nuevo, sin los árboles del plano que quedaron adentro de un edificio modelado (sus copas lo tapaban)
+  if (map && treesAll && map.getSource("trees")){ const k = M3D ? "libres" : "todos"; if (treesModo !== k){ treesModo = k; map.getSource("trees").setData(k === "libres" ? treesLibres : treesAll); } }
+  if (map && map.getLayer("c-det")){ const fut = futIds(); map.setLayoutProperty("c-det", "visibility", $("#b3dChk").checked && !satOn && m3dFallo && M3D === null ? "visible" : "none");   // el detalle viejo solo si el 3D nuevo no anda
     if (histY === null) map.setFilter("c-det", fut.length ? ["!", ["in", ["get","sid"], ["literal", fut]]] : null);
     else { const show = [...histProt, ...histFresh].filter(id => !fut.includes(id) && !(id in histGrow)); map.setFilter("c-det", ["in", ["get","sid"], ["literal", show.length ? show : ["-"]]]); } map.setPaintProperty("c-det", "fill-extrusion-opacity", 0.96); }
-  if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor()); map.setPaintProperty("c-bld", "fill-extrusion-height", bldHeight()); map.setPaintProperty("c-bld", "fill-extrusion-opacity", 0.96); } }   // al navegar, los edificios dejan ver la ruta
+  if (map && map.getLayer("c-bld")){ map.setPaintProperty("c-bld", "fill-extrusion-color", bldColor());
+    // los bloques viejos ya no se ven: manda el 3D nuevo (con "Edificios en 3D" apagado, sus plantas chatas, que coinciden con los pines).
+    // Mientras carga, huellas planas del plano; solo si el 3D nuevo no puede andar (sin WebGL 2 o error) vuelven los bloques de siempre.
+    map.setPaintProperty("c-bld", "fill-extrusion-height", m3dFallo ? bldHeight() : 0.6); map.setPaintProperty("c-bld", "fill-extrusion-opacity", 0.96);
+    map.setLayoutProperty("c-bld", "visibility", satOn || M3D ? "none" : "visible"); }
+  if (M3D){ m3dHistoria(); M3D.refrescar(); $("#horaRow").hidden = false; if (window.__horaPinta && !horaRun) __horaPinta(); pinesAltura(true); }   // al navegar, los edificios dejan ver la ruta
+  mapaHora(); }
+/* ---- 3D nuevo (three.js, 3d/mapa3d.js): los edificios modelados uno por uno, con el sol real de Quilmes y sombras,
+   dibujados dentro del mapa. Es "el campus de hoy": en el viaje en el tiempo, antes de HNOW, vuelven los bloques que crecen.
+   Se carga después de que el mapa está listo, sin trabar la app; si falla, quedan los bloques de siempre. ---- */
+let M3D = null, m3dPend = false, m3dFallo = !window.WebGL2RenderingContext, treesAll = null, treesLibres = null, treesModo = null;
+function new3d(){ return !!M3D; }   // en todos los modos (mapa, satélite, noche, guía y viaje en el tiempo); apagado = plantas chatas
+/* ---- viaje en el tiempo con el 3D nuevo. Cada obra (parada, parte del plano con año, "@año", "#algo que ya no está") tiene
+   una escala de altura (0 = no existe todavía) y un modo: protagonista (color y brillo suave), atenuada (el resto del campus),
+   fantasma (obra o proyecto), incendio, o "de antes" (sepia: lo que ya no está). Además, dibujos en el piso: huellas
+   punteadas de lo que vendrá, canchas y terrenos resaltados con un borde que corre, usos de antes (tenis, cultivos, piletas).
+   Fuentes: Pringle (2023) y Diego (datos de la revisión del 23/12). ---- */
+// los datos (etapas, escenas por hito, usos de antes) son de cada sede: quilmes.js y north.js, función historia3d
+const campo = (dep, cerca, o) => Object.assign({t:"area", campos:[[dep, cerca]], margen:1}, o || {});
+const {ETAPAS, ANTES, VIVOS, PARTE_DE, ESC, PERM, campoDe, newField, fondoAnio} = CAMPUS_DATA.historia3d({BY_ID, STOPS, campo});
+let histEsc = null;   // escena del año que se mira: {prot:Set de claves, ver:{}, capas:[]}
+function escenaAnio(){
+  if (histY === null) return null;
+  const fy = [...HYEARS].reverse().find(v => v <= histY), evs = HEV.filter(e => e.y === fy && e.id), prot = new Set(), ver = {}, capas = [], de = new Map();   // de: dibujo -> paradas a las que pertenece
+  evs.forEach(e => { const k = fy + "|" + e.id, es = ESC[k], n0 = capas.length;
+    if (es){ if (es.ver) Object.assign(ver, es.ver); (es.capas || []).forEach(c => capas.push(c)); if (es.nf) capas.push(newField(es.nf)); }
+    else { const c = campoDe(e.id, fy); if (c) capas.push(c); }
+    capas.slice(n0).forEach(c => { if (!de.has(c)) de.set(c, new Set()); de.get(c).add(e.id); });
+    if (histProt.has(e.id) || !histProt.size) (es && es.p ? es.p : [e.id]).forEach(q => prot.add(q)); });
+  PERM.forEach(([a, b, c]) => { if (histY >= a && histY < b && !capas.includes(c)) capas.push(Object.assign({}, c, {fondo:true})); });
+  fondoAnio(histY, capas).forEach(c => capas.push(Object.assign({}, c, {fondo:true})));
+  return {prot, ver, de, capas: capas.filter((c, i) => capas.indexOf(c) === i)};
+}
+const etapa = (k, y) => { let v = 0; for (const [a, s] of ETAPAS[k]) if (y >= a) v = s; return v; };
+function m3dCrece(){
+  const fut = histY === null ? null : new Set(futIds()), chato = !$("#b3dChk").checked, ver = histEsc ? histEsc.ver : {};
+  const base = k => {
+    if (k === null) return 1;
+    if (k in PARTE_DE && !(k in ver)) k = PARTE_DE[k];
+    if (histY === null) return k[0] === "#" ? (VIVOS.has(k) ? 1 : 0) : 1;
+    if (k in ver) return ver[k][0];
+    if (k in ETAPAS) return etapa(k, histY);
+    if (k === "") return histY >= HNOW ? 1 : 0;
+    if (k[0] === "@") return histY >= +k.slice(1) ? 1 : 0;
+    return fut.has(k) ? 0 : 1;
+  };
+  const f = k => { const b = base(k); return k !== null && k in histGrow && !(k in ver) ? b * Math.max(0.02, histGrow[k]) : b; };
+  return chato ? k => f(k) > 0 ? 0.03 : 0 : f;
+}
+// modo de cada obra en el año que se mira (ver 3d/mapa3d.js: 0 normal, 1 protagonista, 2 atenuada, 3 fantasma, 4 incendio, 5 de antes)
+function m3dModo(){
+  if (histY === null || !histEsc) return null;
+  const {prot, ver} = histEsc, hay = prot.size > 0;
+  return k => { if (k === null) return 0;
+    if (k in PARTE_DE && !(k in ver)) k = PARTE_DE[k];
+    if (k in ver) return ver[k][1] || (prot.has(k) ? 1 : 0);
+    if (prot.has(k) || k in histGrow || histFresh.has(k)) return 1;
+    if (k[0] === "#" || (ANTES[k] && histY >= ANTES[k][0] && histY < ANTES[k][1])) return 5;
+    return hay ? 2 : 0; };
+}
+function m3dHistoria(){
+  if (!M3D) return;
+  histEsc = escenaAnio();
+  M3D.modos(m3dModo());
+  M3D.historia(histY === null ? null : {capas: histEsc.capas, y: histY});
+}
+// obras que empiezan a existir entre dos años (para que crezcan): paradas y partes, etapas, "@año"
+function nacenEntre(a, b){
+  const out = HSTOPS.concat(PARTS).filter(s => s.year > a && s.year <= b && !(s.id in ETAPAS)).map(s => s.id);
+  for (const k in ETAPAS){ const s0 = etapa(k, a), s1 = etapa(k, b); if (s1 > s0) out.push(k); }
+  if (M3D) M3D.obras.forEach(k => { if (k && k[0] === "@" && +k.slice(1) > a && +k.slice(1) <= b) out.push(k); });
+  return out;
+}
+function load3D(){
+  if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
+  const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
+  const go = () => import("./3d/mapa3d.js?v=25").then(m => m.crear3D({map, sede:CAMPUS, geojson:CAMPUS_CFG.geo, preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+      pines, arboles:CAMPUS_CFG.trees, faroles:CAMPUS_CFG.faroles, base:CAMPUS_CFG.base,
+      estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
+    .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
+      if (api.arboles){ treesAll = api.arboles.todos; treesLibres = api.arboles.libres; }
+      M3D.agregar(map.getLayer("c-tree") ? "c-tree" : undefined, "c-grass"); paintBld(); horaUI(); pinesTapados(); })
+    .catch(e => { m3dPend = false; m3dFallo = true; if (nightMode()) setStyleKey("noche"); paintBld(); console.warn("3D nuevo no disponible", e); });
+  // apenas el mapa se asienta, o a los 0,8 s con conexión floja: la vista de entrada es inclinada y el 3D tiene que llegar pronto
+  let ya = false; const una = () => { if (ya) return; ya = true; go().finally(() => $("#carga3d").classList.remove("on")); };
+  $("#carga3d").classList.add("on"); map.once("idle", una); setTimeout(una, 800);
+}
+/* ---- la hora también oscurece el mapa: pasto, caminos, canchas, pileta y árboles van del color de día al de noche con la
+   misma curva que las luces del 3D, y un velo azul oscuro baja el mapa de calles y el satélite. Sin 3D, manda el modo noche. ---- */
+// colores de la base nueva (assets/campus-base.geojson): uno por superficie, de día y de noche
+const PAL_DIA = {grass:"#8FC4A0", courtP:"#7DBB86", polvo:"#D9824F", cemento:"#5B86B5", sint:"#5E9C55", gomaA:"#4C78C8", gomaV:"#3F9A66", pitchC:"#B9BCB8", pitchP:"#5F8F55", wicket:"#D8CB9C", arena:"#C27A55",
+        asfalto:"#9C9B97", hormigon:"#EEEBE2", baldosa:"#EAD9BF", ladrillo:"#C98E74", corteza:"#A9B77F", chips:"#D2AE7E", ripio:"#DCD2BE", pool:"#9FDCEB", line:"rgba(255,255,255,.9)", edge:"#B9B4A6", cordon:"#F1EFEA", edgeB:"#BFA27E", pline:"#FFFFFF", fence:"#5E6A60", tree:"#5B8A52"},
+      PAL_NOCHE = {grass:"#24413A", courtP:"#2B4A3B", polvo:"#6A4034", cemento:"#2D4058", sint:"#244233", gomaA:"#2B3F78", gomaV:"#23503F", pitchC:"#3E4448", pitchP:"#22392C", wicket:"#4E4A3C", arena:"#5A3B33",
+        asfalto:"#33364A", hormigon:"#4A4E68", baldosa:"#55506A", ladrillo:"#5E4048", corteza:"#3E4A3C", chips:"#5C4C44", ripio:"#4D4C60", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"rgba(255,255,255,.25)", cordon:"rgba(255,255,255,.3)", edgeB:"rgba(255,255,255,.22)", pline:"rgba(255,255,255,.3)", fence:"#141233", tree:"#2E4A35"};
+// expresiones de color de las capas del piso de MapLibre según la superficie (con "Edificios en 3D" apagado o sin 3D)
+function colPiso(col){
+  return {
+    "c-grass":["fill-color", col("grass")],
+    "c-court":["fill-color", ["case", ["==",["get","k"],"arena"], col("arena"),
+      ["==",["get","k"],"pitch"], ["match",["get","sup"],"wicket",col("wicket"),"cemento",col("pitchC"),"sintetico",col("sint"),col("pitchP")],
+      ["match",["get","sup"],"polvo",col("polvo"),"cemento",col("cemento"),"sintetico",col("sint"),"gomaA",col("gomaA"),"gomaV",col("gomaV"),col("courtP")]]],
+    "c-pool":["fill-color", col("pool")],
+    // viaje en el tiempo antes de 1950: lo asfaltado era camino de tierra y ripio
+    "c-path":["fill-color", ["match",["get","m"],"asfalto",histY !== null && histY < 1950 ? col("ripio") : col("asfalto"),"baldosa",col("baldosa"),"ladrillo",col("ladrillo"),"corteza",col("corteza"),"chips",col("chips"),"ripio",col("ripio"),col("hormigon")]],
+    "c-line":["line-color", col("line")], "c-pedge":["line-color", ["match",["get","m"],"asfalto",col("cordon"),"baldosa",col("edgeB"),col("edge")]], "c-pline":["line-color", col("pline")],
+    "c-hedge":["line-color", col("fence")], "c-tree":["fill-extrusion-color", col("tree")]};
+}
+const rgbaDe = c => c[0] === "#" ? [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16), 1] : c.match(/[\d.]+/g).map(Number);
+function mezclaColor(a, b, f){ const p = rgbaDe(a), q = rgbaDe(b), m = p.map((v, i) => v + (q[i] - v) * f); return `rgba(${Math.round(m[0])},${Math.round(m[1])},${Math.round(m[2])},${m[3].toFixed(3)})`; }
+let horaMapaClave = null;
+function mapaHora(){
+  diaUI();
+  if (!map || !map.getLayer("c-grass")) return;
+  const f = M3D ? M3D.oscuro : (nightMode() ? 1 : 0), fr = Math.round(f * 50) / 50;
+  const k = fr + "|" + styleKey + "|" + satOn + "|" + (histY !== null && histY < 1950); if (k === horaMapaClave) return; horaMapaClave = k;
+  const col = n => mezclaColor(PAL_DIA[n], PAL_NOCHE[n], fr);
+  Object.entries(colPiso(col)).forEach(([id, [p, v]]) => { if (map.getLayer(id)) map.setPaintProperty(id, p, v); });
+  if (!map.getSource("velo")) map.addSource("velo", {type:"geojson", data:{type:"Feature", properties:{}, geometry:{type:"Polygon", coordinates:[[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]]]}}});
+  if (!map.getLayer("velo")) map.addLayer({id:"velo", type:"fill", source:"velo", paint:{"fill-color":"#0B1033", "fill-opacity":0}}, "c-grass");
+  // el estilo de noche ya es oscuro: el velo solo hace falta sobre el mapa de día y el satélite
+  const v = (styleKey === "noche" && !satOn ? 0 : 0.62) * fr;
+  map.setPaintProperty("velo", "fill-opacity", v); map.setLayoutProperty("velo", "visibility", v > 0 ? "visible" : "none");
+  if (map.getLayer("sat")) map.setPaintProperty("sat", "raster-saturation", -0.35 * fr);
+  if (map.getLayer("c-ptex")) map.setPaintProperty("c-ptex", "fill-opacity", ["interpolate",["linear"],["zoom"],17.2,0,18.5,+(1 - 0.8 * fr).toFixed(2)]);   // las baldosas también de noche
+  ["landuse_school","landuse-school"].forEach(id => { if (map.getLayer(id) && map.getLayer(id).type === "fill") map.setPaintProperty(id, "fill-opacity", +(1 - 0.85 * fr).toFixed(2)); });
+}
+const fmtHora = h => { const t = Math.round(h * 60) % 1440, hh = Math.floor(t / 60), mm = t % 60; return `${hh}:${String(mm).padStart(2, "0")}`; };
+let horaRun = null;
+function diaUI(){   // el botón sigue a la hora, se cambie desde donde se cambie (barra de Capas, ▶ o el lente de noche)
+  const b = $("#btnDia"), n = !!M3D && M3D.oscuro > 0.5; if (!b || b.classList.contains("on") === n && b.dataset.ok) return;
+  b.dataset.ok = 1; b.classList.toggle("on", n); b.title = n ? "Ver de día" : "Ver de noche"; b.setAttribute("aria-label", b.title);
+}
+function horaUI(){
+  const row = $("#horaRow"), rng = $("#horaRng"); row.hidden = false;
+  const pinta = () => { rng.value = Math.max(0, Math.min(24, M3D.hora)); $("#horaTx").textContent = fmtHora(M3D.hora); };
+  pinta();
+  const parar = () => { if (horaRun){ cancelAnimationFrame(horaRun.id); horaRun = null; $("#horaPlay").textContent = "▶"; M3D.setHora(+rng.value, true); } };
+  rng.addEventListener("input", () => { parar(); M3D.setHora(+rng.value, false); $("#horaTx").textContent = fmtHora(+rng.value); });
+  rng.addEventListener("change", () => M3D.setHora(+rng.value, true));
+  // ▶ pasar el día: una hora cada 2 segundos, hasta medianoche
+  $("#horaPlay").addEventListener("click", () => { if (horaRun) return parar(); if (+rng.value >= 23.4) rng.value = 6;
+    horaRun = {t:performance.now(), h:+rng.value, env:+rng.value}; $("#horaPlay").textContent = "❚❚";
+    const paso = now => { if (!horaRun) return; const h = Math.min(horaRun.h + (now - horaRun.t) / 2000, 24); rng.value = h; $("#horaTx").textContent = fmtHora(h);
+      const env = Math.abs(h - horaRun.env) > 0.5; if (env) horaRun.env = h; M3D.setHora(h, env);
+      if (h >= 24) return parar(); horaRun.id = requestAnimationFrame(paso); };
+    horaRun.id = requestAnimationFrame(paso); });
+  $("#horaNow").addEventListener("click", () => { parar(); M3D.volverHoraReal(); pinta(); });
+  window.__horaPinta = pinta;
+  // atajo día/noche: el sol baja (o sube) en menos de un segundo; desde la madrugada el cambio es directo
+  $("#btnDia").hidden = false; diaUI();
+  $("#btnDia").addEventListener("click", () => { parar(); const a = M3D.hora, b = M3D.horaDe(M3D.oscuro <= 0.5), t0 = performance.now();
+    const d = ((b - a + 36) % 24) - 12;   // por el lado corto del reloj: de las 7:30 a las 21 pasa por la madrugada
+    const fin = () => { M3D.setHora(b, true); pinta(); horaRun = null; };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return fin();
+    horaRun = {}; const paso = now => { if (!horaRun) return; const f = Math.min(1, Math.max(0, now - t0) / 900); if (f >= 1) return fin();
+      M3D.setHora((a + d * f * f * (3 - 2 * f) + 24) % 24, false); pinta(); horaRun.id = requestAnimationFrame(paso); };
+    horaRun.id = requestAnimationFrame(paso); });
+}
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
    Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
 // portones: centro lon/lat, rumbo paralelo a la calle, medio ancho; booth = garita blanca con franja roja
@@ -1664,6 +1931,7 @@ function bldCenters(fc){
       a.x += cx * w; a.y += cy * w; a.w += w; });
   });
   for (const k in acc) if (acc[k].w) BLD_C[k] = [acc[k].x / acc[k].w, acc[k].y / acc[k].w];
+  for (const k in P3D) BLD_C[k] = P3D[k].pin;   // el centro del edificio modelado (cámara del viaje en el tiempo)
 }
 function buildDetail(fc){
   bldCenters(fc);
@@ -1686,7 +1954,7 @@ function buildDetail(fc){
   const doorsOf = {};
   // North: puertas marcadas por Diego (19/12) sobre la lámina; donde el Covered Way llega a cada edificio, el porche del Prep sobre el patio de la bandera
   // y la puerta del Sports Hall junto al Dragon Mural
-  const DETAIL_DOORS = CAMPUS_DATA.DOORS;   // puertas del 3D, marcadas a mano (lon, lat)
+  const DETAIL_DOORS = CAMPUS_DATA.DOORS || {};   // puertas del 3D, marcadas a mano (lon, lat)
   STOPS.forEach(s => { doorsOf[s.id] = DETAIL_DOORS[s.id] ? DETAIL_DOORS[s.id].map(toM) : (s.doors || []).map(d => toM(ll(d))); });
   const best = {};   // la puerta va en la pared más cercana de entre los edificios de la parada
   polys.forEach((P, pi) => {
@@ -2127,7 +2395,7 @@ function gateSigns(){
     const el = document.createElement("div"); el.className = "gatesign"; el.textContent = "St George’s College";
     return new maplibregl.Marker({element: el}).setLngLat([G.lon + o[0] / 91570, G.lat + o[1] / 110950]).addTo(map);
   });
-  const vis = () => window._gateSigns.forEach(m => m.getElement().style.display = map.getZoom() >= 18.6 ? "" : "none"); map.on("zoom", vis); vis();
+  const vis = () => window._gateSigns.forEach(m => m.getElement().style.display = map.getZoom() >= 18.6 && !(M3D && $("#b3dChk").checked) ? "" : "none"); map.on("zoom", vis); vis();
 }
 function addCustom(){
   const C = [ll([0,0]), ll([W,0]), ll([W,H]), ll([0,H])];
@@ -2138,18 +2406,21 @@ function addCustom(){
     paint:Object.assign({"line-color":color, "line-width":["interpolate",["exponential",1.6],["zoom"],15,w0,20,w1]}, extra)});
   map.addSource("sat", {type:"raster", tiles:[SAT], tileSize:256, maxzoom:19});
   map.addLayer({id:"sat", type:"raster", source:"sat", layout:{visibility:satOn ? "visible" : "none"}}, firstSymbol);
-  // Campus dibujado en vector: calcado del plano oficial y corregido contra el satélite (assets/campus.geojson)
-  const night = nightMode();
-  const CC = night ? {grass:"#24413A", path:"#3A3F5C", hedge:"#1F5F6B", court:"#7A4A42", pool:"#4C7F95", line:"rgba(255,255,255,.35)", edge:"#141233"}
-                   : {grass:"#8FC4A0", path:"#EEEBE2", hedge:"#3E8E9C", court:"#E39C86", pool:"#C9EDF4", line:"rgba(255,255,255,.9)", edge:"#5E9C74"};
+  // Piso del campus: base nueva redibujada desde los vectores de la implantación general (PDF AutoCAD 2025), con la posición
+  // corregida contra el satélite y los edificios 3D (assets/campus-base.geojson; herramientas en el scratchpad de la base).
+  // Con el 3D andando y "Edificios en 3D" prendido el piso lo dibuja three (3d/piso.js, con texturas y sombras); estas capas
+  // quedan para el modo plano, sin WebGL 2 y mientras carga. campus.geojson sigue cargándose: de ahí salen los contornos de los
+  // edificios (c-bld, detalle, viaje en el tiempo) y el origen del 3D.
+  const night = styleKey === "noche";
+  const PAL = night ? PAL_NOCHE : PAL_DIA, CP = colPiso(n => PAL[n]);
   map.addSource("campus", {type:"geojson", data:CAMPUS_CFG.geo});
-  const K = k => ["==", ["get","k"], k];
-  map.addLayer({id:"c-grass", type:"fill", source:"campus", filter:K("campus"), paint:{"fill-color":CC.grass, "fill-antialias":true}}, firstSymbol);
-  map.addLayer({id:"c-court", type:"fill", source:"campus", filter:K("court"), paint:{"fill-color":CC.court}}, firstSymbol);
-  map.addLayer({id:"c-pool", type:"fill", source:"campus", filter:K("pool"), paint:{"fill-color":CC.pool, "fill-outline-color":"#ffffff"}}, firstSymbol);
-  map.addLayer({id:"c-line", type:"line", source:"campus", filter:K("mark"), minzoom:15.5, layout:{"line-cap":"round"}, paint:{"line-color":CC.line, "line-width":["interpolate",["linear"],["zoom"],16,0.7,19,1.8]}}, firstSymbol);
-  map.addLayer({id:"c-park", type:"fill", source:"campus", filter:K("park"), paint:{"fill-color":night ? "#3A3D4A" : "#C4C1B8"}}, firstSymbol);   // estacionamiento (North)
-  map.addLayer({id:"c-path", type:"fill", source:"campus", filter:K("path"), paint:{"fill-color":CC.path}}, firstSymbol);
+  map.addSource("base", {type:"geojson", data:CAMPUS_CFG.base});
+  const K = k => ["==", ["get","k"], k], KS = (...ks) => ["in", ["get","k"], ["literal", ks]];
+  map.addLayer({id:"c-grass", type:"fill", source:"base", filter:K("grass"), paint:{"fill-color":CP["c-grass"][1], "fill-antialias":true}}, firstSymbol);
+  map.addLayer({id:"c-court", type:"fill", source:"base", filter:KS("court","pitch","arena"), paint:{"fill-color":CP["c-court"][1]}}, firstSymbol);
+  map.addLayer({id:"c-line", type:"line", source:"base", filter:K("mark"), minzoom:15.5, layout:{"line-cap":"round"}, paint:{"line-color":CP["c-line"][1], "line-width":["interpolate",["exponential",2],["zoom"],16,0.5,19,1.6,21,5]}}, firstSymbol);
+  map.addLayer({id:"c-path", type:"fill", source:"base", filter:KS("path","parking"), paint:{"fill-color":CP["c-path"][1]}}, firstSymbol);
+  map.addLayer({id:"c-pool", type:"fill", source:"base", filter:K("pool"), paint:{"fill-color":CP["c-pool"][1], "fill-outline-color":"#ffffff"}}, firstSymbol);
   if (!map.hasImage("ptex")){   // baldosas sutiles para que el pavimento no sea un color liso
     const cv = document.createElement("canvas"); cv.width = cv.height = 32; const cx = cv.getContext("2d");
     cx.fillStyle = "rgba(0,0,0,0)"; cx.clearRect(0, 0, 32, 32);
@@ -2157,29 +2428,27 @@ function addCustom(){
     cx.strokeStyle = night ? "rgba(255,255,255,.07)" : "rgba(120,110,90,.16)"; cx.lineWidth = 1; cx.strokeRect(0.5, 0.5, 31, 31);
     map.addImage("ptex", cx.getImageData(0, 0, 32, 32), {pixelRatio: 2});
   }
-  map.addLayer({id:"c-ptex", type:"fill", source:"campus", filter:K("path"), minzoom:17.2, paint:{"fill-pattern":"ptex", "fill-opacity":["interpolate",["linear"],["zoom"],17.2,0,18.5,1]}}, firstSymbol);
-  map.addLayer({id:"c-pedge", type:"line", source:"campus", filter:K("path"), minzoom:16.5, paint:{"line-color":night ? "rgba(255,255,255,.25)" : "#B9B4A6", "line-width":["interpolate",["linear"],["zoom"],16.5,0.6,19,1.8]}}, firstSymbol);
-  map.addLayer({id:"c-pline", type:"line", source:"campus", filter:K("pmark"), minzoom:16.5, paint:{"line-color":night ? "rgba(255,255,255,.2)" : "#A9A699", "line-width":["interpolate",["linear"],["zoom"],16.5,0.6,19,1.6]}}, firstSymbol);
-  map.addLayer({id:"c-hedge", type:"fill", source:"campus", filter:K("hedge"), paint:{"fill-color":CC.hedge, "fill-opacity":0.95}}, firstSymbol);
+  const PEAT = ["all", K("path"), ["in", ["get","m"], ["literal", ["baldosa","hormigon"]]]];
+  map.addLayer({id:"c-ptex", type:"fill", source:"base", filter:PEAT, minzoom:17.2, paint:{"fill-pattern":"ptex", "fill-opacity":["interpolate",["linear"],["zoom"],17.2,0,18.5,1]}}, firstSymbol);
+  map.addLayer({id:"c-pedge", type:"line", source:"base", filter:["any", ["all", KS("path","parking"), ["!", ["has","ne"]]], K("borde")], minzoom:15.5, paint:{"line-color":CP["c-pedge"][1], "line-width":["interpolate",["exponential",2],["zoom"],15.5,0.5,18,1.2,20,3]}}, firstSymbol);   // cordón de cada camino
+  map.addLayer({id:"c-pline", type:"line", source:"base", filter:K("pmark"), minzoom:16.5, paint:{"line-color":CP["c-pline"][1], "line-width":["interpolate",["linear"],["zoom"],16.5,0.5,19,1.4]}}, firstSymbol);
+  map.addLayer({id:"c-hedge", type:"line", source:"base", filter:K("fence"), paint:{"line-color":CP["c-hedge"][1], "line-width":["interpolate",["linear"],["zoom"],15,0.6,19,2]}}, firstSymbol);   // el cerco perimetral
   map.addLayer({id:"c-bld", type:"fill-extrusion", source:"campus", filter:K("bld"),
     paint:{"fill-extrusion-color":bldColor(), "fill-extrusion-height":bldHeight(), "fill-extrusion-base":0, "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
   map.addSource("detail", {type:"geojson", data:{type:"FeatureCollection", features:[]}});
   map.addLayer({id:"c-det", type:"fill-extrusion", source:"detail", minzoom:16.6,
     paint:{"fill-extrusion-color":["get","c"], "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"], "fill-extrusion-opacity":0.96, "fill-extrusion-vertical-gradient":true}});
-  // copas de los árboles: North del plano CAD 2025 (árboles y casuarinas, con alto propio); Quilmes del AutoCAD nov. 2025. De cerca se desvanecen.
+  // copas de los árboles: contornos de los planos AutoCAD (General Implantation, nov. 2025), corridos como la base nueva, como masas verdes en 3D
   map.addSource("trees", {type:"geojson", data:CAMPUS_CFG.trees});
   map.addLayer({id:"c-tree", type:"fill-extrusion", source:"trees", minzoom:15.5,
-    paint:CAMPUS === "north"
-      ? {"fill-extrusion-color":["match", ["get","kd"], "c", night ? "#22392A" : "#3F6B44", night ? "#2E4A35" : "#5B8A52"],
-         "fill-extrusion-base":["get","b"], "fill-extrusion-height":["get","t"],
-         "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],15.5,0.5,17,0.4,18.6,0.12]}
-      : {"fill-extrusion-color":night ? "#2E4A35" : "#5B8A52", "fill-extrusion-base":2.6, "fill-extrusion-height":9.5,
-         "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],15.5,0.45,17,0.35,18,0]}});
+    paint:{"fill-extrusion-color":PAL.tree, "fill-extrusion-base":2.6, "fill-extrusion-height":9.5,
+      "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],15.5,0.45,17,0.35,18,0]}});   // de cerca desaparecen: no tapan los edificios
   fetch(CAMPUS_CFG.geo).then(r => r.json()).then(fc => { datePartsFC(fc); if (map.getSource("campus")) map.getSource("campus").setData(fc); const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
-  campusLayers = ["c-grass","c-court","c-pool","c-line","c-park","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
+  campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
+  pisoAnioK = null;   // capas nuevas (cambio de estilo): se vuelve a aplicar el año
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
-  baseSymbols = baseSymbols.filter(id => { if (/poi/i.test(id)){ map.setLayoutProperty(id, "visibility", "none"); return false; } return true; });   // sin íconos genéricos sobre el campus
+  baseSymbols = baseSymbols.filter(id => { if (/poi|shield|one_way/i.test(id)){ map.setLayoutProperty(id, "visibility", "none"); return false; } return true; });   // sin íconos genéricos ni carteles de rutas (RP18) ni flechas de mano
   applyBase();
   ["rAll","rDone","rNext"].forEach(k => map.addSource(k, {type:"geojson", data:FC()}));
   map.addSource("acc", {type:"geojson", data:FC()});
@@ -2190,6 +2459,9 @@ function addCustom(){
   map.addLayer(lineLayer("rDone","rDone","#1E9E5A",3,9), "c-bld");
   map.addLayer(lineLayer("rNextCase","rNext","#ffffff",7,22), "c-bld");
   map.addLayer(lineLayer("rNext","rNext","#C0272D",4,13), "c-bld");
+  treesModo = null; horaMapaClave = null;   // el estilo nuevo trae las capas con los datos y colores de origen
+  if (M3D){ M3D.agregar("c-tree", "c-grass"); M3D.refrescar(); }   // el cambio de estilo (modo noche) saca la capa del 3D: se vuelve a poner, antes de los árboles
+  mapaHora();
 }
 // círculo de precisión del GPS (como Google Maps): radio = precisión informada por el celular
 function paintAcc(){
@@ -2200,7 +2472,21 @@ function paintAcc(){
     ring.push([myLL[0] + r * Math.sin(a) / (111320 * Math.cos(lat)), myLL[1] + r * Math.cos(a) / 110540]); }
   map.getSource("acc").setData(FC([{type:"Feature", properties:{}, geometry:{type:"Polygon", coordinates:[ring]}}]));
 }
-function setStyleKey(k){ if (!map || k === styleKey) return; styleKey = k; map.setStyle(STYLES[k], {diff:false}); paintAttr(); }
+// con el 3D nuevo el mapa base es siempre el de día y la hora lo oscurece (velo y colores del campus), así la lente Leyendas de
+// día se ve de día y de noche de noche, coherente con los edificios. Sin 3D nuevo, la lente Leyendas usa el estilo de noche.
+function estiloBase(){ return !m3dFallo ? "mapa" : nightMode() ? "noche" : "mapa"; }
+// filtros del estilo base que comparan números de propiedades que a veces faltan (["<=", ["get","ref_length"], 6] en los
+// escudos de rutas): MapLibre avisaba "Expected value to be of type number, but found null" en cada carga. Se les antepone
+// ["has", prop] (el "all" corta en el primer falso). El 3D de OpenStreetMap ("building-3d") nace apagado: no coincide con el colegio.
+function filtroSeguro(f){
+  if (!Array.isArray(f)) return f;
+  if (["<", "<=", ">", ">="].includes(f[0]) && Array.isArray(f[1]) && f[1][0] === "get" && f.length === 3 && typeof f[1][1] === "string")
+    return ["all", ["has", f[1][1]], f];
+  return f[0] === "all" || f[0] === "any" ? [f[0], ...f.slice(1).map(filtroSeguro)] : f;
+}
+const estiloSeguro = (prev, next) => (next.layers.forEach(l => { if (l.filter) l.filter = filtroSeguro(l.filter);
+  if (l.type === "fill-extrusion") l.layout = Object.assign({}, l.layout, {visibility:"none"}); }), next);
+function setStyleKey(k){ if (!map || k === styleKey) return; styleKey = k; map.setStyle(STYLES[k], {diff:false, transformStyle:estiloSeguro}); paintAttr(); }
 // Mapa: calles + plano. Satélite: foto sola. Híbrido: foto + nombres de calles. El plano arranca prendido solo en Mapa.
 function setBase(k){ baseKey = k; satOn = k !== "mapa"; applyBase(); paintAttr(); paintLayersPop(); }
 let showAll = false; // la ruta completa solo se dibuja al tocar "ver todo"
@@ -2208,7 +2494,7 @@ function applyBase(){
   if (!map || !map.getLayer("sat")) return;
   map.setLayoutProperty("sat", "visibility", satOn ? "visible" : "none");
   baseSymbols.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", baseKey === "satelite" ? "none" : "visible"));
-  campusLayers.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", satOn ? "none" : "visible"));
+  pisoVis();
   paintBld();
 }
 function paintAttr(){ $("#attr").textContent = satOn ? ATTR.satelite : ATTR[styleKey]; }
@@ -2232,6 +2518,54 @@ function buildMarkers(){
   meEl = document.createElement("div"); meEl.className = "me"; meEl.innerHTML = '<div class="cone"></div><div class="core"></div>';
   meMarker = new maplibregl.Marker({element:meEl, anchor:"center", rotationAlignment:"map", pitchAlignment:"map"});
 }
+/* ---- pines con el 3D nuevo: arriba del techo de su edificio (el marcador es HTML y va al ras del piso), ocultos si otro
+   edificio los tapa desde donde mira la cámara, y sin etiquetas ni círculos encimados (queda el de más prioridad) ---- */
+let pinCam = "";
+// altura del pin: arriba del techo de su edificio; en el viaje en el tiempo, del techo de ese año (al piso si todavía no existe)
+function pinAlto(id){ return (histY === null ? M3D.techo(id) : M3D.techoAnio(id)) + 0.6; }
+function pinesAltura(forzar){
+  if (!map || !mapReady) return;
+  const tr = map.transform, k = [tr.center.lng, tr.center.lat, tr.zoom, tr.bearing, tr.pitch, tr.width, tr.height].map(v => v.toFixed(6)).join() + (M3D ? $("#b3dChk").checked : "");
+  if (!forzar && k === pinCam) return; pinCam = k;
+  const alto = !!M3D && $("#b3dChk").checked;
+  STOPS.forEach(s => { const m = markers[s.id]; if (!m) return; let o = [0, 0];
+    if (alto && P3D[s.id]){ const a = M3D.aPantalla(s.lon, s.lat, pinAlto(s.id)), b = map.project([s.lon, s.lat]); if (a) o = [a.x - b.x, a.y - b.y]; }
+    const v = m.getOffset(); if (Math.abs(v.x - o[0]) > 0.5 || Math.abs(v.y - o[1]) > 0.5) m.setOffset(o); });
+}
+function pinesTapados(){
+  if (!M3D || !map) return;
+  const on = $("#b3dChk").checked && map.getPitch() > 25;
+  const t = on ? M3D.tapados(STOPS.filter(s => P3D[s.id]).map(s => ({id:s.id, lon:s.lon, lat:s.lat, alt:pinAlto(s.id)}))) : new Set();
+  STOPS.forEach(s => { const el = markers[s.id] && markers[s.id].getElement(); if (el) el.classList.toggle("tapado", t.has(s.id)); });
+}
+let despT = 0, despRAF = 0;
+function despejarPronto(){ const now = performance.now(); if (now - despT < 160 || despRAF) return; despRAF = requestAnimationFrame(() => { despRAF = 0; despT = performance.now(); despejar(); }); }
+function despejar(){
+  if (!map || !mapReady) return;
+  const near = $("#map").classList.contains("near"), tg = target(), puestos = [], tags = [];
+  const pri = s => { const el = markers[s.id].getElement(), i = S.route.indexOf(s.id);
+    return (el.classList.contains("arrive") || (tg && tg.id === s.id)) ? -1000 : el.classList.contains("hlit") ? -500 : i >= 0 ? i : 100 + STOPS.indexOf(s); };
+  const lista = STOPS.filter(s => markers[s.id]).map(s => ({s, el:markers[s.id].getElement(), p:pri(s)})).sort((a, b) => a.p - b.p);
+  const choca = (r, q, m = 0) => r.left < q.right + m && r.right > q.left - m && r.top < q.bottom + m && r.bottom > q.top - m;
+  // 1) círculos, de más a menos importante: el que se encima con uno ya puesto se oculta
+  const vivos = [];
+  for (const o of lista){
+    const cl = o.el.classList; cl.remove("apilado", "tagoff");
+    if (cl.contains("future") || cl.contains("tapado") || (cl.contains("off") && !near)) continue;
+    o.r = o.el.querySelector(".dot").getBoundingClientRect(); o.fijo = cl.contains("arrive") || cl.contains("next");
+    if (!o.fijo && puestos.some(q => choca(o.r, q, -6))) { cl.add("apilado"); continue; }
+    puestos.push(o.r); vivos.push(o);
+  }
+  // 2) etiquetas: la de la próxima parada siempre (y saca los círculos que la tapan); las demás, solo si no pisan nada
+  for (const o of vivos){
+    const cl = o.el.classList;
+    if (!(cl.contains("next") || cl.contains("arrive") || cl.contains("hlit") || (near && cl.contains("inroute")))) continue;
+    const t = o.el.querySelector(".tag").getBoundingClientRect();
+    if (o.fijo){ vivos.forEach(v => { if (v !== o && !v.fijo && choca(t, v.r)) v.el.classList.add("apilado"); }); tags.push(t); continue; }
+    if (tags.some(q => choca(t, q, 2)) || vivos.some(v => v !== o && !v.el.classList.contains("apilado") && choca(t, v.r))) { cl.add("tagoff"); continue; }
+    tags.push(t);
+  }
+}
 let callout = null;
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 function pinLabel(s){ const i = S.route.indexOf(s.id); return i >= 0 ? String(i + 1) : s.n; }
@@ -2248,7 +2582,7 @@ function showCallout(id){
     .setLngLat([s.lon, s.lat]).setDOMContent(el).addTo(map);
   const pe = markers[id] && markers[id].getElement(); if (pe) pe.classList.add("called");
   callout.on("close", () => { if (pe) pe.classList.remove("called"); });
-  requestAnimationFrame(fitCallout);
+  requestAnimationFrame(() => { if (!map.isEasing()) fitCallout(); });   // si la cámara está viajando a la parada no se la corta: focusStop acomoda el globito al llegar
 }
 // Si el globito queda cortado por el borde, el banner o la bandeja de abajo, se corre el mapa para que se vea entero (y se pueda tocar el +).
 function fitCallout(){
@@ -2281,6 +2615,7 @@ function goTo(id){
   const s = BY_ID[id]; if (!s) return; hideCallout();
   addToRoute(id); track("nav", id);
   if (S.mode === "remote"){ navTarget = id; refresh(); return walkTo(s, () => { navTarget = null; openStop(id); }); }   // si ya caminaba, cambia de destino desde donde está
+  if (atStop && atStop !== id) setAt(null);   // "Ir" a otra parada: se suelta la llegada y la guía aparece enseguida
   const nx = nextStop(); navTarget = nx && nx.id === id ? null : id;
   // sin ubicación todavía: queda anotado y la guía arranca sola con la primera lectura del GPS
   if (!myPx){ pendingNav = true; startGPS(); return toast(`Buscando tu ubicación. Apenas te encontremos, te guiamos a ${s.name}.`); }
@@ -2306,6 +2641,8 @@ function navCam(dur){
   camFollow((dur || 0) + 50);
 }
 function setAt(id){ atStop = id; drawPins(); }
+// fuentes de la ruta: durante un cambio de estilo (modo noche, mapa local) todavía no existen; se vuelven a dibujar en style.load
+function srcSet(id, d){ const src = map && map.getSource(id); if (src) src.setData(d); }
 // Llegada física (solo en el campus): queda visitado (verde), el pin se sacude y el teléfono vibra
 function arriveAt(s){
   addToRoute(s.id);
@@ -2333,7 +2670,7 @@ function drawPins(){
     el.classList.toggle("seen", S.seen.includes(s.id)); el.classList.toggle("arrive", atStop === s.id);
     el.querySelector(".dot").textContent = idx >= 0 ? (idx + 1) : s.n;
   });
-  applyYear();
+  applyYear(); despejarPronto();
 }
 function drawRoute(){
   const route = S.route.map(id => BY_ID[id]); const all = [], done = [];
@@ -2341,7 +2678,7 @@ function drawRoute(){
     const l = leg(route[i-1], route[i]);
     (S.visited.includes(route[i].id) && S.visited.includes(route[i-1].id) ? done : all).push(line(l.pts));
   }
-  map.getSource("rAll").setData(FC(showAll ? all : [])); map.getSource("rDone").setData(FC(done));
+  srcSet("rAll", FC(showAll ? all : [])); srcSet("rDone", FC(done));
 }
 function drawTray(){
   paintBld();
@@ -2365,6 +2702,12 @@ function overview(anim){
   setFollow(false);
   map.fitBounds(routeBounds(), {padding:padOverview(), bearing:CAMPUS_CFG.brg, pitch:0, duration:anim ? 900 : 0, maxZoom:18});
 }
+// al entrar: inclinado sobre el frente del Boarding (la foto de tapa del colegio); el botón de encuadre muestra todo el recorrido
+function vistaInicial(){
+  setFollow(false); map.easeTo({duration:0, essential:true, center:CAMPUS_CFG.vista.center, zoom:isMobile() ? 18.3 : 18.4, pitch:58, bearing:CAMPUS_CFG.vista.brg, offset:[0, isMobile() ? -70 : -45]});
+}
+function inclinar(){ map.easeTo({pitch:map.getPitch() > 20 ? 0 : 58, duration:matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700}); }
+function tiltUI(){ const b = $("#btnTilt"), on = map.getPitch() > 20; b.firstElementChild.textContent = on ? "2D" : "3D"; b.title = on ? "Ver desde arriba" : "Inclinar el mapa"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", on); }
 function setFollow(on){ follow = on; $("#btnRecenter").classList.toggle("on", !on && !!myLL); }
 function camBearing(){ if (S.mode === "campus" && heading !== null) return heading; return navTravel ?? map.getBearing(); }
 /* Cámara que acompaña en el campus: un solo bucle por cuadro que sigue tu punto y gira hacia donde apunta el cono.
@@ -2404,8 +2747,14 @@ function projOnSeg(p, a, b){
   const t = Math.max(0, Math.min(1, ((p[0]-a[0])*dx + (p[1]-a[1])*dy) / ((dx*dx + dy*dy) || 1)));
   return [a[0] + dx*t, a[1] + dy*t];
 }
+// ¿el tramo p-q (px) está libre de edificios 3D? Sin el 3D cargado no se sabe: libre
+const libre = (p, q) => { if (!M3D || !M3D.cruza) return true; const a = pxToGeo(p[0], p[1]), b = pxToGeo(q[0], q[1]); return !M3D.cruza([a.lon, a.lat], [b.lon, b.lat]); };
 function pathFrom(p, stop, car){
-  const near = stop.doors.find(d => dist(p, d) * M_PER_PX < 25); if (near) return [p, near];
+  // a menos de 25 m de la puerta, derecho; salvo que por la red sea mucho más largo (la puerta está del otro lado del edificio)
+  // (con el 3D cargado, solo si ese tramo no pasa por debajo de un edificio: si no, por la red)
+  const near = stop.doors.find(d => dist(p, d) * M_PER_PX < 25 && libre(p, d));
+  if (near && !car){ const r = pathRed(p, stop, false); return plen(r) < dist(p, near) * 1.6 + 8 / M_PER_PX ? [p, near] : r; }
+  if (near) return [p, near];
   if (car && stop.vnode !== undefined){   // en auto: por las calles internas y respetando la mano
     let vb = null;
     for (const [a,b,m] of VEH.E){ const q = projOnSeg(p, VN[a], VN[b]); const d = dist(p, q); if (!vb || d < vb.d) vb = {a, b, m, q, d}; }
@@ -2417,15 +2766,28 @@ function pathFrom(p, stop, car){
     }
     if (sp){ let pts = [p, vb.q, ...sp.path.map(k => VN[k]), stop.doors[0]]; return pts.filter((q,i) => i === 0 || dist(q, pts[i-1]) > 3); }
   }
+  return pathRed(p, stop, car);
+}
+// por la red: desde el camino más cercano (o, si se sale de la puerta de otra parada, desde su nodo: el tramo puerta-nodo no cruza
+// el edificio) hasta el nodo de la puerta más conveniente
+function pathRed(p, stop, car){
+  const desde = STOPS.find(s => s !== stop && s.doors.some(d => dist(d, p) < 1));
   let best = null;
-  for (const [a,b] of EDGES){ const q = projOnSeg(p, NODES[a], NODES[b]); const d = dist(p, q); if (!best || d < best.d) best = {a, b, q, d}; }
+  if (desde){ const i = desde.doors.findIndex(d => dist(d, p) < 1); best = {a:desde.nodes[i], b:desde.nodes[i], q:NODES[desde.nodes[i]], d:0}; }
+  else {
+    // el camino más cercano al que se llega sin pasar por debajo de un edificio (si ninguno de los cercanos, el más cercano)
+    const cand = [];
+    for (const [a,b] of EDGES){ const q = projOnSeg(p, NODES[a], NODES[b]); cand.push({a, b, q, d:dist(p, q)}); }
+    cand.sort((u, v) => u.d - v.d); best = cand.slice(0, 12).find(c => libre(p, c.q)) || cand[0];
+  }
   let pick = null;
   // lejos de todo camino (más de 25 m, p. ej. la rotonda de North): se sale por el nodo transitable más cercano
   if (best.d * M_PER_PX > 25){ const n0 = nearestNode(p); best = {a:n0, b:n0, q:NODES[n0], d:dist(p, NODES[n0])}; }
   stop.nodes.forEach((n, i) => { for (const e of [best.a, best.b]){ const sp = shortest(e, n, car ? ADJ_CAR : ADJ); const c = dist(best.q, NODES[e]) + sp.d; if (!pick || c < pick.c) pick = {c, sp, i}; } });
   let pts = [p, best.q, ...pick.sp.path.map(k => NODES[k]), stop.doors[pick.i]];
-  pts = pts.filter((q,i) => i === 0 || dist(q, pts[i-1]) > 3);
-  if (pts.length > 2 && dist(pts[0], pts[1]) * M_PER_PX < 12) pts.splice(1, 1);
+  // solo se sacan puntos repetidos (< 25 cm): sacar uno de 1 m cortaba la esquina de un edificio
+  pts = pts.filter((q,i) => i === 0 || dist(q, pts[i-1]) * M_PER_PX > 0.25);
+  if (!desde && pts.length > 2 && dist(pts[0], pts[1]) * M_PER_PX < 12 && libre(pts[0], pts[2])) pts.splice(1, 1);
   return pts;
 }
 const plen = pts => pts.reduce((a, q, i) => i ? a + dist(pts[i-1], q) : 0, 0);
@@ -2450,14 +2812,22 @@ function reorderFrom(p){
 
 /* ---------- indicaciones paso a paso ---------- */
 const fmtM = m => m >= 1000 ? `${(m/1000).toLocaleString(LOCALE,{maximumFractionDigits:1})} km` : `${Math.max(5, Math.round(m/5)*5)} m`;
-function turnText(ang){
-  const a = Math.abs(ang), side = ang > 0 ? "derecha" : "izquierda";
-  if (a >= 140) return "pegá la vuelta"; if (a < 55) return `girá levemente a la ${side}`; return `doblá a la ${side}`;
+// tipo de giro con margen: cerca de los límites (55° y 140°) se mantiene el que ya se estaba mostrando
+function catGiro(ang, prev){
+  const a = Math.abs(ang);
+  if (prev === "leve" && a < 63) return "leve"; if (prev === "dobla" && a >= 47 && a < 148) return "dobla"; if (prev === "vuelta" && a >= 132) return "vuelta";
+  return a >= 140 ? "vuelta" : a < 55 ? "leve" : "dobla";
+}
+function turnText(ang, cat){
+  const side = ang > 0 ? "derecha" : "izquierda"; cat = cat || catGiro(ang, null);
+  if (cat === "vuelta") return "pegá la vuelta"; if (cat === "leve") return `girá levemente a la ${side}`; return `doblá a la ${side}`;
 }
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></svg>';
 const PINI = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
 function setBanner(icon, rot, main, sub, arrived){
   const nb = $("#navb"); nb.classList.toggle("arrived", !!arrived);
+  // desde casa, las indicaciones de giro aparecen solo mientras se camina (antes tapaban la ficha)
+  nb.hidden = S.mode === "remote" && icon === "arrow" && !walking;
   const a = $("#navArrow"); if (a.dataset.icon !== icon){ a.innerHTML = icon === "arrow" ? ARROW : icon === "pin" ? PINI : '<img class="crest" src="assets/logo-white.png" alt="">'; a.dataset.icon = icon; }
   a.classList.toggle("crestbg", icon === "crest");
   const svg = a.querySelector("svg"); if (svg) svg.style.transform = `rotate(${rot||0}deg)`;
@@ -2468,31 +2838,35 @@ function updateNav(){
   if (!mapReady || $("#map").classList.contains("histon")) return;
   if (parkPhase()) return navPark();
   if (S.mode === "campus" && myPx){
-    if (atStop){ const a = BY_ID[atStop]; if (doorDist(myPx, a) * M_PER_PX > 35) setAt(null); }
+    // se suelta la parada al alejarse 35 m, o antes si ya estás más cerca de la puerta de la próxima (paradas pegadas)
+    if (atStop){ const a = BY_ID[atStop], t = target(), da = doorDist(myPx, a) * M_PER_PX;
+      if (da > 35 || (t && t.id !== atStop && da > 6 && doorDist(myPx, t) * M_PER_PX < da)) setAt(null); }
     if (!atStop){
+      // llegada a ~10-12 m de la puerta; con un GPS impreciso se agranda un poco (si no, con 15 m de error no saltaría nunca)
+      const acc = myGeo && myGeo.acc ? myGeo.acc : 0, thr = 11 + Math.min(5, acc * 0.25);
       const t = target(); let best = null, bd = 1e9;
       STOPS.forEach(q => { if (S.visited.includes(q.id)) return; const d = doorDist(myPx, q) * M_PER_PX; if (d < bd){ bd = d; best = q; } });
-      if (t && doorDist(myPx, t) * M_PER_PX < 18) return arriveAt(t);
-      if (best && bd < 13 && S.prof !== "visitante") return arriveAt(best);   // el visitante solo "llega" a su edificio
+      if (t && doorDist(myPx, t) * M_PER_PX < thr) return arriveAt(t);
+      if (best && bd < thr - 1 && S.prof !== "visitante") return arriveAt(best);   // el visitante solo "llega" a su edificio
     }
     if (atStop){
-      const a = BY_ID[atStop]; map.getSource("rNext").setData(FC());
+      const a = BY_ID[atStop]; srcSet("rNext", FC());
       setBanner("pin", 0, `Llegaste a ${a.name}`, "Tocá el edificio para abrir la ficha", true);
       $("#nextEta").textContent = ""; setNext("Abrir"); return;
     }
   }
   const nx = target();
-  if (!nx){ map.getSource("rNext").setData(FC()); setBanner("crest", 0, "¡Recorrido completo!", "Vestigia nulla retrorsum"); return; }
+  if (!nx){ srcSet("rNext", FC()); setBanner("crest", 0, "¡Recorrido completo!", "Vestigia nulla retrorsum"); return; }
   if (!myPx){
-    map.getSource("rNext").setData(FC());
+    srcSet("rNext", FC());
     setBanner("crest", 0, S.mode === "campus" ? "Buscando tu ubicación…" : "Vestigia", `${S.route.length} paradas · unos ${Math.round(tourStats(S.route.map(id=>BY_ID[id])).mins)} minutos`);
     $("#nextEta").textContent = ""; setNext(S.mode === "campus" ? null : "Empezar"); return;
   }
-  const pts = pathFrom(myPx, nx); map.getSource("rNext").setData(FC([line(pts)]));
-  const m = plen(pts) * M_PER_PX;
+  const pts = pathFrom(myPx, nx); srcSet("rNext", FC([line(pts)]));
+  const m = suave(nx.id, plen(pts) * M_PER_PX);
   $("#nextEta").textContent = `${Math.max(1, Math.round(m / WALK_M_MIN))} min · ${fmtM(m)}`;
   const ah = ahead(pts, 20 / M_PER_PX); if (ah && dist(pts[0], ah) > 2) navTravel = bearing(pxToGeo(...pts[0]), pxToGeo(...ah));
-  if (m < 18 && S.mode !== "campus"){
+  if (m < 11 && S.mode !== "campus"){
     setBanner("pin", 0, `Llegaste a ${nx.name}`, "Tocá acá para abrir la ficha", true);
     setNext("Abrir");
     if (arrivedId !== nx.id){ arrivedId = nx.id; navigator.vibrate && navigator.vibrate([30,60,30]); }
@@ -2502,11 +2876,21 @@ function updateNav(){
   // Desde la web: "Caminar" simula el trayecto.
   if (S.mode === "remote") setNext("Caminar");
   else setNext(navOn ? "Salir" : "Ir");
-  const mv = maneuver(pts);
-  if (mv && mv.m < m - 12){
-    const t = turnText(mv.ang); const rot = Math.max(-150, Math.min(150, mv.ang));
-    setBanner("arrow", rot, mv.m < 10 ? t[0].toUpperCase() + t.slice(1) : `En ${fmtM(mv.m)}, ${t}`, `hacia ${nx.name}`);
-  } else setBanner("arrow", 0, `Seguí ${fmtM(m)}`, `hasta ${nx.name}`);
+  // con histéresis: el GPS salta unos metros y el ángulo del giro cambia un poco en cada lectura; sin esto el cartel titilaba
+  const mv = maneuver(pts), conGiro = mv && mv.m < m - (navH.giro ? 6 : 12);
+  if (conGiro){
+    const mismo = navH.giro && Math.abs(((mv.ang - navH.giro.ang + 540) % 360) - 180) < 35;
+    const mm = mismo ? (mv.m < navH.giro.m || mv.m - navH.giro.m > 8 ? mv.m : navH.giro.m) : mv.m;
+    const cat = catGiro(mv.ang, mismo ? navH.giro.cat : null); navH.giro = {ang:mv.ang, m:mm, cat};
+    const t = turnText(mv.ang, cat); const rot = Math.max(-150, Math.min(150, mv.ang));
+    setBanner("arrow", rot, mm < 10 ? t[0].toUpperCase() + t.slice(1) : `En ${fmtM(mm)}, ${t}`, `hacia ${nx.name}`);
+  } else { navH.giro = null; setBanner("arrow", 0, `Seguí ${fmtM(m)}`, `hasta ${nx.name}`); }
+}
+// distancia que se muestra: baja con el GPS, pero solo sube si se alejó de verdad (más de 6 m); cambiar de destino la reinicia
+let navH = {id:null, m:null, giro:null};
+function suave(id, m){
+  if (navH.id !== id || navH.m === null || Math.abs(m - navH.m) > 40){ navH = {id, m, giro:null}; return m; }
+  if (m < navH.m || m - navH.m > 6) navH.m = m; return navH.m;
 }
 $("#navb").addEventListener("click", () => { if ($("#navb").classList.contains("arrived")){ if (parkPhase()) return parkDone(); const nx = atStop ? BY_ID[atStop] : target(); if (nx) openStop(nx.id); } });
 
@@ -2540,7 +2924,7 @@ function walkTo(stop, done){
   const lens = [0]; for (let i = 1; i < pts.length; i++) lens.push(lens[i-1] + dist(pts[i-1], pts[i]));
   const total = lens[lens.length-1]; const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dur = reduce ? 1 : Math.max(2500, Math.min(9000, total * M_PER_PX * 38));
-  walking = true; setFollow(true); updateNav();
+  walking = true; setFollow(true); paintBld(); updateNav();   // paintBld: el 3D se vuelve transparente mientras se camina
   let brg = navTravel ?? map.getBearing();
   // el punto arranca casi enseguida; la cámara termina de acomodarse mientras tanto y después lo sigue
   map.easeTo({center:myLL, zoom:19.1, pitch:62, bearing:brg, padding:padDrive(), duration:reduce ? 0 : 550});
@@ -2554,7 +2938,7 @@ function walkTo(stop, done){
     setMe(pts[i-1][0] + (pts[i][0] - pts[i-1][0]) * f, pts[i-1][1] + (pts[i][1] - pts[i-1][1]) * f);
     if (now - lastNav > 120){ updateNav(); lastNav = now; }
     if (now >= tCam){ brg = lerpAngle(brg, navTravel ?? brg, 0.06); if (follow) map.jumpTo({center:myLL, bearing:brg}); }
-    if (k < 1) requestAnimationFrame(step); else { walking = false; setMe(stop.x, stop.y); updateNav(); done(); }
+    if (k < 1) requestAnimationFrame(step); else { walking = false; setMe(...pts[pts.length - 1]); paintBld(); updateNav(); done(); }   // termina en la puerta: la próxima caminata sale de ahí
   })(performance.now());
 }
 
@@ -2574,6 +2958,7 @@ $("#stopList").addEventListener("click", e => {
   const b = e.target.closest(".sc"); if (!b) return; const s = BY_ID[b.dataset.id];
   focusStop(s.id);
 });
+$("#btnTilt").addEventListener("click", inclinar);
 $("#btnFit").addEventListener("click", () => { showAll = true; drawRoute(); overview(true); });
 $("#btnRecenter").addEventListener("click", () => {
   if (!myLL) return toast(S.mode === "campus" ? "Todavía estamos buscando tu ubicación." : "Tocá Caminar para empezar.");
@@ -2635,7 +3020,7 @@ const HEV = (() => {
   const out = [], seen = new Set();
   const add = e => { const k = e.y + "|" + e.t; if (!seen.has(k)){ seen.add(k); out.push(e); } };
   HSTOPS.forEach(s => {
-    (s.timeline || []).forEach(([y, t]) => { if (s.id === "reddragon" && +y === 1898) return; if (+y < HSTART) return;   // lo anterior queda en la ficha   // repite la fundación (ya está en la entrada); sigue en la ficha del Red Dragon
+    (s.timeline || []).forEach(([y, t]) => { if (s.id === "reddragon" && +y === 1898) return; if (+y < (CAMPUS_CFG.hdesde || 0)) return;   // North: lo anterior a su año de inicio queda en la ficha   // repite la fundación (ya está en la entrada); sigue en la ficha del Red Dragon
       add({y:+y, t, id:s.id, born:+y === s.year}); });
     if (!(s.timeline || []).some(([y]) => +y === s.year)) add({y:s.year, t:HEN ? "New on the campus" : "Aparece en el campus", id:s.id, born:true});
   });
@@ -2666,17 +3051,17 @@ function histBuild(){
     else if (e.key === "Home" || e.key === "End"){ e.preventDefault(); histPlay(false); histSet(e.key === "Home" ? H0 : H1); }
   });
 }
-function histEra(y){ return ERAS.find(e => y >= e.a && y <= e.b) || ERAS[ERAS.length - 1]; }
+function histEra(y){ return ERAS.find(e => y >= e.a && y <= e.b) || (y < ERAS[0].a ? ERAS[0] : ERAS[ERAS.length - 1]); }   // 1897 (el Cricket Club) va con los comienzos
 function histSet(v){
   v = Math.max(H0, Math.min(H1, v)); const y = Math.round(v);
   $("#histThumb").style.left = hpct(v) + "%"; $("#histFill").style.width = hpct(v) + "%";   // la barra avanza continua, sin saltos
   if (y === histY) return;
   const prev = histY; histY = y;
-  if (prev !== null && y > prev) HSTOPS.concat(PARTS).filter(s => s.year > prev && s.year <= y).forEach(s => histFresh.add(s.id));
+  if (prev !== null && y > prev) nacenEntre(prev, y).forEach(id => histFresh.add(id));
   else if (prev !== null && y < prev) histFresh.clear();
   if (prev !== null && y > prev && !matchMedia("(prefers-reduced-motion: reduce)").matches){
     const now = performance.now();
-    HSTOPS.concat(PARTS).filter(s => s.year > prev && s.year <= y).forEach(s => { histGrow[s.id] = 0.02; histT0[s.id] = now; });
+    nacenEntre(prev, y).forEach(id => { histGrow[id] = 0.02; histT0[id] = now; });
     if (!growRAF && Object.keys(histGrow).length) growRAF = requestAnimationFrame(growTick);
   } else if (prev !== null && y < prev){ histGrow = {}; histT0 = {}; }
   const era = histEra(y);
@@ -2713,7 +3098,11 @@ function histNarr(){
   const r = histPick(); histProt = r ? r.ids : new Set();
   const others = [...histFresh].filter(id => !histProt.has(id));
   clearTimeout(histHoldT);
-  const go = () => { histFresh.clear(); paintBld(); if (r && !histDrag) map.easeTo(r.o); };
+  // la cámara se mueve solo cuando cambia el año de los hitos (y si el usuario no movió el mapa a mano desde entonces)
+  const nuevo = fy !== histCamY;
+  const go = () => { histFresh.clear(); paintBld();
+    // una sola vez por año con hitos: si después el usuario mueve el mapa a mano, no se le pelea hasta el próximo
+    if (nuevo && !histDrag && fy === [...HYEARS].reverse().find(v => v <= histY)){ histEncuadrar(r); histCamY = fy; } };
   paintBld();
   if (others.length){ histHoldT = setTimeout(go, 1600); return 1600; }
   go(); return 0;
@@ -2723,9 +3112,18 @@ function histPick(){
   // protagonista: la entrada en su año; si no, el edificio que nace ese año o el primero con puerta en los planos, visto de frente
   if (histLit.has("entrada") && histY === HSTART){ const e = BY_ID.entrada; return {ids:new Set(["entrada"]), o:Object.assign(o, {center:[e.lon, e.lat], zoom:isMobile() ? 17.6 : 18, duration:1200})}; }
   const born = new Set(HEV.filter(e => e.y === histY && e.born).map(e => e.id));
-  const order = L.filter(s => born.has(s.id)).concat(L.filter(s => !born.has(s.id)));
-  const pick = order.find(s => histFront(s, o)) || (CAMPUS === "north" ? order.find(s => histFront(s, o, true)) : null);
+  // primero lo que cambia de verdad en 3D ese año (obra, incendio, demolición: escenas con "ver"), después lo que nace
+  const fyk = [...HYEARS].reverse().find(v => v <= histY), fuerte = s => { const e = ESC[fyk + "|" + s.id]; return !!(e && e.ver && Object.values(e.ver).some(v => v[1] === 3 || v[1] === 4)); };
+  // una cancha que nace, o un hito con dibujo propio (terreno, uso de antes, obra), le gana a un edificio que solo suma un dato
+  const conDibujo = s => { const e = ESC[fyk + "|" + s.id]; return !!((e && ((e.capas || []).length || e.nf)) || (born.has(s.id) && campoDe(s.id, fyk))); };
+  const crecePar = s => { const e = ESC[fyk + "|" + s.id]; return !!(e && (e.p || []).some(k => k === "@" + fyk || k === "y" + fyk)); };   // ese año se le suma un ala
+  const ala = !L.some(fuerte) && !L.some(s => born.has(s.id)) && L.find(s => crecePar(s) && histFront(s, o)); if (ala) return {ids:new Set([ala.id]), o:Object.assign(o, {duration:1400})};
+  const suma = !L.some(fuerte) && !L.some(s => born.has(s.id)) && L.find(crecePar); if (suma) return {ids:new Set([suma.id]), o:Object.assign(o, {center:[suma.lon, suma.lat], duration:1200})};   // sin puerta en los planos: los portones de 1966
+  const sinPuerta = !L.some(fuerte) && (L.find(s => born.has(s.id) && !histFront(s, Object.assign({}, o)) && conDibujo(s)) || (!L.some(s => born.has(s.id)) && L.find(conDibujo)));
+  if (sinPuerta) return {ids:new Set([sinPuerta.id]), o:Object.assign(o, {center:[sinPuerta.lon, sinPuerta.lat], duration:1200})};
+  const pick = (L.some(fuerte) ? L.filter(fuerte) : L.filter(s => born.has(s.id)).concat(L.filter(s => !born.has(s.id)))).find(s => histFront(s, o)) || (CAMPUS === "north" ? L.find(s => histFront(s, o, true)) : null);   // North: canchas y playas sin puerta, desde el pin
   if (pick) return {ids:new Set([pick.id]), o:Object.assign(o, {duration:1400})};
+  const f0 = L.find(fuerte); if (f0) return {ids:new Set([f0.id]), o:Object.assign(o, {center:[f0.lon, f0.lat], zoom:isMobile() ? 17.8 : 18.2, duration:1200})};   // obra o incendio sin puerta en los planos
   if (L.length > 1){   // sin puertas: que entren todos, sin alejarse de más
     const b = new maplibregl.LngLatBounds(); L.forEach(s => b.extend([s.lon, s.lat]));
     const c = map.cameraForBounds(b, {padding:{top:110, bottom:isMobile() ? 360 : 290, left:50, right:50}, bearing:o.bearing, pitch:0});
@@ -2733,7 +3131,48 @@ function histPick(){
   }
   return {ids:new Set(histLit), o:Object.assign(o, {center:[L.reduce((a, s) => a + s.lon, 0) / L.length, L.reduce((a, s) => a + s.lat, 0) / L.length], duration:1000})};
 }
-function histPan(){ const r = histPick(); if (r) map.easeTo(r.o); }
+function histPan(){ const r = histPick(); histEncuadrar(r); }
+// encuadre de los hitos del año: donde están ese año (fantasma, parte, edificio que ya no está, cancha, terreno) según el 3D;
+// si son varios, entran todos. Respeta el cartel de arriba y el panel de abajo. Sin 3D: los pines de las paradas del hito.
+let histCamY = null, histCamFin = 0;   // año de hitos ya encuadrado; hasta cuándo dura el vuelo
+function histClaves(r, solo){   // solo: id de una parada, para quedarse con las obras de ese hito
+  // todas las obras de los hitos del año (no solo la protagonista): lo que dice cada escena, o la parada
+  // (si la escena dice dónde pasó, manda la escena: el pabellón de hoy no sirve para la cancha del Quilmes Cricket Club de 1897)
+  const fy = [...HYEARS].reverse().find(v => v <= histY), claves = new Set();
+  HEV.filter(e => e.y === fy && e.id && (!solo || e.id === solo)).forEach(e => { const es = ESC[fy + "|" + e.id];
+    (es ? [...(es.p || []), ...Object.keys(es.ver || {})] : campoDe(e.id, fy) ? [] : [e.id]).forEach(k => claves.add(k)); });
+  if (!claves.size && !solo && r && !(histEsc && histEsc.capas.some(c => !c.fondo))) r.ids.forEach(k => claves.add(k));
+  return claves;
+}
+// si para que entren todos hay que alejarse demasiado (hitos en puntas opuestas del campus), va solo al protagonista (Diego, 23/12)
+const HIST_LEJOS = 16.5;
+function histEncuadrar(r, solo){
+  const claves = histClaves(r, solo);
+  const capas = solo && histEsc ? new Set(histEsc.capas.map((c, i) => (histEsc.de.get(c) || new Set()).has(solo) ? i : -1).filter(i => i >= 0)) : null;
+  let bb = M3D && M3D.encuadre ? M3D.encuadre([...claves], capas) : null;
+  if (!bb){ const L = (solo ? [solo] : [...histLit]).map(id => BY_ID[id]).filter(Boolean); if (!L.length) return 0;
+    bb = [[Math.min(...L.map(s => s.lon)), Math.min(...L.map(s => s.lat))], [Math.max(...L.map(s => s.lon)), Math.max(...L.map(s => s.lat))]]; }
+  // nunca más chico que ~70 m (un edificio solo queda con su entorno) ni más grande que el campus con su New Field
+  const cx = (bb[0][0] + bb[1][0]) / 2, cy = (bb[0][1] + bb[1][1]) / 2, mx = 35 / 91500, my = 35 / 110950;
+  bb = [[Math.min(bb[0][0], cx - mx), Math.min(bb[0][1], cy - my)], [Math.max(bb[1][0], cx + mx), Math.max(bb[1][1], cy + my)]];
+  const hb = $("#hist").getBoundingClientRect(), nb = $("#navb").getBoundingClientRect(), H = map.getContainer().clientHeight;
+  const top = (nb.height && !$("#navb").hidden ? nb.bottom : 0) + 24, bottom = Math.max(40, H - hb.top + 24);
+  const o = hcamOpts(), pad = {top, bottom, left:36, right:36}, W = map.getContainer().clientWidth;
+  // zoom para que la caja (girada como la cámara) entre en el hueco libre entre el cartel y el panel
+  const k = Math.cos(cy * Math.PI / 180), a = -o.bearing * Math.PI / 180, ex = [], ey = [];
+  [[bb[0][0], bb[0][1]], [bb[1][0], bb[0][1]], [bb[0][0], bb[1][1]], [bb[1][0], bb[1][1]]].forEach(([x, y]) => {
+    const dx = (x - cx) * 111320 * k, dy = (y - cy) * 110574; ex.push(dx * Math.cos(a) - dy * Math.sin(a)); ey.push(dx * Math.sin(a) + dy * Math.cos(a)); });
+  const w = Math.max(...ex) - Math.min(...ex), h = Math.max(...ey) - Math.min(...ey);
+  const libreW = Math.max(120, W - pad.left - pad.right), libreH = Math.max(120, H - top - bottom);
+  const z = Math.log2(Math.min(libreW / w, libreH / h) * 40075016.7 * k / 512);
+  // con la cámara inclinada lo de atrás se achica: medio punto de zoom menos
+  const dur = 1100; histCamFin = performance.now() + dur;
+  // de cerca, inclinada (se ve el 3D); si hay que alejarse mucho para que entren todos, casi desde arriba, que se lea el plano
+  const pit = Math.max(25, Math.min(55, 25 + (z - 15.5) * 20)), zz = z - 0.45 * pit / 55;
+  if (!solo && zz < HIST_LEJOS && histLit.size > 1 && r && r.ids.size === 1) return histEncuadrar(r, [...r.ids][0]);
+  map.easeTo({center:[cx, cy], zoom:Math.max(isMobile() ? 14.5 : 15, Math.min(isMobile() ? 18.3 : 18.7, zz)), bearing:o.bearing, pitch:pit, padding:pad, duration:dur, essential:true});
+  return dur;
+}
 // un solo edificio: la cámara se para frente a su entrada principal (la primera puerta de los planos) y mira hacia adentro
 function histFront(s, o, loose){
   const c = BLD_C[s.id]; if (CAMPUS === "north" && !(NET.D || {})[s.id]) return histFrontPin(s, o, c, loose);
@@ -2806,12 +3245,12 @@ function openHist(y){
   histBuild(); hideCallout();
   if (!$("#map").classList.contains("histon")){
     setTools(false); $("#map").classList.add("histon"); setBanner("crest", 0, HEN ? "Time travel" : "Viaje en el tiempo", HEN ? "Watch the campus grow" : "Mirá cómo crece el campus");
-    $("#btnTime").classList.add("on"); map.getSource("rNext").setData(FC()); setFollow(false); histCam();
+    $("#btnTime").classList.add("on"); srcSet("rNext", FC()); setFollow(false); histCam();
   }
   histSet(y === undefined ? (histY === null ? HSTART : histY) : y);
   if (y === undefined && histY === HSTART){ const b = $("#histPlay"); b.classList.remove("hint"); void b.offsetWidth; b.classList.add("hint"); }   // no arranca solo: el botón invita a tocarlo
 }
-function closeHist(){ histPlay(false); $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histY = null; histGrow = {}; histT0 = {}; histProt = new Set(); histFresh = new Set(); clearTimeout(histHoldT); $("#map").style.removeProperty("--sep"); applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
+function closeHist(){ histPlay(false); histCamY = null; $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histY = null; histGrow = {}; histT0 = {}; histProt = new Set(); histFresh = new Set(); clearTimeout(histHoldT); $("#map").style.removeProperty("--sep"); applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
 $("#btnTime").addEventListener("click", () => $("#map").classList.contains("histon") ? closeHist() : openHist());
 $("#histPrev").addEventListener("click", () => histJump(-1));
 $("#histNext").addEventListener("click", () => histJump(1));
@@ -2860,7 +3299,7 @@ function openStop(id){
   $("#sheetScroll").innerHTML = `
     ${slides.length ? `<div class="slides"><div class="track">${slides.join("")}</div><div class="dotsnav">${slides.length>1 ? slides.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join("") : ""}</div></div>` : `<div class="noslides"></div>`}
     <div class="sbody">
-      <div class="kick cond"><span class="num">${routeIdx>0 ? routeIdx : esc(s.n)}</span>${esc(s.kicker)}</div>
+      <div class="kick cond"><span class="num">${esc(pinLabel(s))}</span>${esc(s.kicker)}</div>
       <h2>${esc(s.name)}</h2>
       <div class="ltags">${lt}</div>
       ${dimsHTML(id)}
@@ -2897,7 +3336,7 @@ function openStop(id){
   if (prof().anec) loadAnec().then(ch => { if (ch && sheetId === id && $("#anecBox")){ $("#anecBox").innerHTML = anecHTML(id); wireLegend($("#anecBox")); wireAnec($("#anecBox"), id); } });
   $$("#sheetScroll .routebox .sc").forEach(b => b.addEventListener("click", () => { closeSheet(); setTimeout(() => focusStop(b.dataset.id), 260); }));
   $("#sheetScroll").scrollTop = 0;
-  $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
+  $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); document.body.classList.add("fichaon");
   track("stop", id);
   if (add){ S.visited.push(id); save(); sendLead(); track("stamp", id); if (S.route.every(x => S.visited.includes(x))) track("done"); }
   const gs = $("#sheetScroll .gosheet"); if (gs) gs.addEventListener("click", () => { closeSheet(); setTimeout(() => goTo(id), 280); });
@@ -3122,14 +3561,14 @@ document.addEventListener("click", e => {
     return;
   }
   stopAudio();
-  audioEl = new Audio("assets/audio/" + (CAMPUS === "north" ? "north/" : "") + id + "-" + (LG === "en" ? "en" : "es") + ".mp3?v=" + (CAMPUS === "north" ? "20261222" : "20261214")); audioId = id;
+  audioEl = new Audio("assets/audio/" + (CAMPUS === "north" ? "north/" : "") + id + "-" + (LG === "en" ? "en" : "es") + ".mp3?v=" + (CAMPUS === "north" ? "20261222" : "20261223")); audioId = id;
   audSetBtn("pause"); audPlayer(b);
   audioEl.addEventListener("ended", () => { const done = audioId; stopAudio(); offerNext(done); }); audioEl.addEventListener("error", stopAudio);
   audioEl.play().catch(stopAudio); try { track("audio"); } catch(_){}
 });
 function closeSheet(){ stopAudio();
   document.querySelectorAll("#sheetScroll .rbox iframe").forEach(f => f.remove());   // que no siga sonando
-  sheetId = null; $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on");
+  sheetId = null; $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); document.body.classList.remove("fichaon");
   if (S.mode === "campus" && myPx) reorderFrom(myPx);
   refresh();
   if (!nextStop() && S.route.length && S.prof !== "visitante") setTimeout(openPassport, 380);
@@ -3159,7 +3598,7 @@ const GLOSS = {
   heriz:{k:"Headmaster", n:"Heriz-Smith", re:/Heriz-Smith/, t:"Headmaster en los años 30. En 1936 creó el Founders’ Day tal como se celebra hoy, con deporte y servicio en la capilla. El primero fue el 3 de octubre, y Stevenson murió tres semanas después.\n\nEse mismo año la polio mató a un alumno del Junior. Heriz-Smith convenció a los padres de no retirar a los chicos, prohibió las salidas y logró 14 meses con el sanatorio vacío. En 1937 publicó un folleto con un mapa del colegio: 17 hectáreas y 37 puntos marcados."},
   chambers:{k:"Arquitectos", n:"Chambers & Thomas", re:/Chambers (&|y) Thomas/, t:"El estudio que diseñó el Pavilion (1911), la Capilla (1914) y las primeras aulas del College (1919). La capilla es de estilo gótico inglés temprano y se destacó por su “simplicity of design”, la simpleza del diseño. Desde 2005 es patrimonio histórico de Quilmes."},
   follett:{k:"Arquitectos", n:"Los Follett", re:/Follett/, t:"Tres generaciones de arquitectos del colegio: Sydney Follett proyectó el Prep de 1929 (hoy Boarding). Richard Follett, la biblioteca de 1979 y la casa de chicas de 1988. Y Nick Follett trabaja hoy con el colegio."},
-  rooke:{k:"Lugar", n:"La Quinta Rooke", re:/Quinta Rooke/, t:"La más grande de las seis compras de tierra del colegio, hecha en 1900. En 1898 las clases arrancaron en su casa de una planta, en el medio del predio, que tenía cocina, dos comedores y sala de billar. Por eso la entrada original era por la parte baja de Guido.\n\nEsa casa fue la Original School House. En 1908 sumó un primer piso con seis dormitorios y tres departamentos de staff. El Gran Incendio de 1959 la destruyó. Una construcción temporaria con parte de las paredes originales siguió en pie hasta 2001, cuando se demolió. Hoy en ese lugar hay aulas de arte y un lecture theatre."},
+  rooke:{k:"Lugar", n:"La Quinta Rooke", re:/Quinta Rooke/, t:"La más grande de las seis compras de tierra del colegio, hecha en 1898, el año de la fundación: las clases arrancaron en su casa de una planta, en el medio del predio, que tenía cocina, dos comedores y sala de billar. Por eso la entrada original era por la parte baja de Guido.\n\nEsa casa fue la Original School House. En 1908 sumó un primer piso con seis dormitorios y tres departamentos de staff. El Gran Incendio de 1959 la destruyó. Una construcción temporaria con parte de las paredes originales siguió en pie hasta 2001, cuando se demolió. Hoy en ese lugar hay aulas de arte y un lecture theatre."},
   gwozdz:{k:"Médico del colegio", n:"Dr Luciano Gwozdz", re:/Luciano Gwozdz|Gwozdz/, t:"Médico del colegio de 1962 a 2010, con diez Headmasters. Nació en Polonia antes de la Segunda Guerra. De chico se escondió dos años con su madre en un altillo para evitar la deportación a Siberia. Escaparon a pie y en 1946 encontraron al padre, Frank Gwozdz, que desde 1949 fue profesor del colegio y en 1955 construyó el altar portátil para la misa católica.\n\nLuciano fue alumno, médico, padre y abuelo de alumnos. Es uno de los solo cuatro médicos que tuvo el colegio entre 1909 y 2022. Suya es la frase, de 2015: “The school is like a factory that produces good people”: el colegio es como una fábrica de buena gente."},
   founders:{k:"Tradición", n:"Founders’ Day", re:/Founders[’']? Day/, t:"El día de los fundadores, el 3 de octubre. El colegio arrancó en octubre de 1898 porque seguía el calendario inglés. En los primeros años era día libre, con excursiones al río y asado. En 1913 se puso ese día la piedra fundacional de la capilla.\n\nEl formato actual, con deporte y servicio en la capilla, lo creó Heriz-Smith en 1936. Desde 1938 se lleva una ofrenda floral a la tumba del Canon Stevenson, en el cementerio de Quilmes. Hoy la llevan los líderes estudiantiles.\n\nEn 1966 se inauguraron los portones de Guido donados por el OG Club y se hizo el primer servicio ecuménico. Cada año un OG da “The Address”, una charla sobre la historia del colegio."},
   fundadores:{k:"Historia", n:"Los 19 fundadores", re:/19 fundadores|fundadores/, t:"Diecinueve vecinos pusieron 15 libras cada uno: 285 libras, unos USD 4.750 de entonces, cuando el sueldo semanal promedio no llegaba a USD 10. En marzo de 1898 el obispado desaconsejó el proyecto y Stevenson llegó a presentar la renuncia.\n\nFaltando poco para septiembre de 1898 había solo 6 inscriptos de los 20 necesarios. En una reunión de emergencia decidieron abrir igual, y Stevenson trabajó sin sueldo. Tres fundadores dan nombre a Houses: Cutts, Farran y Lockwood. Sus nombres están en una placa de la pared sur de la capilla, donada por el OG Club en 1948, por los 50 años."},

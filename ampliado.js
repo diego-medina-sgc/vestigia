@@ -172,7 +172,7 @@ AMPLIADO.labs = {
     more: "El bloque de 1946 se inauguró con un anfiteatro para clases demostrativas y dos laboratorios, en plena expansión del colegio bajo el Canon Jackson: en diez años la matrícula había pasado de 264 a casi 400 alumnos. Antes, la ciencia se hacía en un laboratorio con cuarto oscuro para revelar fotos, donde hoy están las aulas de Spanish. La conexión ferroviaria no era casual: muchos egresados entraban directo a trabajar en los ferrocarriles y en empresas británicas. En 1993 el anfiteatro se convirtió en laboratorio, y en 1995 y 2007 se sumaron dos más.",
     bullets: [["Agronomía en el colegio", "En los años 20, Stevenson trajo especialistas de Inglaterra para enseñar ciencia agrícola: muchos alumnos venían del campo y las tierras compradas en 1922 se usaban para cultivos experimentales."]],
     stories: [
-      ["Copias en papel carbónico", "En 1944, en plena guerra, Robert Malpas y otros tres alumnos fueron los primeros de Sudamérica en rendir el Cambridge Higher Certificate, el examen británico de fin de secundaria para entrar a la universidad. Los exámenes viajaban en barco a Inglaterra, así que se mandaba una copia en papel carbónico por si un submarino alemán hundía el primero. Malpas llegó a ser un ingeniero reconocido en Gran Bretaña, con título de Sir."]
+      ["Copias en papel carbónico", "En 1944, en plena guerra, Robert Malpas y otros tres alumnos fueron los primeros de Sudamérica en rendir el Cambridge Higher Certificate, el examen británico de fin de secundaria para entrar a la universidad. Los exámenes viajaban en barco a Inglaterra, así que se mandaba una copia en papel carbónico por si un submarino alemán hundía el primero. Malpas llegó a ser un ingeniero reconocido en Gran Bretaña, con título de Sir. Nunca se olvidó del colegio: durante muchos años financió la beca Sir Robert Malpas, de la Fundación Educacional San Jorge, para alumnos de C5 y C6 que apuntan a carreras de ingeniería, ciencias o tecnología."]
     ],
     timeline: [[1922, "Cultivos experimentales"]]
   },
@@ -180,7 +180,7 @@ AMPLIADO.labs = {
     more: "The 1946 block opened with a lecture theatre for demonstration lessons and two laboratories, at a time of rapid growth under Canon Jackson: in ten years the roll had gone from 264 to almost 400. Before that, science was taught in a laboratory with a darkroom for developing photographs, in what are now the Spanish classrooms. The railway connection was no accident: many leavers went straight to work for the railways and other British companies. In 1993 the lecture theatre became a laboratory, and two more were added in 1995 and 2007.",
     bullets: [["Farming at school", "In the 1920s Stevenson brought specialists from England to teach agricultural science: many pupils came from farms, and the land bought in 1922 was used for experimental crops."]],
     stories: [
-      ["Carbon copies", "In 1944, in the middle of the war, Robert Malpas and three other boys became the first in South America to sit the Cambridge Higher Certificate. The scripts crossed to England by ship, so a carbon copy was sent separately in case a German submarine sank the first. Malpas went on to become a distinguished engineer in Britain and was knighted."]
+      ["Carbon copies", "In 1944, in the middle of the war, Robert Malpas and three other boys became the first in South America to sit the Cambridge Higher Certificate. The scripts crossed to England by ship, so a carbon copy was sent separately in case a German submarine sank the first. Malpas went on to become a distinguished engineer in Britain and was knighted. He never forgot the school: for many years he funded the Sir Robert Malpas Scholarship, run by the Fundación Educacional San Jorge, for C5 and C6 pupils heading for careers in engineering, science or technology."]
     ],
     timeline: [[1922, "Experimental crops"]]
   }
@@ -226,22 +226,22 @@ AMPLIADO.maths = {
 
 AMPLIADO.houses = {
   es: {
-    more: "En este lugar estaba la casa de una planta de la Quinta Rooke, donde empezó todo en 1898. En 1908 se le agregó un primer piso con seis dormitorios, y fue el corazón del internado hasta el domingo 12 de julio de 1959, cuando el Gran Incendio la destruyó. Las Houses cambiaron con los tiempos: en 1992 el boarding pasó a organizarse por edades y no por houses, y ese año Gabriel Sussman fue el primer alumno externo elegido house captain. Hoy, arriba están las aulas de arte (2006) y abajo el Lecture Theatre (2008).",
+    more: "En 1908 la casa de una planta de la Quinta Rooke sumó un primer piso con seis dormitorios, y fue el corazón del internado hasta el domingo 12 de julio de 1959. Las Houses cambiaron con los tiempos: en 1992 el boarding pasó a organizarse por edades y no por houses, y ese año Gabriel Sussman fue el primer alumno externo elegido house captain. Hoy, arriba están las aulas de arte (2006) y abajo el Lecture Theatre (2008).",
     bullets: [["Ranitas en el bolsillo", "Entre los primeros housemasters hubo veteranos de guerra. El capitán Noakes, fundador de Cutts, había perdido un brazo, entrenaba tenis, fútbol y cricket… y llevaba ranitas en el bolsillo del saco."]],
     stories: [
       ["El Gran Incendio", "Fue un domingo de vacaciones de invierno de 1959. El fuego empezó, probablemente, por unos leños que quedaron en la chimenea del departamento de un profesor. Los bomberos tardaron, no había presión de agua y la pileta estaba vacía por limpieza. Con viento sur, el entretecho donde se guardaban los baúles funcionó como chimenea y el incendio duró más de siete horas. Jugadores y público de un partido de rugby de los OGs hicieron cadenas para salvar libros; los escudos de plata de los deportes se derritieron. Se perdieron seis dormitorios y el comedor; solo se salvó Agar. En dos semanas el colegio volvió a abrir."],
       ["Dólares chamuscados", "Entre los escombros del incendio, el profesor Porter encontró la valijita donde guardaba sus ahorros en dólares, con los billetes chamuscados. El banco igual se los aceptó. La hija de Jackson, Una, estaba de luna de miel: sus regalos de boda se habían guardado a último momento en los laboratorios y se salvaron."]
     ],
-    timeline: [[1908, "Primer piso con seis dormitorios"], [1959, "El Gran Incendio"], [1992, "Primer externo house captain"]]
+    timeline: [[1908, "Primer piso con seis dormitorios"], [1959, "El Gran Incendio"], [1992, "Primer externo house captain"], [2001, "Planta baja del Art Building, donde estuvo la casa Rooke"], [2006, "Aulas de arte en el piso de arriba"]]
   },
   en: {
-    more: "This was the site of the single-storey Quinta Rooke house, where it all began in 1898. In 1908 a first floor with six dormitories was added, and it was the heart of boarding life until Sunday 12 July 1959, when the Great Fire destroyed it. The Houses changed with the times: in 1992 boarding was organised by age rather than by house, and that year Gabriel Sussman became the first day pupil elected house captain. Today the art rooms are upstairs (2006) and the Lecture Theatre downstairs (2008).",
+    more: "In 1908 the single-storey Quinta Rooke house gained a first floor with six dormitories, and it was the heart of boarding life until Sunday 12 July 1959. The Houses changed with the times: in 1992 boarding was organised by age rather than by house, and that year Gabriel Sussman became the first day pupil elected house captain. Today the art rooms are upstairs (2006) and the Lecture Theatre downstairs (2008).",
     bullets: [["Frogs in his pocket", "Some of the first housemasters were war veterans. Captain Noakes, founder of Cutts, had lost an arm, coached tennis, football and cricket… and kept small frogs in his jacket pocket."]],
     stories: [
       ["The Great Fire", "It happened on a Sunday in the 1959 winter holidays. The fire probably started from logs left in the fireplace of a teacher’s flat. The fire brigade was slow, the water pressure was poor and the pool had been emptied for cleaning. With a south wind blowing, the roof space where trunks were stored acted as a chimney and the fire burned for more than seven hours. Players and spectators at an OG rugby match formed chains to save books; the silver sports shields melted. Six dormitories and the dining room were lost; only Agar survived. Within two weeks the school had reopened."],
       ["Singed dollars", "In the ashes, teacher Porter found the little case where he kept his savings in dollars, the notes singed. The bank accepted them all the same. Una, Jackson’s daughter, was on honeymoon: her wedding presents had been moved to the laboratories at the last minute and were saved."]
     ],
-    timeline: [[1908, "First floor with six dormitories"], [1959, "The Great Fire"], [1992, "First day pupil as house captain"]]
+    timeline: [[1908, "First floor with six dormitories"], [1959, "The Great Fire"], [1992, "First day pupil as house captain"], [2001, "Art Building ground floor, where the Rooke house stood"], [2006, "Art rooms on the upper floor"]]
   }
 };
 
@@ -304,22 +304,37 @@ AMPLIADO.comedor = {
   }
 };
 
+AMPLIADO.collegehoy = {
+  es: {
+    more: "",
+    bullets: [["El IB llegó temprano", "En 1984 St George’s fue el segundo colegio de Argentina autorizado para el Diploma IB. En 1986 se rindieron los primeros exámenes: diez alumnos obtuvieron el Diploma completo."]],
+    stories: [],
+    timeline: [[1984, "Autorización para el Diploma IB"]]
+  },
+  en: {
+    more: "",
+    bullets: [["The IB came early", "In 1984 St George’s became the second school in Argentina authorised for the IB Diploma. The first exams were sat in 1986: ten pupils obtained the full Diploma."]],
+    stories: [],
+    timeline: [[1984, "Authorised for the IB Diploma"]]
+  }
+};
+
 AMPLIADO.college = {
   es: {
     more: "Durante medio siglo convivieron acá dos colegios: el lado inglés y el Colegio Nacional, que Heriz-Smith puso en marcha a mediados de los 30 y que tuvo su primera promoción completa en 1944, con 14 alumnos. Antonio “Iggy” Iglesias fue su primer director, y Juan Carlos Lombán lo condujo de 1954 a 1982: en 1977 había 190 alumnos en el lado Nacional y 56 en el inglés. Hubo clases de A-level con uno o dos alumnos, hasta que la integración, completada en 1992, permitió estudiar IGCSE e IB y obtener a la vez el título nacional. La regla de la época: nada de castellano después del almuerzo.",
-    bullets: [["El IB llegó temprano", "En 1984 St George’s fue el segundo colegio de Argentina autorizado para el Diploma IB. En 1986 se rindieron los primeros exámenes: diez alumnos obtuvieron el Diploma completo."]],
+    bullets: [],
     stories: [
       ["La Copa Ricagno", "Desde 1947, alumnos y profesores se enfrentaban al fútbol por la Copa Ricagno, en honor a Luis Ricagno, el primer director argentino de Primaria. En 1950 la revista sugería que Iglesias entrenara a sus profesores para que “recuperaran la habilidad que alguna vez tuvieron con la pelota”. En 1952 terminó 4 a 4, y en el almuerzo el señor Pardo cantó una milonga con guitarra."]
     ],
-    timeline: [[1944, "Primera promoción del Colegio Nacional"], [1984, "Autorización para el Diploma IB"], [1992, "Integración de los dos lados"]]
+    timeline: [[1944, "Primera promoción del Colegio Nacional"], [1992, "Integración de los dos lados"]]
   },
   en: {
     more: "For half a century two schools shared these classrooms: the English side and the National College, which Heriz-Smith set up in the mid-1930s and whose first full year group graduated in 1944, 14 pupils strong. Antonio “Iggy” Iglesias was its first Director, and Juan Carlos Lombán led it from 1954 to 1982: in 1977 there were 190 pupils on the National side and 56 on the English side. Some A-level classes had only one or two pupils, until integration, completed in 1992, let pupils take IGCSE and the IB while also earning the Argentine diploma. The rule of the day: no Spanish after lunch.",
-    bullets: [["The IB came early", "In 1984 St George’s became the second school in Argentina authorised for the IB Diploma. The first exams were sat in 1986: ten pupils obtained the full Diploma."]],
+    bullets: [],
     stories: [
       ["The Ricagno Cup", "From 1947, pupils and staff played football for the Copa Ricagno, named after Luis Ricagno, the first Argentine head of the Primary. In 1950 the magazine suggested Iglesias should put his teachers into training so that they might “regain the skills they once had in the control of the ball”. In 1952 it ended 4-4, and at lunch Mr Pardo sang a milonga to the guitar."]
     ],
-    timeline: [[1944, "First National College year group"], [1984, "Authorised for the IB Diploma"], [1992, "The two sides are integrated"]]
+    timeline: [[1944, "First National College year group"], [1992, "The two sides are integrated"]]
   }
 };
 
