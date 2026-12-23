@@ -493,14 +493,14 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   function armarHistoria(capas) {
     for (const o of [...hist.children]) { hist.remove(o); o.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); }
     histAnima = false;
-    for (const c of capas || []) try {
+    for (const [ci, c] of (capas || []).entries()) try {
       let anillos = [];
       if (c.t === 'huella' || c.t === 'andamio') anillos = anillosDe(c.id);
       else if (c.t === 'area') anillos = anillosArea(c);
       else if (c.t === 'campo') { const r = campoBase(c.dep, c.cerca); if (r) anillos = [r]; }
       else if (c.t === 'volumen') {   // obra en proyecto dentro de un edificio (sector de una receta): caja naranja translúcida
         const z = Object.values(E.zonas || {}).flat().find(q => obras[q.obra] === c.obra); if (!z) continue;
-        const g = new THREE.Group(); g.userData.capa = c.t; g.userData.fondo = false;
+        const g = new THREE.Group(); g.userData.capa = c.t; g.userData.i = ci; g.userData.fondo = false;
         const sh = new THREE.Shape(z.poly.map(([x, zz]) => new THREE.Vector2(x, -zz)));
         const geo = new THREE.ExtrudeGeometry(sh, { depth: c.h || 6, bevelEnabled: false }); geo.rotateX(-Math.PI / 2);
         const col = new THREE.Color(c.c || '#F28C28');
@@ -509,7 +509,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
         caja.renderOrder = aristas.renderOrder = 6; g.add(caja, aristas); g.position.y = 0.1; hist.add(g); histAnima = true; continue;
       }
       if (!anillos.length) continue;
-      const g = new THREE.Group(); g.userData.capa = c.t; g.userData.fondo = !!c.fondo;   // fondo: dibujo que dura años (no se encuadra)
+      const g = new THREE.Group(); g.userData.capa = c.t; g.userData.i = ci; g.userData.fondo = !!c.fondo;   // fondo: dibujo que dura años (no se encuadra)
       if (c.t === 'andamio') { andamio(anillos.sort((a, b) => areaDe(b) - areaDe(a))[0], c.h || 8, g); g.traverse(q => { q.castShadow = true; }); }
       else for (const r of anillos) {
         const corre = c.t !== 'huella', col = c.c || (c.t === 'huella' ? '#B8742E' : '#F2B544');
@@ -760,14 +760,15 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     get obras() { return obras.slice(); },
     // encuadre del viaje en el tiempo: caja [[oeste, sur], [este, norte]] de las obras pedidas (dónde están ese año: fantasmas,
     // partes, edificios que ya no están) más los dibujos del piso y andamios de la escena; null si no hay nada
-    encuadre(claves) {
+    // soloCapas: Set con los índices de los dibujos que cuentan (los de un solo hito); sin él, todos
+    encuadre(claves, soloCapas) {
       if (!cajasObra) { cajasObra = {}; fus.traverse(o => { if (!o.isMesh || !o.geometry.attributes.aObra) return;
         const p = o.geometry.attributes.position, a = o.geometry.attributes.aObra;
         for (let i = 0; i < p.count; i++) { const k = a.getX(i), c = cajasObra[k] || (cajasObra[k] = [1e9, 1e9, -1e9, -1e9]), x = p.getX(i), z = p.getZ(i);
           if (x < c[0]) c[0] = x; if (z < c[1]) c[1] = z; if (x > c[2]) c[2] = x; if (z > c[3]) c[3] = z; } }); }
       const c = [1e9, 1e9, -1e9, -1e9], suma = q => { c[0] = Math.min(c[0], q[0]); c[1] = Math.min(c[1], q[1]); c[2] = Math.max(c[2], q[2]); c[3] = Math.max(c[3], q[3]); };
       for (const k of claves || []) { const i = obras.indexOf(k); if (i > 0 && cajasObra[i]) suma(cajasObra[i]); }
-      for (const g of hist.children) if (!g.userData.fondo) { const b = new THREE.Box3().setFromObject(g); if (!b.isEmpty()) suma([b.min.x, b.min.z, b.max.x, b.max.z]); }
+      for (const g of hist.children) if (!g.userData.fondo && (!soloCapas || soloCapas.has(g.userData.i))) { const b = new THREE.Box3().setFromObject(g); if (!b.isEmpty()) suma([b.min.x, b.min.z, b.max.x, b.max.z]); }
       if (c[0] > c[2]) return null;
       const a = api.localALngLat(c[0], c[3]), d = api.localALngLat(c[2], c[1]); return [[a[0], a[1]], [d[0], d[1]]];
     },

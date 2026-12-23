@@ -2005,14 +2005,15 @@ function campoDe(id, y){ return id === "rugby" ? campo("rugby", [BY_ID.rugby.lon
 let histEsc = null;   // escena del año que se mira: {prot:Set de claves, ver:{}, capas:[]}
 function escenaAnio(){
   if (histY === null) return null;
-  const fy = [...HYEARS].reverse().find(v => v <= histY), evs = HEV.filter(e => e.y === fy && e.id), prot = new Set(), ver = {}, capas = [];
-  evs.forEach(e => { const k = fy + "|" + e.id, es = ESC[k];
+  const fy = [...HYEARS].reverse().find(v => v <= histY), evs = HEV.filter(e => e.y === fy && e.id), prot = new Set(), ver = {}, capas = [], de = new Map();   // de: dibujo -> paradas a las que pertenece
+  evs.forEach(e => { const k = fy + "|" + e.id, es = ESC[k], n0 = capas.length;
     if (es){ if (es.ver) Object.assign(ver, es.ver); (es.capas || []).forEach(c => capas.push(c)); if (es.nf) capas.push(newField(es.nf)); }
     else { const c = campoDe(e.id, fy); if (c) capas.push(c); }
+    capas.slice(n0).forEach(c => { if (!de.has(c)) de.set(c, new Set()); de.get(c).add(e.id); });
     if (histProt.has(e.id) || !histProt.size) (es && es.p ? es.p : [e.id]).forEach(q => prot.add(q)); });
   PERM.forEach(([a, b, c]) => { if (histY >= a && histY < b && !capas.includes(c)) capas.push(Object.assign({}, c, {fondo:true})); });
   if (histY >= 1943 && histY < 2003 && !capas.some(c => c.t === "area" && c.lado && c.lado[0] === 224)) capas.push(Object.assign(newField("#E9D9A6"), {op:0.12, fondo:true}));
-  return {prot, ver, capas: capas.filter((c, i) => capas.indexOf(c) === i)};
+  return {prot, ver, de, capas: capas.filter((c, i) => capas.indexOf(c) === i)};
 }
 const etapa = (k, y) => { let v = 0; for (const [a, s] of ETAPAS[k]) if (y >= a) v = s; return v; };
 function m3dCrece(){
@@ -2057,7 +2058,7 @@ function nacenEntre(a, b){
 function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
-  const go = () => import("./3d/mapa3d.js?v=10").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+  const go = () => import("./3d/mapa3d.js?v=11").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
       pines, arboles:"assets/arboles-base.geojson?v=1", base:"assets/campus-base.geojson?v=5",
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
@@ -3160,6 +3161,12 @@ function histPick(){
   const born = new Set(HEV.filter(e => e.y === histY && e.born).map(e => e.id));
   // primero lo que cambia de verdad en 3D ese año (obra, incendio, demolición: escenas con "ver"), después lo que nace
   const fyk = [...HYEARS].reverse().find(v => v <= histY), fuerte = s => { const e = ESC[fyk + "|" + s.id]; return !!(e && e.ver && Object.values(e.ver).some(v => v[1] === 3 || v[1] === 4)); };
+  // una cancha que nace, o un hito con dibujo propio (terreno, uso de antes, obra), le gana a un edificio que solo suma un dato
+  const conDibujo = s => { const e = ESC[fyk + "|" + s.id]; return !!((e && ((e.capas || []).length || e.nf)) || (born.has(s.id) && campoDe(s.id, fyk))); };
+  const crecePar = s => { const e = ESC[fyk + "|" + s.id]; return !!(e && (e.p || []).some(k => k === "@" + fyk || k === "y" + fyk)); };   // ese año se le suma un ala
+  const ala = !L.some(fuerte) && !L.some(s => born.has(s.id)) && L.find(s => crecePar(s) && histFront(s, o)); if (ala) return {ids:new Set([ala.id]), o:Object.assign(o, {duration:1400})};
+  const sinPuerta = !L.some(fuerte) && (L.find(s => born.has(s.id) && !histFront(s, Object.assign({}, o)) && conDibujo(s)) || (!L.some(s => born.has(s.id)) && L.find(conDibujo)));
+  if (sinPuerta) return {ids:new Set([sinPuerta.id]), o:Object.assign(o, {center:[sinPuerta.lon, sinPuerta.lat], duration:1200})};
   const pick = (L.some(fuerte) ? L.filter(fuerte) : L.filter(s => born.has(s.id)).concat(L.filter(s => !born.has(s.id)))).find(s => histFront(s, o));
   if (pick) return {ids:new Set([pick.id]), o:Object.assign(o, {duration:1400})};
   const f0 = L.find(fuerte); if (f0) return {ids:new Set([f0.id]), o:Object.assign(o, {center:[f0.lon, f0.lat], zoom:isMobile() ? 17.8 : 18.2, duration:1200})};   // obra o incendio sin puerta en los planos
@@ -3174,19 +3181,22 @@ function histPan(){ const r = histPick(); histEncuadrar(r); }
 // encuadre de los hitos del año: donde están ese año (fantasma, parte, edificio que ya no está, cancha, terreno) según el 3D;
 // si son varios, entran todos. Respeta el cartel de arriba y el panel de abajo. Sin 3D: los pines de las paradas del hito.
 let histCamY = null, histCamFin = 0;   // año de hitos ya encuadrado; hasta cuándo dura el vuelo
-function histClaves(r){
+function histClaves(r, solo){   // solo: id de una parada, para quedarse con las obras de ese hito
   // todas las obras de los hitos del año (no solo la protagonista): lo que dice cada escena, o la parada
   // (si la escena dice dónde pasó, manda la escena: el pabellón de hoy no sirve para la cancha del Quilmes Cricket Club de 1897)
   const fy = [...HYEARS].reverse().find(v => v <= histY), claves = new Set();
-  HEV.filter(e => e.y === fy && e.id).forEach(e => { const es = ESC[fy + "|" + e.id];
+  HEV.filter(e => e.y === fy && e.id && (!solo || e.id === solo)).forEach(e => { const es = ESC[fy + "|" + e.id];
     (es ? [...(es.p || []), ...Object.keys(es.ver || {})] : campoDe(e.id, fy) ? [] : [e.id]).forEach(k => claves.add(k)); });
-  if (!claves.size && r && !(histEsc && histEsc.capas.some(c => !c.fondo))) r.ids.forEach(k => claves.add(k));
+  if (!claves.size && !solo && r && !(histEsc && histEsc.capas.some(c => !c.fondo))) r.ids.forEach(k => claves.add(k));
   return claves;
 }
-function histEncuadrar(r){
-  const claves = histClaves(r);
-  let bb = M3D && M3D.encuadre ? M3D.encuadre([...claves]) : null;
-  if (!bb){ const L = [...histLit].map(id => BY_ID[id]).filter(Boolean); if (!L.length) return 0;
+// si para que entren todos hay que alejarse demasiado (hitos en puntas opuestas del campus), va solo al protagonista (Diego, 23/12)
+const HIST_LEJOS = 16.5;
+function histEncuadrar(r, solo){
+  const claves = histClaves(r, solo);
+  const capas = solo && histEsc ? new Set(histEsc.capas.map((c, i) => (histEsc.de.get(c) || new Set()).has(solo) ? i : -1).filter(i => i >= 0)) : null;
+  let bb = M3D && M3D.encuadre ? M3D.encuadre([...claves], capas) : null;
+  if (!bb){ const L = (solo ? [solo] : [...histLit]).map(id => BY_ID[id]).filter(Boolean); if (!L.length) return 0;
     bb = [[Math.min(...L.map(s => s.lon)), Math.min(...L.map(s => s.lat))], [Math.max(...L.map(s => s.lon)), Math.max(...L.map(s => s.lat))]]; }
   // nunca más chico que ~70 m (un edificio solo queda con su entorno) ni más grande que el campus con su New Field
   const cx = (bb[0][0] + bb[1][0]) / 2, cy = (bb[0][1] + bb[1][1]) / 2, mx = 35 / 91500, my = 35 / 110950;
@@ -3205,6 +3215,7 @@ function histEncuadrar(r){
   const dur = 1100; histCamFin = performance.now() + dur;
   // de cerca, inclinada (se ve el 3D); si hay que alejarse mucho para que entren todos, casi desde arriba, que se lea el plano
   const pit = Math.max(25, Math.min(55, 25 + (z - 15.5) * 20)), zz = z - 0.45 * pit / 55;
+  if (!solo && zz < HIST_LEJOS && histLit.size > 1 && r && r.ids.size === 1) return histEncuadrar(r, [...r.ids][0]);
   map.easeTo({center:[cx, cy], zoom:Math.max(isMobile() ? 14.5 : 15, Math.min(isMobile() ? 18.3 : 18.7, zz)), bearing:o.bearing, pitch:pit, padding:pad, duration:dur, essential:true});
   return dur;
 }
