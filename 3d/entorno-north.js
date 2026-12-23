@@ -6,8 +6,8 @@ const S2 = Math.SQRT1_2;
 
 // tramos del Covered Way: [desde, hasta, ancho]. El último es el ramal al estacionamiento.
 export const GALERIAS = [
-  [[-115.2, 98.2], [-144.6, 127.6], 3.4], [[-143.6, 127.2], [-143.6, 146.6], 3.4], [[-143.4, 145.4], [-94.6, 194.6], 3.9],
-  [[-92.8, 191], [-43.6, 142], 3.9], [[-133.4, 158.6], [-157.2, 182.8], 3.0]];
+  [[-115.2, 98.2], [-138.6, 121.6], 3.4], [[-137.6, 122.3], [-143.4, 128.1], 2.8], [[-143.6, 128.4], [-143.6, 146.6], 3.4],
+  [[-143.4, 145.4], [-94.6, 194.6], 3.9], [[-94, 190.6], [-46.2, 142.8], 3.4], [[-133.4, 158.6], [-157.2, 182.8], 3.0]];
 
 export function crearGalerias(K, THREE) {
   const { M, V, pared, lbox, add } = K;
@@ -68,7 +68,7 @@ export function crearPortones(K, THREE) {
 // muro bajo del Georgian Hall: desde la galería es bajo (1 m) y a mitad de camino se abre con una escalera que baja de costado
 // hacia Admin Offices & Shop (Diego, 18/12)
 export function crearMuroBajo(K) {
-  const { pared, lbox } = K, a = [-65.6, 167.4], b = [-41.6, 143.6], e = pared(a[0], a[1], b[0], b[1]), L = e.L, h = 1, mid = L * 0.6, g0 = mid - 0.7, g1 = mid + 0.7;
+  const { pared, lbox } = K, a = [-58, 159.8], b = [-41.6, 143.6], e = pared(a[0], a[1], b[0], b[1]), L = e.L, h = 1, mid = L * 0.6, g0 = mid - 0.7, g1 = mid + 0.7;
   for (const [s0, s1] of [[0, g0], [g1, L]]) { lbox('ceLad', e, s0, s1, 0, h, -.12, .12); lbox('white', e, s0, s1, h, h + .08, -.16, .16); }
   for (const s of [g0, g1]) lbox('ceLad', e, s - .2, s + .2, 0, h + .15, -.2, .2);
   lbox('stone', e, g0, g1, 0, h - .1, .15, 1.35); for (let i = 0; i < 8; i++) lbox('stone', e, g0 - (i + 1) * .3, g0 - i * .3, 0, (h - .1) * (8 - i) / 9, .15, 1.35);

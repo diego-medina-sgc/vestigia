@@ -8,7 +8,12 @@ export const EDIFICIOS = [['ngeorgian', 'Georgian Hall'], ['nprep', 'Prep & Entr
   ['ncollege', 'College'], ['nsports', 'Sports Hall'], ['nadmissions', 'Admissions']];
 export const sinGenerico = ['ngeorgian', 'nprep', 'nkinder', 'nscience', 'ncollege', 'nsports', 'nadmissions'];
 // edificios con detalle que NO son parada (no abren ficha)
-export const SIN_PARADA = [];
+export const SIN_PARADA = [['collegeoffices', 'College Offices'], ['mantenimiento', 'Mantenimiento'], ['casita', 'Casita del fondo']];
+// contornos del plano sin receta propia que sí existen: los dos depósitos del fondo
+export const CONFIRMADOS = [[-103, 274], [-118, 282]];
+// partes con año propio (metros de la receta): el Dome (1995) y la sala de 2 años (2010) del Kinder
+export const ZONAS_RECETA = { nkinder: [[[-6.6, -6.6], [6.6, 6.6], '@1995'], [[-23, -38], [-12.4, -27.2], '@2010']] };
+export const alUbicar = (id, g, obraDe) => { if (id === 'collegeoffices') g.userData.obra = obraDe('@2025'); };
 
 export function sueltos(K, UBIC, { THREE, geo, P }) {
   const out = [], arma = (f, obra, id) => { try { f(); const g = K.armar(new THREE.Group()); g.userData.id = id || null; out.push({ g, obra, id }); } catch (e) { console.warn('3D north', obra, e); } };
