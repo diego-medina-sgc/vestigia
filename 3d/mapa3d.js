@@ -68,6 +68,7 @@ function fusionar(raiz) {
   raiz.traverse(o => {
     if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
     let id = null; for (let p = o; p; p = p.parent) if (p.userData.id !== undefined) { id = p.userData.id; break; }
+    let obra = 0; for (let p = o; p; p = p.parent) if (p.userData.obra !== undefined) { obra = p.userData.obra; break; }
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
     const k = firma(m); let b = baldes.get(k); if (!b) baldes.set(k, b = { m, partes: [], n: 0 });
     let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
@@ -83,15 +84,16 @@ function fusionar(raiz) {
       if (uv) U.set([uv.getX(i), uv.getY(i)], j * 2);
     }
     if (g !== o.geometry) g.dispose();
-    b.partes.push({ P, N, U, id, t0: b.n / 3, nor: !!nor }); b.n += cnt;
+    b.partes.push({ P, N, U, id, obra, t0: b.n / 3, nor: !!nor }); b.n += cnt;
   });
   const out = new THREE.Group();
   for (const b of baldes.values()) {
-    const P = new Float32Array(b.n * 3), N = new Float32Array(b.n * 3), U = new Float32Array(b.n * 2); let o = 0; const rangos = [];
+    const P = new Float32Array(b.n * 3), N = new Float32Array(b.n * 3), U = new Float32Array(b.n * 2), O = new Float32Array(b.n); let o = 0; const rangos = [];
     let faltaNormal = false;
-    for (const p of b.partes) { P.set(p.P, o * 3); N.set(p.N, o * 3); U.set(p.U, o * 2); rangos.push([p.t0, p.id]); o += p.P.length / 3; if (!p.nor) faltaNormal = true; }
+    for (const p of b.partes) { const n = p.P.length / 3; P.set(p.P, o * 3); N.set(p.N, o * 3); U.set(p.U, o * 2); O.fill(p.obra, o, o + n); rangos.push([p.t0, p.id, p.obra]); o += n; if (!p.nor) faltaNormal = true; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    g.setAttribute('aObra', new THREE.BufferAttribute(O, 1));   // a qué obra (parada o parte con año) pertenece: para el viaje en el tiempo
     if (faltaNormal) g.computeVertexNormals();
     g.computeBoundingSphere(); g.computeBoundingBox();
     const mesh = new THREE.Mesh(g, b.m); mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.rangos = rangos;
@@ -100,10 +102,13 @@ function fusionar(raiz) {
   }
   return out;
 }
-const idDeCara = (rangos, tri) => { let lo = 0, hi = rangos.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (rangos[mid][0] <= tri) lo = mid; else hi = mid - 1; } return rangos[lo][1]; };
+const rangoDeCara = (rangos, tri) => { let lo = 0, hi = rangos.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (rangos[mid][0] <= tri) lo = mid; else hi = mid - 1; } return rangos[lo]; };
 
 /* ---------- armado de la escena ---------- */
 async function armarEscena(geo, base) {
+  // obras: la clave de cada pieza para el viaje en el tiempo, como en el mapa (SK = pid ?? sid): la parada, el año de la parte
+  // ("y1924") o '' (sin fecha). La 0 queda reservada: siempre visible.
+  const obras = [null], obraDe = k => { let i = obras.indexOf(k); if (i < 0) { i = obras.length; obras.push(k); } return i; };
   const campus = geo.features.find(f => f.properties.k === 'campus');
   let lon0 = 0, lat0 = 0; { const r = anillo(campus.geometry); r.forEach(([a, b]) => { lon0 += a; lat0 += b; }); lon0 /= r.length; lat0 /= r.length; }
   const MX = 111320 * Math.cos(lat0 * Math.PI / 180), MZ = 110574;
@@ -119,6 +124,8 @@ async function armarEscena(geo, base) {
   };
   const propios = g => g.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });
   const lugares = {}, nulo = new THREE.Group(), ids1 = new Set(['maths-college']), tiempos = {};
+  const CONTORNO = { staffsan: 14, headhouse: 15 };   // contornos sin sid de las casas sin parada (como en la prueba)
+  const claveDe = pr => pr ? (pr.pid || pr.sid || '') : '';
   for (const [id, nombre] of EDIFICIOS.concat(SIN_PARADA)) {
     await pausa();
     const t = performance.now();
@@ -131,8 +138,9 @@ async function armarEscena(geo, base) {
       ids1.add(id);
       const piv = new THREE.Group(); g.position.set(-u.mc[0], 0, -u.mc[1]); piv.add(g); piv.rotation.y = u.giro; piv.position.set(u.x, 0, u.z);
       piv.userData.id = sinParada.has(id) ? null : id; raiz.add(piv);
+      piv.userData.obra = obraDe(sinParada.has(id) ? claveDe(blds[CONTORNO[id]] && blds[CONTORNO[id]].pr) : id);
       const bb = new THREE.Box3().setFromObject(piv);
-      lugares[id] = { nombre, piv, c: bb.getCenter(new THREE.Vector3()), top: bb.max.y, parada: !sinParada.has(id) };
+      lugares[id] = { nombre, piv, g, cams: info.cams, c: bb.getCenter(new THREE.Vector3()), top: bb.max.y, parada: !sinParada.has(id) };
     } catch (e) { console.error('3D', id, e); }
     tiempos[id] = Math.round(performance.now() - t);
   }
@@ -163,28 +171,48 @@ async function armarEscena(geo, base) {
       m.rotation.x = -Math.PI / 2; g = new THREE.Group(); g.add(m);
     }
     // un genérico con parada (p. ej. School House) abre su ficha; los sin nombre, no
-    g.userData.id = b.pr.sid || null; raiz.add(g); usados.push(bi);
+    g.userData.id = b.pr.sid || null; g.userData.obra = obraDe(claveDe(b.pr)); raiz.add(g); usados.push(bi);
   });
-  for (const e of EXTRA) { try { const g = crearGenerico(K, e.ring, e.pr); g.name = e.n; g.userData.id = null; raiz.add(g); } catch (err) { console.warn('extra', e.n, err); } }
+  for (const e of EXTRA) { try { const g = crearGenerico(K, e.ring, e.pr); g.name = e.n; g.userData.id = null; g.userData.obra = obraDe(e.n === 'Flag Pole Cottage' ? 'y1924' : ''); raiz.add(g); } catch (err) { console.warn('extra', e.n, err); } }
   tiempos._resto = Math.round(performance.now() - t1);
   await pausa();
   const t2 = performance.now();
   let mallas = 0; raiz.traverse(o => { if (o.isMesh) mallas++; });
   const fus = fusionar(raiz);
   tiempos._fusion = Math.round(performance.now() - t2);
-  return { fus, lugares, P, lon0, lat0, MX, MZ, usados, tiempos, mallas, blds };
+  return { fus, raiz, obras, lugares, P, lon0, lat0, MX, MZ, usados, tiempos, mallas, blds };
 }
 
 /* ---------- la capa ---------- */
-export async function crear3D({ map, estado, geojson }) {
+export async function crear3D({ map, estado, geojson, preparar, alCambiarHora }) {
   const base = new URL('./', import.meta.url);
   const T0 = performance.now();
   const geo = await fetch(geojson).then(r => r.json());
+  if (preparar) preparar(geo);   // la app le pone a cada contorno su año (pid), igual que en el mapa
   const E = await armarEscena(geo, base);
-  const { fus, lugares, P, lon0, lat0, MX, MZ } = E;
+  const { fus, lugares, P, lon0, lat0, MX, MZ, obras } = E;
   const movil = matchMedia('(pointer:coarse)').matches || innerWidth < 800;
 
   const scene = new THREE.Scene(), mundo = new THREE.Group(); scene.add(mundo); mundo.add(fus);
+  // viaje en el tiempo: cada obra tiene una escala de altura (0 = todavía no existe, 1 = completa) que se aplica en la GPU,
+  // así los edificios crecen en su año sin rearmar las mallas fusionadas. También vale para la sombra y la sombra de contacto.
+  const NV = Math.ceil(obras.length / 4), uCrece = { value: Array.from({ length: NV }, () => new THREE.Vector4(1, 1, 1, 1)) };
+  const crece = new Float32Array(obras.length).fill(1);
+  const parche = sh => {
+    sh.uniforms.uCrece = uCrece;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float aObra;\nuniform vec4 uCrece[${NV}];`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+  { int io = int(aObra + 0.5); vec4 q = uCrece[io / 4]; int r = io - (io / 4) * 4;
+    float s = r == 0 ? q.x : r == 1 ? q.y : r == 2 ? q.z : q.w;
+    if (s <= 0.0) transformed = vec3(0.0, -1.0e4, 0.0); else transformed.y *= s; }`);
+  };
+  const conCrece = m => { m.onBeforeCompile = parche; m.customProgramCacheKey = () => 'crece' + NV; return m; };
+  fus.children.forEach(o => {
+    conCrece(o.material);
+    o.customDepthMaterial = conCrece(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }));
+    // las mallas fusionadas abarcan todo el campus: sin descarte por cámara (con la cámara derivada del mapa no conviene arriesgar)
+    o.frustumCulled = false;
+  });
   // luces de noche: los vidrios 'glass' (la mitad de las ventanas; 'glassOff' quedan apagadas), vitrales y faroles
   const luces = { glass: [], vitral: [], farol: [] };
   fus.children.forEach(o => { const m = o.material, k = m.name === 'glass' ? 'glass' : m.name === 'vitral' ? 'vitral' : /^farol/.test(m.name || '') ? 'farol' : null; if (k && !luces[k].includes(m)) luces[k].push(m); });
@@ -226,7 +254,7 @@ export async function crear3D({ map, estado, geojson }) {
     camera.projectionMatrix.copy(full).multiply(tC.makeTranslation(C.x, C.y, C.z)); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
 
-  let renderer = null, gl0 = null, envRT = null, pmrem = null, envSucio = true, aoHecho = false;
+  let renderer = null, gl0 = null, envRT = null, pmrem = null, envSucio = true, aoHecho = false, aoT = 0;   // aoT: cuándo cambió la planta (rehacer la sombra de contacto)
   let hora = horaPorDefecto(false), horaManual = false, nocheAnt = null, visible = false, fantasma = false;
   let rt = null, quad = null;
   const st = { fr: 0, t: performance.now(), fps: 0, ms: 0 };
@@ -241,7 +269,10 @@ export async function crear3D({ map, estado, geojson }) {
     luces.farol.forEach(m => m.emissiveIntensity = 5 * night);
     piso.material.opacity = 0.5 * day; ao.material.opacity = lerp(0.18, 0.5, day);
     sombraClave = '';   // fuerza a recalcular la sombra
+    // el mapa base: la curva de noche de las luces, más un poco de penumbra cuando el sol está bajo (los edificios ya se apagan)
+    oscuro = clamp(night + (1 - day) * 0.25, 0, 1); if (alCambiarHora) alCambiarHora(night);   // el mapa base se oscurece con la misma curva
   }
+  let oscuro = 0;
 
   // la sombra cubre solo la zona que se mira (de cerca, nítida); se recalcula solo si cambia el sol o la zona
   let sombraClave = '';
@@ -263,7 +294,7 @@ export async function crear3D({ map, estado, geojson }) {
     // mirando hacia abajo con "arriba" = -z (norte): la derecha de la imagen es el este
     const cam = new THREE.OrthographicCamera(-AW / 2, AW / 2, AD / 2, -AD / 2, 0, 2.5);
     cam.position.set(ctr.x, 2.5, ctr.z); cam.up.set(0, 0, -1); cam.lookAt(ctr.x, 0, ctr.z); cam.updateMatrixWorld(true);
-    const blanco = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    const blanco = conCrece(new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
     const vis = [piso.visible, ao.visible]; piso.visible = ao.visible = false;
     scene.overrideMaterial = blanco; const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
     renderer.setRenderTarget(t); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null);
@@ -276,10 +307,10 @@ export async function crear3D({ map, estado, geojson }) {
     const blur = (src, f) => { const s = document.createElement('canvas'); s.width = s.height = Math.max(8, R / f); const sx = s.getContext('2d'); sx.imageSmoothingEnabled = true; sx.drawImage(src, 0, 0, s.width, s.height);
       const o = document.createElement('canvas'); o.width = o.height = R; const ox = o.getContext('2d'); ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high'; ox.drawImage(s, 0, 0, R, R); return o; };
     const b = blur(blur(a, movil ? 3 : 4), movil ? 3 : 4);
-    const tex = new THREE.CanvasTexture(b);
+    const tex = new THREE.CanvasTexture(b); if (ao.material.alphaMap) ao.material.alphaMap.dispose();
     // la fila 0 del canvas es el norte (v = 1 en el plano girado: +y local del plano = -z local = norte)
     tex.flipY = true;
-    ao.material.alphaMap = tex; ao.material.needsUpdate = true; ao.visible = true; aoHecho = true;
+    ao.material.alphaMap = tex; ao.material.needsUpdate = true; ao.visible = true; aoHecho = true; aoT = 0;
   }
 
   function hacerEnv() {
@@ -302,7 +333,7 @@ export async function crear3D({ map, estado, geojson }) {
       if (!visible || !renderer) return;
       renderer.resetState();
       if (envSucio) hacerEnv();
-      if (!aoHecho) hacerAO();
+      if (!aoHecho || (aoT && performance.now() - aoT > 400)) hacerAO();
       renderer.resetState();
     },
     render(gl, a) {
@@ -341,10 +372,19 @@ export async function crear3D({ map, estado, geojson }) {
     // la app avisa cuando cambia algo (3D sí/no, línea de tiempo, modo navegación, modo noche)
     refrescar() {
       const s = estado();
-      if (s.noche !== nocheAnt) { nocheAnt = s.noche; if (!horaManual) { hora = horaPorDefecto(s.noche); aplicarHora(); envSucio = true; } }
+      if (s.noche !== nocheAnt) { nocheAnt = s.noche; horaManual = false; hora = horaPorDefecto(s.noche); aplicarHora(); envSucio = true; }   // al prender o apagar el modo noche manda la hora de ese modo (el mapa base cambia de estilo)
       visible = !!s.visible; fantasma = !!s.nav;
+      if (s.crece) api.crecer(s.crece);
       if (map.getLayer('m3d')) map.triggerRepaint();
     },
+    // viaje en el tiempo: f(clave) -> escala de altura de cada obra (0 = no existe todavía)
+    crecer(f) {
+      let cambio = false;
+      for (let i = 1; i < obras.length; i++) { const v = Math.max(0, Math.min(1, +f(obras[i]))); if (Math.abs(v - crece[i]) > 1e-4) { crece[i] = v; cambio = true; uCrece.value[i >> 2].setComponent(i & 3, v); } }
+      if (!cambio) return;
+      sombraClave = ''; aoT = performance.now(); setTimeout(() => map.triggerRepaint(), 450);
+    },
+    get oscuro() { return oscuro; },
     get hora() { return hora; },
     setHora(h, fin) { hora = h; horaManual = true; aplicarHora(); if (fin) envSucio = true; map.triggerRepaint(); },
     volverHoraReal() { horaManual = false; nocheAnt = null; api.refrescar(); return hora; },
@@ -354,12 +394,58 @@ export async function crear3D({ map, estado, geojson }) {
       const cv = map.getCanvas(), x = pt.x / cv.clientWidth * 2 - 1, y = 1 - pt.y / cv.clientHeight * 2;
       v4.set(x, y, 1, 1).applyMatrix4(inv); const lejos = new THREE.Vector3(v4.x / v4.w, v4.y / v4.w, v4.z / v4.w);
       const r = new THREE.Raycaster(C.clone(), lejos.sub(C).normalize());
-      const hit = r.intersectObjects(fus.children, false)[0];
-      if (!hit) return null;
-      return idDeCara(hit.object.userData.rangos, hit.faceIndex);
+      // la primera cara de una obra que existe en el año que se mira (las que no existen igual están en la malla de la CPU)
+      for (const hit of r.intersectObjects(fus.children, false)) { const q = rangoDeCara(hit.object.userData.rangos, hit.faceIndex); if (crece[q[2]] > 0.05) return q[1]; }
+      return null;
     },
     // para comparar con la prueba: lugar de un punto local en el mapa
     localALngLat(x, z) { return [lon0 + x / MX, lat0 - z / MZ]; },
+    // pin y puerta de cada parada según el edificio modelado: el pin en el centro de la caja del edificio y la puerta en el
+    // frente de la receta (la cámara "frente" mira la entrada: se tira un rayo horizontal desde ahí hasta la fachada).
+    // Sirve para regenerar la tabla P3D de index.html si cambia ubicaciones.json.
+    paradas() {
+      const out = {}, ray = new THREE.Raycaster(), red = v => +v.toFixed(7);
+      E.raiz.updateMatrixWorld(true);
+      for (const id in lugares) {
+        const l = lugares[id]; if (!l.parada) continue;
+        // pin: el centro de la planta techada (muestreo desde arriba); si cae afuera (edificio en L), el punto techado más cercano
+        const bb = new THREE.Box3().setFromObject(l.piv), techo = [], abajo = new THREE.Vector3(0, -1, 0);
+        for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
+          const x = bb.min.x + (bb.max.x - bb.min.x) * (i + .5) / 16, z = bb.min.z + (bb.max.z - bb.min.z) * (j + .5) / 16;
+          ray.set(new THREE.Vector3(x, 80, z), abajo); ray.far = Infinity; if (ray.intersectObject(l.piv, true).some(h => h.point.y > 1.5)) techo.push([x, z]);
+        }
+        let cen = techo.length ? techo.reduce((s, q) => [s[0] + q[0] / techo.length, s[1] + q[1] / techo.length], [0, 0]) : [l.c.x, l.c.z];
+        const paso = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 16;
+        if (techo.length && !techo.some(q => Math.hypot(q[0] - cen[0], q[1] - cen[1]) < paso * 0.75)) cen = techo.reduce((m, q) => Math.hypot(q[0] - cen[0], q[1] - cen[1]) < Math.hypot(m[0] - cen[0], m[1] - cen[1]) ? q : m);
+        const pin = api.localALngLat(cen[0], cen[1]); let puerta = null;
+        const f = l.cams && l.cams.frente;
+        if (f && f.p && f.t) {
+          const a = l.g.localToWorld(new THREE.Vector3(f.p[0], 1.2, f.p[2])), b = l.g.localToWorld(new THREE.Vector3(f.t[0], 1.2, f.t[2]));
+          for (const hacia of [b, new THREE.Vector3(l.c.x, 1.2, l.c.z)]) {
+            const d = hacia.clone().sub(a); d.y = 0; d.normalize(); ray.set(a, d); ray.far = 120;
+            const hit = ray.intersectObject(l.piv, true).find(h => h.distance > 0.3);
+            if (hit) { const q = hit.point.clone().addScaledVector(d, -1.2); puerta = api.localALngLat(q.x, q.z); break; }
+          }
+        }
+        out[id] = { pin: pin.map(red), puertas: puerta ? [puerta.map(red)] : [] };
+      }
+      return out;
+    },
+    // árboles del plano que tocan un edificio modelado (en el 3D nuevo los edificios se corrieron): se sacan,
+    // porque sus copas verdes tapaban o lavaban el edificio. Devuelve el FeatureCollection sin esos árboles.
+    arbolesLibres(fc) {
+      const ray = new THREE.Raycaster(), abajo = new THREE.Vector3(0, -1, 0), o3 = new THREE.Vector3(); E.raiz.updateMatrixWorld(true);
+      const piezas = E.raiz.children;
+      const adentro = (x, z) => { ray.set(o3.set(x, 80, z), abajo); return ray.intersectObjects(piezas, true).some(h => h.point.y > 1.5); };
+      return { type: 'FeatureCollection', features: fc.features.filter(f => {
+        const r = anillo(f.geometry).slice(0, -1).map(P); if (!r.length) return true;
+        const c = r.reduce((s, q) => [s[0] + q[0] / r.length, s[1] + q[1] / r.length], [0, 0]);
+        // la copa entera y un margen de 25 % alrededor: si toca un edificio, se saca (la copa translúcida lo lavaba de verde)
+        const borde = r.filter((q, i) => i % Math.max(1, Math.floor(r.length / 12)) === 0);
+        const pts = [c].concat(borde, borde.map(q => [c[0] + (q[0] - c[0]) * 1.25, c[1] + (q[1] - c[1]) * 1.25]));
+        return !pts.some(q => adentro(q[0], q[1]));
+      }) };
+    },
     _dbg() { return { renderer, sun, piso, ao, camera, scene, C, sombraClave }; },
   };
   return api;
