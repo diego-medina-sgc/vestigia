@@ -2058,7 +2058,7 @@ function nacenEntre(a, b){
 function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
-  const go = () => import("./3d/mapa3d.js?v=15").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+  const go = () => import("./3d/mapa3d.js?v=16").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
       pines, arboles:"assets/arboles-base.geojson?v=2", base:"assets/campus-base.geojson?v=9",
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
@@ -2628,7 +2628,7 @@ function showCallout(id){
     .setLngLat([s.lon, s.lat]).setDOMContent(el).addTo(map);
   const pe = markers[id] && markers[id].getElement(); if (pe) pe.classList.add("called");
   callout.on("close", () => { if (pe) pe.classList.remove("called"); });
-  requestAnimationFrame(fitCallout);
+  requestAnimationFrame(() => { if (!map.isEasing()) fitCallout(); });   // si la cámara está viajando a la parada no se la corta: focusStop acomoda el globito al llegar
 }
 // Si el globito queda cortado por el borde, el banner o la bandeja de abajo, se corre el mapa para que se vea entero (y se pueda tocar el +).
 function fitCallout(){

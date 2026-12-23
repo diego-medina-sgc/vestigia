@@ -8,7 +8,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
 import { crearEntradas } from './entradas.js?v=1';
-import { crearPiso } from './piso.js?v=6';
+import { crearPiso } from './piso.js?v=7';
 
 /* ---------- listas de la prueba (campus.html), sin cambios ---------- */
 const NIVEL1 = [['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
@@ -635,9 +635,19 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   // las líneas de la ruta y de los pines; los edificios (capa 0) arriba, como siempre. Las luces iluminan las dos capas.
   scene.traverse(o => { if (o.isLight) o.layers.enableAll(); });
   for (const o of [piso, ao, pisoFuera, suelo && suelo.grupo]) if (o) o.traverse(q => q.layers.set(1));
-    function prepararCuadro(gl, a) {
+  // al acercarse (zoom, recorrido o ficha) los árboles de alrededor se achican hasta desaparecer: empieza en zoom 17,3 y termina en 18,3 (al elegir una parada la cámara va a 17,8)
+  let tArb = 0;
+  function retirarArboles() {
+    const arb = suelo && suelo.arboles; if (!arb || !suelo.grupo.visible) return;
+    const c = map.getCenter(), q = clamp(map.getZoom() - 17.3, 0, 1), ahora = performance.now();
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const r = arb.acercar(lngLatALocal(c.lng, c.lat), [C.x, C.z], q * q * (3 - 2 * q), ahora, quieto ? 1 : clamp((ahora - tArb) / 1000, 0, 0.2)); tArb = ahora;
+    if (r.sombra) sombraClave = '';
+    if (r.anima) map.triggerRepaint();
+  }
+  function prepararCuadro(gl, a) {
     const m = a && a.defaultProjectionData ? a.defaultProjectionData.mainMatrix : a;
-    ponerCamara(m); ajustarSombra();
+    ponerCamara(m); retirarArboles(); ajustarSombra();
     // con "Edificios en 3D" apagado: plantas chatas, sin sombras y el piso plano de MapLibre; con satélite, sin el piso de three
     const sv = !!suelo && !plano && conSuelo;
     if (suelo) suelo.grupo.visible = sv; piso.visible = !plano && !sv; if (pisoFuera) pisoFuera.visible = !plano && sv;
@@ -790,7 +800,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
       return false;
     },
     // piso de three (null si no se pudo armar): mallas y triángulos, para medir
-    get piso() { return suelo ? { mallas: suelo.mallas, triangulos: suelo.triangulos } : null; },
+    get piso() { return suelo ? { mallas: suelo.mallas, triangulos: suelo.triangulos, arbolesOcultos: suelo.arboles ? suelo.arboles.ocultos : 0 } : null; },
     // pines que tapa otro edificio desde donde está la cámara: [{id, lon, lat, alt}] -> Set de ids
     tapados(lista) {
       const out = new Set(), { H, Q, X0, Z0, NX, NZ, max } = grilla;

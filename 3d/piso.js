@@ -174,7 +174,7 @@ export function crearPiso(fc, P, copas) {
   }
   // la pileta descubierta: su año (y) para el viaje en el tiempo (mapa3d.js la muestra u oculta por userData.clase = 'pool')
   const anioPileta = Math.min(...fc.features.filter(f => f.properties.k === 'pool').map(f => f.properties.y || 0).concat([9999]));
-  return { grupo, contorno, noche, mallas: grupo.children.length, triangulos: Math.round(tri), uVar, uAnio, anioPileta, materiales: Object.values(mats) };
+  return { grupo, contorno, noche, arboles: arb, mallas: grupo.children.length, triangulos: Math.round(tri), uVar, uAnio, anioPileta, materiales: Object.values(mats) };
 }
 
 /* ---------- árboles ---------- */
@@ -225,5 +225,34 @@ function crearArboles(copas) {
   const grupo = new THREE.Group(); grupo.add(somb, malla, lados, troncos);
   // visible según la casilla "Árboles" (se lee en cada cuadro, sin tener que avisarle a la escena)
   Object.defineProperty(grupo, 'visible', { get() { const k = document.getElementById('treeChk'); return !k || k.checked; }, set() {} });
-  return { grupo, copa, triangulos: N * (80 + 10 + (liviano ? 40 : 160)) + si.length / 3 };
+  // al acercarse se retiran los árboles de alrededor (los llama mapa3d.js en cada cuadro). foco = [x, z] que mira la cámara,
+  // cam = [x, z] de la cámara, k = 0 (lejos: todos) a 1 (cerca). Se achican los que están a menos de 45 m del foco y los que quedan
+  // entre la cámara y el foco; vuelven a crecer al alejarse. Devuelve { anima, sombra }: seguir dibujando / rehacer la sombra.
+  const partes = [[malla, 1], [lados, 2], [troncos, 1]].map(([m, c]) => ({ m, c, de: m.instanceMatrix.array.slice() }));
+  const vista = new Float32Array(N).fill(1), meta = new Uint8Array(N).fill(1), de = Float32Array.from(sp), pisoSomb = gs.attributes.position;
+  let tSomb = 0, debeSomb = false, ocultos = 0;
+  function ponerTamano(i, s) {
+    const cx = copas[i][0], cz = copas[i][1];
+    for (const { m, c, de } of partes) for (let j = i * c; j < i * c + c; j++) { const A = m.instanceMatrix.array, o = j * 16;
+      for (let e = 0; e < 12; e++) A[o + e] = de[o + e] * s;
+      A[o + 12] = cx + (de[o + 12] - cx) * s; A[o + 13] = de[o + 13] * s; A[o + 14] = cz + (de[o + 14] - cz) * s; }
+    for (let q = i * 12; q < i * 12 + 12; q += 3) { pisoSomb.array[q] = cx + (de[q] - cx) * s; pisoSomb.array[q + 2] = cz + (de[q + 2] - cz) * s; }
+  }
+  function acercar(foco, cam, k, ahora, dt) {
+    const R = 45 * k, A = 26 * k, dx = cam[0] - foco[0], dz = cam[1] - foco[1], L2 = dx * dx + dz * dz || 1;
+    let anima = false, cambio = false; ocultos = 0;
+    for (let i = 0; i < N; i++) {
+      const x = copas[i][0] - foco[0], z = copas[i][1] - foco[1], r = copas[i][2], t = Math.max(0, Math.min(1, (x * dx + z * dz) / L2));
+      const margen = meta[i] ? 0 : 3;   // el que ya se retiró vuelve recién 3 m más lejos: en el borde no titila
+      meta[i] = k > 0.02 && (Math.hypot(x, z) - r < R + margen || Math.hypot(x - dx * t, z - dz * t) - r < A + margen) ? 0 : 1;
+      if (!meta[i]) ocultos++;
+      if (vista[i] === meta[i]) continue;
+      vista[i] = meta[i] ? Math.min(1, vista[i] + dt / 0.4) : Math.max(0, vista[i] - dt / 0.4);
+      ponerTamano(i, vista[i] * vista[i] * (3 - 2 * vista[i])); cambio = true; if (vista[i] !== meta[i]) anima = true;
+    }
+    if (cambio) { for (const { m } of partes) m.instanceMatrix.needsUpdate = true; pisoSomb.needsUpdate = true; debeSomb = true; }
+    const sombra = debeSomb && (!anima || ahora - tSomb > 400); if (sombra) { tSomb = ahora; debeSomb = false; }
+    return { anima, sombra };
+  }
+  return { grupo, copa, acercar, get ocultos() { return ocultos; }, triangulos: N * (80 + 10 + (liviano ? 40 : 160)) + si.length / 3 };
 }
