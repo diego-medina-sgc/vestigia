@@ -2512,7 +2512,7 @@ function buildMarkers(){
   ((CAMPUS === "north" && NORTH.EXTRAS) || []).forEach(x => {
     const t = x[LG === "en" ? "en" : "es"], el = document.createElement("button"); el.className = x.clase; el.dataset.extra = x.id;
     el.innerHTML = `<b>${esc(t.chip)}</b><span>${esc(t.name)}</span>`;
-    el.addEventListener("click", e => { e.stopPropagation(); x.obra3d && obraLista() && !M3D.proyecto.puesto ? verObra(x, true) : fichaExtra(x); });   // con proyecto en 3D: el primer toque lo muestra en el mapa; el segundo abre la ficha
+    el.addEventListener("click", e => { e.stopPropagation(); x.obra3d && obraLista() ? verObra(x, !M3D.proyecto.puesto) : fichaExtra(x); });   // con proyecto en 3D: un toque lo muestra en el mapa y otro lo saca; la ficha se abre desde el aviso
     new maplibregl.Marker({element:el, anchor:"center"}).setLngLat(x.ll).addTo(map);
   });
   meEl = document.createElement("div"); meEl.className = "me"; meEl.innerHTML = '<div class="cone"></div><div class="core"></div>';
@@ -3283,11 +3283,11 @@ function tlHTML(s){
 // edificio en proyecto: se levanta en el mapa, pegado al que ya existe
 const obraLista = () => !!(M3D && M3D.verProyecto && M3D.proyecto.hay && $("#b3dChk").checked && !satOn && histY === null);
 function verObra(x, on){
-  const en = LG === "en", t = x[en ? "en" : "es"], pin = document.querySelector(`[data-extra="${x.id}"] b`);
-  M3D.verProyecto(on); if (pin) pin.textContent = on ? (en ? "Tap for renders" : "Tocá: ver renders") : t.chip;
-  if (!on) return;
+  const en = LG === "en";
+  M3D.verProyecto(on);
+  if (!on){ $("#toast").classList.remove("on"); clearTimeout(toastT); return; }
   const o = x.obra3d; map.flyTo({center:o.c, zoom:o.zoom, pitch:o.pitch, bearing:o.brg, duration:1400});
-  toast(en ? "This is how it could look. Concept design: tap the sign for the renders." : "Así podría quedar. Es un diseño conceptual: tocá el cartel para ver los renders.", null, null, 6500);
+  toast(en ? "Concept design" : "Diseño conceptual", en ? "See renders" : "Ver renders", () => fichaExtra(x), 6500);
 }
 let extraOn = false;   // la ficha abierta es la de un pin que no es parada
 function fichaExtra(x){
