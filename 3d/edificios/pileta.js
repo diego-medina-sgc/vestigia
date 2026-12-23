@@ -18,7 +18,7 @@
 // EJES (locales, de la carpa): +z = FRENTE de la carpa (la puerta, mira al SO, rumbo ~238°); -z = fondo (NE, contra el
 // Centenary); +x = costado SE (libre, con las ventanas altas); -x = costado NO (pegado al vestuario de ladrillo).
 // El origen está a mitad de camino entre las dos piletas (así las dos entran en la sombra del visor):
-//  - centro de la carpa en (-28,3, 31,1), sin giro;
+//  - centro de la carpa en (-26,84, 29,75), sin giro (corrida 2 m el 23/12: pisaba la calle; plano general);
 //  - centro de la pileta exterior en (28,3, -31,05), girada 8,2° (rotation.y = 0,1436): su eje largo corre casi paralelo a z,
 //    la punta HONDA (torre) hacia -z, la punta playa (escalones) hacia +z, el Sanford a su -x.
 export default function ({ K, THREE, scene }) {
@@ -64,8 +64,8 @@ export default function ({ K, THREE, scene }) {
   { const f = add(new THREE.CircleGeometry(0.3, 24), M.dark, 0, 4.55, HZ + 0.03); const r = add(new THREE.TorusGeometry(0.31, 0.05, 8, 24), M.white, 0, 4.55, HZ + 0.03);
     for (let k = 0; k < 6; k++) { const a = add(new THREE.BoxGeometry(0.04, 0.55, 0.02), M.alu, 0, 4.55, HZ + 0.05); a.rotation.z = k * Math.PI / 6; } }
   // descanso y escalones de la puerta, bajando al pasto
-  box('losa', -0.9, 0.9, 0, PB, HZ, HZ + 1.2);
-  for (let i = 0; i < 3; i++) box('losa', -0.75, 0.75, 0, PB * (3 - i) / 4, HZ + 1.2 + i * 0.3, HZ + 1.5 + i * 0.3);
+  box('losa', -0.9, 0.9, 0, PB, HZ, HZ + 0.7);
+  for (let i = 0; i < 3; i++) box('losa', -0.75, 0.75, 0, PB * (3 - i) / 4, HZ + 0.7 + i * 0.3, HZ + 1.0 + i * 0.3);
   // interior: solado azul alrededor de una pileta de 22 × 10 m con borde amarillento, pórticos de aluminio
   { const px = 5, pz = 11;
     box('pisoint', -HX + 0.05, HX - 0.05, 0, PB, pz + 0.3, HZ - 0.05); box('pisoint', -HX + 0.05, HX - 0.05, 0, PB, -HZ + 0.05, -pz - 0.3);
@@ -136,7 +136,7 @@ export default function ({ K, THREE, scene }) {
   const exterior = K.armar(scene); scene.remove(exterior);
 
   /* =================== juntar las dos piezas =================== */
-  const CT = [-28.3, 31.1], CP = [28.3, -31.05], GP = 0.1436;
+  const CT = [-26.84, 29.75], CP = [28.3, -31.05], GP = 0.1436;
   carpa.position.set(CT[0], 0, CT[1]);
   exterior.position.set(CP[0], 0, CP[1]); exterior.rotation.y = GP;
   const edificio = new THREE.Group(); edificio.add(carpa, exterior); scene.add(edificio);

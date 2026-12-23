@@ -251,7 +251,7 @@ async function armarEscena(geo, base) {
     try {
       const u = UBIC[id]; if (!u) { console.warn('3D: sin ubicación', id); continue; }
       restaurar();
-      const receta = (await import(`./edificios/${id}.js?v=13`)).default;
+      const receta = (await import(`./edificios/${id}.js?v=14`)).default;
       const info = receta({ K: Kp, THREE, scene: nulo });
       const g = info.edificio; propios(g); nulo.clear();
       ids1.add(id);
