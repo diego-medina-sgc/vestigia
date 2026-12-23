@@ -1,6 +1,6 @@
 // Sede North: todo lo que el motor 3D (mapa3d.js) necesita saber de este campus. Quilmes: sede-quilmes.js.
 // Recetas en 3d/edificios-north/, lugares en ubicaciones-north.json, entorno (galerías, muro, portones, arcos) en entorno-north.js.
-import { crearGalerias, crearCerco, crearPortones, crearMuroBajo, crearDetalles } from './entorno-north.js?v=1';
+import { crearGalerias, crearCerco, crearPortones, crearMuroBajo, crearDetalles } from './entorno-north.js?v=2';
 
 export const SOL = [-34.497, -58.687];
 export const carpeta = 'edificios-north', version = 1, ubicaciones = 'ubicaciones-north.json?v=1';

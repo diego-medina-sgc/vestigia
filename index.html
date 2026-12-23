@@ -976,7 +976,7 @@ body.aron #map{visibility:hidden}
 <script src="ampliado.js?v=9"></script>
 <script src="planos.js?v=1"></script>
 <script src="quilmes.js?v=15"></script>
-<script src="north.js?v=19"></script>
+<script src="north.js?v=20"></script>
 <script src="north-extra.js?v=6"></script>
 <script>
 // Un motor, dos campus. El campus se fija al cargar: ?campus= en el link, si no el que la persona eligió antes (localStorage).
@@ -1817,7 +1817,7 @@ function nacenEntre(a, b){
 function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
-  const go = () => import("./3d/mapa3d.js?v=26").then(m => m.crear3D({map, sede:CAMPUS, geojson:CAMPUS_CFG.geo, preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+  const go = () => import("./3d/mapa3d.js?v=27").then(m => m.crear3D({map, sede:CAMPUS, geojson:CAMPUS_CFG.geo, preparar:datePartsFC, alCambiarHora:() => mapaHora(),
       pines, arboles:CAMPUS_CFG.trees, faroles:CAMPUS_CFG.faroles, base:CAMPUS_CFG.base,
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;

@@ -51,8 +51,8 @@ export function crearPortones(K, THREE) {
   function hoja(e, u0, u1, d0 = -0.04) { lbox('gnChapa', e, u0, u1, 0.1, 2.2, d0, d0 + 0.08); for (const y of [0.2, 1.1, 2.0]) lbox('dark', e, u0, u1, y, y + 0.08, d0 - 0.03, d0 + 0.11); }
   // Mosconi: doble, de chapa gris, con una hoja abierta hacia adentro
   { const a = [-199.0, 201.0], b = [-205.0, 192.0], e = pared(a[0], a[1], b[0], b[1]), L = e.L; pilar(...a); pilar(...b);
-    hoja(e, 0.45, L / 2); const p = K.lp(e, L - 0.45, 0, 0), q = K.lp(e, L - 0.45, 0, -L / 2 + 0.5); hoja(pared(p.x, p.z, q.x, q.z), 0, L / 2 - 0.5);
-    for (const u of [L / 2 + 0.6, L - 1.2]) { const t = K.lp(e, u, 0, -0.9); tubo(V(t.x, 0, t.z), V(t.x, 0.9, t.z), 0.09, M.gnAma); } }
+    hoja(e, 0.45, L / 2); const p = K.lp(e, L - 0.45, 0, 0), q = K.lp(e, L - 0.45, 0, L / 2 - 0.5); hoja(pared(p.x, p.z, q.x, q.z), 0, L / 2 - 0.5);
+    for (const u of [L / 2 + 0.6, L - 1.2]) { const t = K.lp(e, u, 0, 0.9); tubo(V(t.x, 0, t.z), V(t.x, 0.9, t.z), 0.09, M.gnAma); } }
   // camiones, sobre Don Bosco: corredizo de chapa. 25 de Mayo: portón de reja (forma supuesta, sin foto)
   { const e = pared(166, 43, 179, 31); pilar(166, 43); pilar(179, 31); hoja(e, 0.45, e.L - 0.45); }
   { const e = pared(-250.6, 125.6, -256.6, 116.6); pilar(-250.6, 125.6); pilar(-256.6, 116.6); for (let u = 0.5; u < e.L / 2; u += 0.16) lbox('dark', e, u - .012, u + .012, 0.1, 2.05, -.012, .012); for (const y of [.12, 1, 1.95]) lbox('dark', e, 0.45, e.L / 2, y, y + .06, -.03, .03); }
