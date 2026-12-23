@@ -50,12 +50,10 @@ function solDe(h, fecha = new Date()) {
 }
 // hora argentina (UTC-3) del celular, sea cual sea la zona del teléfono
 export function horaReal() { const d = new Date(); return ((d.getUTCHours() + 21) % 24) + d.getUTCMinutes() / 60; }
-// por defecto: la hora real si el sol está alto (hay sombra que da nivel); si no, 17 h de día y 21 h en modo noche
-export function horaPorDefecto(noche) {
-  const h = horaReal(), el = solDe(h).el;
-  if (noche) return el < -6 && h >= 5 ? h : 21;
-  return el >= 12 ? h : 17;
-}
+// por defecto: 7:30 de día (sombras largas, elegida por Diego el 23/12/2026) y 21 h en modo noche
+export function horaPorDefecto(noche) { return noche ? 21 : 7.5; }
+// el sol de esas horas y del control es siempre el de fines de diciembre: en invierno, a las 7:30 todavía es de noche. "Auto" usa la fecha real
+const DIA_FIJO = new Date(2026, 11, 23);
 
 /* ---------- fusión de mallas: menos llamadas de dibujo (clave en el celular) ---------- */
 // junta todas las mallas con el mismo aspecto (tipo, color, textura, brillo…) en una sola; guarda qué triángulos son de
@@ -572,12 +570,12 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
 
   let renderer = null, gl0 = null, envRT = null, pmrem = null, envSucio = true, aoHecho = false, aoT = 0;   // aoT: cuándo cambió la planta (rehacer la sombra de contacto)
   let modosAnima = false;
-  let hora = horaPorDefecto(false), horaManual = false, nocheAnt = null, visible = false, fantasma = false, plano = false, conSuelo = true;
+  let hora = horaPorDefecto(false), horaManual = false, solDeHoy = false, nocheAnt = null, visible = false, fantasma = false, plano = false, conSuelo = true;
   let rt = null, quad = null;
   const st = { fr: 0, t: performance.now(), fps: 0, ms: 0 };
 
   function aplicarHora() {
-    const { el, dir } = solDe(hora);
+    const { el, dir } = solDe(hora, solDeHoy ? new Date() : DIA_FIJO);
     U.sunPosition.value.copy(dir); sun.userData.dir = dir;
     const day = clamp(el / 12, 0, 1), warm = clamp(el / 30, 0, 1), night = 1 - clamp((el + 4) / 10, 0, 1);
     sun.intensity = 3.6 * day; sun.color.setHSL(0.08, 0.85, lerp(0.6, 0.96, warm)); hemi.intensity = 0.08 + 0.16 * day;
@@ -730,7 +728,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     // la app avisa cuando cambia algo (3D sí/no, línea de tiempo, modo navegación, modo noche)
     refrescar() {
       const s = estado();
-      if (s.noche !== nocheAnt) { nocheAnt = s.noche; horaManual = false; hora = horaPorDefecto(s.noche); aplicarHora(); envSucio = true; }   // al prender o apagar el modo noche manda la hora de ese modo (el mapa base cambia de estilo)
+      if (s.noche !== nocheAnt) { nocheAnt = s.noche; horaManual = false; solDeHoy = false; hora = horaPorDefecto(s.noche); aplicarHora(); envSucio = true; }   // al prender o apagar el modo noche manda la hora de ese modo (el mapa base cambia de estilo)
       visible = !!s.visible; fantasma = !!s.nav; plano = !!s.plano; conSuelo = s.suelo !== false;
       if (s.crece) api.crecer(s.crece);
       if (map.getLayer('m3d')) map.triggerRepaint();
@@ -761,9 +759,9 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     get oscuro() { return oscuro; },
     get hora() { return hora; },
     horaDe(noche) { return horaPorDefecto(noche); },
-    setHora(h, fin) { hora = h; horaManual = true; aplicarHora(); if (fin) envSucio = true; map.triggerRepaint(); },
+    setHora(h, fin) { solDeHoy = false; hora = h; horaManual = true; aplicarHora(); if (fin) envSucio = true; map.triggerRepaint(); },
     // "Auto": la hora real de Quilmes, también de noche
-    volverHoraReal() { hora = horaReal(); horaManual = false; aplicarHora(); envSucio = true; map.triggerRepaint(); return hora; },
+    volverHoraReal() { solDeHoy = true; hora = horaReal(); horaManual = false; aplicarHora(); envSucio = true; map.triggerRepaint(); return hora; },
     // tocar el mapa: qué edificio con parada está bajo el dedo (null si ninguno o si es una casa sin parada / genérico)
     tocar(pt) {
       if (!visible || !renderer) return null;

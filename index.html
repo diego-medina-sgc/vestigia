@@ -2083,7 +2083,7 @@ function nacenEntre(a, b){
 function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
-  const go = () => import("./3d/mapa3d.js?v=18").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=52", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+  const go = () => import("./3d/mapa3d.js?v=19").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=52", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
       pines, arboles:"assets/arboles-base.geojson?v=3", faroles:"assets/faroles.json?v=2", base:"assets/campus-base.geojson?v=12",
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
@@ -2158,10 +2158,11 @@ function horaUI(){
   // atajo día/noche: el sol baja (o sube) en menos de un segundo; desde la madrugada el cambio es directo
   $("#btnDia").hidden = false; diaUI();
   $("#btnDia").addEventListener("click", () => { parar(); const a = M3D.hora, b = M3D.horaDe(M3D.oscuro <= 0.5), t0 = performance.now();
+    const d = ((b - a + 36) % 24) - 12;   // por el lado corto del reloj: de las 7:30 a las 21 pasa por la madrugada
     const fin = () => { M3D.setHora(b, true); pinta(); horaRun = null; };
-    if (Math.abs(b - a) > 9 || matchMedia("(prefers-reduced-motion: reduce)").matches) return fin();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return fin();
     horaRun = {}; const paso = now => { if (!horaRun) return; const f = Math.min(1, Math.max(0, now - t0) / 900); if (f >= 1) return fin();
-      M3D.setHora(a + (b - a) * f * f * (3 - 2 * f), false); pinta(); horaRun.id = requestAnimationFrame(paso); };
+      M3D.setHora((a + d * f * f * (3 - 2 * f) + 24) % 24, false); pinta(); horaRun.id = requestAnimationFrame(paso); };
     horaRun.id = requestAnimationFrame(paso); });
 }
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
