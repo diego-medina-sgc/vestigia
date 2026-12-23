@@ -240,6 +240,24 @@ input,select{font:inherit;font-size:16px}
 #map.panning .tray > *,#map.panning .trayrow > *{pointer-events:none}
 #map.panning .timebar{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){#map .fabs,#map .tray,#map .timebar{transition:opacity .15s}#map.panning .fabs,#map.panning .tray{translate:none}}
+/* aviso mientras llega el 3D */
+.carga3d{position:absolute;left:50%;top:calc(104px + var(--safe-t));translate:-50% 0;z-index:8;display:flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;color:var(--navy);font-size:13px;font-weight:600;border-radius:999px;padding:9px 14px 9px 11px;box-shadow:0 3px 14px rgba(25,22,74,.18);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s}
+.carga3d.on{opacity:1;visibility:visible}
+.carga3d i{width:15px;height:15px;border-radius:50%;border:2.5px solid #E2E3EC;border-top-color:var(--red);animation:gira3d .8s linear infinite}
+@keyframes gira3d{to{rotate:360deg}}
+@media (prefers-reduced-motion: reduce){.carga3d i{animation-duration:3s}}
+/* inclinar el mapa: en la computadora (en el celular se inclina con dos dedos) */
+.fabcol{display:flex;flex-direction:column;gap:10px}
+#btnTilt{display:none;font:700 15px/1 Asap,system-ui,sans-serif}
+@media (hover:hover) and (pointer:fine),(min-width:900px){#btnTilt{display:grid}}
+/* atajo día/noche, arriba a la izquierda: muestra a qué se cambia (la luna de día, el sol de noche) */
+#btnDia{position:absolute;left:10px;top:calc(98px + var(--safe-t));z-index:9;transition:translate .26s var(--ease-out),opacity .26s var(--ease-out),transform .12s,background .3s,color .3s}
+#btnDia[hidden]{display:none}
+#btnDia svg{grid-area:1/1;transition:opacity .25s,rotate .35s var(--ease-out),scale .35s var(--ease-out)}
+#btnDia .sol,#btnDia.on .luna{opacity:0;rotate:-60deg;scale:.5}
+#btnDia.on .sol{opacity:1;rotate:none;scale:1}
+#map.panning #btnDia{translate:-76px 0;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){#btnDia,#btnDia svg{transition:opacity .15s}#map.panning #btnDia{translate:none}}
 /* botonera agrupada */
 .fabs{align-items:flex-end;pointer-events:none}   /* la columna no ataja toques: solo sus botones (con el menú cerrado tapaba el + del globito) */
 .fabs > *{pointer-events:auto}
@@ -776,6 +794,11 @@ body.aron #map{visibility:hidden}
     <div class="arrow" id="navArrow"><img class="crest" src="assets/logo-white.png" alt=""></div>
     <div class="tx"><div class="main" id="navMain">Vestigia</div><div class="sub" id="navSub"></div></div>
   </div>
+  <button class="fab" id="btnDia" title="Ver de noche" aria-label="Ver de noche" hidden>
+    <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+    <svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>
+  </button>
+  <div class="carga3d" id="carga3d" role="status"><i></i>Cargando el campus en 3D…</div>
   <div class="fabs" id="fabs">
     <button class="fab fabtog" id="btnTools" title="Herramientas" aria-label="Herramientas" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path class="i-open" d="M6 9l6 6 6-6"/><circle class="i-dots" cx="12" cy="5" r="1.6" fill="currentColor"/><circle class="i-dots" cx="12" cy="12" r="1.6" fill="currentColor"/><circle class="i-dots" cx="12" cy="19" r="1.6" fill="currentColor"/></svg><span class="cnt" id="passCnt2"></span></button>
     <div class="fabgroup" id="fabgroup">
@@ -811,7 +834,8 @@ body.aron #map{visibility:hidden}
   <div class="tray">
     <div class="trayrow">
       <button class="pillbtn" id="btnRecenter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7Z"/></svg>Centrar</button>
-      <button class="fab" id="btnFit" title="Ver todo el recorrido" aria-label="Ver todo el recorrido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <div class="fabcol"><button class="fab" id="btnTilt" title="Inclinar el mapa" aria-label="Inclinar el mapa" aria-pressed="false"><span data-notr>3D</span></button>
+      <button class="fab" id="btnFit" title="Ver todo el recorrido" aria-label="Ver todo el recorrido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     </div>
     <div class="card">
       <div class="nextrow">
@@ -876,7 +900,7 @@ body.aron #map{visibility:hidden}
 <div class="feat" id="feat" role="dialog" aria-modal="true" data-notr><div class="fc" id="featCard"></div></div>
 <div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 
-<script src="i18n.js?v=13"></script>
+<script src="i18n.js?v=14"></script>
 <script src="i18n-content.js?v=24"></script>
 <script src="perfiles.js?v=6"></script>
 <script src="ampliado.js?v=8"></script>
@@ -1854,7 +1878,7 @@ function initMap(){
   document.body.classList.toggle("night", nightMode());
   const want = estiloBase();
   introTools();
-  if (map){ setStyleKey(want); map.resize(); refresh(); start(); overview(false); return; }
+  if (map){ setStyleKey(want); map.resize(); refresh(); start(); vistaInicial(); return; }
   styleKey = want;
   map = new maplibregl.Map({
     container:"mapgl", style:STYLES[styleKey], attributionControl:false, antialias:true, maxZoom:20.5, minZoom:13.5, maxPitch:65,
@@ -1870,8 +1894,9 @@ function initMap(){
       if (l.type === "fill-extrusion" && !/^c-/.test(l.id)) map.setLayoutProperty(l.id, "visibility", "none"); }); });
   map.on("style.load", () => {
     addCustom(); gateSigns(); drawDrops();
-    if (!mapReady){ mapReady = true; buildMarkers(); refresh(); overview(false); start(); restoreSnap(); load3D(); } else { refresh(); paintAcc(); }
+    if (!mapReady){ mapReady = true; buildMarkers(); refresh(); vistaInicial(); start(); restoreSnap(); load3D(); } else { refresh(); paintAcc(); }
   });
+  map.on("pitchend", tiltUI); map.on("moveend", tiltUI);
   map.on("dragstart", () => setFollow(false));
   map.on("movestart", e => { if (e.originalEvent) panHide(true); });   // solo gestos de la persona, no las animaciones
   map.on("moveend", e => { if ($("#map").classList.contains("panning")) panHide(false); });
@@ -2058,14 +2083,16 @@ function nacenEntre(a, b){
 function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
-  const go = () => import("./3d/mapa3d.js?v=16").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
-      pines, arboles:"assets/arboles-base.geojson?v=2", base:"assets/campus-base.geojson?v=9",
+  const go = () => import("./3d/mapa3d.js?v=17").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=50", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+      pines, arboles:"assets/arboles-base.geojson?v=2", faroles:"assets/faroles.json?v=1", base:"assets/campus-base.geojson?v=10",
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
       if (api.arboles){ treesAll = api.arboles.todos; treesLibres = api.arboles.libres; }
       M3D.agregar(map.getLayer("c-tree") ? "c-tree" : undefined, "c-grass"); paintBld(); horaUI(); pinesTapados(); })
     .catch(e => { m3dPend = false; m3dFallo = true; if (nightMode()) setStyleKey("noche"); paintBld(); console.warn("3D nuevo no disponible", e); });
-  map.once("idle", go);
+  // apenas el mapa se asienta, o a los 0,8 s con conexión floja: la vista de entrada es inclinada y el 3D tiene que llegar pronto
+  let ya = false; const una = () => { if (ya) return; ya = true; go().finally(() => $("#carga3d").classList.remove("on")); };
+  $("#carga3d").classList.add("on"); map.once("idle", una); setTimeout(una, 800);
 }
 /* ---- la hora también oscurece el mapa: pasto, caminos, canchas, pileta y árboles van del color de día al de noche con la
    misma curva que las luces del 3D, y un velo azul oscuro baja el mapa de calles y el satélite. Sin 3D, manda el modo noche. ---- */
@@ -2091,6 +2118,7 @@ const rgbaDe = c => c[0] === "#" ? [parseInt(c.slice(1,3),16), parseInt(c.slice(
 function mezclaColor(a, b, f){ const p = rgbaDe(a), q = rgbaDe(b), m = p.map((v, i) => v + (q[i] - v) * f); return `rgba(${Math.round(m[0])},${Math.round(m[1])},${Math.round(m[2])},${m[3].toFixed(3)})`; }
 let horaMapaClave = null;
 function mapaHora(){
+  diaUI();
   if (!map || !map.getLayer("c-grass")) return;
   const f = M3D ? M3D.oscuro : (nightMode() ? 1 : 0), fr = Math.round(f * 50) / 50;
   const k = fr + "|" + styleKey + "|" + satOn + "|" + (histY !== null && histY < 1950); if (k === horaMapaClave) return; horaMapaClave = k;
@@ -2107,6 +2135,10 @@ function mapaHora(){
 }
 const fmtHora = h => { const t = Math.round(h * 60) % 1440, hh = Math.floor(t / 60), mm = t % 60; return `${hh}:${String(mm).padStart(2, "0")}`; };
 let horaRun = null;
+function diaUI(){   // el botón sigue a la hora, se cambie desde donde se cambie (barra de Capas, ▶ o el lente de noche)
+  const b = $("#btnDia"), n = !!M3D && M3D.oscuro > 0.5; if (!b || b.classList.contains("on") === n && b.dataset.ok) return;
+  b.dataset.ok = 1; b.classList.toggle("on", n); b.title = n ? "Ver de día" : "Ver de noche"; b.setAttribute("aria-label", b.title);
+}
 function horaUI(){
   const row = $("#horaRow"), rng = $("#horaRng"); row.hidden = false;
   const pinta = () => { rng.value = Math.max(0, Math.min(24, M3D.hora)); $("#horaTx").textContent = fmtHora(M3D.hora); };
@@ -2123,6 +2155,14 @@ function horaUI(){
     horaRun.id = requestAnimationFrame(paso); });
   $("#horaNow").addEventListener("click", () => { parar(); M3D.volverHoraReal(); pinta(); });
   window.__horaPinta = pinta;
+  // atajo día/noche: el sol baja (o sube) en menos de un segundo; desde la madrugada el cambio es directo
+  $("#btnDia").hidden = false; diaUI();
+  $("#btnDia").addEventListener("click", () => { parar(); const a = M3D.hora, b = M3D.horaDe(M3D.oscuro <= 0.5), t0 = performance.now();
+    const fin = () => { M3D.setHora(b, true); pinta(); horaRun = null; };
+    if (Math.abs(b - a) > 9 || matchMedia("(prefers-reduced-motion: reduce)").matches) return fin();
+    horaRun = {}; const paso = now => { if (!horaRun) return; const f = Math.min(1, Math.max(0, now - t0) / 900); if (f >= 1) return fin();
+      M3D.setHora(a + (b - a) * f * f * (3 - 2 * f), false); pinta(); horaRun.id = requestAnimationFrame(paso); };
+    horaRun.id = requestAnimationFrame(paso); });
 }
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
    Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
@@ -2468,8 +2508,8 @@ function addCustom(){
   // edificios (c-bld, detalle, viaje en el tiempo) y el origen del 3D.
   const night = styleKey === "noche";
   const PAL = night ? PAL_NOCHE : PAL_DIA, CP = colPiso(n => PAL[n]);
-  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=49"});
-  map.addSource("base", {type:"geojson", data:"assets/campus-base.geojson?v=9"});
+  map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=50"});
+  map.addSource("base", {type:"geojson", data:"assets/campus-base.geojson?v=10"});
   const K = k => ["==", ["get","k"], k], KS = (...ks) => ["in", ["get","k"], ["literal", ks]];
   map.addLayer({id:"c-grass", type:"fill", source:"base", filter:K("grass"), paint:{"fill-color":CP["c-grass"][1], "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"base", filter:KS("court","pitch","arena"), paint:{"fill-color":CP["c-court"][1]}}, firstSymbol);
@@ -2498,12 +2538,12 @@ function addCustom(){
   map.addLayer({id:"c-tree", type:"fill-extrusion", source:"trees", minzoom:15.5,
     paint:{"fill-extrusion-color":PAL.tree, "fill-extrusion-base":2.6, "fill-extrusion-height":9.5,
       "fill-extrusion-opacity":["interpolate",["linear"],["zoom"],15.5,0.45,17,0.35,18,0]}});   // de cerca desaparecen: no tapan los edificios
-  fetch("assets/campus.geojson?v=49").then(r => r.json()).then(fc => { datePartsFC(fc); if (map.getSource("campus")) map.getSource("campus").setData(fc); const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
+  fetch("assets/campus.geojson?v=50").then(r => r.json()).then(fc => { datePartsFC(fc); if (map.getSource("campus")) map.getSource("campus").setData(fc); const s = map.getSource("detail"); if (s){ s.setData(buildDetail(fc)); paintBld(); } }).catch(() => {});
   campusLayers = ["c-grass","c-court","c-pool","c-line","c-path","c-ptex","c-pedge","c-pline","c-hedge","c-bld"];
   pisoAnioK = null;   // capas nuevas (cambio de estilo): se vuelve a aplicar el año
   // el 3D de OpenStreetMap no coincide con el colegio: se apaga y queda solo el nuestro
   map.getStyle().layers.filter(l => l.type === "fill-extrusion" && l.id !== "c-bld").forEach(l => map.setLayoutProperty(l.id, "visibility", "none"));
-  baseSymbols = baseSymbols.filter(id => { if (/poi/i.test(id)){ map.setLayoutProperty(id, "visibility", "none"); return false; } return true; });   // sin íconos genéricos sobre el campus
+  baseSymbols = baseSymbols.filter(id => { if (/poi|shield|one_way/i.test(id)){ map.setLayoutProperty(id, "visibility", "none"); return false; } return true; });   // sin íconos genéricos ni carteles de rutas (RP18) ni flechas de mano
   applyBase();
   ["rAll","rDone","rNext"].forEach(k => map.addSource(k, {type:"geojson", data:FC()}));
   map.addSource("acc", {type:"geojson", data:FC()});
@@ -2748,6 +2788,12 @@ function overview(anim){
   setFollow(false);
   map.fitBounds(routeBounds(), {padding:padOverview(), bearing:-32, pitch:0, duration:anim ? 900 : 0, maxZoom:18});
 }
+// al entrar: inclinado sobre el frente del Boarding (la foto de tapa del colegio); el botón de encuadre muestra todo el recorrido
+function vistaInicial(){
+  setFollow(false); map.easeTo({duration:0, essential:true, center:[-58.2435593, -34.7252693], zoom:isMobile() ? 18.3 : 18.4, pitch:58, bearing:-122, offset:[0, isMobile() ? -70 : -45]});
+}
+function inclinar(){ map.easeTo({pitch:map.getPitch() > 20 ? 0 : 58, duration:matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700}); }
+function tiltUI(){ const b = $("#btnTilt"), on = map.getPitch() > 20; b.firstElementChild.textContent = on ? "2D" : "3D"; b.title = on ? "Ver desde arriba" : "Inclinar el mapa"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", on); }
 function setFollow(on){ follow = on; $("#btnRecenter").classList.toggle("on", !on && !!myLL); }
 function camBearing(){ if (S.mode === "campus" && heading !== null) return heading; return navTravel ?? map.getBearing(); }
 /* Cámara que acompaña en el campus: un solo bucle por cuadro que sigue tu punto y gira hacia donde apunta el cono.
@@ -2996,6 +3042,7 @@ $("#stopList").addEventListener("click", e => {
   const b = e.target.closest(".sc"); if (!b) return; const s = BY_ID[b.dataset.id];
   focusStop(s.id);
 });
+$("#btnTilt").addEventListener("click", inclinar);
 $("#btnFit").addEventListener("click", () => { showAll = true; drawRoute(); overview(true); });
 $("#btnRecenter").addEventListener("click", () => {
   if (!myLL) return toast(S.mode === "campus" ? "Todavía estamos buscando tu ubicación." : "Tocá Caminar para empezar.");

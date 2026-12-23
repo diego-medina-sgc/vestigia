@@ -6,9 +6,10 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
-import { crearGenerico } from './generico.js';
+import { crearGenerico } from './generico.js?v=2';
 import { crearEntradas } from './entradas.js?v=1';
-import { crearPiso } from './piso.js?v=7';
+import { crearPiso } from './piso.js?v=8';
+import { crearFaroles } from './faroles.js?v=1';
 
 /* ---------- listas de la prueba (campus.html), sin cambios ---------- */
 const NIVEL1 = [['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
@@ -329,7 +330,7 @@ async function armarEscena(geo, base) {
 }
 
 /* ---------- la capa ---------- */
-export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, pines = {}, arboles: arbolesUrl, base: baseUrl }) {
+export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, pines = {}, arboles: arbolesUrl, base: baseUrl, faroles: farolesUrl }) {
   const base = new URL('./', import.meta.url);
   const T0 = performance.now();
   const geo = await fetch(geojson).then(r => r.json());
@@ -425,6 +426,12 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     }
     E.tiempos._piso = Math.round(performance.now() - tp);
   } catch (e) { console.warn('3D: piso', e); suelo = null; }
+  // faroles y reflectores: se ven en el campus de hoy (no hay fecha de cada uno) y de noche se prenden
+  let faroles = null;
+  if (farolesUrl) try {
+    faroles = crearFaroles(await fetch(farolesUrl).then(r => r.json()), P);
+    faroles.suelo.traverse(o => o.layers.set(1)); mundo.add(faroles.grupo, faroles.suelo);
+  } catch (e) { console.warn('3D: faroles', e); faroles = null; }
   // sombra de contacto (oclusión ambiental barata): la huella de los edificios vista desde arriba, desenfocada, sobre el piso
   const ao = new THREE.Mesh(new THREE.PlaneGeometry(AW, AD), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
   ao.rotation.x = -Math.PI / 2; ao.position.set(ctr.x, 0.04, ctr.z); ao.renderOrder = 0; ao.visible = false; mundo.add(ao);
@@ -577,7 +584,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     if (renderer) renderer.toneMappingExposure = lerp(0.55, 0.4, day) + 0.1 * night;
     luces.glass.forEach(m => m.emissiveIntensity = 1.8 * night); luces.vitral.forEach(m => m.emissiveIntensity = 1.2 * night);
     luces.farol.forEach(m => m.emissiveIntensity = 5 * night);
-    piso.material.opacity = 0.5 * day; ao.material.opacity = lerp(0.18, 0.5, day); if (suelo) suelo.noche(night);
+    piso.material.opacity = 0.5 * day; ao.material.opacity = lerp(0.18, 0.5, day); if (suelo) suelo.noche(night); if (faroles) faroles.noche(night);
     sombraClave = '';   // fuerza a recalcular la sombra
     // el mapa base: la curva de noche de las luces, más un poco de penumbra cuando el sol está bajo (los edificios ya se apagan)
     oscuro = clamp(night + (1 - day) * 0.25, 0, 1); if (alCambiarHora) alCambiarHora(night);   // el mapa base se oscurece con la misma curva
@@ -608,10 +615,11 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     cam.position.set(ctr.x, 2.5, ctr.z); cam.up.set(0, 0, -1); cam.lookAt(ctr.x, 0, ctr.z); cam.updateMatrixWorld(true);
     const blanco = conCrece(new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
     const vis = [piso.visible, ao.visible, suelo ? suelo.grupo.visible : false, pisoFuera ? pisoFuera.visible : false];
+    const verFar = faroles && faroles.grupo.visible; if (faroles) faroles.grupo.visible = faroles.suelo.visible = false;
     piso.visible = ao.visible = hist.visible = false; if (suelo) suelo.grupo.visible = false; if (pisoFuera) pisoFuera.visible = false;
     scene.overrideMaterial = blanco; const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
     renderer.setRenderTarget(t); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null);
-    scene.overrideMaterial = null; renderer.toneMapping = tm; renderer.setClearColor(0x000000, 0); [piso.visible, ao.visible] = vis; hist.visible = true; if (suelo) suelo.grupo.visible = vis[2]; if (pisoFuera) pisoFuera.visible = vis[3];
+    scene.overrideMaterial = null; renderer.toneMapping = tm; renderer.setClearColor(0x000000, 0); [piso.visible, ao.visible] = vis; hist.visible = true; if (faroles) faroles.grupo.visible = faroles.suelo.visible = verFar; if (suelo) suelo.grupo.visible = vis[2]; if (pisoFuera) pisoFuera.visible = vis[3];
     const px = new Uint8Array(R * R * 4); renderer.readRenderTargetPixels(t, 0, 0, R, R, px); t.dispose(); blanco.dispose();
     const a = document.createElement('canvas'); a.width = a.height = R; const ax = a.getContext('2d'); const im = ax.createImageData(R, R);
     for (let y = 0; y < R; y++) im.data.set(px.subarray((R - 1 - y) * R * 4, (R - y) * R * 4), y * R * 4);   // readPixels viene de abajo hacia arriba
@@ -652,6 +660,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     const sv = !!suelo && !plano && conSuelo;
     if (suelo) suelo.grupo.visible = sv; piso.visible = !plano && !sv; if (pisoFuera) pisoFuera.visible = !plano && sv;
     ao.visible = aoHecho && !plano;
+    if (faroles) { faroles.grupo.visible = faroles.suelo.visible = !plano && anioObj >= 2026; faroles.uAlto.value = gl.drawingBufferHeight; }
     renderer.resetState();
     const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
     renderer.setViewport(0, 0, w, h);
@@ -751,6 +760,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     },
     get oscuro() { return oscuro; },
     get hora() { return hora; },
+    horaDe(noche) { return horaPorDefecto(noche); },
     setHora(h, fin) { hora = h; horaManual = true; aplicarHora(); if (fin) envSucio = true; map.triggerRepaint(); },
     // "Auto": la hora real de Quilmes, también de noche
     volverHoraReal() { hora = horaReal(); horaManual = false; aplicarHora(); envSucio = true; map.triggerRepaint(); return hora; },

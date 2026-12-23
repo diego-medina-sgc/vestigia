@@ -70,6 +70,7 @@ export function crearGenerico(K, ring, pr) {
   const ccw = ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0;
   const angosto = R && Math.min(R.u1 - R.u0, R.v1 - R.v0) < 2.5;   // muros, cercos, tiras: sin ventanas
   const wk = angosto ? null : WK[pr.wk] || (h > 2.5 ? WK.sash : null);
+  const ciego = pr.wk === 'ciego';   // galpón sin ventanas: solo la puerta
   let largo = null;
   ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!largo || L > largo.L) largo = { a, b, L }; });
   ring.forEach((a, i) => {
@@ -84,6 +85,7 @@ export function crearGenerico(K, ring, pr) {
       for (let f = 0; f < nf; f++) {
         const y0 = f * fh, puerta = esPuerta && f === 0 && j === Math.floor(cnt / 2);
         const [mw, mh, gw, gh, sill] = puerta ? [1.5, 2.5, 1.2, 2.3, 0] : wk;
+        if (ciego && !puerta) continue;
         if (y0 + sill + mh > h - 0.25) continue;
         const m = new THREE.Mesh(new THREE.BoxGeometry(mw, mh, 0.08), marco); m.position.set(x + n[0] * 0.03, y0 + sill + mh / 2, z + n[1] * 0.03); m.rotation.y = giro; grupo.add(m);
         const g = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, 0.06), puerta ? new THREE.MeshStandardMaterial({ color: '#4A3626', roughness: .6, name: 'wood' }) : (((Math.round(x * 7 + z * 13) + f * 5 + j) % 5) < 2 ? K.M.glass : vidrio));   // ~40% se prende de noche

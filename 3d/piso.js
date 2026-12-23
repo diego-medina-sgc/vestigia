@@ -34,6 +34,9 @@ const TEX = {
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = Math.floor(r() * 18) - 9; x.fillStyle = `rgb(${232 + v},${214 + v},${188 + v})`; x.fillRect(i * k, j * k, k, k);
       for (let q = 0; q < 120; q++) { x.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '90,60,40'},.08)`; x.fillRect(i * k + r() * k, j * k + r() * k, 1.5, 1.5); } }
     x.strokeStyle = 'rgba(150,120,92,.8)'; x.lineWidth = 3; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * k, 0); x.lineTo(i * k, n); x.moveTo(0, i * k); x.lineTo(n, i * k); x.stroke(); } }],
+  // adoquín rosado del acceso del Boarding: piezas de 20 x 10 cm trabadas
+  adoquin: [1.6, (x, n, r) => { x.fillStyle = '#A8998A'; x.fillRect(0, 0, n, n); const a = n / 8, h = n / 16;
+    for (let j = 0; j < 16; j++) for (let i = -1; i < 8; i++) { const v = Math.floor(r() * 34) - 17, px = i * a + (j % 2) * a / 2; x.fillStyle = `rgb(${200 + v},${174 + v},${156 + v})`; x.fillRect(px + 1, j * h + 1, a - 2, h - 2); if (px + a > n) x.fillRect(px + 1 - n, j * h + 1, a - 2, h - 2); } }],
   ripio: [2, (x, n, r) => grano(x, n, r, '#BDB09A', 7000, ['#A89A82', '#CFC4B0', '#968A74', '#DAD0BE', '#B3A68E'], [1.5, 3.5])],
   polvo: [4, (x, n, r) => grano(x, n, r, '#C2653D', 8000, ['#B85C36', '#CC7148', '#AE5532', '#D27A50'], [1, 2])],
   cemento: [4, (x, n, r) => grano(x, n, r, '#4C7DA3', 6000, ['#45749A', '#5586AC', '#4A7AA0'], [1, 2])],
@@ -132,6 +135,7 @@ export function crearPiso(fc, P, copas) {
     'pitch:wicket': ['wicket', '#ffffff', 0.9, 0.03, 3], arena: ['arena', '#ffffff', 0.97, 0.06, 3],
     'parking:asfalto': ['asfalto', '#ffffff', 0.9, 0.05, 4], 'path:asfalto': ['asfalto', '#ffffff', 0.9, 0.05, 4],
     'path:ripio': ['ripio', '#ffffff', 0.97, 0.06, 5], 'path:hormigon': ['hormigon', '#ffffff', 0.9, 0.05, 6], 'path:baldosa': ['baldosa', '#ffffff', 0.85, 0.04, 7],
+    'path:adoquin': ['adoquin', '#ffffff', 0.92, 0.05, 7],
   };
   const geos = {}, piletas = [], arboles = []; let contorno = null;
   for (const f of fc.features) {
