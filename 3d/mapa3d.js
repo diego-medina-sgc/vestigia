@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
+import { crearPiso } from './piso.js?v=1';
 
 /* ---------- listas de la prueba (campus.html), sin cambios ---------- */
 const NIVEL1 = [['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
@@ -251,7 +252,7 @@ async function armarEscena(geo, base) {
 }
 
 /* ---------- la capa ---------- */
-export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, pines = {}, arboles: arbolesUrl }) {
+export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, pines = {}, arboles: arbolesUrl, base: baseUrl }) {
   const base = new URL('./', import.meta.url);
   const T0 = performance.now();
   const geo = await fetch(geojson).then(r => r.json());
@@ -316,6 +317,21 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   // piso invisible que solo muestra la sombra del sol sobre el mapa (calles, pasto o satélite)
   const piso = new THREE.Mesh(new THREE.PlaneGeometry(AW, AD), new THREE.ShadowMaterial({ opacity: 0.5, depthWrite: false }));
   piso.rotation.x = -Math.PI / 2; piso.position.set(ctr.x, 0.05, ctr.z); piso.receiveShadow = true; piso.renderOrder = 1; mundo.add(piso);
+  // piso del campus con texturas (3d/piso.js): pasto, caminos, canchas, playas y pileta, que reciben la sombra del sol de verdad.
+  // Afuera del contorno del campus (calles, vecinos) sigue el piso invisible de sombra, con un hueco donde está el piso nuevo.
+  let suelo = null, pisoFuera = null;
+  if (baseUrl) try {
+    const tp = performance.now();
+    suelo = crearPiso(await fetch(baseUrl).then(r => r.json()), P);
+    mundo.add(suelo.grupo);
+    if (suelo.contorno) {
+      const sh = new THREE.Shape([[-AW / 2, -AD / 2], [AW / 2, -AD / 2], [AW / 2, AD / 2], [-AW / 2, AD / 2]].map(([a, b]) => new THREE.Vector2(ctr.x + a, -(ctr.z + b))));
+      sh.holes.push(new THREE.Path(suelo.contorno.map(([x, z]) => new THREE.Vector2(x, -z))));
+      pisoFuera = new THREE.Mesh(new THREE.ShapeGeometry(sh), piso.material);
+      pisoFuera.rotation.x = -Math.PI / 2; pisoFuera.position.y = 0.05; pisoFuera.receiveShadow = true; pisoFuera.renderOrder = 1; pisoFuera.visible = false; mundo.add(pisoFuera);
+    }
+    E.tiempos._piso = Math.round(performance.now() - tp);
+  } catch (e) { console.warn('3D: piso', e); suelo = null; }
   // sombra de contacto (oclusión ambiental barata): la huella de los edificios vista desde arriba, desenfocada, sobre el piso
   const ao = new THREE.Mesh(new THREE.PlaneGeometry(AW, AD), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }));
   ao.rotation.x = -Math.PI / 2; ao.position.set(ctr.x, 0.04, ctr.z); ao.renderOrder = 0; ao.visible = false; mundo.add(ao);
@@ -348,7 +364,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   }
 
   let renderer = null, gl0 = null, envRT = null, pmrem = null, envSucio = true, aoHecho = false, aoT = 0;   // aoT: cuándo cambió la planta (rehacer la sombra de contacto)
-  let hora = horaPorDefecto(false), horaManual = false, nocheAnt = null, visible = false, fantasma = false, plano = false;
+  let hora = horaPorDefecto(false), horaManual = false, nocheAnt = null, visible = false, fantasma = false, plano = false, conSuelo = true;
   let rt = null, quad = null;
   const st = { fr: 0, t: performance.now(), fps: 0, ms: 0 };
 
@@ -360,7 +376,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     if (renderer) renderer.toneMappingExposure = lerp(0.55, 0.4, day) + 0.1 * night;
     luces.glass.forEach(m => m.emissiveIntensity = 1.8 * night); luces.vitral.forEach(m => m.emissiveIntensity = 1.2 * night);
     luces.farol.forEach(m => m.emissiveIntensity = 5 * night);
-    piso.material.opacity = 0.5 * day; ao.material.opacity = lerp(0.18, 0.5, day);
+    piso.material.opacity = 0.5 * day; ao.material.opacity = lerp(0.18, 0.5, day); if (suelo) suelo.noche(night);
     sombraClave = '';   // fuerza a recalcular la sombra
     // el mapa base: la curva de noche de las luces, más un poco de penumbra cuando el sol está bajo (los edificios ya se apagan)
     oscuro = clamp(night + (1 - day) * 0.25, 0, 1); if (alCambiarHora) alCambiarHora(night);   // el mapa base se oscurece con la misma curva
@@ -372,7 +388,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   const RMAX = Math.ceil(Math.max(AW, AD) / 20) * 10 + 20;   // de lejos (zoom 15) la sombra alcanza todo el campus
   function ajustarSombra() {
     const c = map.getCenter(), [cx, cz] = lngLatALocal(c.lng, c.lat);
-    const d = Math.hypot(C.x - cx, C.y, C.z - cz), r = clamp(Math.round(d * 0.9 / 10) * 10, 40, RMAX), paso = r / 4;
+    const d = Math.hypot(C.x - cx, C.y, C.z - cz), r = clamp(Math.round(d * (movil ? 0.7 : 0.9) / 10) * 10, movil ? 30 : 40, RMAX), paso = r / 4;
     const sx = Math.round(cx / paso) * paso, sz = Math.round(cz / paso) * paso, k = r + ',' + sx + ',' + sz;
     if (k === sombraClave) return; sombraClave = k;
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r }); sun.shadow.camera.updateProjectionMatrix();
@@ -390,10 +406,11 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     const cam = new THREE.OrthographicCamera(-AW / 2, AW / 2, AD / 2, -AD / 2, 0, 2.5);
     cam.position.set(ctr.x, 2.5, ctr.z); cam.up.set(0, 0, -1); cam.lookAt(ctr.x, 0, ctr.z); cam.updateMatrixWorld(true);
     const blanco = conCrece(new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
-    const vis = [piso.visible, ao.visible]; piso.visible = ao.visible = false;
+    const vis = [piso.visible, ao.visible, suelo ? suelo.grupo.visible : false, pisoFuera ? pisoFuera.visible : false];
+    piso.visible = ao.visible = false; if (suelo) suelo.grupo.visible = false; if (pisoFuera) pisoFuera.visible = false;
     scene.overrideMaterial = blanco; const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
     renderer.setRenderTarget(t); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null);
-    scene.overrideMaterial = null; renderer.toneMapping = tm; renderer.setClearColor(0x000000, 0); [piso.visible, ao.visible] = vis;
+    scene.overrideMaterial = null; renderer.toneMapping = tm; renderer.setClearColor(0x000000, 0); [piso.visible, ao.visible] = vis; if (suelo) suelo.grupo.visible = vis[2]; if (pisoFuera) pisoFuera.visible = vis[3];
     const px = new Uint8Array(R * R * 4); renderer.readRenderTargetPixels(t, 0, 0, R, R, px); t.dispose(); blanco.dispose();
     const a = document.createElement('canvas'); a.width = a.height = R; const ax = a.getContext('2d'); const im = ax.createImageData(R, R);
     for (let y = 0; y < R; y++) im.data.set(px.subarray((R - 1 - y) * R * 4, (R - y) * R * 4), y * R * 4);   // readPixels viene de abajo hacia arriba
@@ -413,6 +430,37 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     const old = envRT; envRT = pmrem.fromScene(skyEnv); scene.environment = envRT.texture; if (old) old.dispose(); envSucio = false;
   }
 
+  // Dos capas de MapLibre con el mismo renderer: el piso (capa 1 de three: pasto, caminos, sombras sobre el suelo) va debajo de
+  // las líneas de la ruta y de los pines; los edificios (capa 0) arriba, como siempre. Las luces iluminan las dos capas.
+  scene.traverse(o => { if (o.isLight) o.layers.enableAll(); });
+  for (const o of [piso, ao, pisoFuera, suelo && suelo.grupo]) if (o) o.traverse(q => q.layers.set(1));
+    function prepararCuadro(gl, a) {
+    const m = a && a.defaultProjectionData ? a.defaultProjectionData.mainMatrix : a;
+    ponerCamara(m); ajustarSombra();
+    // con "Edificios en 3D" apagado: plantas chatas, sin sombras y el piso plano de MapLibre; con satélite, sin el piso de three
+    const sv = !!suelo && !plano && conSuelo;
+    if (suelo) suelo.grupo.visible = sv; piso.visible = !plano && !sv; if (pisoFuera) pisoFuera.visible = !plano && sv;
+    ao.visible = aoHecho && !plano;
+    renderer.resetState();
+    const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+    renderer.setViewport(0, 0, w, h);
+    // MapLibre deja gl.depthRange en [0, ~0,99] para las capas 3D; eso también corre la profundidad que se guarda en el mapa
+    // de sombras y la comparación falla (no hay sombra). El mapa de sombras se dibuja aparte con [0, 1] y una cámara que no
+    // ve nada; después se vuelve al rango del mapa para que los edificios se mezclen bien con el resto de la escena 3D.
+    if (renderer.shadowMap.needsUpdate) {
+      const dr = gl.getParameter(gl.DEPTH_RANGE); gl.depthRange(0, 1);
+      renderer.render(scene, nadie); gl.depthRange(dr[0], dr[1]); renderer.resetState(); renderer.setViewport(0, 0, w, h);
+    }
+    return { w, h };
+  }
+  const capaPiso = {
+    id: 'm3d-piso', type: 'custom', renderingMode: '3d',
+    render(gl, a) {
+      if (!visible || !renderer) return;
+      prepararCuadro(gl, a);
+      camera.layers.set(1); renderer.render(scene, camera); camera.layers.set(0);
+    },
+  };
   const capa = {
     id: 'm3d', type: 'custom', renderingMode: '3d',
     onAdd(m, gl) {
@@ -433,20 +481,8 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
     },
     render(gl, a) {
       if (!visible || !renderer) return;
-      const m = a && a.defaultProjectionData ? a.defaultProjectionData.mainMatrix : a;
       const t0 = performance.now();
-      ponerCamara(m); ajustarSombra();
-      piso.visible = !plano; ao.visible = aoHecho && !plano;   // con "Edificios en 3D" apagado: plantas chatas, sin sombras
-      renderer.resetState();
-      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
-      renderer.setViewport(0, 0, w, h);
-      // MapLibre deja gl.depthRange en [0, ~0,99] para las capas 3D; eso también corre la profundidad que se guarda en el mapa
-      // de sombras y la comparación falla (no hay sombra). El mapa de sombras se dibuja aparte con [0, 1] y una cámara que no
-      // ve nada; después se vuelve al rango del mapa para que los edificios se mezclen bien con el resto de la escena 3D.
-      if (renderer.shadowMap.needsUpdate) {
-        const dr = gl.getParameter(gl.DEPTH_RANGE); gl.depthRange(0, 1);
-        renderer.render(scene, nadie); gl.depthRange(dr[0], dr[1]); renderer.resetState(); renderer.setViewport(0, 0, w, h);
-      }
+      const { w, h } = prepararCuadro(gl, a);
       if (fantasma) {
         // al guiar: los edificios se dibujan aparte y se apoyan semitransparentes, así la línea de la ruta se ve
         if (!rt || rt.width !== w || rt.height !== h) { if (rt) rt.dispose(); rt = new THREE.WebGLRenderTarget(w, h, { samples: 4, type: THREE.HalfFloatType }); }
@@ -464,12 +500,16 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
 
   const api = {
     capa, lugares, stats: st, tiempos: { ...E.tiempos, total: Math.round(performance.now() - T0) }, mallas: E.mallas, llamadas: fus.children.length,
-    agregar(antes) { if (!map.getLayer('m3d')) map.addLayer(capa, antes); },
+    // antes: capa de MapLibre que queda arriba de los edificios; antesPiso: la que queda arriba del piso (las rutas van después)
+    agregar(antes, antesPiso) {
+      if (!map.getLayer('m3d')) map.addLayer(capa, antes);
+      if (!map.getLayer('m3d-piso')) map.addLayer(capaPiso, antesPiso && map.getLayer(antesPiso) ? antesPiso : 'm3d');
+    },
     // la app avisa cuando cambia algo (3D sí/no, línea de tiempo, modo navegación, modo noche)
     refrescar() {
       const s = estado();
       if (s.noche !== nocheAnt) { nocheAnt = s.noche; horaManual = false; hora = horaPorDefecto(s.noche); aplicarHora(); envSucio = true; }   // al prender o apagar el modo noche manda la hora de ese modo (el mapa base cambia de estilo)
-      visible = !!s.visible; fantasma = !!s.nav; plano = !!s.plano;
+      visible = !!s.visible; fantasma = !!s.nav; plano = !!s.plano; conSuelo = s.suelo !== false;
       if (s.crece) api.crecer(s.crece);
       if (map.getLayer('m3d')) map.triggerRepaint();
     },
@@ -503,6 +543,18 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
       const cv = map.getCanvas(); return { x: (q.x / q.w + 1) / 2 * cv.clientWidth, y: (1 - q.y / q.w) / 2 * cv.clientHeight };
     },
     techo(id) { return techos[id] || 0; },
+    // ¿el tramo a-b ([lon, lat]) pasa por debajo de un edificio 3D? (grilla de alturas de 1 m; deja 1,5 m libres en cada punta
+    // porque las puertas están sobre la pared). Para que la ruta no atraviese edificios cerca de las puertas y al enganchar el GPS.
+    cruza(a, b) {
+      const { H, X0, Z0, NX, NZ } = grilla, [ax, az] = P(a), [bx, bz] = P(b), L = Math.hypot(bx - ax, bz - az);
+      for (let s = 1.5; s < L - 1.5; s += 0.4) {
+        const i = Math.floor(ax + (bx - ax) * s / L) - X0, k = Math.floor(az + (bz - az) * s / L) - Z0;
+        if (i >= 0 && k >= 0 && i < NX && k < NZ && H[k * NX + i] > 2.2) return true;
+      }
+      return false;
+    },
+    // piso de three (null si no se pudo armar): mallas y triángulos, para medir
+    get piso() { return suelo ? { mallas: suelo.mallas, triangulos: suelo.triangulos } : null; },
     // pines que tapa otro edificio desde donde está la cámara: [{id, lon, lat, alt}] -> Set de ids
     tapados(lista) {
       const out = new Set(), { H, Q, X0, Z0, NX, NZ, max } = grilla;
