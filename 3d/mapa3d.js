@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import * as K from './kit.js';
 import { crearGenerico } from './generico.js';
-import { crearPiso } from './piso.js?v=4';
+import { crearEntradas } from './entradas.js?v=1';
+import { crearPiso } from './piso.js?v=5';
 
 /* ---------- listas de la prueba (campus.html), sin cambios ---------- */
 const NIVEL1 = [['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
@@ -93,7 +94,7 @@ async function fusionar(raiz, zonas = {}) {
     if (g !== o.geometry) g.dispose();
     // líneas pintadas en el piso de las recetas (blancas, largas y finitas, al ras): en el mapa cruzaban el pasto sin
     // corresponder a nada (al sur de la Pileta y del San José). Se aplastan: el piso del mapa ya trae sus propias líneas.
-    if (m && m.color && m.color.r + m.color.g + m.color.b > 2.4) for (let t = 0; t + 2 < cnt; t += 3) {
+    if (m && m.color && m.color.r + m.color.g + m.color.b > 2.2) for (let t = 0; t + 2 < cnt; t += 3) {
       const q = [0, 1, 2].map(k => [P[(t + k) * 3], P[(t + k) * 3 + 1], P[(t + k) * 3 + 2]]);
       if (q.some(w => w[1] > 0.25)) continue;
       const L = Math.max(Math.hypot(q[0][0] - q[1][0], q[0][2] - q[1][2]), Math.hypot(q[1][0] - q[2][0], q[1][2] - q[2][2]), Math.hypot(q[0][0] - q[2][0], q[0][2] - q[2][2]));
@@ -314,13 +315,16 @@ async function armarEscena(geo, base) {
   const anilloSid = sid => blds.filter(q => q.pr.sid === sid).map(q => q.ring.slice(0, -1)).sort((a, b) => areaDe(b) - areaDe(a))[0];
   for (const v of VIEJOS) { try { const r0 = anilloSid(v.sid); if (!r0) continue;
     const g = crearGenerico(K, parteDe(r0, v.parte), v.pr); g.name = v.k; g.userData.id = v.id || null; g.userData.obra = obraDe(v.k); raiz.add(g); } catch (err) { console.warn('viejo', v.k, err); } }
+  // garitas y portones de las entradas (no son parada ni tapan la ruta)
+  const entradas = [];
+  try { for (const { obra, g } of crearEntradas(K, THREE)) { g.userData.id = null; g.userData.obra = obraDe(obra); g.userData.entrada = true; raiz.add(g); entradas.push(obraDe(obra)); } } catch (err) { console.warn('entradas', err); }
   tiempos._resto = Math.round(performance.now() - t1);
   await pausa();
   const t2 = performance.now();
   let mallas = 0; raiz.traverse(o => { if (o.isMesh) mallas++; });
   const fus = await fusionar(raiz, zonas);
   tiempos._fusion = Math.round(performance.now() - t2);
-  return { fus, raiz, obras, lugares, P, lon0, lat0, MX, MZ, usados, tiempos, mallas, blds, zonas };
+  return { fus, raiz, obras, lugares, P, lon0, lat0, MX, MZ, usados, tiempos, mallas, blds, zonas, entradas };
 }
 
 /* ---------- la capa ---------- */
@@ -355,7 +359,7 @@ export async function crear3D({ map, estado, geojson, preparar, alCambiarHora, p
   } catch (e) { console.warn('3D: árboles', e); }
   // para saber si un edificio tapa el pin de otro: grilla de alturas (las cajas de los edificios girados se pisaban entre sí)
   const idx = new Map(Object.keys(lugares).map((id, i) => [id, i + 1]));
-  const tg = performance.now(), grilla = await grillaAlturas(fus, idx, new Set(VIEJOS.map(v => obras.indexOf(v.k)))); E.tiempos._grilla = Math.round(performance.now() - tg);
+  const tg = performance.now(), grilla = await grillaAlturas(fus, idx, new Set(VIEJOS.map(v => obras.indexOf(v.k)).concat(E.entradas))); E.tiempos._grilla = Math.round(performance.now() - tg);
   const DEV = /[?&]paradas3d\b/.test(location.search);   // ?paradas3d: se conserva la escena para regenerar la tabla P3D
   if (!DEV) { cajas = null; for (const id in lugares) { delete lugares[id].piv; delete lugares[id].g; } E.raiz = null; }
 

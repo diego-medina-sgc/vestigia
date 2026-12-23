@@ -1992,6 +1992,7 @@ const ESC = {
   "1963|admin":{p:["sanatorio"]}, "1979|admin":{p:["biblioteca"]}, "1972|humanities":{p:["y1919"]},
   "1975|hockey":{p:[], capas:[campo("hockey", C_HOCKEY)]}, "2014|hockey":{p:[], capas:[campo("hockey", [-58.244811,-34.72572], {c:"#5E9CD5"})]},
   "1989|admisiones":{p:["@1989"]}, "2011|kinder":{p:["@2011"]}, "2012|prep":{p:["@2012"]},
+  "1966|entrada":{p:["@1966"]},   // los portones del OG Club
   "1995|entrada":{p:["sanjose"], capas:[A_SANFORD]}, "1996|sanjose":{p:["sanford"]},
   "1995|teatro":{p:["teatro"], ver:{"#caballerizas":[1,4], "#antartida":[1,4], teatro:[0.4,3]}, capas:[{t:"andamio", id:"teatro", h:9}]},
   "2021|sanatorio":{p:["sanatorio"], ver:{sanatorio:[1,4]}},
@@ -2058,8 +2059,8 @@ function nacenEntre(a, b){
 function load3D(){
   if (M3D || m3dPend || m3dFallo) return; m3dPend = true;
   const pines = {}; for (const id in P3D) pines[id] = P3D[id].pin;
-  const go = () => import("./3d/mapa3d.js?v=11").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
-      pines, arboles:"assets/arboles-base.geojson?v=1", base:"assets/campus-base.geojson?v=5",
+  const go = () => import("./3d/mapa3d.js?v=12").then(m => m.crear3D({map, geojson:"assets/campus.geojson?v=49", preparar:datePartsFC, alCambiarHora:() => mapaHora(),
+      pines, arboles:"assets/arboles-base.geojson?v=1", base:"assets/campus-base.geojson?v=6",
       estado:() => ({visible:true, plano:!$("#b3dChk").checked, suelo:!satOn, nav:navOn && S.mode === "campus" || walking, noche:nightMode(), crece:m3dCrece()})}))
     .then(api => { M3D = api; if (/[?&]paradas3d\b/.test(location.search)) window.M3D = api;
       if (api.arboles){ treesAll = api.arboles.todos; treesLibres = api.arboles.libres; }
@@ -2079,7 +2080,7 @@ function colPiso(col){
   return {
     "c-grass":["fill-color", col("grass")],
     "c-court":["fill-color", ["case", ["==",["get","k"],"arena"], col("arena"),
-      ["==",["get","k"],"pitch"], ["match",["get","sup"],"wicket",col("wicket"),"cemento",col("pitchC"),col("pitchP")],
+      ["==",["get","k"],"pitch"], ["match",["get","sup"],"wicket",col("wicket"),"cemento",col("pitchC"),"sintetico",col("sint"),col("pitchP")],
       ["match",["get","sup"],"polvo",col("polvo"),"cemento",col("cemento"),"sintetico",col("sint"),col("courtP")]]],
     "c-pool":["fill-color", col("pool")],
     // viaje en el tiempo antes de 1950: lo asfaltado era camino de tierra y ripio
@@ -2127,8 +2128,8 @@ function horaUI(){
 /* ---- Detalle de los edificios en 3D: ventanas, puertas y techos, generados desde las huellas del plano.
    Las alturas y el tipo de techo son estimados (fichas por edificio leídas de las fotos; los edificios sin foto usan valores por defecto). ---- */
 // portones: centro lon/lat, rumbo paralelo a la calle, medio ancho; booth = garita blanca con franja roja
-const GATES = [{lon:-58.2437537, lat:-34.7246708, brg:55.7, half:3.0, booth:1, sign:1},   // Guido: al final del camino, junto a la garita
-               {lon:-58.2402236, lat:-34.7257497, brg:57, half:4.2, booth:1, sign:1}];     // Gate 2 sobre Garay
+const GATES = [{lon:-58.2437506, lat:-34.7247421, brg:56.9, half:2.75, booth:1, sign:1},   // Guido: al final del camino, junto a la garita
+               {lon:-58.2402759, lat:-34.7257545, brg:55.7, half:4.6, booth:1, sign:1}];     // Gate 2 sobre Garay
 // centro de los edificios de cada parada (ponderado por superficie), para la cámara del viaje en el tiempo
 const BLD_C = {};
 /* Año de las partes del plano que no son una parada, para que aparezcan en su año en el viaje en el tiempo.
@@ -2450,7 +2451,7 @@ function gateSigns(){
     const el = document.createElement("div"); el.className = "gatesign"; el.textContent = "St George’s College";
     return new maplibregl.Marker({element: el}).setLngLat([G.lon + o[0] / 91570, G.lat + o[1] / 110950]).addTo(map);
   });
-  const vis = () => window._gateSigns.forEach(m => m.getElement().style.display = map.getZoom() >= 18.6 ? "" : "none"); map.on("zoom", vis); vis();
+  const vis = () => window._gateSigns.forEach(m => m.getElement().style.display = map.getZoom() >= 18.6 && !(M3D && $("#b3dChk").checked) ? "" : "none"); map.on("zoom", vis); vis();
 }
 function addCustom(){
   const C = [ll([0,0]), ll([W,0]), ll([W,H]), ll([0,H])];
@@ -2469,7 +2470,7 @@ function addCustom(){
   const night = styleKey === "noche";
   const PAL = night ? PAL_NOCHE : PAL_DIA, CP = colPiso(n => PAL[n]);
   map.addSource("campus", {type:"geojson", data:"assets/campus.geojson?v=49"});
-  map.addSource("base", {type:"geojson", data:"assets/campus-base.geojson?v=5"});
+  map.addSource("base", {type:"geojson", data:"assets/campus-base.geojson?v=6"});
   const K = k => ["==", ["get","k"], k], KS = (...ks) => ["in", ["get","k"], ["literal", ks]];
   map.addLayer({id:"c-grass", type:"fill", source:"base", filter:K("grass"), paint:{"fill-color":CP["c-grass"][1], "fill-antialias":true}}, firstSymbol);
   map.addLayer({id:"c-court", type:"fill", source:"base", filter:KS("court","pitch","arena"), paint:{"fill-color":CP["c-court"][1]}}, firstSymbol);
@@ -3165,6 +3166,7 @@ function histPick(){
   const conDibujo = s => { const e = ESC[fyk + "|" + s.id]; return !!((e && ((e.capas || []).length || e.nf)) || (born.has(s.id) && campoDe(s.id, fyk))); };
   const crecePar = s => { const e = ESC[fyk + "|" + s.id]; return !!(e && (e.p || []).some(k => k === "@" + fyk || k === "y" + fyk)); };   // ese año se le suma un ala
   const ala = !L.some(fuerte) && !L.some(s => born.has(s.id)) && L.find(s => crecePar(s) && histFront(s, o)); if (ala) return {ids:new Set([ala.id]), o:Object.assign(o, {duration:1400})};
+  const suma = !L.some(fuerte) && !L.some(s => born.has(s.id)) && L.find(crecePar); if (suma) return {ids:new Set([suma.id]), o:Object.assign(o, {center:[suma.lon, suma.lat], duration:1200})};   // sin puerta en los planos: los portones de 1966
   const sinPuerta = !L.some(fuerte) && (L.find(s => born.has(s.id) && !histFront(s, Object.assign({}, o)) && conDibujo(s)) || (!L.some(s => born.has(s.id)) && L.find(conDibujo)));
   if (sinPuerta) return {ids:new Set([sinPuerta.id]), o:Object.assign(o, {center:[sinPuerta.lon, sinPuerta.lat], duration:1200})};
   const pick = (L.some(fuerte) ? L.filter(fuerte) : L.filter(s => born.has(s.id)).concat(L.filter(s => !born.has(s.id)))).find(s => histFront(s, o));

@@ -127,6 +127,8 @@ export function crearPiso(fc, P) {
     grass: ['pasto', '#ffffff', 0.97, 0.10, 1],
     'court:pasto': ['pasto', '#E6F2D8', 0.95, 0.06, 2], 'court:polvo': ['polvo', '#ffffff', 0.92, 0.05, 2],
     'court:cemento': ['cemento', '#ffffff', 0.7, 0.03, 2], 'court:sintetico': ['sintetico', '#ffffff', 0.85, 0.03, 2],
+    // wickets de hoy: la tira de césped sintético (foto y satélite) y el paño de carpeta gris del sur (satélite)
+    'pitch:sintetico': ['sintetico', '#F2FFD8', 0.85, 0.03, 3], 'pitch:cemento': ['hormigon', '#8F999E', 0.9, 0.05, 3],
     'pitch:wicket': ['wicket', '#ffffff', 0.9, 0.03, 3], arena: ['arena', '#ffffff', 0.97, 0.06, 3],
     'parking:asfalto': ['asfalto', '#ffffff', 0.9, 0.05, 4], 'path:asfalto': ['asfalto', '#ffffff', 0.9, 0.05, 4],
     'path:ripio': ['ripio', '#ffffff', 0.97, 0.06, 5], 'path:hormigon': ['hormigon', '#ffffff', 0.9, 0.05, 6], 'path:baldosa': ['baldosa', '#ffffff', 0.85, 0.04, 7],
