@@ -12,7 +12,7 @@ import { crearPiso } from './piso.js?v=11';
 import { crearSalaMusica, crearGalpon } from './musica.js?v=1';
 import { crearFaroles } from './faroles.js?v=1';
 import { crearJardin } from './jardin.js?v=1';
-import { crearCanchitas } from './canchitas.js?v=1';
+import { crearCanchitas } from './canchitas.js?v=2';
 
 /* ---------- listas de la prueba (campus.html), sin cambios ---------- */
 const NIVEL1 = [['capilla', 'La Capilla'], ['college', 'College'], ['prep', 'Prep School'], ['biblioteca', 'Library'], ['comedor', 'Dining Room'],
