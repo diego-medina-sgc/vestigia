@@ -259,6 +259,39 @@ input,select{font:inherit;font-size:16px}
 #btnDia.on .sol{opacity:1;rotate:none;scale:1}
 #map.panning #btnDia{translate:-76px 0;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){#btnDia,#btnDia svg{transition:opacity .15s}#map.panning #btnDia{translate:none}}
+/* dial de décadas, debajo del día/noche: una ruedita tipo dial de radio que se gira para arriba o para abajo (de hoy hacia atrás) */
+.dial{position:absolute;left:8px;top:calc(154px + var(--safe-t));z-index:9;width:50px;height:132px;border-radius:25px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+  background:rgba(255,255,255,.72);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 3px 14px rgba(25,22,74,.22),inset 0 0 0 1px rgba(255,255,255,.7);
+  transition:translate .26s var(--ease-out),opacity .26s var(--ease-out),box-shadow .2s}
+#btnDia[hidden] + .dial{top:calc(98px + var(--safe-t))}
+.dial:active{cursor:grabbing}
+.dial:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.dial .dridges{position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(25,22,74,.11) 0 1px,transparent 1px 6px);
+  -webkit-mask-image:linear-gradient(90deg,#000 0 7px,transparent 13px calc(100% - 13px),#000 calc(100% - 7px));mask-image:linear-gradient(90deg,#000 0 7px,transparent 13px calc(100% - 13px),#000 calc(100% - 7px))}
+.dial .dwin{position:absolute;left:5px;right:5px;top:51px;height:30px;border-radius:15px;background:var(--navy);box-shadow:0 2px 8px rgba(25,22,74,.3)}
+.dial .dwin::after{content:"";position:absolute;right:-5px;top:50%;width:3px;height:12px;margin-top:-6px;border-radius:2px;background:var(--red)}
+.dial .drum{position:absolute;left:0;right:0;top:51px;perspective:180px;will-change:transform}
+.dial .drum span{display:block;height:30px;line-height:30px;text-align:center;font:700 12.5px/30px Asap,system-ui,sans-serif;color:var(--navy);letter-spacing:.01em;font-variant-numeric:tabular-nums;transform-origin:50% 50%;pointer-events:none}
+.dial .drum span.cur{color:#fff}
+.dial.hist{box-shadow:0 3px 14px rgba(25,22,74,.22),inset 0 0 0 1.5px var(--red)}
+body.night .dial{background:rgba(29,26,82,.66);box-shadow:0 3px 14px rgba(0,0,0,.35),inset 0 0 0 1px rgba(143,195,232,.25)}
+body.night .dial .drum span{color:#fff}
+body.night .dial .dridges{background:repeating-linear-gradient(180deg,rgba(255,255,255,.16) 0 1px,transparent 1px 6px)}
+body.night .dial .dwin{background:var(--red)}
+body.night .dial .dwin::after{background:#fff}
+#map.panning .dial{translate:-76px 0;opacity:0;pointer-events:none}
+/* ir al otro campus sin pasar por el pasaporte: arriba, al centro */
+.campsw{position:absolute;left:50%;top:calc(103px + var(--safe-t));translate:-50% 0;z-index:9;height:36px;padding:0 14px 0 11px;border-radius:999px;display:flex;align-items:center;gap:7px;white-space:nowrap;
+  font:700 13px/1 Asap,system-ui,sans-serif;color:var(--navy);background:rgba(255,255,255,.72);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:0 3px 14px rgba(25,22,74,.22),inset 0 0 0 1px rgba(255,255,255,.7);transition:translate .26s var(--ease-out),opacity .26s var(--ease-out),transform .12s}
+.campsw[hidden]{display:none}
+.campsw svg{width:17px;height:17px;color:var(--red)}
+.campsw:active{transform:scale(.95)}
+body.night .campsw{background:rgba(29,26,82,.66);color:#fff;box-shadow:0 3px 14px rgba(0,0,0,.35),inset 0 0 0 1px rgba(143,195,232,.25)}
+body.night .campsw svg{color:var(--sky)}
+#map.panning .campsw{translate:-50% -70px;opacity:0;pointer-events:none}
+.carga3d{top:calc(150px + var(--safe-t))}
+@media (prefers-reduced-motion: reduce){.dial,.campsw{transition:opacity .15s}#map.panning .dial{translate:none}#map.panning .campsw{translate:-50% 0}}
 /* botonera agrupada */
 .fabs{align-items:flex-end;pointer-events:none}   /* la columna no ataja toques: solo sus botones (con el menú cerrado tapaba el + del globito) */
 .fabs > *{pointer-events:auto}
@@ -870,6 +903,8 @@ body.aron #map{visibility:hidden}
     <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
     <svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>
   </button>
+  <div class="dial" id="dial" role="slider" tabindex="0" aria-orientation="vertical" data-notr><i class="dridges" id="dialRid"></i><i class="dwin"></i><div class="drum" id="dialDrum"></div></div>
+  <button class="campsw" id="btnCampus" data-notr hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3.5-3.5M17 17H6l3.5 3.5"/></svg><span id="btnCampusTx"></span></button>
   <div class="carga3d" id="carga3d" role="status"><i></i>Cargando el campus en 3D…</div>
   <div class="fabs" id="fabs">
     <button class="fab fabtog" id="btnTools" title="Herramientas" aria-label="Herramientas" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path class="i-open" d="M6 9l6 6 6-6"/><circle class="i-dots" cx="12" cy="5" r="1.6" fill="currentColor"/><circle class="i-dots" cx="12" cy="12" r="1.6" fill="currentColor"/><circle class="i-dots" cx="12" cy="19" r="1.6" fill="currentColor"/></svg><span class="cnt" id="passCnt2"></span></button>
@@ -3008,6 +3043,7 @@ document.getElementById("nStops").textContent = STOPS.length;
 /* ---- Viaje en el tiempo: una barra de 1898 a hoy. Al moverla el campus crece: cada edificio aparece en su año
    y los hitos de las líneas de tiempo de cada parada se encienden sobre su edificio. Fuente: Pringle (2023). ---- */
 var histY = null;   // var: futIds() lo lee desde el pintado del mapa
+var histQuieto = false;   // true cuando el año lo eligió el dial de décadas: la cámara se queda donde está
 let histGrow = {}, histT0 = {}, growRAF = null, histPlayT = null, histBuilt = false, histDrag = false, histMoving = false, histLit = new Set(),
     histProt = new Set(), histFresh = new Set(), histHoldT = null, histStepRAF = null;   // protagonista del hito y edificios recién nacidos (en color un momento)
 const HEN = LG === "en";
@@ -3076,6 +3112,7 @@ function histSet(v){
   // con Play, mientras avanza entre paradas no se muestran los hitos del camino: aparecían y desaparecían como una falla
   $("#histEvs").classList.toggle("dim", histMoving);
   if (!histMoving) histNarr();
+  if (window.dialSync) dialSync();
 }
 function histNarr(){
   const y = histY;
@@ -3102,7 +3139,7 @@ function histNarr(){
   const nuevo = fy !== histCamY;
   const go = () => { histFresh.clear(); paintBld();
     // una sola vez por año con hitos: si después el usuario mueve el mapa a mano, no se le pelea hasta el próximo
-    if (nuevo && !histDrag && fy === [...HYEARS].reverse().find(v => v <= histY)){ histEncuadrar(r); histCamY = fy; } };
+    if (nuevo && !histDrag && !histQuieto && fy === [...HYEARS].reverse().find(v => v <= histY)){ histEncuadrar(r); histCamY = fy; } };
   paintBld();
   if (others.length){ histHoldT = setTimeout(go, 1600); return 1600; }
   go(); return 0;
@@ -3205,6 +3242,7 @@ function applyYear(){
   paintBld();
 }
 function histJump(d){
+  histQuieto = false;
   const v = d > 0 ? HYEARS.find(y => y > histY) : [...HYEARS].reverse().find(y => y < histY); if (v === undefined) return;
   histPlay(false); if (d > 0) histStepTo(v); else histSet(v);
 }
@@ -3227,6 +3265,7 @@ function histPlay(on){
   if (histMoving){ histMoving = false; $("#histEvs").classList.remove("dim"); if (histY !== null) histNarr(); }
   $("#histPlay").classList.toggle("on", !!on); $("#histPlay").classList.remove("hint"); $("#histPlay").setAttribute("aria-label", on ? (HEN ? "Pause" : "Pausa") : (HEN ? "Play" : "Reproducir"));
   if (!on) return;
+  histQuieto = false;
   if (histY >= H1) histSet(HSTART);
   const step = () => {
     const to = HKEY.find(y => y > histY); if (to === undefined){ histPlay(false); return; }
@@ -3250,12 +3289,72 @@ function openHist(y){
   histSet(y === undefined ? (histY === null ? HSTART : histY) : y);
   if (y === undefined && histY === HSTART){ const b = $("#histPlay"); b.classList.remove("hint"); void b.offsetWidth; b.classList.add("hint"); }   // no arranca solo: el botón invita a tocarlo
 }
-function closeHist(){ histPlay(false); histCamY = null; $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histY = null; histGrow = {}; histT0 = {}; histProt = new Set(); histFresh = new Set(); clearTimeout(histHoldT); $("#map").style.removeProperty("--sep"); applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
-$("#btnTime").addEventListener("click", () => $("#map").classList.contains("histon") ? closeHist() : openHist());
+function closeHist(){ histPlay(false); histCamY = null; histQuieto = false; if (window.dialSync) setTimeout(dialSync); $("#map").classList.remove("histon"); $("#btnTime").classList.remove("on"); histY = null; histGrow = {}; histT0 = {}; histProt = new Set(); histFresh = new Set(); clearTimeout(histHoldT); $("#map").style.removeProperty("--sep"); applyYear(); hideCallout(); updateNav(); if (myLL){ setFollow(true); followCam(500); } else overview(true); }
+$("#btnTime").addEventListener("click", () => { histQuieto = false; $("#map").classList.contains("histon") ? closeHist() : openHist(); });
 $("#histPrev").addEventListener("click", () => histJump(-1));
 $("#histNext").addEventListener("click", () => histJump(1));
 $("#histPlay").addEventListener("click", () => histPlay(!$("#histPlay").classList.contains("on")));
 $("#histClose").addEventListener("click", closeHist);
+
+/* ---- dial de décadas: atajo al viaje en el tiempo, de hoy hacia atrás (pedido de Diego, 24/12).
+   Se gira arrastrando para arriba o para abajo (o tocando arriba/abajo, la ruedita del mouse o las flechas).
+   En cada década el mapa muestra solo lo que había ese año: usa las mismas fechas que el viaje en el tiempo
+   (año de cada parada en north.js / quilmes.js, PART_Y y las claves "@año" del 3D). Lo que no tiene fecha
+   solo aparece en "Hoy". Hoy = el mapa de siempre; cualquier otra década abre el viaje en el tiempo en ese año. ---- */
+const DECS = (() => { const out = [null]; for (let d = Math.floor((HNOW - 1) / 10) * 10; d >= Math.ceil(HSTART / 10) * 10; d -= 10) out.push(d); return out; })();
+const DIAL_H = 30, dialEl = $("#dial"), dialDrum = $("#dialDrum"), dialRid = $("#dialRid");
+let dialI = 0, dialP = 0, dialAnim = null, dialT = null, dialHeld = false, dialLast = 0;
+dialDrum.innerHTML = DECS.map(d => `<span>${d === null ? (HEN ? "Today" : "Hoy") : d}</span>`).join("");
+dialEl.setAttribute("aria-label", HEN ? "See the campus by decade" : "Ver el campus por décadas");
+dialEl.title = HEN ? "Turn to see the campus decade by decade" : "Girala para ver el campus década por década";
+function dialPaint(){
+  dialDrum.style.transform = `translateY(${(-dialP * DIAL_H).toFixed(1)}px)`;
+  dialRid.style.backgroundPositionY = `${(-dialP * DIAL_H * 0.7).toFixed(1)}px`;
+  const near = Math.round(dialP);
+  [...dialDrum.children].forEach((e, k) => { const d = k - dialP, a = Math.abs(d);
+    e.style.opacity = Math.max(0, 1 - a * 0.38).toFixed(2);
+    e.style.transform = `rotateX(${(-d * 32).toFixed(1)}deg) scale(${(1 - Math.min(a, 2) * 0.1).toFixed(3)})`;
+    e.classList.toggle("cur", k === near && a < 0.5); });
+  const d = DECS[near]; dialEl.setAttribute("aria-valuenow", d === null ? HNOW : d);
+  dialEl.setAttribute("aria-valuetext", d === null ? (HEN ? "Today" : "Hoy") : (HEN ? `The ${d}s` : `Década de ${d}`));
+  dialEl.classList.toggle("hist", near > 0);
+}
+function dialTo(i, cb){   // gira la ruedita hasta i, con un leve rebote
+  cancelAnimationFrame(dialAnim); const from = dialP, t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 320;
+  const run = now => { const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3) * Math.cos(t * 2.2);
+    dialP = from + (i - from) * e; dialPaint(); if (t < 1) dialAnim = requestAnimationFrame(run); else { dialP = i; dialPaint(); cb && cb(); } };
+  dialAnim = requestAnimationFrame(run);
+}
+function dialTick(){ if (navigator.vibrate) try { navigator.vibrate(6); } catch(e){} }
+function dialApply(){   // la década elegida pasa al mapa (con una pausa corta, para no recalcular en cada muesca)
+  clearTimeout(dialT);
+  dialT = setTimeout(() => { if (!mapReady) return; const d = DECS[dialI], on = $("#map").classList.contains("histon");
+    if (d === null){ if (on) closeHist(); return; }
+    histQuieto = true;
+    if (!on) openHist(d); else { histPlay(false); histSet(d); } }, 180);
+}
+function dialSet(i){ i = Math.max(0, Math.min(DECS.length - 1, i)); if (i !== dialI) dialTick(); dialI = i; dialTo(i); dialApply(); }
+window.dialSync = () => {   // el viaje en el tiempo cambió de año por su cuenta (barra, play, flechas, cerrar): la ruedita lo sigue
+  if (dialHeld) return;
+  let i = 0;
+  if (histY !== null && histY < HNOW){ const d = Math.floor(histY / 10) * 10; i = DECS.indexOf(d); if (i < 0) i = d > DECS[1] ? 1 : DECS.length - 1; }
+  if (i !== dialI){ dialI = i; clearTimeout(dialT); dialTo(i); }
+};
+let dY0 = 0, dP0 = 0, dMoved = false, dV = 0, dLT = 0, dLY = 0;
+dialEl.addEventListener("pointerdown", e => { dialHeld = true; dMoved = false; dY0 = dLY = e.clientY; dP0 = dialP; dV = 0; dLT = performance.now(); cancelAnimationFrame(dialAnim); clearTimeout(dialT); dialEl.setPointerCapture(e.pointerId); });
+dialEl.addEventListener("pointermove", e => { if (!dialHeld) return; const dy = dY0 - e.clientY; if (Math.abs(dy) > 5) dMoved = true; if (!dMoved) return;
+  const now = performance.now(); dV = (dLY - e.clientY) / Math.max(1, now - dLT); dLT = now; dLY = e.clientY;
+  dialP = Math.max(-0.45, Math.min(DECS.length - 0.55, dP0 + dy / DIAL_H)); const n = Math.max(0, Math.min(DECS.length - 1, Math.round(dialP)));
+  if (n !== dialLast){ dialLast = n; dialTick(); } dialPaint(); });
+const dialUp = e => { if (!dialHeld) return; dialHeld = false;
+  if (!dMoved){ const r = dialEl.getBoundingClientRect(), y = e.clientY - r.top; if (Math.abs(y - r.height / 2) > 16) dialSet(dialI + (y > r.height / 2 ? 1 : -1)); return; }   // un toque arriba va a lo más nuevo, abajo a lo más viejo
+  dialSet(Math.round(dialP + Math.max(-2, Math.min(2, dV * 90 / DIAL_H)))); };   // un giro rápido sigue un poco
+dialEl.addEventListener("pointerup", dialUp); dialEl.addEventListener("pointercancel", dialUp);
+dialEl.addEventListener("wheel", e => { e.preventDefault(); if (Math.abs(e.deltaY) < 4 || performance.now() - dLT < 140) return; dLT = performance.now(); dialSet(dialI + (e.deltaY > 0 ? 1 : -1)); }, {passive:false});
+dialEl.addEventListener("keydown", e => { const k = {ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1, PageDown:1, PageUp:-1}[e.key];
+  if (k){ e.preventDefault(); dialSet(dialI + k); } else if (e.key === "Home" || e.key === "End"){ e.preventDefault(); dialSet(e.key === "Home" ? 0 : DECS.length - 1); } });
+dialEl.setAttribute("aria-valuemin", DECS[DECS.length - 1]); dialEl.setAttribute("aria-valuemax", HNOW);
+dialPaint();
 
 /* ------------------------------- FICHA ------------------------------- */
 const lensBy = Object.fromEntries(LENSES.map(l => [l.k,l]));
@@ -4014,6 +4113,31 @@ function applyPickMode(){   // el modo (en el colegio o virtual) lo decidió la 
   S.mode = m; S.prefMode = m; S.modeSet = "pick"; save(); if (m === "campus") askCompass();
 }
 function setCampusURL(){ try { const u = new URL(location.href); if (u.searchParams.get("campus") !== CAMPUS){ u.searchParams.set("campus", CAMPUS); history.replaceState(null, "", u.toString()); } } catch(e){} }
+// Ir al otro campus desde el mapa, sin pasar por el pasaporte ni por la elección de campus (pedido de Diego, 24/12).
+// Entra directo al mapa del otro campus, en modo virtual (desde acá no estás parado ahí). Si es la primera vez en ese
+// campus, el form ya viene completo (los datos se copian solos al cargar) y se arma un recorrido con el mismo perfil.
+const OTHER = CAMPUS === "north" ? "quilmes" : "north";
+const SALTO_KEY = "vestigia.salto";
+(() => { const b = $("#btnCampus"); if (VISITA) return;
+  $("#btnCampusTx").textContent = LG === "en" ? (OTHER === "north" ? "Go to North" : "Go to Quilmes") : (OTHER === "north" ? "Ir a North" : "Ir a Quilmes");
+  b.setAttribute("aria-label", LG === "en" ? `Go to the ${OTHER === "north" ? "North" : "Quilmes"} Campus` : `Ir al campus ${OTHER === "north" ? "North" : "Quilmes"}`);
+  b.hidden = false;
+  b.addEventListener("click", () => {
+    try {
+      const o = JSON.parse(localStorage.getItem(OTHER_KEY) || "{}");
+      if (!o.prof && S.prof && S.prof !== "visitante") o.prof = S.prof;
+      if (!o.lenses || !o.lenses.length) o.lenses = (S.lenses || []).slice();
+      if (!o.minutes) o.minutes = S.minutes;
+      o.mode = "remote";
+      localStorage.setItem(OTHER_KEY, JSON.stringify(o));
+      localStorage.setItem(CAMPUS_KEY, OTHER);
+      sessionStorage.setItem(SALTO_KEY, "1");
+      sessionStorage.setItem(SNAP_KEY, JSON.stringify({scr:"map", base:baseKey}));
+    } catch(e){}
+    track("campus", OTHER + "_virtual");
+    const u = new URL(location.href); u.searchParams.set("campus", OTHER); location.replace(u.toString());
+  });
+})();
 $("#changeCampus").textContent = LG === "en" ? "Change campus" : "Cambiar de campus";
 $("#changeCampus").addEventListener("click", () => go("campusPick"));
 // Volvió con un campus guardado pero está parado en el otro: se lo ofrecemos (sin cortarle nada).
@@ -4041,6 +4165,8 @@ if (S.prefMode === "campus" && S.mode === "remote"){ S.mode = "campus"; save(); 
 if (S.lead && S.route.length && S.mode && (!SNAP || SNAP.scr === "map" || SNAP.scr === "intro")) go("map");
 if (S.mode === "remote") checkOnCampus();
 if (VISITA && !S.route.length) go("form");
+// llegó con el botón "Ir a …" desde el otro campus: directo al mapa (initMap arma el recorrido si no hay)
+if ((() => { try { const v = sessionStorage.getItem(SALTO_KEY); sessionStorage.removeItem(SALTO_KEY); return v; } catch(e){ return null; } })() && S.lead && S.mode && !VISITA && !$("#map").classList.contains("on")) go("map");
 checkOtherCampus();
 </script>
 </body>
