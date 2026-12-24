@@ -1745,7 +1745,7 @@ function bldColor(){
   const t = (navOn || atStop) ? (atStop || (target() || {}).id) : null;
   return t ? ["case", ["==", ["get","sid"], t], atStop ? "#1E9E5A" : "#E8A33A", ["get","c"]] : ["get","c"];
 }
-function futIds(){ const y = histY === null ? 9999 : histY; return HSTOPS.concat(PARTS).filter(s => s.year > y).map(s => s.id); }
+function futIds(){ const y = histY === null ? 9999 : histY; return STOPS.concat(PARTS).filter(s => s.year > y).map(s => s.id); }   // también las paradas sin hito (Admissions de North, 2019): su edificio no está antes de su año
 // Paradas sin hito histórico (Admissions en North): no entran al viaje en el tiempo y muestran "Hoy" en vez del año
 function yrTxt(s){ return s.nohist ? (LG === "en" ? "Today" : "Hoy") : String(s.year); }
 function bldHeight(){
