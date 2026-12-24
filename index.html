@@ -3319,9 +3319,9 @@ function dialPaint(){
   dialEl.setAttribute("aria-valuetext", d === null ? (HEN ? "Today" : "Hoy") : (HEN ? `The ${d}s` : `Década de ${d}`));
   dialEl.classList.toggle("past", near > 0);
 }
-function dialTo(i, cb){   // gira la ruedita hasta i, con un leve rebote
+function dialTo(i, cb){   // gira la ruedita hasta i, frenando al final
   cancelAnimationFrame(dialAnim); const from = dialP, t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 320;
-  const run = now => { const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3) * Math.cos(t * 2.2);
+  const run = now => { const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
     dialP = from + (i - from) * e; dialPaint(); if (t < 1) dialAnim = requestAnimationFrame(run); else { dialP = i; dialPaint(); cb && cb(); } };
   dialAnim = requestAnimationFrame(run);
 }
