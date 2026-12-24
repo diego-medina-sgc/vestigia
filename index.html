@@ -270,10 +270,10 @@ input,select{font:inherit;font-size:16px}
   -webkit-mask-image:linear-gradient(90deg,#000 0 7px,transparent 13px calc(100% - 13px),#000 calc(100% - 7px));mask-image:linear-gradient(90deg,#000 0 7px,transparent 13px calc(100% - 13px),#000 calc(100% - 7px))}
 .dial .dwin{position:absolute;left:5px;right:5px;top:51px;height:30px;border-radius:15px;background:var(--navy);box-shadow:0 2px 8px rgba(25,22,74,.3)}
 .dial .dwin::after{content:"";position:absolute;right:-5px;top:50%;width:3px;height:12px;margin-top:-6px;border-radius:2px;background:var(--red)}
-.dial .drum{position:absolute;left:0;right:0;top:51px;perspective:180px;will-change:transform}
+.dial .drum{position:absolute;left:0;right:0;top:51px;will-change:transform}
 .dial .drum span{display:block;height:30px;line-height:30px;text-align:center;font:700 12.5px/30px Asap,system-ui,sans-serif;color:var(--navy);letter-spacing:.01em;font-variant-numeric:tabular-nums;transform-origin:50% 50%;pointer-events:none}
 .dial .drum span.cur{color:#fff}
-.dial.hist{box-shadow:0 3px 14px rgba(25,22,74,.22),inset 0 0 0 1.5px var(--red)}
+.dial.past{box-shadow:0 3px 14px rgba(25,22,74,.22),inset 0 0 0 1.5px var(--red)}
 body.night .dial{background:rgba(29,26,82,.66);box-shadow:0 3px 14px rgba(0,0,0,.35),inset 0 0 0 1px rgba(143,195,232,.25)}
 body.night .dial .drum span{color:#fff}
 body.night .dial .dridges{background:repeating-linear-gradient(180deg,rgba(255,255,255,.16) 0 1px,transparent 1px 6px)}
@@ -3313,11 +3313,11 @@ function dialPaint(){
   const near = Math.round(dialP);
   [...dialDrum.children].forEach((e, k) => { const d = k - dialP, a = Math.abs(d);
     e.style.opacity = Math.max(0, 1 - a * 0.38).toFixed(2);
-    e.style.transform = `rotateX(${(-d * 32).toFixed(1)}deg) scale(${(1 - Math.min(a, 2) * 0.1).toFixed(3)})`;
+    const k2 = Math.min(a, 2.5); e.style.transform = `scale(${(1 - k2 * 0.08).toFixed(3)}, ${(1 - k2 * 0.2).toFixed(3)})`;   // la ruedita: más chata hacia los bordes
     e.classList.toggle("cur", k === near && a < 0.5); });
   const d = DECS[near]; dialEl.setAttribute("aria-valuenow", d === null ? HNOW : d);
   dialEl.setAttribute("aria-valuetext", d === null ? (HEN ? "Today" : "Hoy") : (HEN ? `The ${d}s` : `Década de ${d}`));
-  dialEl.classList.toggle("hist", near > 0);
+  dialEl.classList.toggle("past", near > 0);
 }
 function dialTo(i, cb){   // gira la ruedita hasta i, con un leve rebote
   cancelAnimationFrame(dialAnim); const from = dialP, t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 320;
