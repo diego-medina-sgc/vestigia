@@ -1,9 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>prueba</title>
-<script>
-// Página de prueba temporal (se borra en el próximo commit): carga un estado sin datos reales ni consentimiento, así no se envía ningún lead.
-const c = new URLSearchParams(location.search).get("c") || "north";
-const st = {lead:{first:"Prueba", last:"Claude", email:"", phone:"", who:"interesada", consent:false, at:new Date().toISOString()}, prof:"interesada", lenses:["adm"], secs:[], minutes:45, mode:"remote", modeSet:"pick", visited:[], route:c === "north" ? ["entrada","nprep"] : ["entrada","capilla"], seen:[]};
-localStorage.setItem(c === "north" ? "vestigia:v1:north" : "vestigia:v1", JSON.stringify(st));
-localStorage.setItem("vestigia.campus", c); localStorage.setItem("vestigia.lang", "es");
-location.replace("/?campus=" + c);
-</script>

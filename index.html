@@ -3348,7 +3348,7 @@ dialEl.addEventListener("pointermove", e => { if (!dialHeld) return; const dy = 
   if (n !== dialLast){ dialLast = n; dialTick(); } dialPaint(); });
 const dialUp = e => { if (!dialHeld) return; dialHeld = false;
   if (!dMoved){ const r = dialEl.getBoundingClientRect(), y = e.clientY - r.top; if (Math.abs(y - r.height / 2) > 16) dialSet(dialI + (y > r.height / 2 ? 1 : -1)); return; }   // un toque arriba va a lo más nuevo, abajo a lo más viejo
-  dialSet(Math.round(dialP + Math.max(-2, Math.min(2, dV * 90 / DIAL_H)))); };   // un giro rápido sigue un poco
+  const fl = Math.abs(dV) > 0.8 ? Math.sign(dV) * Math.min(2, Math.round(Math.abs(dV))) : 0; dialSet(Math.round(dialP) + fl); };   // solo un giro rápido sigue un poco
 dialEl.addEventListener("pointerup", dialUp); dialEl.addEventListener("pointercancel", dialUp);
 dialEl.addEventListener("wheel", e => { e.preventDefault(); if (Math.abs(e.deltaY) < 4 || performance.now() - dLT < 140) return; dLT = performance.now(); dialSet(dialI + (e.deltaY > 0 ? 1 : -1)); }, {passive:false});
 dialEl.addEventListener("keydown", e => { const k = {ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1, PageDown:1, PageUp:-1}[e.key];
