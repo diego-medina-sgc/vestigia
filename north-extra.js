@@ -1327,7 +1327,9 @@ const NORTH_X = {
     "Josefina Troccoli, Head Girl, at the 2011 graduation"
    ],
    "photoCaptions": [
-    "Aerial view of the North Campus: the buildings linked by covered walkways, with the pitches in front"
+    "Aerial view of the North Campus: the buildings linked by covered walkways, with the pitches in front",
+    "The campus from the drone in 2026",
+    "The campus from the air in 2000, with some ground still being worked"
    ],
    "stories": [
     [
@@ -1369,6 +1371,10 @@ const NORTH_X = {
      "The island car",
      "The first car park was small, laid with rubble and surrounded by an earth bank. When it rained hard an alarm went off and everyone ran out to move their cars. Once, one car was left stranded like an island, with water halfway up the doors."
     ]
+   ],
+   "photoCaptions": [
+    "An assembly in The Tent, around 1993",
+    "A ceremony in The Tent"
    ]
   },
   "nprep": {
@@ -1466,7 +1472,11 @@ const NORTH_X = {
     "The Prep entrance, with its flag courtyard",
     "The back of the Prep today",
     "The same view in the 1990s, with the centre still grey",
-    "The Prep seen from the pitch in the early years"
+    "The Prep seen from the pitch in the early years",
+    "The Prep and its playground from the drone, 2026",
+    "The Prep entrance in the 1990s",
+    "The Prep with the jacaranda in bloom, December 2023",
+    "A ceremony in the Primary Hall"
    ]
   },
   "nroble": {
@@ -1529,7 +1539,11 @@ const NORTH_X = {
    ],
    "photoCaptions": [
     "Kinder, on the right, next to the playing field and its playground",
-    "Kinder in 2008, seen from the field"
+    "Kinder in 2008, seen from the field",
+    "The Kinder around 1993, in its early years",
+    "The Kinder and its Dome in an early photo",
+    "The Kinder from the drone, 2026",
+    "A concert outside the Kinder, April 2022"
    ],
    "stories": [
     [
@@ -1586,7 +1600,9 @@ const NORTH_X = {
     ]
    ],
    "photoCaptions": [
-    "The Science Building just after it opened, in 1991"
+    "The Science Building just after it opened, in 1991",
+    "The Science Building in its early years, in colour",
+    "The Inquiry Centre, inside the Science Building"
    ],
    "quote": [
     "We’re making history today, people.",
@@ -1630,6 +1646,10 @@ const NORTH_X = {
    ],
    "timeline": [
     [
+     1992,
+     "Ground prepared"
+    ],
+    [
      1993,
      "Opening"
     ],
@@ -1671,7 +1691,13 @@ const NORTH_X = {
    "photoCaptions": [
     "The College in 2008",
     "The College today, with the 2025 office building in front",
-    "The office building opened in 2025"
+    "The office building opened in 2025",
+    "Preparing the ground for the College, 1992",
+    "The College under construction, 1993",
+    "The newly finished College, around 1994",
+    "The College and the office building, 2026",
+    "The office building up close, 2026",
+    "The Learners’ Space"
    ],
    "fact": "The library books, shipped from Britain in January 1993, sat in the port until August."
   },
@@ -1773,7 +1799,8 @@ const NORTH_X = {
    "photoCaptions": [
     "The Georgian Hall among the trees, next to the pitch",
     "The back of the Georgian Hall, with the Pergola",
-    "The Georgian Hall in 2008"
+    "The Georgian Hall in 2008",
+    "The Georgian Hall and the Covered Way in 2003"
    ]
   },
   "npavilion": {
@@ -1816,6 +1843,9 @@ const NORTH_X = {
      2019,
      "Second refurbishment"
     ]
+   ],
+   "photoCaptions": [
+    "The OG Pavilion today"
    ]
   },
   "nogfield": {
@@ -1907,7 +1937,9 @@ const NORTH_X = {
    ],
    "photoCaptions": [
     "The pitches from the air, with the Sports Hall on the left",
-    "The goalposts, with the Georgian Hall behind"
+    "The goalposts, with the Georgian Hall behind",
+    "The pitches from the drone, 2026",
+    "The cricket nets, 2026"
    ]
   },
   "nsports": {
@@ -1949,7 +1981,10 @@ const NORTH_X = {
    ],
    "fact": "During construction, P6 pupils interviewed the architect.",
    "photoCaptions": [
-    "The Sports Hall in 2009, two years after it opened"
+    "The Sports Hall in 2009, two years after it opened",
+    "The Sports Hall entrance, 2026",
+    "Inside the Sports Hall, 2008",
+    "Speech Day in the Sports Hall, 2020 or earlier"
    ],
    "stories": [
     [
@@ -2001,7 +2036,9 @@ const NORTH_X = {
    ],
    "photoCaptions": [
     "The synthetic hockey pitch seen from above",
-    "A night hockey match under the floodlights"
+    "A night hockey match under the floodlights",
+    "The hockey pitch in 2026",
+    "A match in August 2025, with the Georgian Hall and the Sports Hall behind"
    ]
   },
   "ndragon": {
@@ -2049,7 +2086,8 @@ const NORTH_X = {
    ],
    "photoCaptions": [
     "The covered walkway, wrapped in ivy, in 2008",
-    "The buildings and their walkway seen from the field, in 2003"
+    "The buildings and their walkway seen from the field, in 2003",
+    "The Covered Way on Founders’ Day, April 2026"
    ],
    "quote": [
     "We were never going to get wet again.",

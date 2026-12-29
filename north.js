@@ -13,7 +13,7 @@ const NORTH = {
 "mins": 3,
 "sec": ["kinder","prep","college","og"],
 "lens": {adm:3,edi:1,leg:2,ley:0,dep:0},
-"photos": [["assets/fotos/north/aerea-north.webp", "Vista aérea del North Campus: los edificios unidos por las galerías techadas y, al frente, las canchas"]],
+"photos": [["assets/fotos/north/aerea-north.webp", "Vista aérea del North Campus: los edificios unidos por las galerías techadas y, al frente, las canchas"], ["assets/fotos/north/campus-2026-aerea.webp", "El campus desde el drone en 2026"], ["assets/fotos/north/campus-2000.webp", "El campus desde el aire en 2000, con terrenos todavía en obra"]],
 "kicker": "1990 · El punto de partida",
 "intro": "Bienvenido a St George’s College, North Campus. Estas tierras fueron un haras: el de Félix de Álzaga Unzué, presidente del Jockey Club, que compró 108 hectáreas en 1936.",
 "more": "En 1988 Alto Palermo compró el haras para hacer un barrio cerrado, San Jorge Village, y donó 8 hectáreas para el colegio. Fue el primer colegio dentro de un country en la Argentina, una idea que después copiaron muchos.",
@@ -57,12 +57,11 @@ const NORTH = {
 "mins": 3,
 "sec": ["kinder","prep","college","og"],
 "lens": {adm:1,edi:2,leg:2,ley:2,dep:0},
-"photos": [],
+"photos": [["assets/fotos/north/tent-1993.webp", "Una assembly en The Tent, cerca de 1993"], ["assets/fotos/north/tent-acto.webp", "Un acto en The Tent"]],
 "kicker": "Años 90 · The Tent",
 "intro": "Hoy estacionan acá docentes y familias, y llegan las combis. En los años 90, hasta que se construyó el Georgian Hall, hubo una carpa verde de unos 200 m²: The Tent.",
 "more": "The Tent fue el comedor y el lugar de las assemblies (las reuniones de todo el colegio) hasta que se construyó el Georgian Hall. Era fría en invierno y caliente en verano, y los días de tormenta los costados golpeaban como velas. Cuando se terminó el Georgian Hall, se desarmó y se vendió al club CUBA.",
-"fact": "Los que la conocieron dicen que parecía un pan gigante.",
-"pend": "Falta foto de The Tent."
+"fact": "Los que la conocieron dicen que parecía un pan gigante."
 },
 {
 "id": "nprep",
@@ -74,7 +73,7 @@ const NORTH = {
 "mins": 6,
 "sec": ["prep","kinder"],
 "lens": {adm:3,edi:3,leg:3,ley:1,dep:0},
-"photos": [["assets/fotos/north/prep-fachada.webp", "La entrada del Prep, con su patio de la bandera"], ["assets/fotos/north/prep-contrafrente.webp", "El contrafrente del Prep hoy"], ["assets/fotos/north/prep-contrafrente-90s.webp", "El mismo contrafrente en los años 90, con el centro todavía gris"], ["assets/fotos/north/prep-desde-cancha-90s.webp", "El Prep visto desde la cancha, en los primeros años"]],
+"photos": [["assets/fotos/north/prep-fachada.webp", "La entrada del Prep, con su patio de la bandera"], ["assets/fotos/north/prep-contrafrente.webp", "El contrafrente del Prep hoy"], ["assets/fotos/north/prep-contrafrente-90s.webp", "El mismo contrafrente en los años 90, con el centro todavía gris"], ["assets/fotos/north/prep-desde-cancha-90s.webp", "El Prep visto desde la cancha, en los primeros años"], ["assets/fotos/north/prep-2026-drone.webp", "El Prep y su patio desde el drone, en 2026"], ["assets/fotos/north/prep-90s.webp", "La entrada del Prep en los años 90"], ["assets/fotos/north/prep-jacaranda.webp", "El Prep con el jacarandá en flor, en diciembre de 2023"], ["assets/fotos/north/prep-hall.webp", "Un acto en el Primary Hall"]],
 "kicker": "1990 · El primer edificio",
 "intro": "El primer edificio de North. La piedra fundamental la puso el Ministro de Educación el 24 de junio de 1989, y abajo quedó enterrada una copia del proyecto del colegio. El 11 de noviembre, con el edificio ya levantado, se bendijo.",
 "more": "Lo diseñó el estudio Manteola, Sánchez Gómez, Santos y Solsona, el mismo de la Goethe Schule. Está pensado sin pasillos: las aulas dan a espacios abiertos, para que no haya rincones donde pueda pasar el bullying. En 1990 funcionaba todo acá: también Kinder, el comedor, arte y música.",
@@ -130,7 +129,7 @@ const NORTH = {
 "mins": 5,
 "sec": ["kinder"],
 "lens": {adm:3,edi:2,leg:2,ley:1,dep:0},
-"photos": [["assets/fotos/north/kinder-aerea.webp", "El Kinder, a la derecha, junto a la cancha y sus juegos"], ["assets/fotos/north/kinder-2008.webp", "El Kinder en 2008, desde la cancha"]],
+"photos": [["assets/fotos/north/kinder-aerea.webp", "El Kinder, a la derecha, junto a la cancha y sus juegos"], ["assets/fotos/north/kinder-2008.webp", "El Kinder en 2008, desde la cancha"], ["assets/fotos/north/kinder-1993.webp", "El Kinder cerca de 1993, en sus primeros años"], ["assets/fotos/north/kinder-domo.webp", "El Kinder y su Dome, en una foto de los primeros tiempos"], ["assets/fotos/north/kinder-2026-drone.webp", "El Kinder desde el drone, en 2026"], ["assets/fotos/north/kinder-recital.webp", "Un recital frente al Kinder, en abril de 2022"]],
 "kicker": "1992 · Kinder y el Dome",
 "intro": "Kinder tuvo edificio propio en 1992; hasta entonces funcionaba dentro del Prep. El Dome se sumó en 1995.",
 "more": "Acá se trabaja con team teaching: una docente de castellano y una de inglés en el aula al mismo tiempo. En 2010 se sumó la sala de 2 años.",
@@ -165,7 +164,7 @@ const NORTH = {
 "mins": 4,
 "sec": ["college"],
 "lens": {adm:2,edi:3,leg:2,ley:0,dep:0},
-"photos": [["assets/fotos/north/science-1991.webp", "El edificio de Ciencias recién inaugurado, en 1991"]],
+"photos": [["assets/fotos/north/science-1991.webp", "El edificio de Ciencias recién inaugurado, en 1991"], ["assets/fotos/north/science-color.webp", "El edificio de Ciencias en sus primeros años, en color"], ["assets/fotos/north/science-inquiry.webp", "El Inquiry Centre, dentro del Science Building"]],
 "kicker": "1991 · Toda la Secundaria en un edificio",
 "intro": "En 1991 toda la Secundaria entraba acá: 68 alumnos. Arriba estaban el comedor, la sala de profesores y música.",
 "more": "A fines de 1991, los primeros 8 alumnos rindieron el IGCSE después de un solo año en North. Hoy tiene los laboratorios, Ciencias, Matemática y Drama, y el Inquiry Center.",
@@ -190,11 +189,15 @@ const NORTH = {
 "mins": 5,
 "sec": ["college"],
 "lens": {adm:3,edi:3,leg:3,ley:2,dep:0},
-"photos": [["assets/fotos/north/college-2008.webp", "El College en 2008"], ["assets/fotos/north/college-y-oficinas.webp", "El College hoy, con el edificio de oficinas de 2025 adelante"], ["assets/fotos/north/admin-oficinas.webp", "El edificio de oficinas inaugurado en 2025"]],
+"photos": [["assets/fotos/north/college-2008.webp", "El College en 2008"], ["assets/fotos/north/college-y-oficinas.webp", "El College hoy, con el edificio de oficinas de 2025 adelante"], ["assets/fotos/north/admin-oficinas.webp", "El edificio de oficinas inaugurado en 2025"], ["assets/fotos/north/college-1992.webp", "Preparando el terreno del College, en 1992"], ["assets/fotos/north/college-1993-obra.webp", "El College en obra, en 1993"], ["assets/fotos/north/college-1994.webp", "El College recién terminado, cerca de 1994"], ["assets/fotos/north/college-oficinas-2026.webp", "El College y el edificio de oficinas, en 2026"], ["assets/fotos/north/oficinas-2026.webp", "El edificio de oficinas de cerca, en 2026"], ["assets/fotos/north/learners-space.webp", "El Learners’ Space"]],
 "kicker": "1993 · Una mudanza contrarreloj",
 "intro": "El edificio de la Secundaria se inauguró en febrero de 1993, después de una mudanza contrarreloj.",
 "more": "Se pensó para 380 alumnos en dos etapas; la segunda nunca hizo falta. Hoy tiene Inglés, Español, Humanidades y Artes Visuales, y el Learners’ Space, que desde 2018 reemplaza a la biblioteca abierta en 1994.",
 "timeline": [
+[
+1992,
+"Se prepara el terreno"
+],
 [
 1993,
 "Inauguración"
@@ -215,8 +218,7 @@ const NORTH = {
 "legend": [
 "Vecinos hasta las 3 de la mañana",
 "La noche anterior a la inauguración faltaba terminar la mudanza. Nigel Green, que había abierto la Secundaria y ya era Director General, sumó a los vecinos del Village, que trabajaron hasta las 3 de la mañana. Uno era Charlie Dickinson, OG de 1960, con su taladro."
-],
-"pend": "Falta foto actual de frente y del Learners’ Space."
+]
 },
 {
 "id": "ngeorgian",
@@ -228,7 +230,7 @@ const NORTH = {
 "mins": 5,
 "sec": ["kinder","prep","college","og"],
 "lens": {adm:3,edi:3,leg:3,ley:1,dep:1},
-"photos": [["assets/fotos/north/georgian-hall.webp", "El Georgian Hall entre los árboles, junto a la cancha"], ["assets/fotos/north/georgian-pergola.webp", "El contrafrente del Georgian Hall, con la pérgola"], ["assets/fotos/north/georgian-2008.webp", "El Georgian Hall en 2008"]],
+"photos": [["assets/fotos/north/georgian-hall.webp", "El Georgian Hall entre los árboles, junto a la cancha"], ["assets/fotos/north/georgian-pergola.webp", "El contrafrente del Georgian Hall, con la pérgola"], ["assets/fotos/north/georgian-2008.webp", "El Georgian Hall en 2008"], ["assets/fotos/north/georgian-2003.webp", "El Georgian Hall y el Covered Way en 2003"]],
 "kicker": "1996 · El fin de The Tent",
 "intro": "Teatro, assemblies y comedor. Con el Georgian Hall terminó la época de The Tent.",
 "more": "En 1996 se celebró acá el primer Founders’ Day de North. Los graduados de ese año plantaron los robles de enfrente, y en 1998 se sumaron los vestuarios de abajo.",
@@ -263,7 +265,7 @@ const NORTH = {
 "mins": 3,
 "sec": ["og","college"],
 "lens": {adm:1,edi:2,leg:2,ley:0,dep:2},
-"photos": [],
+"photos": [["assets/fotos/north/pavilion-hoy.webp", "El OG Pavilion hoy"]],
 "kicker": "1992 · El Pavilion de los Old Georgians",
 "intro": "Lo pagaron los Old Georgians, los ex alumnos, junto a la cancha OG. En 1992 recibió arte y música para liberar el Science Building.",
 "more": "Se remodeló en 2005 y en 2019. Hoy ensaya acá la banda. Queda del lado del Village.",
@@ -280,8 +282,7 @@ const NORTH = {
 2019,
 "Segunda remodelación"
 ]
-],
-"pend": "Todavía sin foto para la ficha."
+]
 },
 {
 "id": "nogfield",
@@ -293,7 +294,7 @@ const NORTH = {
 "mins": 4,
 "sec": ["kinder","prep","college","og"],
 "lens": {adm:2,edi:1,leg:2,ley:0,dep:3},
-"photos": [["assets/fotos/north/ogfield-aerea.webp", "Las canchas vistas desde el aire, con el Sports Hall a la izquierda"], ["assets/fotos/north/ogfield-arcos.webp", "Los arcos de las canchas, con el Georgian Hall al fondo"]],
+"photos": [["assets/fotos/north/ogfield-aerea.webp", "Las canchas vistas desde el aire, con el Sports Hall a la izquierda"], ["assets/fotos/north/ogfield-arcos.webp", "Los arcos de las canchas, con el Georgian Hall al fondo"], ["assets/fotos/north/ogfield-2026.webp", "Las canchas desde el drone, en 2026"], ["assets/fotos/north/cricket-nets.webp", "Las redes de cricket, en 2026"]],
 "kicker": "Antes, canchas de polo",
 "intro": "Estas canchas eran las de polo del haras. Entre 1990 y 1992 North no tuvo canchas niveladas, y Educación Física se hacía en el Club Alemán.",
 "more": "Desde 1992 hay canchas propias. En 2008 empezaron los torneos de Houses con Quilmes, y en 2012 los primeros equipos senior combinados de rugby y hockey.",
@@ -326,7 +327,7 @@ const NORTH = {
 "mins": 4,
 "sec": ["kinder","prep","college","og"],
 "lens": {adm:2,edi:3,leg:2,ley:0,dep:3},
-"photos": [["assets/fotos/north/sports-hall-2009.webp", "El Sports Hall en 2009, dos años después de abrir"]],
+"photos": [["assets/fotos/north/sports-hall-2009.webp", "El Sports Hall en 2009, dos años después de abrir"], ["assets/fotos/north/sports-entrada.webp", "La entrada del Sports Hall, en 2026"], ["assets/fotos/north/sports-2008-interior.webp", "El Sports Hall por dentro, en 2008"], ["assets/fotos/north/sports-speech-day.webp", "Speech Day en el Sports Hall, en 2020 o antes"]],
 "kicker": "2007 · Diseñado por un OG",
 "intro": "Educación Física, básquet, Founders’ Day, Speech Day y los grandes actos. También se rinden acá los exámenes IGCSE e IB.",
 "more": "Lo diseñó Nick Follett, OG de 1982, y se pagó en parte con donaciones. Fue el primer edificio nuevo desde 1996.",
@@ -348,7 +349,7 @@ const NORTH = {
 "mins": 3,
 "sec": ["kinder","prep","college","og"],
 "lens": {adm:2,edi:1,leg:1,ley:0,dep:3},
-"photos": [["assets/fotos/north/hockey-aerea.webp", "La cancha de hockey sintético vista desde arriba"], ["assets/fotos/north/hockey-noche.webp", "Un partido nocturno de hockey con la cancha iluminada"]],
+"photos": [["assets/fotos/north/hockey-aerea.webp", "La cancha de hockey sintético vista desde arriba"], ["assets/fotos/north/hockey-noche.webp", "Un partido nocturno de hockey con la cancha iluminada"], ["assets/fotos/north/hockey-2026.webp", "La cancha de hockey en 2026"], ["assets/fotos/north/hockey-2025.webp", "Un partido en agosto de 2025, con el Georgian Hall y el Sports Hall atrás"]],
 "kicker": "2025 · 35 años después",
 "intro": "La primera cancha de pasto sintético de North, hecha con fundraising.",
 "more": "Llegó 35 años después de los primeros partidos, que se jugaban prestados en el Club Alemán.",
@@ -395,7 +396,7 @@ const NORTH = {
 "mins": 2,
 "sec": ["kinder","prep","college","og"],
 "lens": {adm:1,edi:3,leg:1,ley:0,dep:0},
-"photos": [["assets/fotos/north/covered-way-2008.webp", "La galería techada, cubierta de hiedra, en 2008"], ["assets/fotos/north/covered-way-2003.webp", "Los edificios y su galería vistos desde la cancha, en 2003"]],
+"photos": [["assets/fotos/north/covered-way-2008.webp", "La galería techada, cubierta de hiedra, en 2008"], ["assets/fotos/north/covered-way-2003.webp", "Los edificios y su galería vistos desde la cancha, en 2003"], ["assets/fotos/north/covered-2026.webp", "El Covered Way en Founders’ Day, abril de 2026"]],
 "kicker": "2001 · Bajo techo",
 "intro": "La galería que une las tres secciones: Prep, College y Georgian Hall.",
 "more": "Antes de 2001, para ir de un edificio a otro había que cruzar el campo, y los días de lluvia se llegaba mojado.",
@@ -527,20 +528,24 @@ const NORTH = {
    en:{chip:"Coming soon", name:"Community Centre", kicker:"Coming soon · 2026-2027", title:"The Georgian Community Centre", cap:"Project render: concept design, may change",
        p:["A meeting place for families, pupils, staff and Old Georgians, next to the Georgian Hall and the Pergola.","About 224 m², with a main hall and kitchen."]}},
   // Fuente: anuario Georgian 2022 y fotos del jardín de North (no confundir con el de Quilmes)
-  {id:"butterfly", clase:"spin lugar", ll:[-58.6872560,-34.4976000], fotos:[],
-   es:{chip:"Jardín", name:"Butterfly Garden", kicker:"Jardín de mariposas", title:"Butterfly Garden", cap:"",
+  {id:"butterfly", clase:"spin lugar", ll:[-58.6872560,-34.4976000], fotos:["assets/fotos/north/butterfly-2023.webp","assets/fotos/north/forestry-2023.webp"],
+   es:{chip:"Jardín", name:"Butterfly Garden", kicker:"Jardín de mariposas", title:"Butterfly Garden", cap:"El jardín y el Forestry Classroom (el invernadero), en 2023",
        p:["Un jardín con lavandas, flores, un arco blanco, mesas y sillones de madera, y un invernadero, al lado del College.","Lo empezaron y lo llevaron adelante los propios alumnos. En 2022, los de C6 trabajaron acá y en la forestación como parte de CAS (creatividad, actividad y servicio, del Bachillerato Internacional)."]},
-   en:{chip:"Garden", name:"Butterfly Garden", kicker:"North Campus garden", title:"Butterfly Garden", cap:"",
+   en:{chip:"Garden", name:"Butterfly Garden", kicker:"North Campus garden", title:"Butterfly Garden", cap:"The garden and the Forestry Classroom (the greenhouse), 2023",
        p:["A garden with lavender, flowers, a white arch, wooden tables and armchairs, and a greenhouse, next to the College.","It was started and led by the pupils themselves. In 2022, those in C6 worked here and on the forestry project as part of CAS (creativity, activity and service, in the International Baccalaureate)."]}}
  ],
  // viaje en el tiempo del 3D (ver historia3d en quilmes.js y escenaAnio en index.html)
  historia3d({BY_ID, STOPS, campo}){
   const C_HOCKEY = [-58.6845334,-34.49507];
-  const ETAPAS = {};   // las partes con año propio ("@1995" Dome, "@2010" sala de 2 años, "@2025" College Offices) salen solas por su clave
+  // las partes con año propio ("@1995" Dome, "@2010" sala de 2 años, "@2025" College Offices) salen solas por su clave.
+  // "#tent": The Tent, la carpa de los 90 (3d/entorno-north.js): está desde 1992 y se desarma al terminarse el Georgian Hall (1996)
+  const ETAPAS = {"#tent":[[1992,1],[1996,0]]};
   const ESC = {
    "1988|entrada":{p:[], capas:[{t:"huella", id:"nprep"}]}, "1989|entrada":{p:["nprep"], ver:{nprep:[0.35,3]}, capas:[{t:"andamio", id:"nprep", h:6}]},
    "1989|nprep":{p:["nprep"], ver:{nprep:[0.35,3]}, capas:[{t:"andamio", id:"nprep", h:6}]},
-   "1990|entrada":{p:["nprep"]}, "1995|nkinder":{p:["@1995"]}, "2010|nkinder":{p:["@2010"]}, "2025|ncollege":{p:["@2025"]}
+   "1990|entrada":{p:["nprep"]}, "1995|nkinder":{p:["@1995"]}, "2010|nkinder":{p:["@2010"]}, "2025|ncollege":{p:["@2025"]},
+   "1992|nparking":{p:["#tent"]},
+   "1992|ncollege":{p:["ncollege"], ver:{ncollege:[0.12,3]}, capas:[{t:"huella", id:"ncollege"}]}   // foto de Rochi "Secondary - 1992, preparando el terreno"
   };
   const campoDe = (id, y) => id === "nhockey" && y >= 2025 ? campo("hockey", C_HOCKEY) : null;
   return {ETAPAS, ANTES:{}, VIVOS:new Set(), PARTE_DE:{}, ESC, PERM:[], campoDe, newField:() => null, fondoAnio:() => []};

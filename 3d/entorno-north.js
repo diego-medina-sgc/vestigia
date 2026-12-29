@@ -221,3 +221,25 @@ export function crearDetalles(K, THREE) {
   // mástiles del patio de la bandera (foto prep-fachada)
   for (const x of [-161.6, -160.2]) T([x, 0, 154.6], [x, 9.5, 154.6], .05);
 }
+
+// The Tent (años 90, hasta que se terminó el Georgian Hall en 1996): la carpa de unos 200 m² que fue comedor y salón de assemblies,
+// en el lugar del estacionamiento de hoy. Fuentes: la ficha de la parada (carpa verde de unos 200 m², "parecía un pan gigante") y dos
+// fotos de Rochi (The Tent cerca de 1993, y un acto adentro: arcos de caño, laterales rectos y lona a rayas azules y blancas por dentro).
+// Supuestos: el lugar exacto dentro del estacionamiento, el giro, las medidas (20 x 10 m) y que por fuera sea verde liso.
+export function crearTent(K, THREE, P) {
+  const { M, V, face, tubo } = K;
+  M.tnLona = new THREE.MeshStandardMaterial({ color: 0x3F6E4A, roughness: .85, side: THREE.DoubleSide, name: 'tnLona' });
+  M.tnCanio = new THREE.MeshStandardMaterial({ color: 0xC9CDD0, roughness: .5, metalness: .4, name: 'tnCanio' });
+  const c = P([-58.6880395, -34.4973458]), cx = c[0] + 1.6, cz = c[1] - 2.6;   // centro del estacionamiento norte (PARKS p-norte), corrido para no pisar el cantero
+  const L = 20, W = 10, H0 = 2.4, H1 = 5.2, N = 12, Q = (x, t) => { const a = Math.PI * t / N; return V(cx + x, H0 + Math.sin(a) * (H1 - H0), cz - Math.cos(a) * W / 2); };
+  for (let i = 0; i < N; i++) face('tnLona', [Q(-L / 2, i), Q(L / 2, i), Q(L / 2, i + 1), Q(-L / 2, i + 1)]);   // el techo en bóveda: el "pan"
+  for (const s of [-1, 1]) face('tnLona', [V(cx - L / 2, 0, cz + s * W / 2), V(cx + L / 2, 0, cz + s * W / 2), V(cx + L / 2, H0, cz + s * W / 2), V(cx - L / 2, H0, cz + s * W / 2)]);   // laterales rectos
+  for (const x of [-L / 2, L / 2]) {   // las dos puntas: pared recta y medio óvalo arriba
+    face('tnLona', [V(cx + x, 0, cz - W / 2), V(cx + x, 0, cz + W / 2), V(cx + x, H0, cz + W / 2), V(cx + x, H0, cz - W / 2)]);
+    for (let i = 0; i < N; i++) face('tnLona', [V(cx + x, H0, cz), Q(x, i), Q(x, i + 1)]);
+  }
+  for (let x = -L / 2; x <= L / 2 + .01; x += L / 5) {   // arcos de caño que se marcan por fuera, y sus parantes
+    for (let i = 0; i < N; i++) tubo(Q(x, i).add(V(0, .03, 0)), Q(x, i + 1).add(V(0, .03, 0)), .05, 'tnCanio', 5);
+    for (const s of [-1, 1]) tubo(V(cx + x, 0, cz + s * (W / 2 + .03)), V(cx + x, H0, cz + s * (W / 2 + .03)), .05, 'tnCanio', 5);
+  }
+}
